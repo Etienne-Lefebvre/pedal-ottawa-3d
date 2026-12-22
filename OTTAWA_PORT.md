@@ -355,7 +355,7 @@ Each one can be a GitHub issue.
 6. **Done (22 December 2026). Ottawa character.** Red brick, OC Transpo buses, winter with a skateable canal, French and English.
 7. **Publish.** It is a static site, so GitHub Pages works.
 
-Decide after milestone 4 whether to enlarge the area.
+The area stays as it is: the user decided not to enlarge it (22 December 2026).
 
 ### Most likely trouble spots
 

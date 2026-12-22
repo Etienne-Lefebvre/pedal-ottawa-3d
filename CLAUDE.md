@@ -5,7 +5,7 @@ A 3D bike ride through central Ottawa in the browser, ported from [Slop Geneva](
 
 ## Current scope
 
-Milestones 1 to 6 are done: Geneva ran unmodified, then Ottawa's terrain, streets and buildings loaded and you can ride from Laurier and Elgin. Milestone 3 added real street widths, bridge heights, a clean map edge and plazas. Milestone 4 added protected bike lanes, lane markings, rideable pathways and level bridge decks. Milestone 5 added the landmarks: Centre Block, Château Laurier, National Arts Centre and Ottawa Locks. Milestone 6 added red brick, OC Transpo buses, winter with a skateable canal, and English and French. Don't start milestone 7 until the user asks.
+Milestones 1 to 6 are done: Geneva ran unmodified, then Ottawa's terrain, streets and buildings loaded and you can ride from Laurier and Elgin. Milestone 3 added real street widths, bridge heights, a clean map edge and plazas. Milestone 4 added protected bike lanes, lane markings, rideable pathways and level bridge decks. Milestone 5 added the landmarks: Centre Block, Château Laurier, National Arts Centre and Ottawa Locks. Milestone 6 added red brick, OC Transpo buses, winter with a skateable canal, and English and French. Don't start milestone 7 until the user asks. The user decided not to enlarge the map.
 
 Checkpoints, all confirmed by the user:
 
@@ -67,7 +67,7 @@ npm run data:geo                                                                
 
 ## Rules
 
-- Make small commits with clear messages. The GitHub repo is `Etienne-Lefebvre/slop-ottawa`, private. Don't push or change its visibility until the user says so. Commits use the user's GitHub no-reply address (set in this repo's Git config); set it again after a fresh clone. The GitHub Pages workflow only runs when started by hand.
+- Make small commits with clear messages. The GitHub repo is `Etienne-Lefebvre/slop-ottawa`, public since 22 December 2026, so every push is visible to anyone. Don't push or change its visibility until the user says so. Commits use the user's GitHub no-reply address (set in this repo's Git config); set it again after a fresh clone. The GitHub Pages workflow only runs when started by hand.
 - Keep the `LICENSE` file, and credit Slop Geneva, Slop Zürich and Slop New York in the README.
 - Don't invent data. If something is missing or a download fails, tell the user.
 - You can't judge how the 3D looks from the code. Ask the user to check it.
