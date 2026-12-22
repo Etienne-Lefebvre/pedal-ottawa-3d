@@ -1,13 +1,13 @@
 import * as THREE from 'three/webgpu';
 import { attribute, float, texture, uv, vec2 } from 'three/tsl';
-import { loadTransit } from './transit-data.js';
 
-// The TPG's buses on their lines (data/geneva-transit.json): a bus the traffic (js/traffic.js) puts on the road takes a
+// Buses on their lines. Ottawa has no timetable data yet, so the buses drive with the traffic and show a plain sign;
+// given timetable data (createBusLines' `data`), a bus the traffic (js/traffic.js) puts on the road takes a
 // trip running at the city's clock near the player, follows its line over the road graph from stop to stop (the
 // shortest way between them), stops at each stop for the passengers and shows its line and destination on its signs.
 // Once its line leaves the roads near the player, it drives on like any bus and is recycled with the traffic.
 
-const SIGN_ROWS = 64; // the destination sign atlas: one 256 x 64 row per line & destination (row 0: plain "TPG")
+const SIGN_ROWS = 64; // the destination sign atlas: one 256 x 64 row per line & destination (row 0: the plain sign)
 const STOP_REACH = 30; // m from the road axis a stop may stand
 const DWELL = [12, 22]; // s
 
@@ -35,12 +35,12 @@ export function createSignAtlas() {
     ctx.fillStyle = '#ffb21c';
     ctx.font = '800 19px JetBrains Mono, monospace';
     ctx.textAlign = 'left';
-    let text = headsign.replace(/^Genève,\s*/, '').toUpperCase();
+    let text = headsign.toUpperCase();
     while (text.length > 3 && ctx.measureText(text).width > 172) text = text.slice(0, -1);
     ctx.fillText(text, 76, y + 33);
     map.needsUpdate = true;
   }
-  draw(0, 'TPG', 'Genève', '#ee5a00');
+  draw(0, 'BUS', 'Ottawa', '#3b5a78');
   rows.set('', 0);
   function rowFor(ref, headsign) {
     const key = `${ref}|${headsign}`;
@@ -48,8 +48,7 @@ export function createSignAtlas() {
     const row = rows.size < SIGN_ROWS ? rows.size : 1 + (rows.size % (SIGN_ROWS - 1)); // (reuses rows when full)
     for (const [k, r] of rows) if (r === row) rows.delete(k);
     rows.set(key, row);
-    // TPG bus lines: the main lines orange, the others in the network's grey-blue
-    draw(row, ref, headsign, /^\d$|^1\d$/.test(ref) ? '#ee5a00' : '#3b5a78');
+    draw(row, ref, headsign, '#3b5a78');
     return row;
   }
   const material = new THREE.MeshBasicNodeMaterial();
@@ -62,12 +61,11 @@ export function createSignAtlas() {
  * Bus lines over the traffic's road graph (`edges`: directed straight edges with moves to the next ones). Returns
  * { ready, assign(v, nearEdgeSet, now) -> line state | null, nextEdge(line, edge), stopAhead(line, edge, s) }.
  */
-export function createBusLines(edges) {
+export function createBusLines(edges, data = null) {
   let trips = [];
   let stopsXZ = [];
   const state = { ready: false, trips: 0 };
-  loadTransit().then((data) => {
-    if (!data) return;
+  if (data) {
     stopsXZ = data.stops;
     trips = data.trips.filter((t) => data.lines[t[0]]?.kind === 'bus').map((t) => {
       // (trips after midnight run on the next day's clock)
@@ -76,7 +74,7 @@ export function createBusLines(edges) {
     });
     state.ready = true;
     state.trips = trips.length;
-  });
+  }
 
   // Edges a stop stands by: within STOP_REACH of the edge's axis, between its ends
   const stopEdges = new Map();
