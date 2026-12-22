@@ -295,7 +295,7 @@ Known gaps:
 
 ### Ottawa character (milestone 6)
 
-- **Red brick.** Mapped materials (51 buildings) and colours (43) from OpenStreetMap come first. **Assumption:** of the other houses and small old buildings, four in five are red brick and the rest buff, brown or painted. The rules are in `js/wall-colours.js`.
+- **Red brick.** Mapped materials (51 buildings) and colours (43) from OpenStreetMap come first. **Assumption:** of the other houses and small old buildings, four in five are red brick and the rest buff, brown or painted. The rules are in `js/wall-colours.js`. Towers came later (see "Building walls").
 - **English and French.** The whole page follows the language button. French street names come from OpenStreetMap. Blue signs in both languages ("rue Elgin St.") stand at 275 corners. **Assumption:** the signs stand where they usually do. Their places aren't surveyed.
 - **OC Transpo buses.** `tools/fetch-ottawa-buses.py` reads OC Transpo's timetable (GTFS) for Wednesday 13 January 2027: 27 lines, 1,435 trips and 106 stops on the map. It isn't live. The buses are white and red but carry no emblem, because the open data licence doesn't cover emblems.
 - **Winter.** Temperatures follow the airport's monthly means of 1991–2020. **Assumptions:** snow builds from 28 November to 16 December and melts from 16 March to 5 April. The water freezes from 12 to 29 December and opens from 16 to 28 March. The trees' dates for leaves and autumn colours are an estimate.
@@ -322,9 +322,17 @@ A building is now a set of parts (`js/building-shapes.js`): an outline, a base h
 
 Known gaps:
 
-- Ordinary buildings still share a few kinds of walls: brick, stone or glass, with the same windows. Nothing we have says what a façade looks like.
 - Buildings that OpenStreetMap has dropped are left out, though the older surveys still show them: 110 O'Connor, 84 Slater and 126 York, for example.
 - The tower at 180 Metcalfe has no height or storeys in any source, so it is drawn at the default 14 m.
+
+### Building walls (after that)
+
+Every tower used to be blue, bronze or silver glass, or old stone. There are now five more kinds of walls (`js/modern-walls.js`): strips of windows, a grid of deep windows, narrow piers, apartment towers, and new ones with glass from slab to slab. The last two have balconies (`js/balconies.js`), about 15,700 of them.
+
+- **Looked up:** 57 of the buildings you pass most on Elgin, Laurier, Rideau and Wellington, and on the streets that cross them. `js/known-walls.js` holds each one with its source, 44 of them from [Capital Modern](https://capitalmodern.ca/). Eight sources give the material but no colour, which is marked there. The exact shades and the pattern of the windows are our reading of a description, not measured.
+- **Assumption:** the walls of all other buildings follow from their height and use (`js/wall-colours.js`). Two in five office towers over 30 m are glass and the rest concrete. Apartment towers are concrete or brick with balconies. Those newer than the surveys are glass from slab to slab. Where balconies are, and what their railings are made of, is a guess for every building.
+- **Nothing found:** Minto Place, Barrister House, the Sir Richard Scott Building, 700 Sussex, Hamelin Hall and the C.D. Howe Building. They follow the rules above.
+- Window air conditioners are gone from stone buildings and rarer on brick ones. They came with New York.
 
 Start with `js/main.js`. These calls build things Ottawa doesn't have. Remove each one, its import, and its later uses, mostly in the update loop near line 900 and in `createDataPanel`:
 

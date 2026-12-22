@@ -5,7 +5,7 @@ A 3D bike ride through central Ottawa in the browser, ported from [Slop Geneva](
 
 ## Current scope
 
-Milestones 1 to 7 are done, which completes the plan: Geneva ran unmodified, then Ottawa's terrain, streets and buildings loaded and you can ride from Laurier and Elgin. Milestone 3 added real street widths, bridge heights, a clean map edge and plazas. Milestone 4 added protected bike lanes, lane markings, rideable pathways and level bridge decks. Milestone 5 added the landmarks: Centre Block, Château Laurier, National Arts Centre and Ottawa Locks. Milestone 6 added red brick, OC Transpo buses, winter with a skateable canal, and English and French. Milestone 7 published the ride at https://etienne-lefebvre.github.io/slop-ottawa/ (22 December 2026). The user decided not to enlarge the map. After that, at the user's request, buildings got their real shape and churches their towers (22 December 2026). Nothing else is planned: ask the user before starting anything new.
+Milestones 1 to 7 are done, which completes the plan: Geneva ran unmodified, then Ottawa's terrain, streets and buildings loaded and you can ride from Laurier and Elgin. Milestone 3 added real street widths, bridge heights, a clean map edge and plazas. Milestone 4 added protected bike lanes, lane markings, rideable pathways and level bridge decks. Milestone 5 added the landmarks: Centre Block, Château Laurier, National Arts Centre and Ottawa Locks. Milestone 6 added red brick, OC Transpo buses, winter with a skateable canal, and English and French. Milestone 7 published the ride at https://etienne-lefebvre.github.io/slop-ottawa/ (22 December 2026). The user decided not to enlarge the map. After that, at the user's request, buildings got their real shape and churches their towers (22 December 2026). Then, also at the user's request, the endless loading screen was fixed and the towers got walls of their own. Nothing else is planned: ask the user before starting anything new.
 
 Checkpoints, all confirmed by the user:
 
@@ -19,6 +19,7 @@ Checkpoints, all confirmed by the user:
 8. [x] Milestone 6 tested by the user in the browser. (Confirmed 22 December 2026.)
 9. [x] Milestone 7: the published site tested by the user. (Confirmed 22 December 2026.)
 10. [x] Building shapes and churches tested by the user in the browser. (Confirmed 22 December 2026.)
+11. [ ] Building walls, and the message with a second try when the page can't start. Not tested by the user, not pushed.
 
 ## Commands
 
@@ -59,6 +60,7 @@ npm run data:geo                                                                
 - `js/landmark-*.js` are the models, listed in `js/landmark-models.js`. `js/landmark-kit.js` has the drawing tools. `js/ottawa-locks.js` describes the locks for the data build, the ground, the water and the gates.
 - Heights inside a model are world heights. A group with `userData.terrain = 'absolute'` isn't lifted onto the terrain. The plain buildings are such a group too.
 - Other buildings: `parts` in the data (format in `js/building-shapes.js`), found by `tools/shape-buildings.mjs` and drawn by `js/buildings.js` and `js/building-roofs.js`. Churches: `js/churches.js`, a table by OpenStreetMap id. Their towers are measured, their windows assumed.
+- Walls: `js/known-walls.js` has the 57 buildings that were looked up, each with its source. `js/wall-colours.js` guesses the rest. The kinds of walls are the `facades` list in `js/buildings.js`; the modern ones are in `js/modern-walls.js`. The balconies (`js/balconies.js`) and that shader share one rule for which bays have one: change both.
 - Every module sits flat in `js/` and is preloaded in `index.html`. `tests/boot.test.cjs` checks the count (74).
 
 ## Languages and winter

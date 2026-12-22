@@ -36,8 +36,13 @@ The shapes of buildings and church towers are data. Their windows, doors, buttre
 the roof colours unless OpenStreetMap has them. Church walls are the stone or brick we could find described for 8 of the 24
 churches, and a guess for the rest.
 
-Some other things are assumptions too. Four in five small old buildings are red brick unless OpenStreetMap gives their
-colour or material. Street name signs stand at the usual corners. Snow and ice come and go on typical dates, and the
+The walls of 57 buildings on and near Elgin, Laurier, Rideau and Wellington were looked up one by one: limestone, brown precast,
+white brick, blue glass and so on, with the source of each in [js/known-walls.js](js/known-walls.js). Most come from
+[Capital Modern](https://capitalmodern.ca/). The shades are ours, and so are the windows, which are drawn in one of a few
+patterns. For all other buildings without a mapped material, the walls are a guess from their height and use: small old
+ones are mostly red brick, office towers a mix of glass and concrete, and apartment towers have balconies.
+
+Some other things are assumptions too. Street name signs stand at the usual corners. Snow and ice come and go on typical dates, and the
 skateway opens on the dates of its 2025 season. Its stairs and changing huts are where OpenStreetMap has them, but their look
 is typical, not surveyed.
 
