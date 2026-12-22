@@ -1,39 +1,17 @@
 import * as THREE from 'three/webgpu';
 import { bryantParkLawn } from './landmarks.js';
-import { groundHeight } from './terrain.js';
-import { lv95ToWorld } from './geneva-frame.js';
 
 // js/cameras.js
 // Multi-camera system supporting Third-Person Chase (with mouse/touch orbit + zoom),
-// Low-Angle Action Cam, POV/Cockpit Cam, 7 Geneva viewpoints, and Auto-Director Drone.
+// Low-Angle Action Cam, POV/Cockpit Cam and Auto-Director Drone.
 
 const CAMERA_PRESETS = [
   { id: 'chase',       name: '3rd-Person Chase',         short: 'Chase',       category: 'follow', fov: 56 },
   { id: 'action',      name: 'Low-Angle Action',         short: 'Action',      category: 'follow', fov: 60 },
   { id: 'pov',         name: 'First-Person / Cockpit',   short: 'POV / Dash',  category: 'follow', fov: 68 },
-  { id: 'centralPark', name: 'Promenade de la Treille', short: 'Treille', category: 'scenic', fov: 52 },
-  { id: 'fifthAve', name: 'Pont de la Machine & Saint-Pierre', short: 'Saint-Pierre', category: 'scenic', fov: 48 },
-  { id: 'timesSquare', name: 'Rue du Rhône', short: 'Rue du Rhône', category: 'scenic', fov: 58 },
-  { id: 'chryslerGCT', name: 'Gare Cornavin & Notre-Dame', short: 'Cornavin', category: 'scenic', fov: 50 },
-  { id: 'observatory', name: 'Tours de Saint-Pierre', short: 'Tours', category: 'scenic', fov: 52 },
-  { id: 'bryantPark', name: 'Place des Nations', short: 'Nations', category: 'scenic', fov: 52 },
-  { id: 'waterfront', name: 'Rade & Jet d’eau', short: 'Rade', category: 'scenic', fov: 46 },
   { id: 'fixed',       name: 'Test camera',              short: 'Test',        category: 'scenic', fov: 55 },
   { id: 'drone',       name: 'Auto-Director Aerial',     short: 'Director',    category: 'scenic', fov: 50 }
 ];
-
-// Geneva viewpoints: [LV95 east, north, metres above the terrain] for the camera and the point it looks at
-const VIEWPOINTS = {
-  centralPark: [[2500160, 1117345, 1.8], [2499900, 1116700, 30]], // the Treille's long bench, over the Bastions to Plainpalais
-  fifthAve: [[2500060, 1117880, 4.5], [2500411, 1117448, 45]], // Pont de la Machine, up at the cathedral's towers
-  timesSquare: [[2500520, 1117740, 7], [2500080, 1117810, 6]], // down the Rue du Rhône towards Bel-Air
-  chryslerGCT: [[2500060, 1118320, 14], [2499960, 1118470, 14]], // Rue du Mont-Blanc: Cornavin and Notre-Dame
-  observatory: [[2500410, 1117462, 52], [2500900, 1118300, 10]], // from the north tower over the old town and the Rade
-  bryantPark: [[2499740, 1119950, 2.2], [2499848, 1120281, 15]], // Place des Nations, the flags and the Palais
-  waterfront: [[2501700, 1118750, 35], [2500450, 1117700, 25]] // over the Rade: the jetty, the bridges and the old town
-};
-const viewpoint = ([E, N, up]) => { const p = lv95ToWorld(E, N); return new THREE.Vector3(p.x, groundHeight(p.x, p.z) + up, p.z); };
-const VIEWS = Object.fromEntries(Object.entries(VIEWPOINTS).map(([id, [pos, look]]) => [id, { pos: viewpoint(pos), look: viewpoint(look) }]));
 
 class CameraSystem {
   constructor(domElement, controllerManager) {
@@ -44,7 +22,7 @@ class CameraSystem {
       56,
       window.innerWidth / window.innerHeight,
       0.35,
-      200000 // the Alps stand 50-90 km away on the horizon (reversed float depth keeps precision)
+      200000 // (reversed float depth keeps precision)
     );
 
     this.activePresetId = 'chase';
@@ -311,57 +289,8 @@ class CameraSystem {
         break;
       }
 
-      case 'centralPark': {
-        const sway = Math.sin(elapsed * 0.22) * 1.5;
-        desiredPos.copy(VIEWS.centralPark.pos).x += sway;
-        desiredLook.copy(VIEWS.centralPark.look);
-        break;
-      }
-
-      case 'fifthAve': {
-        const sway = Math.sin(elapsed * 0.22) * 1.5;
-        desiredPos.copy(VIEWS.fifthAve.pos).x += sway;
-        desiredLook.copy(VIEWS.fifthAve.look);
-        break;
-      }
-
-      case 'timesSquare': {
-        const sway = Math.sin(elapsed * 0.22) * 1.5;
-        desiredPos.copy(VIEWS.timesSquare.pos).x += sway;
-        desiredLook.copy(VIEWS.timesSquare.look);
-        break;
-      }
-
-      case 'chryslerGCT': {
-        const sway = Math.sin(elapsed * 0.22) * 1.5;
-        desiredPos.copy(VIEWS.chryslerGCT.pos).x += sway;
-        desiredLook.copy(VIEWS.chryslerGCT.look);
-        break;
-      }
-
-      case 'observatory': {
-        const sway = Math.sin(elapsed * 0.22) * 1.5;
-        desiredPos.copy(VIEWS.observatory.pos).x += sway;
-        desiredLook.copy(VIEWS.observatory.look);
-        break;
-      }
-
-      case 'bryantPark': {
-        const sway = Math.sin(elapsed * 0.22) * 1.5;
-        desiredPos.copy(VIEWS.bryantPark.pos).x += sway;
-        desiredLook.copy(VIEWS.bryantPark.look);
-        break;
-      }
-
-      case 'waterfront': {
-        const sway = Math.sin(elapsed * 0.22) * 1.5;
-        desiredPos.copy(VIEWS.waterfront.pos).x += sway;
-        desiredLook.copy(VIEWS.waterfront.look);
-        break;
-      }
-
       case 'fixed': {
-        // Spike test camera: window.__slopgeneva.setCamera(px, py, pz, tx, ty, tz)
+        // Spike test camera: window.__slopottawa.setCamera(px, py, pz, tx, ty, tz)
         desiredPos.copy(this.fixedPos || desiredPos);
         desiredLook.copy(this.fixedLook || desiredLook);
         break;

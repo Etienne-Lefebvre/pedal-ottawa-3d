@@ -1,21 +1,20 @@
 import { GEO } from './city-geodata.js';
 import { lonLatToWorld, lv95ToWorld } from './geneva-frame.js';
-import { communeAt } from './communes.js';
 
-// Geneva spatial adapter for mrdoob/slop-newyork's engine, after Slop Zürich (colorfield/slop-zurich) and the
-// irregular-city data path of the Slop Berlin, Warsaw and Utrecht forks. Legacy export names are retained as API
-// aliases; all visible geography is Geneva.
-// 1 unit = 1 metre, x = LV95 east, z = LV95 south (grid north up), origin on the Rhône by Bel-Air (js/geneva-frame.js).
+// Ottawa's spatial adapter for mrdoob/slop-newyork's engine, after Slop Geneva (emmanpi/slop-geneva), Slop Zürich
+// (colorfield/slop-zurich) and the irregular-city data path of the Slop Berlin, Warsaw and Utrecht forks. The export
+// names of New York and Geneva are kept as API aliases; all visible geography is Ottawa.
+// 1 unit = 1 metre, x = UTM 18N east, z = UTM 18N south (grid north up), origin Laurier at Elgin (js/geneva-frame.js).
 const GENEVA_DATA = GEO.geneva;
 const toPts = (flat) => { const out=[]; for(let i=0;i<flat.length;i+=2)out.push({x:flat[i],z:flat[i+1]});return out; };
-// Exact WGS84 -> LV95 (js/swiss-projection.js)
+// WGS84 -> UTM 18N (js/geneva-frame.js)
 const projectLonLat = (lon,lat) => lonLatToWorld(lon,lat);
 const [minX,minZ,maxX,maxZ] = GENEVA_DATA.meta.bounds;
 const ISLAND_BOUNDS = {minX,maxX,minZ,maxZ,sidewalkHeight:0.22,waterLevel:-2.2};
 const CUT_Z=minZ;
 const CITY_OUTLINE=toPts(GEO.outline);
 const getIslandBoundsAtZ=()=>({westX:minX,eastX:maxX});
-// Geneva has an arbitrary mapped street network. Empty legacy grid registries prevent
+// Ottawa is drawn from its mapped street network. Empty legacy grid registries prevent
 // the original corridor builder from inventing axis-aligned Manhattan streets.
 const AVENUES=[], ALL_AVENUES=[], STREETS=[], ALL_STREETS=[];
 const BROADWAY_LINE=[];
@@ -23,7 +22,7 @@ const getBroadwayX=()=>0;
 const WATERFRONT_PIERS=[], EAST_RIVER_BRIDGES=[], OUTER_BRIDGES=[];
 const ROOSEVELT_ISLAND_POLYGON=[],GOVERNORS_ISLAND_POLYGON=[],NJ_SHORELINE_POLYGON=[],LONG_ISLAND_POLYGON=[],LONG_ISLAND_POLYGONS=[],BROOKLYN_POLYGONS=[],QUEENS_POLYGONS=[],BRONX_POLYGONS=[],WESTCHESTER_POLYGON=[],NASSAU_POLYGON=[],UPPER_MANHATTAN_POLYGON=[],BRONX_POLYGON=[],STATEN_ISLAND_POLYGON=[],RANDALLS_ISLAND_POLYGON=[],LIBERTY_ISLAND_POLYGON=[],ELLIS_ISLAND_POLYGON=[],MILL_ROCK_POLYGON=[];
 const LIBERTY_STATUE_POS={x:0,z:0};
-// The legacy park bounds describe a raised Central Park lawn: Geneva has none.
+// The legacy park bounds describe a raised Central Park lawn: Ottawa has none.
 const CENTRAL_PARK_BOUNDS={minX:-99999,maxX:-99998,minZ:-99999,maxZ:-99998};
 const ROADS=GENEVA_DATA.roads.filter(r=>!r.tunnel).map(r=>({...r,raw:r.name,name:r.name||`Unnamed ${r.kind}`,w:r.width,dir:r.oneway?(r.reverse?-1:1):0,highway:/motorway|trunk/.test(r.kind),pts:toPts(r.pts)}));
 const DRIVABLE=new Set(['motorway','motorway_link','trunk','trunk_link','primary','primary_link','secondary','secondary_link','tertiary','tertiary_link','residential','unclassified','living_street']);
@@ -155,7 +154,7 @@ function blocksInRect(minX, maxX, minZ, maxZ) {
 
 const WATER_POLYGONS=GENEVA_DATA.water.map(w=>{const poly=toPts(w.ring);return {...w,poly,inner:(w.holes||[]).map(toPts),minX:Math.min(...poly.map(p=>p.x)),maxX:Math.max(...poly.map(p=>p.x)),minZ:Math.min(...poly.map(p=>p.z)),maxZ:Math.max(...poly.map(p=>p.z))};});
 function waterAtExact(x,z){return WATER_POLYGONS.some(w=>x>=w.minX&&x<=w.maxX&&z>=w.minZ&&z<=w.maxZ&&pointInPoly(w.poly,x,z)&&!w.inner.some(h=>pointInPoly(h,x,z)));}
-// The lake, the Rhône and the Arve are mapped water polygons, and traffic calls waterAt many times per frame.
+// The river and the canal are mapped water polygons, and traffic calls waterAt many times per frame.
 // A 4 m grid (scanline even-odd fill) answers inside/outside; only cells crossed by a shoreline use the exact test.
 const WATER_CELL=4, WNX=Math.ceil((maxX-minX)/WATER_CELL), WNZ=Math.ceil((maxZ-minZ)/WATER_CELL);
 const WATER_GRID=new Uint8Array(WNX*WNZ);
@@ -190,59 +189,46 @@ function nearestDrivingPoint(x,z,name=null){
 }
 function arrivalAt(p,name=null){const q=nearestDrivingPoint(p.x,p.z,name)||(name&&nearestDrivingPoint(p.x,p.z));return q?{x:q.x,z:q.z,heading:q.heading}:{...p,heading:0};}
 function arrival(lon,lat,name=null){return arrivalAt(projectLonLat(lon,lat),name);}
-// The start: at the north end of the Pont du Mont-Blanc, heading south towards the old town, the Rade and the Jet d'eau
-// on the left, the Rhône and the Île Rousseau on the right, the Cathédrale Saint-Pierre's towers ahead on the hill
-const spawnPoint=lv95ToWorld(2500440,1118140);
-const defaultSpawn=arrivalAt(spawnPoint,'Pont du Mont-Blanc');
-{
- const sp=LANDMARK_SITES['Cathédrale Saint-Pierre'];
- if(sp&&(sp.x-defaultSpawn.x)*Math.sin(defaultSpawn.heading)+(sp.z-defaultSpawn.z)*Math.cos(defaultSpawn.heading)<0)defaultSpawn.heading+=Math.PI;
-}
-// 15 m onto the bridge, so that the chase camera behind the bike clears the quay's signal poles
-defaultSpawn.x+=Math.sin(defaultSpawn.heading)*15;defaultSpawn.z+=Math.cos(defaultSpawn.heading)*15;
-defaultSpawn.x-=Math.cos(defaultSpawn.heading)*1.8;defaultSpawn.z+=Math.sin(defaultSpawn.heading)*1.8;defaultSpawn.name='Pont du Mont-Blanc';
+// The start: on Elgin Street, 20 m south of Laurier Avenue, heading north towards Parliament Hill, on the right-hand
+// side of the street
+const spawnPoint=lv95ToWorld(445776,5029957);
+const defaultSpawn=arrivalAt(spawnPoint,'Elgin Street');
+if(Math.cos(defaultSpawn.heading)>0)defaultSpawn.heading+=Math.PI;
+defaultSpawn.x-=Math.sin(defaultSpawn.heading)*20;defaultSpawn.z-=Math.cos(defaultSpawn.heading)*20;
+defaultSpawn.x-=Math.cos(defaultSpawn.heading)*1.8;defaultSpawn.z+=Math.sin(defaultSpawn.heading)*1.8;defaultSpawn.name='Laurier and Elgin';
 // Legacy material code samples ordered district bands through streetZ; keep distinct thresholds.
 const streetZ=(n=37)=>defaultSpawn.z+(37-Number(n))*25;
-// Teleport destinations: [id, name, short label, LV95 east, LV95 north, quarter, street to arrive on (or none: the
-// nearest), mapped landmark to face (LANDMARK_SITES, from its OSM footprint) or none]
+// Teleport destinations: [id, name, short label, UTM 18N east, north, district (none mapped), street to arrive on,
+// mapped landmark to face (LANDMARK_SITES, from its OSM footprint) or none: street corners for now]
 const CITY_LANDMARKS=[
- ['cornavin','Gare Cornavin','Cornavin',2499965,1118456,'Grottes et Saint-Gervais','Place de Cornavin','Gare Cornavin'],
- ['montblanc','Pont du Mont-Blanc · Rade','Mont-Blanc',2500468,1118058,'Pâquis','Pont du Mont-Blanc',null],
- ['jetdeau','Jet d’eau · Quai Gustave-Ador','Jet d’eau',2501050,1117990,'Eaux-Vives','Quai Gustave-Ador',null],
- ['bainspaquis','Bains des Pâquis','Bains des Pâquis',2500783,1118487,'Pâquis','Quai du Mont-Blanc',null],
- ['bergues','Hôtel des Bergues · Île Rousseau','Bergues',2500296,1117890,'Grottes et Saint-Gervais','Quai des Bergues','Hôtel des Bergues'],
- ['cathedrale','Cathédrale Saint-Pierre','Saint-Pierre',2500411,1117448,'Cité',null,'Cathédrale Saint-Pierre'],
- ['hoteldeville','Hôtel de Ville · Vieille-Ville','Vieille-Ville',2500284,1117420,'Cité',"Rue de l'Hôtel-de-Ville",'Hôtel de Ville'],
- ['placeneuve','Place Neuve · Grand Théâtre','Place Neuve',2499993,1117388,'Cité','Boulevard Georges-Favon','Grand Théâtre'],
- ['bastions','Parc des Bastions · Uni Bastions','Bastions',2500100,1117250,'Cité',null,'Uni Bastions'],
- ['plainpalais','Plaine de Plainpalais','Plainpalais',2499795,1117058,'Plainpalais','Boulevard Georges-Favon',null],
- ['bfm','Bâtiment des Forces Motrices','BFM',2499560,1117842,'Jonction','Pont de la Coulouvrenière','Bâtiment des Forces Motrices'],
- ['jonction','Pointe de la Jonction','Jonction',2498875,1117462,'Jonction','Boulevard Carl-Vogt',null],
- ['eauxvives','Parc des Eaux-Vives','Eaux-Vives',2502091,1118187,'Eaux-Vives','Quai Gustave-Ador',null],
- ['nations','Place des Nations · Palais des Nations','Nations',2499790,1120000,'Petit-Saconnex et Servette','Place des Nations','Palais des Nations'],
- ['ariana','Musée Ariana','Ariana',2499720,1120160,'Pregny-Chambésy','Avenue de la Paix','Musée Ariana'],
+ ['laurierelgin','Laurier and Elgin','Laurier / Elgin',445776,5029957,'','Elgin Street',null],
+ ['elginwellington','Elgin and Wellington','Elgin / Wellington',445498,5030290,'','Elgin Street',null],
+ ['bankwellington','Bank and Wellington','Bank / Wellington',445087,5030049,'','Wellington Street',null],
+ ['rideausussex','Rideau and Sussex','Rideau / Sussex',445758,5030452,'','Rideau Street',null],
+ ['lauriernicholas','Laurier and Nicholas','Laurier / Nicholas',446205,5030198,'','Laurier Avenue East',null],
+ ['elginsomerset','Elgin and Somerset','Elgin / Somerset',445985,5029602,'','Elgin Street',null],
+ ['elginargyle','Elgin and Argyle','Elgin / Argyle',446304,5029069,'','Elgin Street',null],
 ].map(([id,name,short,E,N,district,road,landmark])=>{
  const site=landmark&&LANDMARK_SITES[landmark];
- return {id,name,short,...(site?{x:site.x,z:site.z}:lv95ToWorld(E,N)),district,road,E,N};
+ return {id,name,short,...(site?{x:site.x,z:site.z}:lv95ToWorld(E,N)),district,road,E,N,landmark};
 });
 const TELEPORT_LOCATIONS={};
 for(const lm of CITY_LANDMARKS){
  const p=arrivalAt(lv95ToWorld(lm.E,lm.N),lm.road);
  TELEPORT_LOCATIONS[lm.id]=Math.hypot(p.x-lm.x,p.z-lm.z)<400?p:arrivalAt(lm);
- const t=TELEPORT_LOCATIONS[lm.id];t.heading=Math.atan2(lm.x-t.x,lm.z-t.z);
+ // (at a street corner: along the street)
+ if(lm.landmark){const t=TELEPORT_LOCATIONS[lm.id];t.heading=Math.atan2(lm.x-t.x,lm.z-t.z);}
 }
 for(const lm of CITY_LANDMARKS)if(!LANDMARK_SITES[lm.name])LANDMARK_SITES[lm.name]={x:lm.x,z:lm.z,w:60,d:60,h:20,ring:[]};
 function getLocationLabel(x,z){
- // beyond the mapped city: its commune (js/communes.js)
- if(x<minX||x>maxX||z<minZ||z>maxZ){const c=communeAt(x,z);return c?c.name:'Région genevoise';}
- for(const lm of CITY_LANDMARKS)if(Math.hypot(x-lm.x,z-lm.z)<100)return lm.name;
+ if(x<minX||x>maxX||z<minZ||z>maxZ)return 'Ottawa';
+ for(const lm of CITY_LANDMARKS)if(lm.landmark&&Math.hypot(x-lm.x,z-lm.z)<100)return lm.name;
  const nearby=nearestRoads(x,z,100).filter(q=>q.road.raw);
  if(nearby.length>1&&nearby[1].dist<22)return `${nearby[0].road.name} & ${nearby[1].road.name}`;
  if(nearby.length)return nearby[0].road.name;
- if(waterAt(x,z))return x>420&&z<300?'Léman · Rade de Genève':x>-1300&&z>500?'Arve · Genève':'Rhône · Genève';
- const district=districtAt(x,z);
- const name=GENEVA_AREAS.find(a=>a.id===district)?.name||district.split('_').map(w=>w[0].toUpperCase()+w.slice(1)).join(' ');
- return name+' · Genève';
+ const inRings=(w)=>pointInPoly(w.poly,x,z)&&!w.inner.some(h=>pointInPoly(h,x,z));
+ if(waterAt(x,z))return WATER_POLYGONS.find(w=>w.name&&inRings(w))?.name||'Ottawa';
+ return GENEVA_AREAS.find(a=>a.id===districtAt(x,z))?.name||'Ottawa';
 }
 // Keyboard shortcuts are ignored while typing into a form field (e.g. the map's street search box)
 function isTypingInField(e) {

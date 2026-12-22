@@ -44,11 +44,8 @@ function spawnPosition(lateral, forward, y) {
   return new THREE.Vector3(SPAWN_X + lateral * cs + forward * sn, y, SPAWN_Z - lateral * sn + forward * cs);
 }
 const groundCollider = { type: 'ground' };
-// The helicopter flies over the whole canton (data/geneva-canton-boundary.json: x -14590..12974, z -17578..8355 with
-// the Céligny exclaves), with 2 km to spare; the other players stay on the mapped city (ISLAND_BOUNDS)
-const HELI_BOUNDS = { minX: -16600, maxX: 15000, minZ: -19600, maxZ: 10400 };
-// The ground under the helicopter: the city's terrain, the surroundings' relief beyond it (the canton, the Salève's foot)
-// (terrain.js groundHeight answers there too: js/canton-ground.js's tiles, else the surroundings' relief)
+// The helicopter stays over the mapped city like the other players: nothing is drawn beyond it
+const HELI_BOUNDS = ISLAND_BOUNDS;
 const heliGround = (x, z) => surfaceHeight(x, z);
 // Parked players (the modes not in use) are drawn within this distance of the camera (m), see cullParked()
 const PARKED_VIEW = 250;
@@ -372,11 +369,11 @@ function createTaxiDoorDecalTexture() {
   ctx.fillStyle = '#111317';
   ctx.textAlign = 'left';
   ctx.font = '900 26px Inter, Arial, sans-serif';
-  ctx.fillText('TAXI GENÈVE', 112, 42);
+  ctx.fillText('TAXI OTTAWA', 112, 42);
   ctx.font = '700 15px JetBrains Mono, monospace';
-  ctx.fillText('GENÈVE · TAXI', 112, 68);
+  ctx.fillText('OTTAWA · TAXI', 112, 68);
   ctx.font = '600 13px Inter, Arial, sans-serif';
-  ctx.fillText('+41 22 · 24/24', 112, 90);
+  ctx.fillText('24 / 7', 112, 90);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
@@ -802,7 +799,7 @@ class ThirdPersonControllerManager {
 
     return {
       type: 'car',
-      label: 'Genève Taxi',
+      label: 'Ottawa Taxi',
       mesh: root,
       chassisPivot,
       carState,
@@ -963,7 +960,7 @@ class ThirdPersonControllerManager {
 
     return {
       type: 'cyclist',
-      label: 'Genève Cyclist',
+      label: 'Ottawa Cyclist',
       mesh: root,
       leanPivot,
       frontWheel,

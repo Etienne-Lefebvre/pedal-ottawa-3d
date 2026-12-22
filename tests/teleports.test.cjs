@@ -5,9 +5,9 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const read = (path) => readFileSync(join(__dirname, '..', path), 'utf8');
-let TELEPORT_LOCATIONS, LANDMARK_SITES, blockAt, nearestRoads, WORLD_BOUNDS, ISLAND_BOUNDS;
+let TELEPORT_LOCATIONS, defaultSpawn, blockAt, nearestRoads, WORLD_BOUNDS, ISLAND_BOUNDS;
 test.before(async () => {
-  ({ TELEPORT_LOCATIONS, LANDMARK_SITES, blockAt, nearestRoads, ISLAND_BOUNDS } = await import('../js/city-config.js'));
+  ({ TELEPORT_LOCATIONS, defaultSpawn, blockAt, nearestRoads, ISLAND_BOUNDS } = await import('../js/city-config.js'));
   ({ WORLD_BOUNDS } = await import('../js/geneva-frame.js'));
 });
 
@@ -24,13 +24,15 @@ test('every teleport button has a destination on a real roadway inside the mappe
   }
 });
 
-test('the Cathédrale Saint-Pierre teleport lands near the cathedral, facing it', () => {
-  const point = TELEPORT_LOCATIONS.cathedrale;
-  const church = LANDMARK_SITES['Cathédrale Saint-Pierre'];
-  const distance = Math.hypot(church.x - point.x, church.z - point.z);
-  assert.ok(distance > 10 && distance < 200, `close to the cathedral (${distance.toFixed(0)} m)`);
-  const alignment = ((church.x - point.x) * Math.sin(point.heading) + (church.z - point.z) * Math.cos(point.heading)) / distance;
-  assert.ok(alignment > 0.9, 'facing the cathedral');
+test('the ride starts on Elgin Street just south of Laurier Avenue, heading north', () => {
+  // (the world's origin is the corner of Laurier and Elgin)
+  const distance = Math.hypot(defaultSpawn.x, defaultSpawn.z);
+  assert.ok(distance > 10 && distance < 40, `close to the corner (${distance.toFixed(0)} m)`);
+  assert.ok(Math.cos(defaultSpawn.heading) < -0.7, 'heading north (z is south)');
+  assert.ok(defaultSpawn.z > 0, 'south of Laurier');
+  const [nearest] = nearestRoads(defaultSpawn.x, defaultSpawn.z, 20);
+  assert.equal(nearest.road.name, 'Elgin Street');
+  assert.equal(blockAt(defaultSpawn.x, defaultSpawn.z), null, 'on the roadway');
 });
 
 test('preset and map teleports share arrival resets and mark the resolved landing point', () => {
