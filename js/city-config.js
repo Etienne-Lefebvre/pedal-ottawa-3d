@@ -180,7 +180,9 @@ function waterAt(x,z){
 }
 function nearestDrivingPoint(x,z,name=null){
  let best=null,dist=Infinity;
- for(const r of ROAD_DRIVING.filter(r=>!name||r.name===name))for(let i=0;i+1<r.pts.length;i++){
+ // (a path by name, where no street has it: Canal Lane)
+ const named=name?ROAD_DRIVING.filter(r=>r.name===name):ROAD_DRIVING;
+ for(const r of named.length?named:ROADS.filter(r=>r.name===name))for(let i=0;i+1<r.pts.length;i++){
   const a=r.pts[i],b=r.pts[i+1],dx=b.x-a.x,dz=b.z-a.z,L2=dx*dx+dz*dz;if(L2<1)continue;
   const t=Math.max(0.02,Math.min(.98,((x-a.x)*dx+(z-a.z)*dz)/L2)),px=a.x+t*dx,pz=a.z+t*dz,d=Math.hypot(px-x,pz-z);
   if(d<dist){dist=d;const sign=r.dir<0?-1:1;best={x:px,z:pz,heading:Math.atan2(dx*sign,dz*sign),road:r};}
@@ -199,9 +201,13 @@ defaultSpawn.x-=Math.cos(defaultSpawn.heading)*1.8;defaultSpawn.z+=Math.sin(defa
 // Legacy material code samples ordered district bands through streetZ; keep distinct thresholds.
 const streetZ=(n=37)=>defaultSpawn.z+(37-Number(n))*25;
 // Teleport destinations: [id, name, short label, UTM 18N east, north, district (none mapped), street to arrive on,
-// mapped landmark to face (LANDMARK_SITES, from its OSM footprint) or none: street corners for now]
+// landmark to face (LANDMARK_SITES, from the map build) or none, at a street corner]
 const CITY_LANDMARKS=[
  ['laurierelgin','Laurier and Elgin','Laurier / Elgin',445776,5029957,'','Elgin Street',null],
+ ['centreblock','Centre Block','Centre Block',445267,5030381,'','Wellington Street','Centre Block'],
+ ['locks','Ottawa Locks','Locks',445545,5030399,'','Canal Lane','Ottawa Locks'],
+ ['chateau','Château Laurier','Château Laurier',445586,5030342,'','Wellington Street','Château Laurier'],
+ ['nac','National Arts Centre','Arts Centre',445656,5030187,'','Elgin Street','National Arts Centre'],
  ['elginwellington','Elgin and Wellington','Elgin / Wellington',445498,5030290,'','Elgin Street',null],
  ['bankwellington','Bank and Wellington','Bank / Wellington',445087,5030049,'','Wellington Street',null],
  ['rideausussex','Rideau and Sussex','Rideau / Sussex',445758,5030452,'','Rideau Street',null],
@@ -220,9 +226,24 @@ for(const lm of CITY_LANDMARKS){
  if(lm.landmark){const t=TELEPORT_LOCATIONS[lm.id];t.heading=Math.atan2(lm.x-t.x,lm.z-t.z);}
 }
 for(const lm of CITY_LANDMARKS)if(!LANDMARK_SITES[lm.name])LANDMARK_SITES[lm.name]={x:lm.x,z:lm.z,w:60,d:60,h:20,ring:[]};
+// Metres from an outline (flat [x, z, …]), 0 inside it
+function outlineDistance(ring,x,z){
+ let d=Infinity,inside=false;
+ for(let i=0,k=ring.length-2;i<ring.length;k=i,i+=2){
+  const ax=ring[k],az=ring[k+1],bx=ring[i],bz=ring[i+1],dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz||1)));
+  d=Math.min(d,Math.hypot(ax+dx*t-x,az+dz*t-z));
+  if((az>z)!==(bz>z)&&x<ax+(bx-ax)*(z-az)/(bz-az))inside=!inside;
+ }
+ return inside?0:d;
+}
 function getLocationLabel(x,z){
  if(x<minX||x>maxX||z<minZ||z>maxZ)return 'Ottawa';
- for(const lm of CITY_LANDMARKS)if(lm.landmark&&Math.hypot(x-lm.x,z-lm.z)<100)return lm.name;
+ // The landmark whose outline is nearest, up to 45 m away; 25 m on a street, and none on a street's bridge (the Plaza
+ // Bridge spans the canal just above the locks)
+ const street=nearestRoads(x,z,20).find(q=>DRIVABLE.has(q.road.kind)&&q.dist<q.road.w/2)?.road;
+ let close=street?(street.bridge?0:25):45,landmark='';
+ for(const lm of CITY_LANDMARKS)if(lm.landmark){const d=outlineDistance(LANDMARK_SITES[lm.landmark]?.ring||[],x,z);if(d<close){close=d;landmark=lm.name;}}
+ if(landmark)return landmark;
  const nearby=nearestRoads(x,z,100).filter(q=>q.road.raw);
  if(nearby.length>1&&nearby[1].dist<22)return `${nearby[0].road.name} & ${nearby[1].road.name}`;
  if(nearby.length)return nearby[0].road.name;

@@ -11,13 +11,14 @@ test.before(async () => {
   ({ WORLD_BOUNDS } = await import('../js/ottawa-frame.js'));
 });
 
-test('every teleport button has a destination on a real roadway inside the mapped city', () => {
+test('every teleport button has a destination on a real roadway, or a wide path, inside the mapped city', () => {
   const buttons = [...read('index.html').matchAll(/data-teleport="([^"]+)"/g)].map((match) => match[1]);
   assert.deepEqual(Object.keys(TELEPORT_LOCATIONS).sort(), buttons.sort());
   const [minX, minZ, maxX, maxZ] = WORLD_BOUNDS;
   for (const [name, point] of Object.entries(TELEPORT_LOCATIONS)) {
     assert.ok(Number.isFinite(point.heading), `${name} has a heading`);
-    assert.equal(blockAt(point.x, point.z), null, `${name} lands outside buildings and sidewalks`);
+    const [{ road: under }] = nearestRoads(point.x, point.z, 20);
+    if (under.kind !== 'pedestrian') assert.equal(blockAt(point.x, point.z), null, `${name} lands outside buildings and sidewalks`);
     assert.ok(point.x > minX + 50 && point.x < maxX - 50 && point.z > minZ + 50 && point.z < maxZ - 50, `${name} stays inside the city`);
     const nearby = nearestRoads(point.x, point.z, 20);
     assert.ok(nearby.some(({ road, dist }) => dist < road.w / 2), `${name} lands within a street's width`);

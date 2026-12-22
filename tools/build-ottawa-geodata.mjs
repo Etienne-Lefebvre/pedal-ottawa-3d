@@ -18,7 +18,7 @@ import { ROADWAY } from '../js/roadway.js';
 import { toWorld, flat, geomPts, inFrame, ringArea, bbox, bboxInFrame, rdp, simplifyWay, closed, cleanRing, polygons, clipToFrame, cutAtFrame } from './osm-geometry.mjs';
 import { measureWidths } from './street-widths.mjs';
 import { roadBeside, joinPath, deckReach } from './bridge-decks.mjs';
-import { gateDeck, gateOf } from '../js/ottawa-locks.js';
+import { LOCKS, fromLocks, gateDeck, gateOf } from '../js/ottawa-locks.js';
 import { layBikeLanes, carLanes, streetClipper } from './bike-lanes.mjs';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -580,9 +580,13 @@ for (const e of fs.existsSync(path.join(CACHE, 'osm_geneva_areas.json')) ? readJ
 }
 
 // --- Landmarks: footprints of named buildings (by OSM name, or by id when unnamed) ------------------------------------------------------------------------------
-// (none yet: { label: [OSM names or ids] })
-const LANDMARKS = {};
+const LANDMARKS = { 'Centre Block': ['w68588665'], 'Château Laurier': ['w68588409'], 'National Arts Centre': ['w68588621'] };
 const landmarks = {};
+{
+  // The Ottawa Locks are no building: the flight's outline (js/ottawa-locks.js)
+  const pts = [[LOCKS.from, -1], [LOCKS.to, -1], [LOCKS.to, 1], [LOCKS.from, 1]].map(([s, side]) => fromLocks(s, side * LOCKS.half)), bb = bbox(pts);
+  landmarks['Ottawa Locks'] = { x: r1((bb.x0 + bb.x1) / 2), z: r1((bb.z0 + bb.z1) / 2), w: r1(bb.x1 - bb.x0), d: r1(bb.z1 - bb.z0), h: 1, area: Math.round(Math.abs(ringArea(pts))), ring: pts.flat().map(r1) };
+}
 for (const b of buildings) {
   const key = Object.keys(LANDMARKS).find((k) => LANDMARKS[k].includes(b.name) || LANDMARKS[k].includes(b.id));
   if (!key) continue;

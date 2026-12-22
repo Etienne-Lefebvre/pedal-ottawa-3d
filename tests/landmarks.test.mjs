@@ -3,6 +3,7 @@ import test from 'node:test';
 import { LandmarkModel, WINDOW, area, inset, ngon, outward, rect, triangulate } from '../js/landmark-kit.js';
 import { LANDMARK_MODELS } from '../js/landmark-models.js';
 import { CITY_DATA } from '../js/ottawa-geodata.js';
+import { getLocationLabel, TELEPORT_LOCATIONS } from '../js/city-config.js';
 import { LOCKS, copingAt, fromLocks, gateDeck, gateOf, lockPools, lockWater, toLocks } from '../js/ottawa-locks.js';
 
 const FLAT = { ox: 0, oz: 0, ux: 1, uz: 0 };
@@ -125,4 +126,15 @@ test('the mapped footbridges across the locks are the nine gates, their planks j
   }
   // (the locks are straight; the canal's other footbridges are no gates)
   assert.equal(gateOf([600, 60, 640, 90]), -1);
+});
+
+test('beside a landmark, the place is called after it', () => {
+  const at = ([x, z]) => getLocationLabel(x, z);
+  assert.equal(at(fromLocks(150, 20)), 'Ottawa Locks');
+  assert.equal(at(fromLocks(20, -20)), 'Ottawa Locks'); // (also near the Château across the water)
+  assert.equal(at([-100, -500]), 'Château Laurier');
+  assert.equal(at([TELEPORT_LOCATIONS.nac.x, TELEPORT_LOCATIONS.nac.z]), 'National Arts Centre');
+  assert.equal(at([-500, -400]), 'Centre Block');
+  assert.equal(at([0, 60]), 'Elgin Street');
+  assert.match(at([TELEPORT_LOCATIONS.chateau.x, TELEPORT_LOCATIONS.chateau.z]), /Street/); // (on the Plaza Bridge)
 });

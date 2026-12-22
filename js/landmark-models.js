@@ -7,7 +7,8 @@ import { buildLocks } from './landmark-locks.js';
 export const LANDMARK_MODELS = [
   // Centre Block, the Peace Tower, the Library of Parliament and the front steps
   { build: buildParliament, buildings: ['w68588665', 'w128127767', 'w128127770', 'w1117689261'] },
-  { build: buildChateau, buildings: ['w68588409'] },
+  // (with the pavilion on Rideau Street)
+  { build: buildChateau, buildings: ['w68588409', 'w171724837'] },
   { build: buildArtsCentre, buildings: ['w68588621'] },
   { build: buildLocks, buildings: [] }
 ];

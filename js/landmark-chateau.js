@@ -113,6 +113,10 @@ export function buildChateau() {
   low(rect(37.2, 87, 50.3, 91.9), 38, []);
   { const a = [(-30.8 - 36.9) / 2, (10.4 + 30) / 2], L = Math.hypot(6.1, 19.6), n = [-19.6 / L, -6.1 / L]; m.window(...a, ...n, 29.2, 4.4, 6.4, DOOR); }
   m.window(43.7, 91.9, 0, 1, 28.6, 3.4, 5, DOOR);
+  // The pavilion beside the street (outline and roof heights as surveyed; its windows are a guess)
+  const hall = [[-152.2, -437.9], [-156, -433.3], [-176.7, -450.4], [-173, -455]].map(([x, z]) => m.local(x, z)), along = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  m.facades(hall, FOOT, 35.4, { rows: [{ y: 32, h: 2.6, w: 1.5, style: ROUND, lights: 2 }], strings: [[31.5, 0.35, 0.15], [34.8, 0.6, 0.4]], pitch: 3.4, margin: 0.8 });
+  { const from = along(hall[0], hall[1], 0.5), to = along(hall[3], hall[2], 0.5); m.roof(hall, 35.4, along(from, to, 0.14), along(from, to, 0.86), 39, roofTop); }
   const terrace = [[19.8, 3], [19.8, -5.9], [80.4, -5.8], [85.8, -0.6], [85.7, 5.8], [69.2, 5.8]];
   m.prism(terrace, FOOT, 31.4, { top: { color: [0.3, 0.28, 0.24], data: [1.2, 1.2, 0, 0] } });
   m.parapet(terrace, 31.4, 1, 0.35);
