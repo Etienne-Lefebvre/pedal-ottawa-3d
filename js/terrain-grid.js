@@ -1,4 +1,4 @@
-// The terrain height grid (data/geneva-terrain.bin, written by tools/build-geneva-terrain.mjs) and its exact surface.
+// The terrain height grid (data/ottawa-terrain.bin, written by tools/build-ottawa-terrain.mjs) and its exact surface.
 // Pure functions shared by the data tools and the browser: no I/O here.
 //
 // The surface is piecewise planar: every grid cell is split into two triangles along the diagonal from node (i, j) to

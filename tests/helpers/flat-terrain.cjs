@@ -1,4 +1,4 @@
-// Import stubs for js/terrain.js, js/surroundings.js and js/geneva-frame.js: a flat world at y = 0 without bridges, so that the engine's
+// Import stubs for js/terrain.js, js/surroundings.js and js/ottawa-frame.js: a flat world at y = 0 without bridges, so that the engine's
 // unit tests keep testing behaviour (the relief has its own tests: terrain-grid.test.mjs, geneva.test.mjs).
 const terrain = {
   groundHeight: () => 0,
@@ -18,4 +18,4 @@ const frame = {
   FRAME: { E0: 2500000, N0: 1118000, H0: 372 },
   lv95ToWorld: (E, N) => ({ x: E - 2500000, z: 1118000 - N })
 };
-module.exports = { flatTerrainImports: { './terrain.js': terrain, './surroundings.js': surroundings, './geneva-frame.js': frame } };
+module.exports = { flatTerrainImports: { './terrain.js': terrain, './surroundings.js': surroundings, './ottawa-frame.js': frame } };

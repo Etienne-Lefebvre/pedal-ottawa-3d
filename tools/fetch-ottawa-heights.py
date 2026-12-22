@@ -1,4 +1,4 @@
-"""Downloads the City of Ottawa's 3D Buildings LOD1 and writes the building heights for tools/build-geneva-geodata.mjs.
+"""Downloads the City of Ottawa's 3D Buildings LOD1 and writes the building heights for tools/build-ottawa-geodata.mjs.
 
 The dataset on Open Ottawa (https://open.ottawa.ca/datasets/3c737857fb174e748b51669cde5e5906_0) is an index of
 neighbourhoods, each linking to an ESRI File Geodatabase of 3D shells (NAD83(CSRS) MTM zone 9, heights CGVD2013).
@@ -33,7 +33,7 @@ ITEMS = {
     "Old Ottawa East": "df2044863d6a4edd916dedb7d9973483",
 }
 FIELD = "HGT_LIDAR"
-MIN_E, MIN_N, MAX_E, MAX_N = 444800, 5028900, 446800, 5031300  # FRAME.lv95 in js/geneva-frame.js (UTM 18N)
+MIN_E, MIN_N, MAX_E, MAX_N = 444800, 5028900, 446800, 5031300  # FRAME.lv95 in js/ottawa-frame.js (UTM 18N)
 MARGIN = 100
 STEP = 2
 CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "cache")

@@ -8,7 +8,7 @@ const read = (path) => readFileSync(join(__dirname, '..', path), 'utf8');
 let TELEPORT_LOCATIONS, defaultSpawn, blockAt, nearestRoads, WORLD_BOUNDS, ISLAND_BOUNDS;
 test.before(async () => {
   ({ TELEPORT_LOCATIONS, defaultSpawn, blockAt, nearestRoads, ISLAND_BOUNDS } = await import('../js/city-config.js'));
-  ({ WORLD_BOUNDS } = await import('../js/geneva-frame.js'));
+  ({ WORLD_BOUNDS } = await import('../js/ottawa-frame.js'));
 });
 
 test('every teleport button has a destination on a real roadway inside the mapped city', () => {

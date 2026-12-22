@@ -21,14 +21,14 @@ Run these in Git Bash, not PowerShell or cmd. From those, `bash` is Windows' WSL
 ```sh
 npm run serve    # http://127.0.0.1:8766/ (static files, no build step, no npm install needed)
 npm test         # node --test
-bash tools/overpass.sh tools/data/cache/osm_geneva.json tools/data/q_geneva.overpassql   # what data:osm runs
+bash tools/overpass.sh tools/data/cache/osm_geneva.json tools/data/q_ottawa.overpassql   # what data:osm runs
 
 # Data, in this order. Everything downloads by itself into tools/data/cache/ (not in Git)
 python -m venv .venv && .venv/Scripts/python.exe -m pip install -r tools/requirements.txt   # once
-.venv/Scripts/python.exe -I tools/fetch-ottawa-terrain.py && npm run data:terrain           # data/geneva-terrain.bin
+.venv/Scripts/python.exe -I tools/fetch-ottawa-terrain.py && npm run data:terrain           # data/ottawa-terrain.bin
 .venv/Scripts/python.exe -I tools/fetch-ottawa-heights.py                                   # City building heights
 .venv/Scripts/python.exe -I tools/fetch-ottawa-roofs.py                                     # federal 1 m roof heights
-npm run data:geo                                                                            # js/geneva-geodata.js
+npm run data:geo                                                                            # js/ottawa-geodata.js
 ```
 
 - Tests: `overpass.test.mjs` always fails on Windows, because its fake `curl` never runs there. The script itself works. Everything else passes.
@@ -41,14 +41,13 @@ npm run data:geo                                                                
 ## Coordinates
 
 - 1 unit = 1 m. x = east, z = **south** (north is -z), y = height above `FRAME.H0`.
-- `js/geneva-frame.js` defines the frame: origin `E0`/`N0`, base height `H0`, extent `lv95` as [minE, minN, maxE, maxN].
+- `js/ottawa-frame.js` defines the frame: origin `E0`/`N0`, base height `H0`, extent `lv95` as [minE, minN, maxE, maxN].
 - UTM zone 18N (EPSG:32618), origin Laurier at Elgin, 445776 / 5029957, H0 41.45 m (CGVD2013). The `lv95` names are kept from Geneva but mean UTM 18N.
-- `data/geneva-terrain.bin` (format ZTR1) is a 4 m grid. Row 0 is the north edge, and heights are relative to `H0`.
+- `data/ottawa-terrain.bin` (format ZTR1) is a 4 m grid. Row 0 is the north edge, and heights are relative to `H0`.
 
 ## Rules
 
 - Make small commits with clear messages. Don't push or create a GitHub repo until the user says so. The GitHub Pages workflow only runs when started by hand.
-- Keep the `geneva-*` file names until Ottawa renders.
 - Keep the `LICENSE` file, and credit Slop Geneva, Slop Zürich and Slop New York in the README.
 - Don't invent data. If something is missing or a download fails, tell the user.
 - You can't judge how the 3D looks from the code. Ask the user to check it.

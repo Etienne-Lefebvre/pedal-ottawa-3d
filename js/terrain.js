@@ -1,12 +1,12 @@
 import * as THREE from 'three/webgpu';
 import { parseTerrain, gridHeight, gridNormal, subdivideTriangles, fillCuts } from './terrain-grid.js';
-import { GENEVA_DATA } from './geneva-geodata.js';
-import { WORLD_BOUNDS } from './geneva-frame.js';
+import { GENEVA_DATA } from './ottawa-geodata.js';
+import { WORLD_BOUNDS } from './ottawa-frame.js';
 
 // Geneva's relief for the engine (which was written for a flat Manhattan at y = 0).
-//  - groundHeight(x, z): the bare-earth surface (swissALTI3D, data/geneva-terrain.bin, with the bridgeheads raised and
+//  - groundHeight(x, z): the bare-earth surface (swissALTI3D, data/ottawa-terrain.bin, with the bridgeheads raised and
 //    the tunnel ramps filled below), exactly as the terrain mesh draws it (see terrain-grid.js).
-//  - deckHeight(x, z): the surveyed deck of the bridge under (x, z) (tools/build-geneva-geodata.mjs, roads[].ys), or NaN.
+//  - deckHeight(x, z): the surveyed deck of the bridge under (x, z) (tools/build-ottawa-geodata.mjs, roads[].ys), or NaN.
 //  - surfaceHeight(x, z, nearY): what an actor at height ~nearY stands on: the deck when on a bridge, unless it is
 //    clearly passing underneath on land (the Hardbrücke spans streets and the tracks; there is no going under a bridge
 //    over the water).
@@ -14,7 +14,7 @@ import { WORLD_BOUNDS } from './geneva-frame.js';
 //    (roads, paths, lawns, rivers: subdivided and lifted vertex by vertex), placeOnTerrain() for everything else
 //    (street furniture, trees, facades, …).
 
-const TERRAIN_URL = new URL('../data/geneva-terrain.bin', import.meta.url);
+const TERRAIN_URL = new URL('../data/ottawa-terrain.bin', import.meta.url);
 
 // Heights of the drawn surfaces above the terrain. The engine's flat world has the roadway at 0 and raised sidewalks
 // (0.22 m, city-config.js ISLAND_BOUNDS.sidewalkHeight); here the terrain itself is the sidewalk, and the roads are

@@ -1,4 +1,4 @@
-// Tree phenology per genus (pure data: shared by js/seasons.js, js/trees.js and tools/build-geneva-geodata.mjs)
+// Tree phenology per genus (pure data: shared by js/seasons.js, js/trees.js and tools/build-ottawa-geodata.mjs)
 
 // Phenology classes. Days of the year (Genève, lowland):
 //  out: [leaves appear, full leaf]   turn: [colour starts, full colour]   fall: [leaves start dropping, bare]

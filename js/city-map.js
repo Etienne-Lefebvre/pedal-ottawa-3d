@@ -82,7 +82,7 @@ const MAP = {
 // Landmarks modelled by landmarks.js on their real OpenStreetMap lots (outlined in amber)
 const MODELLED_LANDMARKS = (CITY_LANDMARKS || []).map(l => l.name);
 
-// Waterway and park labels in the world frame (js/geneva-frame.js); the quarters come from the mapped boundaries below.
+// Waterway and park labels in the world frame (js/ottawa-frame.js); the quarters come from the mapped boundaries below.
 const AREA_LABELS = [
  ['OTTAWA RIVER',-800,-900,1],['RIDEAU CANAL',866,554,1]
 ];

@@ -1,7 +1,7 @@
 // Converts the raw Float32 grid of tools/fetch-ottawa-terrain.py into the engine's terrain file (format ZTR1).
 // usage: node tools/build-ottawa-terrain.mjs [tools/data/cache/ottawa_dtm.f32]
 import fs from 'node:fs';
-import { FRAME } from '../js/geneva-frame.js';
+import { FRAME } from '../js/ottawa-frame.js';
 
 const src = process.argv[2] || 'tools/data/cache/ottawa_dtm.f32';
 const [minE, minN, maxE, maxN] = FRAME.lv95, cell = FRAME.terrainCell;
@@ -28,5 +28,5 @@ out.writeFloatLE(FRAME.N0 - maxN, 16);
 out.writeFloatLE(0.01, 20); // centimetres
 for (let i = 0; i < h.length; i++) out.writeInt16LE(Math.round(((Number.isNaN(h[i]) ? lo : h[i]) - FRAME.H0) * 100), 24 + i * 2);
 fs.mkdirSync('data', { recursive: true });
-fs.writeFileSync('data/geneva-terrain.bin', out);
+fs.writeFileSync('data/ottawa-terrain.bin', out);
 console.log(`${cols} x ${rows}, lowest ${lo.toFixed(2)} m, highest ${hi.toFixed(2)} m (FRAME.H0 is ${FRAME.H0})`);

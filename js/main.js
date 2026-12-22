@@ -13,7 +13,7 @@ import { buildQuays } from './quays.js';
 import { buildCycling } from './cycling.js';
 import { applyI18n, setLang, lang, tr } from './i18n.js';
 import { placeOnTerrain, liftColliders } from './terrain.js';
-import { FRAME } from './geneva-frame.js';
+import { FRAME } from './ottawa-frame.js';
 import { simClock, PRESET_HOURS } from './sim-clock.js';
 import { SEASON_PRESETS, setSeason, initSeasonFromURL, seasonDay } from './seasons.js';
 import { buildStreetDetails } from './street-details.js';

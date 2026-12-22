@@ -20,7 +20,7 @@ import { cityUniforms, createSteamMaterial, createTreeGrateMaterial, createGodRa
 import { createTreeField } from './trees.js';
 import { pavedPlazaRects, centralParkClearings, parkTreeSites, sidewalkBlocks, parkLampSites, genevaStreetSites } from './city-grid.js';
 import { bryantParkLawn } from './landmarks.js';
-import { nearestGenevaRoad } from './geneva-geometry.js';
+import { nearestGenevaRoad } from './ottawa-geometry.js';
 import { STREETLIGHTS } from './streetlights.js';
 import { surfaceHeight } from './terrain.js';
 
@@ -726,7 +726,7 @@ function buildStreetDetails(scene) {
     }
     if (STREETLIGHTS) buildGenevaLighting();
     const sitgPoles = GENEVA_DATA.signalPoles || [], sitgHeads = GENEVA_DATA.signalHeads || [];
-    // Signals as surveyed by the canton (tools/build-geneva-geodata.mjs): each pole where it stands, a cantilever's arm
+    // Signals as surveyed by the canton (tools/build-ottawa-geodata.mjs): each pole where it stands, a cantilever's arm
     // over the carriageway, and its heads around it facing the traffic (or the crossing) they control. Heads facing
     // the same way stand side by side; a cantilever repeats its first vehicle head at the end of its arm.
     const byPole = new Map();

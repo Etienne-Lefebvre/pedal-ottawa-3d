@@ -1,5 +1,5 @@
 import { float, vec3 } from 'three/tsl';
-import { FRAME } from './geneva-frame.js';
+import { FRAME } from './ottawa-frame.js';
 
 // The aerial photo of the world frame. Ottawa has none yet, so nothing is loaded and the photo's weight is always 0:
 // the materials that would fade into it keep their own colours. (Slop Geneva loaded swisstopo's SWISSIMAGE here.)

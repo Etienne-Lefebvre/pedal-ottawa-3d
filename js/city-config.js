@@ -1,13 +1,13 @@
 import { GEO } from './city-geodata.js';
-import { lonLatToWorld, lv95ToWorld } from './geneva-frame.js';
+import { lonLatToWorld, lv95ToWorld } from './ottawa-frame.js';
 
 // Ottawa's spatial adapter for mrdoob/slop-newyork's engine, after Slop Geneva (emmanpi/slop-geneva), Slop Zürich
 // (colorfield/slop-zurich) and the irregular-city data path of the Slop Berlin, Warsaw and Utrecht forks. The export
 // names of New York and Geneva are kept as API aliases; all visible geography is Ottawa.
-// 1 unit = 1 metre, x = UTM 18N east, z = UTM 18N south (grid north up), origin Laurier at Elgin (js/geneva-frame.js).
+// 1 unit = 1 metre, x = UTM 18N east, z = UTM 18N south (grid north up), origin Laurier at Elgin (js/ottawa-frame.js).
 const GENEVA_DATA = GEO.geneva;
 const toPts = (flat) => { const out=[]; for(let i=0;i<flat.length;i+=2)out.push({x:flat[i],z:flat[i+1]});return out; };
-// WGS84 -> UTM 18N (js/geneva-frame.js)
+// WGS84 -> UTM 18N (js/ottawa-frame.js)
 const projectLonLat = (lon,lat) => lonLatToWorld(lon,lat);
 const [minX,minZ,maxX,maxZ] = GENEVA_DATA.meta.bounds;
 const ISLAND_BOUNDS = {minX,maxX,minZ,maxZ,sidewalkHeight:0.22,waterLevel:-2.2};

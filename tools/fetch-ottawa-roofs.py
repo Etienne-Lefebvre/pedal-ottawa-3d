@@ -1,6 +1,6 @@
 """Cuts the height of everything above the ground (HRDEM Mosaic, 1 m: surface DSM minus bare-ground DTM) for the frame.
 
-tools/build-geneva-geodata.mjs reads each building's typical roof height from it. Trees are in it too, not only roofs.
+tools/build-ottawa-geodata.mjs reads each building's typical roof height from it. Trees are in it too, not only roofs.
 Reads only the needed window from the public files on the web. Output: tools/data/cache/ottawa_roofs.f32, raw
 little-endian Float32, one value per square metre, row 0 = north edge, NaN where the survey has nothing.
 
@@ -15,7 +15,7 @@ from rasterio.warp import Resampling, reproject, transform_bounds
 from rasterio.windows import from_bounds
 
 URL = "https://canelevation-dem.s3.ca-central-1.amazonaws.com/hrdem-mosaic-1m/9_2-mosaic-1m-{}.tif"
-MIN_E, MIN_N, MAX_E, MAX_N = 444800, 5028900, 446800, 5031300  # FRAME.lv95 in js/geneva-frame.js (UTM 18N)
+MIN_E, MIN_N, MAX_E, MAX_N = 444800, 5028900, 446800, 5031300  # FRAME.lv95 in js/ottawa-frame.js (UTM 18N)
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "cache", "ottawa_roofs.f32")
 
 

@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { FRAME, WORLD_BOUNDS, lv95ToWgs84, lv95ToWorld, wgs84ToLv95 } from '../js/geneva-frame.js';
-import { GENEVA_DATA as CITY } from '../js/geneva-geodata.js';
+import { FRAME, WORLD_BOUNDS, lv95ToWgs84, lv95ToWorld, wgs84ToLv95 } from '../js/ottawa-frame.js';
+import { GENEVA_DATA as CITY } from '../js/ottawa-geodata.js';
 import { gridHeight, parseTerrain } from '../js/terrain-grid.js';
 
-const file = fs.readFileSync(new URL('../data/geneva-terrain.bin', import.meta.url));
+const file = fs.readFileSync(new URL('../data/ottawa-terrain.bin', import.meta.url));
 const terrain = parseTerrain(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength));
 const SURVEYED = new Set(['hrdem', 'ottawa_lod1']);
 const metres = (h) => h + FRAME.H0;

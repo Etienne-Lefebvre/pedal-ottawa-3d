@@ -22,7 +22,7 @@ import {
   createLoftedBusMaterial
 } from './actor-models.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { createSignAtlas, createBusLines } from './tpg-buses.js';
+import { createSignAtlas, createBusLines } from './bus-lines.js';
 import { simClock } from './sim-clock.js';
 import { cycleRouteAlong } from './cycling.js';
 
@@ -272,7 +272,7 @@ function createTrafficSystem(scene, sidewalks, obstacles, signalIntersections) {
   const busHeaderGeo = buildBusSignGeometry();
 
   const busBodyMat = createLoftedBusMaterial();
-  // TPG lines & destinations (js/tpg-buses.js): one row of the sign atlas per bus (aSign)
+  // TPG lines & destinations (js/bus-lines.js): one row of the sign atlas per bus (aSign)
   const signs = createSignAtlas();
   const busDestMat = signs.material;
   const busSignRows = new THREE.InstancedBufferAttribute(new Float32Array(NUM_BUSES), 1);

@@ -61,11 +61,11 @@ gh repo create slop-ottawa --private --source=. --push
 - Dropping the old history keeps the repo small, but you can't merge later Geneva updates with Git.
 - The app will not run again until sections 3 to 6 are done.
 
-Keep the `geneva-*` file names until Ottawa renders. Renaming them first breaks many imports at once.
+**Renamed once Ottawa rendered (21 December 2026).** This plan uses the new names. To compare with Slop Geneva: `ottawa-frame.js`, `ottawa-geodata.js`, `ottawa-geometry.js`, `ottawa-terrain.bin`, `build-ottawa-geodata.mjs` and `q_ottawa.overpassql` were `geneva` instead of `ottawa`, and `bus-lines.js` was `tpg-buses.js`. In the code, `utm` was `lv95` and `CITY_DATA` was `GENEVA_DATA`.
 
 ## 3. Ottawa coordinate frame
 
-Replace all of `js/geneva-frame.js` with this. The origin is Laurier Avenue West at Elgin Street.
+Replace all of `js/ottawa-frame.js` with this. The origin is Laurier Avenue West at Elgin Street.
 
 ```js
 // World frame for Ottawa. 1 unit = 1 m, x = east, z = south, y = height above FRAME.H0.
@@ -129,7 +129,7 @@ export const WORLD_BOUNDS = [
 Some modules import `js/swiss-projection.js` directly. Replace that whole file with one line:
 
 ```js
-export { wgs84ToLv95, lv95ToWgs84 } from './geneva-frame.js';
+export { wgs84ToLv95, lv95ToWgs84 } from './ottawa-frame.js';
 ```
 
 `js/swissbuildings3d.js` also imports `ecefToLv95`, which no longer exists. The app will fail to load until you remove that module in section 6.
@@ -156,7 +156,7 @@ Source: Natural Resources Canada's free [HRDEM Mosaic](https://open.canada.ca/da
 
 ```sh
 .venv/Scripts/python.exe -I tools/fetch-ottawa-terrain.py   # writes tools/data/cache/ottawa_dtm.f32
-node tools/build-ottawa-terrain.mjs                         # writes data/geneva-terrain.bin
+node tools/build-ottawa-terrain.mjs                         # writes data/ottawa-terrain.bin
 ```
 
 The first script averages the 1 m DTM onto the engine's 4 m grid. The second converts it to the engine's format (ZTR1) and prints the lowest and highest points. `FRAME.H0` is the lowest one.
@@ -171,8 +171,8 @@ Point the two map queries at Ottawa, then download:
 
 ```sh
 mkdir -p tools/data/cache
-perl -pi -e 's/46\.19226,6\.12021,46\.23603,6\.17306/45.4114,-75.7058,45.4332,-75.6798/g' tools/data/q_geneva*.overpassql
-bash tools/overpass.sh tools/data/cache/osm_geneva.json tools/data/q_geneva.overpassql   # same as npm run data:osm
+perl -pi -e 's/46\.19226,6\.12021,46\.23603,6\.17306/45.4114,-75.7058,45.4332,-75.6798/g' tools/data/q_ottawa*.overpassql
+bash tools/overpass.sh tools/data/cache/osm_geneva.json tools/data/q_ottawa.overpassql   # same as npm run data:osm
 ```
 
 There are no neighbourhood names for now. The builder now runs without the areas file.
@@ -258,10 +258,10 @@ Found by reading the code (21 December 2026), not in the first version of this p
 | `js/orthophoto.js` | Loads `data/geneva-ortho.jpg`. Also used by `city-grid.js`, `road-paint.js`, `photomesh.js` and `swissbuildings3d.js`. Without the file it logs a warning |
 | `js/city-map.js`, `js/city-config.js` | Import `js/communes.js` (Swiss communes and aerial photo), so removing `loadCommunes` from `main.js` is not enough |
 | `js/roadway.js`, `js/streetlights.js` | Load surveyed Geneva files. They return `null` if the file is missing, but the browser still logs a 404 |
-| `js/terrain.js` | Stops the whole app if `data/geneva-terrain.bin` is missing |
+| `js/terrain.js` | Stops the whole app if `data/ottawa-terrain.bin` is missing |
 | `index.html` | Preloads every module by name, so each deleted module needs its line removed. `tests/boot.test.cjs` checks the count (71) |
 | `js/photomesh.js` | Helpers used by `city-grid.js`, `buildings.js`, `cycling.js`, `quays.js` and `road-paint.js` |
-| `js/transit-data.js` | Loads the Geneva timetable for `tpg-buses.js` (city buses) as well as the trams and boats |
+| `js/transit-data.js` | Loads the Geneva timetable for `bus-lines.js` (city buses) as well as the trams and boats |
 | `js/main.js` | Restores the last saved position from `slopgeneva-player-state`. Rename the key, or a browser that has run Geneva starts Ottawa in the wrong place |
 | `js/cameras.js` | Seven scenic views at fixed Swiss coordinates. Keys 8, 9 and 0 in `main.js` select three of them |
 | `js/controllers.js` | `HELI_BOUNDS` is sized for the canton of Geneva |

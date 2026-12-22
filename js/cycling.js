@@ -1,10 +1,10 @@
 import * as THREE from 'three/webgpu';
 import { float, texture, uv } from 'three/tsl';
-import { GENEVA_DATA } from './geneva-geodata.js';
+import { GENEVA_DATA } from './ottawa-geodata.js';
 import { deckHeight, groundHeight, surfaceHeight, ROAD_TOP } from './terrain.js';
 
 // Geneva's cycle network (OSM): the separate cycle tracks (highway=cycleway, among them the two-way track along the
-// lake's quays) and the cycle lanes along the streets (js/geneva-geodata.js `cyc`: [left, right] of each way).
+// lake's quays) and the cycle lanes along the streets (js/ottawa-geodata.js `cyc`: [left, right] of each way).
 //  - Markings in Swiss yellow: the lanes' edge line (solid; dashed where advisory), bicycle pictograms along lanes and
 //    tracks, a dashed centre line on the two-way tracks. Unlike the other markings these stay crisp over the
 //    orthophoto.
