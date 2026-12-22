@@ -1,17 +1,21 @@
 import * as THREE from 'three/webgpu';
-import { float, texture, uv } from 'three/tsl';
+import { float, mix, positionGeometry, step, texture, uv, vec3 } from 'three/tsl';
 import { CITY_DATA } from './ottawa-geodata.js';
 import { deckHeight, groundHeight, surfaceHeight, ROAD_TOP } from './terrain.js';
 
-// Geneva's cycle network (OSM): the separate cycle tracks (highway=cycleway, among them the two-way track along the
-// lake's quays) and the cycle lanes along the streets (js/ottawa-geodata.js `cyc`: [left, right] of each way).
-//  - Markings in Swiss yellow: the lanes' edge line (solid; dashed where advisory), bicycle pictograms along lanes and
-//    tracks, a dashed centre line on the two-way tracks. Unlike the other markings these stay crisp over the
-//    orthophoto.
+// Ottawa's cycle network (OSM): the separate cycle tracks (highway=cycleway: the protected lanes on Laurier and O'Connor,
+// the canal and river pathways), the painted lanes along the streets (js/ottawa-geodata.js `cyc`: [left, right] of each
+// way) and the bike crossings between them (`crossrides`).
+//  - Markings: in white the lanes' edge line (solid; dashed where advisory), the bicycle and diamond of the lanes and tracks
+//    on the streets, and the squares beside the crossings; in yellow the dashed line between two directions, where mapped.
+//  - Protected lanes: a low curb with posts between the track and the traffic (`sep`, from tools/bike-lanes.mjs). That there
+//    is one is assumed from the track's place in the street: OSM does not say what separates it. Nothing to bump into.
 //  - Cyclists riding the network around the camera, on the right of the tracks and in the lanes' direction, turning
 //    onto the connected tracks and lanes at their ends.
 
-const YELLOW = 0xf2c200;
+const WHITE = 0xe6e2d6, YELLOW = 0xe8ad22; // as js/road-paint.js
+const CURB = { width: 0.25, height: 0.15, offset: 0.22 }; // m; offset: from the track's edge to the curb's middle
+const POST = { every: 5, height: 0.8, radius: 0.045 };
 const LANE_W = 1.5; // m, a cycle lane's width from the kerb
 const RIDERS = 70;
 const RANGE = 320; // m around the camera
@@ -39,7 +43,7 @@ function buildNetwork() {
     if (r.tunnel) continue;
     if (r.kind === 'cycleway') {
       if (r.pts.length < 4) continue;
-      lines.push(polyline(r.pts, r.oneway ? (r.reverse ? -1 : 1) : 0, 'track', !!r.bridge));
+      lines.push({ ...polyline(r.pts, r.oneway ? (r.reverse ? -1 : 1) : 0, 'track', !!r.bridge), track: r });
       continue;
     }
     if (!r.cyc) continue;
@@ -58,6 +62,7 @@ function buildNetwork() {
       lines.push({ ...polyline(offsetLine(r.pts, o), dir * flow, track ? 'track' : c.toUpperCase() === 'A' ? 'advisory' : 'lane', !!r.bridge), road: r, sign, half });
     });
   }
+  for (const c of CITY_DATA.crossrides || []) lines.push({ ...polyline(c.pts, c.dir, 'crossing', false), crossing: c });
   // ends meeting (within 4 m) connect
   const CELL = 8, ends = new Map();
   const key = (x, z) => `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`;
@@ -122,7 +127,8 @@ function at(l, s, out) {
 // The surface a line rides on: the deck of its bridge, else the ground (the road's top on a carriageway)
 const heightOn = (l, x, z) => {
   if (l.onDeck) { const d = deckHeight(x, z); if (d === d) return d + ROAD_TOP; }
-  return (l.road && l.kind !== 'track' ? groundHeight(x, z) + ROAD_TOP : surfaceHeight(x, z)) + (l.kind === 'track' && !l.road ? 0.055 : 0);
+  // (a track of its own is laid 5 mm lower than the streets: city-grid.js)
+  return l.road && l.kind === 'track' ? surfaceHeight(x, z) : groundHeight(x, z) + ROAD_TOP;
 };
 
 // --- Markings --------------------------------------------------------------------------------------------------------------
@@ -143,10 +149,10 @@ function pictogramTexture() {
 }
 
 function buildMarkings(lines) {
-  const pos = [], tri = [];
+  const tri = [], yellow = [];
   const pic = [], picUv = [];
   const quad = (out, a, b, c, d) => out.push(...a, ...b, ...c, ...a, ...c, ...d);
-  const strip = (l, s0, s1, offset, w) => {
+  const strip = (l, s0, s1, offset, w, out = tri) => {
     // a strip along line l between s0 and s1, `offset` right of it, w wide, in ~2 m pieces on the surface
     const n = Math.max(1, Math.ceil((s1 - s0) / 2));
     const p = {}, q = {};
@@ -157,11 +163,19 @@ function buildMarkings(lines) {
       const qx = q.x - q.dz * offset, qz = q.z + q.dx * offset;
       const ya = heightOn(l, px, pz) + 0.025, yb = heightOn(l, qx, qz) + 0.025;
       const hx = -pdz * (w / 2), hz = pdx * (w / 2);
-      quad(tri, [px - hx, ya, pz - hz], [px + hx, ya, pz + hz], [qx + hx, yb, qz + hz], [qx - hx, yb, qz - hz]);
+      quad(out, [px - hx, ya, pz - hz], [px + hx, ya, pz + hz], [qx + hx, yb, qz + hz], [qx - hx, yb, qz - hz]);
     }
   };
-  // a bicycle pictogram at s, `side` metres right of the line, riding `dir`
+  // a bicycle pictogram at s, `side` metres right of the line, riding `dir`, and the reserved lane's diamond after it
   const pictogram = (l, s, dir, side = 0) => {
+    symbol(l, s, dir, side);
+    const o = at(l, s + 2.6 * dir, {}), rx = -o.dz, rz = o.dx, half = [1, 0.45], line = 0.12;
+    const cx = o.x + rx * side * dir, cz = o.z + rz * side * dir, y = heightOn(l, cx, cz) + 0.03;
+    const p = (u, v, k) => [cx + (o.dx * u * half[0] + rx * v * half[1]) * k, y, cz + (o.dz * u * half[0] + rz * v * half[1]) * k];
+    const corners = [[1, 0], [0, 1], [-1, 0], [0, -1]], inner = 1 - line / 0.41;
+    corners.forEach(([u, v], i) => { const [a, b] = corners[(i + 1) % 4]; quad(tri, p(u, v, 1), p(a, b, 1), p(a, b, inner), p(u, v, inner)); });
+  };
+  const symbol = (l, s, dir, side) => {
     const p = at(l, s, {});
     const fx = p.dx * dir, fz = p.dz * dir, rx = -fz, rz = fx;
     const cx = p.x + rx * side, cz = p.z + rz * side;
@@ -180,12 +194,17 @@ function buildMarkings(lines) {
         if (l.kind === 'advisory') for (let s = 1; s + 1.5 < l.len; s += 3) strip(l, s, s + 1.5, edge, 0.12);
         else strip(l, 0.5, l.len - 0.5, edge, 0.12);
       }
-    } else if (l.dir === 0) {
-      // two-way track: dashed centre line
-      for (let s = 1; s + 1.5 < l.len; s += 4) strip(l, s, s + 1.5, 0, 0.1);
+    } else if ((l.track || l.crossing).centre) {
+      for (let s = 1; s + 1.5 < l.len; s += 4) strip(l, s, s + 1.5, 0, 0.1, yellow);
     }
+    if (l.crossing) {
+      // squares along both edges of the crossing
+      if (l.crossing.dashes) for (let s = 0.4; s + 0.4 < l.len; s += 0.8) for (const side of [-1, 1]) strip(l, s, s + 0.4, side * l.crossing.width / 2, 0.4);
+      continue;
+    }
+    if (l.track && !l.track.street) continue; // (the pathways carry no bicycles)
     // pictograms every ~45 m (riding the line's way; both ways on the two-way tracks, either side of the centre)
-    for (let s = 12; s < l.len - 6; s += 45) {
+    for (let s = 6; s < l.len - 6; s += 45) {
       // (a two-way track: one each way, either side of its centre line)
       if (l.dir === 0) { pictogram(l, s, 1, 0.6); pictogram(l, s + 22, -1, 0.6); } else pictogram(l, s, l.dir);
     }
@@ -193,11 +212,12 @@ function buildMarkings(lines) {
   const group = new THREE.Group();
   group.name = 'CycleMarkings';
   group.userData.terrain = 'absolute';
-  if (tri.length) {
+  for (const [points, color] of [[tri, WHITE], [yellow, YELLOW]]) {
+    if (!points.length) continue;
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(tri, 3));
+    g.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
     g.computeVertexNormals();
-    const m = new THREE.MeshStandardNodeMaterial({ color: YELLOW, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2, side: THREE.DoubleSide });
+    const m = new THREE.MeshStandardNodeMaterial({ color, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2, side: THREE.DoubleSide });
     const mesh = new THREE.Mesh(g, m);
     mesh.receiveShadow = true;
     mesh.renderOrder = 1;
@@ -208,7 +228,7 @@ function buildMarkings(lines) {
     g.setAttribute('position', new THREE.Float32BufferAttribute(pic, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(picUv, 2));
     g.computeVertexNormals();
-    const m = new THREE.MeshStandardNodeMaterial({ color: YELLOW, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2, side: THREE.DoubleSide });
+    const m = new THREE.MeshStandardNodeMaterial({ color: WHITE, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2, side: THREE.DoubleSide });
     m.opacityNode = texture(pictogramTexture(), uv()).r;
     m.alphaTestNode = float(0.5); // (alphaTestNode, not alphaTest: see createTreeMaterial (tsl-materials.js))
     const mesh = new THREE.Mesh(g, m);
@@ -219,16 +239,66 @@ function buildMarkings(lines) {
   return group;
 }
 
+// --- Protected lanes: the curb and posts between a track and the traffic -----------------------------------------------------
+function buildSeparators(lines) {
+  const pos = [], posts = [];
+  const quad = (a, b, c, d) => pos.push(...a, ...b, ...c, ...a, ...c, ...d);
+  const p = {};
+  for (const l of lines) for (const [s0, s1, side] of l.track?.sep || []) {
+    const middle = side * (l.track.width / 2 + CURB.offset), n = Math.max(1, Math.ceil((s1 - s0) / 2));
+    let last = null;
+    for (let k = 0; k <= n; k++) {
+      at(l, s0 + ((s1 - s0) * k) / n, p);
+      const x = p.x - p.dz * middle, z = p.z + p.dx * middle, y = heightOn(l, x, z), w = CURB.width / 2;
+      const corner = (o, h) => [x - p.dz * o, y + h, z + p.dx * o];
+      const row = [corner(-w, -0.05), corner(-w * 0.8, CURB.height), corner(w * 0.8, CURB.height), corner(w, -0.05)];
+      if (last) for (let i = 0; i < 3; i++) quad(last[i], row[i], row[i + 1], last[i + 1]);
+      if (k === 0) quad(row[0], row[1], row[2], row[3]);
+      if (k === n) quad(row[3], row[2], row[1], row[0]);
+      last = row;
+    }
+    const count = Math.max(1, Math.round((s1 - s0 - 1) / POST.every));
+    for (let k = 0; k <= count; k++) {
+      at(l, s0 + 0.5 + ((s1 - s0 - 1) * k) / count, p);
+      const x = p.x - p.dz * middle, z = p.z + p.dx * middle;
+      posts.push([x, heightOn(l, x, z) + CURB.height, z]);
+    }
+  }
+  const group = new THREE.Group();
+  group.name = 'BikeLaneSeparators';
+  group.userData.terrain = 'absolute';
+  if (!pos.length) return group;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  const curbs = new THREE.Mesh(g, new THREE.MeshStandardNodeMaterial({ color: 0xb4b0a6, roughness: 0.9, side: THREE.DoubleSide }));
+  curbs.castShadow = curbs.receiveShadow = true;
+  const post = new THREE.CylinderGeometry(POST.radius, POST.radius, POST.height, 8).translate(0, POST.height / 2, 0);
+  const m = new THREE.MeshStandardNodeMaterial({ roughness: 0.5 });
+  // white, with two grey reflective bands near the top
+  const h = positionGeometry.y.div(POST.height);
+  const band = step(0.62, h).mul(step(h, 0.7)).add(step(0.78, h).mul(step(h, 0.86)));
+  m.colorNode = mix(vec3(0.86, 0.86, 0.84), vec3(0.42, 0.44, 0.46), band);
+  const poles = new THREE.InstancedMesh(post, m, posts.length), m4 = new THREE.Matrix4();
+  posts.forEach(([x, y, z], i) => poles.setMatrixAt(i, m4.makeTranslation(x, y, z)));
+  poles.castShadow = true;
+  poles.frustumCulled = false;
+  group.add(curbs, poles);
+  group.userData.posts = posts.length;
+  return group;
+}
+
 // --- Riders ---------------------------------------------------------------------------------------------------------------
 export function buildCycling(scene, bikeParts) {
   const net = buildNetwork();
   const markings = buildMarkings(net.lines);
-  scene.add(markings);
+  const separators = buildSeparators(net.lines);
+  scene.add(markings, separators);
   const group = new THREE.Group();
   group.name = 'Cyclists';
   group.userData.terrain = 'absolute';
   scene.add(group);
-  const stats = { lines: net.lines.length, km: Math.round(net.lines.reduce((a, l) => a + l.len, 0) / 100) / 10, riders: 0 };
+  const stats = { lines: net.lines.length, km: Math.round(net.lines.reduce((a, l) => a + l.len, 0) / 100) / 10, riders: 0, posts: separators.userData.posts || 0 };
   group.userData.stats = stats;
   if (!bikeParts) return { group, markings, update() {}, stats };
 

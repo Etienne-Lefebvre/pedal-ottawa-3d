@@ -213,9 +213,8 @@ function buildGenevaCityGrid(scene) {
   waterMat.name = 'CityWater'; // (stays detailed from the helicopter: city-far-ground.js)
   const lawnMat = createParkLawnMaterial(false);
   const pavingMat = createParkPavingMaterial();
-  const paintMat = createRoadPaintMaterial();
   // Every ground layer takes the SWISSIMAGE orthophoto's colour (fadeToOrtho)
-  for (const mat of [roadMat, sidewalkMat, lawnMat, pavingMat, paintMat]) fadeToOrtho(mat);
+  for (const mat of [roadMat, sidewalkMat, lawnMat, pavingMat]) fadeToOrtho(mat);
   const collections = new Map();
   // Everything is built flat (small y offsets above y = 0) and laid on the terrain before merging: ground layers are
   // draped, solids displaced; geometry of a bridge follows its deck; `absolute` geometry is already in world heights.
@@ -391,21 +390,6 @@ function buildGenevaCityGrid(scene) {
     return intervals;
   };
   let clippedPedestrianPieces = 0, clippedSidewalkPieces = 0, curbRuns = 0;
-  const paintStrip = (s, offset, halfWidth = 0.075, duty = 0.5, period = 8) => {
-    const g = genevaStrip(s.a, s.b, halfWidth, s.bridge ? 0.081 : 0.071, offset);
-    if (!g) return;
-    const p = g.getAttribute('position'), paints = [], sides = [], colors = [];
-    for (let i = 0; i < p.count; i++) {
-      const dx = p.getX(i) - s.a.x, dz = p.getZ(i) - s.a.z;
-      const along = dx * s.ux + dz * s.uz;
-      const across = dx * -s.uz + dz * s.ux - offset;
-      paints.push(along, period, duty); sides.push(-s.uz * across, s.ux * across); colors.push(1, 1, 1);
-    }
-    g.setAttribute('paint', new THREE.Float32BufferAttribute(paints, 3));
-    g.setAttribute('side', new THREE.Float32BufferAttribute(sides, 2));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-    collect(g, paintMat);
-  };
   const streetSiteKeys = new Set();
   const bridgeSlabs = [];
   // Where the cadastre surveys the carriageway (js/roadway.js), it is drawn from the survey (below), not from OSM's
@@ -453,10 +437,6 @@ function buildGenevaCityGrid(scene) {
     const nx = -s.uz, nz = s.ux;
     if (!fromSurvey) {
       collect(genevaStrip(s.a, s.b, width / 2, y), roadMat);
-      if (width >= 7 && !s.road.oneway && s.road.kind !== 'service') paintStrip(s, 0, 0.075, 0.45);
-      if (width >= 12) {
-        for (const side of [-1, 1]) paintStrip(s, side * width * 0.24, 0.065, 0.45);
-      }
     }
     if (curbedKinds.has(s.road.kind) && !fromSurvey) for (const side of [-1, 1]) {
       const offset = side * (width / 2 + 0.08);
@@ -699,7 +679,6 @@ function buildGenevaCityGrid(scene) {
       if (!merged) continue;
       const mesh = new THREE.Mesh(merged, material);
       mesh.receiveShadow = material !== waterMat; mesh.castShadow = material === curbMat || railMats.includes(material);
-      if (material === paintMat) mesh.renderOrder = 1;
       if (firstMesh) mesh.userData.sharesPipelineWith = firstMesh;
       else firstMesh = mesh;
       group.add(mesh);

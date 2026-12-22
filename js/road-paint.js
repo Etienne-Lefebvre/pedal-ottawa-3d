@@ -1,25 +1,27 @@
 import * as THREE from 'three/webgpu';
-import { CROSSWALK } from './road-network.js';
 import { createRoadPaintMaterial } from './tsl-materials.js';
 import { float, positionWorld } from 'three/tsl';
 import { orthoAt } from './orthophoto.js';
+import { CITY_DATA } from './ottawa-geodata.js';
 
 // js/road-paint.js
 // Road markings generated from the drivable road network (js/road-network.js), so the paint matches where traffic
-// actually drives and stops: dashed lane lines, double yellow centre lines on two-way roads, stop bars at the stop
-// lines, continental crosswalks across every intersection approach and green bike lanes along wide one-way avenues.
+// actually drives and stops: dashed lane lines, double yellow centre lines on two-way roads and stop bars at the traffic
+// signals. The crosswalks are those whose markings OpenStreetMap knows. Bike lanes: js/cycling.js.
 
 const WHITE = new THREE.Color(0xe6e2d6);
 const YELLOW = new THREE.Color(0xe8ad22);
-const GREEN = new THREE.Color(0x2a8a4e);
-const HEIGHT = 0.012; // above the asphalt
+const HEIGHT = 0.075; // above the asphalt (city-grid.js lays it at 0.06)
+const CROSSWALK = 3; // m wide
+const SIGNAL_REACH = 25; // m from a junction to the signals that make its traffic stop at a line
 
 function buildRoadPaint(scene, network) {
   const position = [];
   const side = [];
   const paint = [];
   const colors = [];
-  const index = [];
+  const index = [], deckIndex = []; // on the ground, and on the bridges
+  let onDeck = false;
   const lines = [];
   const bends = new Map();
 
@@ -37,7 +39,7 @@ function buildRoadPaint(scene, network) {
       paint.push(u, period, duty);
       colors.push(col.r, col.g, col.b);
     }
-    index.push(i, i + 1, i + 2, i, i + 2, i + 3);
+    (onDeck ? deckIndex : index).push(i, i + 1, i + 2, i, i + 2, i + 3);
   }
 
   // Edges run between stop lines; s is measured from the start one and o to the right of the centre line
@@ -57,6 +59,8 @@ function buildRoadPaint(scene, network) {
     }
     return true;
   };
+
+  const signalled = (node) => CITY_DATA.signals.some((s) => Math.hypot(s.x - node.x, s.z - node.z) < SIGNAL_REACH);
 
   // The one or two directed edges of each road between a pair of intersections
   const roads = new Map();
@@ -88,28 +92,14 @@ function buildRoadPaint(scene, network) {
       }
     }
 
-    // Wide one-way avenues: edge line, then a buffer and a green bike lane along the curb on the side left free
-    if (!back && e.axis === 'ave' && lanes.length >= 4) {
-      for (const [edge, sign] of [[lanes[lanes.length - 1].o + 1.8, 1], [lanes[0].o - 1.8, -1]]) {
-        const curb = sign * e.half;
-        if ((curb - edge) * sign < 3.5) continue;
-        along(e, edge + sign * 0.2, 0.13, WHITE);
-        along(e, curb - sign * 2.4, 0.13, WHITE);
-        along(e, curb - sign * 1.3, 2.0, GREEN);
-      }
-    }
-
     // Stop bars across the lanes arriving at each stop line, from the centre line (or median) to the curb (none where a
     // street merely bends: a shape node of the centreline streets)
+    onDeck = !!e.bridge;
     for (const f of back ? [e, back] : [e]) {
-      if (f.to.shape) continue;
+      if (f.to.shape || !signalled(f.to)) continue;
       const left = back ? Math.max(0, f.lanes[0] - 1.8) : -f.half;
       across(f, f.len - 0.35, left + 0.1, f.half - 0.1, 0.45, WHITE);
     }
-
-    // Continental crosswalks curb to curb, between the stop lines and the intersections at both ends
-    if (!e.from.shape) across(e, -CROSSWALK / 2, -e.half, e.half, CROSSWALK - 0.3, WHITE, 1.2, 0.5);
-    if (!e.to.shape) across(e, e.len + CROSSWALK / 2, -e.half, e.half, CROSSWALK - 0.3, WHITE, 1.2, 0.5);
 
     for (const [end, node] of [[0, e.from], [1, e.to]]) {
       if (!node.shape) continue;
@@ -182,7 +172,20 @@ function buildRoadPaint(scene, network) {
         next.phase = ((next.phase % next.period) + next.period) % next.period;
         stack.push(next);
       }
+      onDeck = !!line.e.bridge;
       strip(...line.ends[0], ...line.ends[1], line.w, line.col, line.period, line.duty, line.phase, line.flow);
+    }
+  }
+
+  // Crosswalks: two lines, rungs between them (ladder), or the rungs alone (zebra)
+  onDeck = false;
+  for (const { pts, style } of CITY_DATA.crossings || []) {
+    for (let i = 2; i < pts.length; i += 2) {
+      const [ax, az, bx, bz] = pts.slice(i - 2, i + 2), L = Math.hypot(bx - ax, bz - az);
+      if (L < 0.5) continue;
+      const nx = -(bz - az) / L, nz = (bx - ax) / L;
+      if (style !== 'zebra') for (const o of [-CROSSWALK / 2, CROSSWALK / 2]) strip(ax + nx * o, az + nz * o, bx + nx * o, bz + nz * o, 0.2, WHITE);
+      if (style !== 'lines') strip(ax, az, bx, bz, CROSSWALK - (style === 'ladder' ? 0.2 : 0), WHITE, 1.2, 0.5);
     }
   }
 
@@ -200,12 +203,18 @@ function buildRoadPaint(scene, network) {
   // The painted markings give way to the real ones: the orthophoto's on the ground, the photomesh's in its test areas
   const material = createRoadPaintMaterial();
   material.opacityNode = material.opacityNode.mul(float(1).sub(orthoAt(positionWorld).weight));
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.name = 'RoadMarkings';
-  mesh.receiveShadow = true;
-  mesh.renderOrder = -1; // under the other see-through ground effects (contact shadows, headlight beams)
-  scene.add(mesh);
-  return mesh;
+  const decks = geometry.clone();
+  decks.setIndex(deckIndex);
+  const meshes = [[geometry, 'RoadMarkings', false], [decks, 'BridgeMarkings', true]].filter(([g]) => g.index.count).map(([g, name, deck]) => {
+    const mesh = new THREE.Mesh(g, material);
+    mesh.name = name;
+    mesh.userData.deck = deck; // laid on the bridges' decks (js/terrain.js)
+    mesh.receiveShadow = true;
+    mesh.renderOrder = -1; // under the other see-through ground effects (contact shadows, headlight beams)
+    scene.add(mesh);
+    return mesh;
+  });
+  return meshes;
 }
 
 export { buildRoadPaint };
