@@ -1415,6 +1415,7 @@ const pavingJoints = Fn(([style, wx, wz]) => {
  * - 0: NYC Parks hexagonal asphalt paver blocks (charcoal 8-inch hexes with sanded joints)
  * - 1: Light-grey granite plaza pavers in running bond with scattered dark pavers (Times Sq, Herald Sq, Flatiron)
  * - 2: Bluestone & granite square slabs (fountain & monument plazas)
+ * - 3: Asphalt (the pathways and cycle tracks)
  */
 function createParkPavingMaterial() {
   const mat = new THREE.MeshStandardNodeMaterial({
@@ -1451,7 +1452,9 @@ function createParkPavingMaterial() {
     const blueCol = mix(color(0x62686d), color(0x878b8c), hash2D(floor(vec2(wx, wz).div(0.6))));
 
     const isGranite = step(0.5, style).mul(float(1.0).sub(step(1.5, style)));
-    const base = mix(mix(hexCol, granCol, isGranite), blueCol, step(1.5, style));
+    // 3: worn asphalt
+    const asphalt = mix(color(0x3f3f3e), color(0x4d4d4b), noise2D(vec2(wx.mul(1.7), wz.mul(1.7))));
+    const base = mix(mix(mix(hexCol, granCol, isGranite), blueCol, step(1.5, style)), asphalt, step(2.5, style));
     return base.mul(grime.mul(0.18).add(0.91)).add(grit).mul(float(1.0).sub(joints.mul(0.42)));
   })();
 

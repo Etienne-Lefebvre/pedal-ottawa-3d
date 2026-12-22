@@ -417,7 +417,7 @@ function buildGenevaCityGrid(scene) {
       const pieces = outsideRoads(stripPoints(s, half), nearbyCarriageways(s.a, s.b, half), s);
       for (const piece of pieces) {
         const geometry = genevaPolygonGeometry(piece, [], 0.055);
-        setPavingStyle(geometry, s.road.kind === 'cycleway' ? 3 : 2); // cycle tracks: asphalt
+        setPavingStyle(geometry, s.road.asphalt ? 3 : 2);
         collect(geometry, pavingMat);
         clippedPedestrianPieces++;
       }
@@ -464,6 +464,40 @@ function buildGenevaCityGrid(scene) {
         genevaStreetSites.push({ x, z, nx: -nx * side, nz: -nz * side, ux: s.ux, uz: s.uz, name: s.road.name || '', road: s.road });
       }
     }
+  }
+  // The outside of the bends: two straight pieces that meet at an angle leave a wedge open between their corners
+  const ends = new Map();
+  for (const s of roadSegments) for (const [p, away] of [[s.a, 1], [s.b, -1]]) {
+    const key = `${p.x.toFixed(2)}/${p.z.toFixed(2)}`;
+    if (!ends.has(key)) ends.set(key, []);
+    ends.get(key).push({ s, p, ux: s.ux * away, uz: s.uz * away });
+  }
+  for (const meeting of ends.values()) for (let i = 0; i < meeting.length; i++) for (let j = i + 1; j < meeting.length; j++) {
+    const one = meeting[i], two = meeting[j], street = isCarriageway(one.s), p = one.p;
+    if (street !== isCarriageway(two.s) || !!one.s.road.bridge !== !!two.s.road.bridge) continue;
+    // leaving in nearly the same direction is a fork, leaving in nearly opposite directions needs no wedge
+    const cross = one.ux * two.uz - one.uz * two.ux, dot = one.ux * two.ux + one.uz * two.uz;
+    if (dot > -0.25 || Math.abs(cross) < 0.01) continue;
+    const half = e => street ? e.s.width / 2 : Math.max(0.75, e.s.width / 2);
+    const side = Math.sign(cross); // the outside of the bend lies on this side of the first piece
+    const corner = (e, k, out = 0) => ({ x: p.x + e.uz * k * (half(e) + out), z: p.z - e.ux * k * (half(e) + out) });
+    const a = corner(one, side), b = corner(two, -side), wedge = [{ x: p.x, z: p.z }, a, b];
+    deckContext = !!one.s.road.bridge && Array.isArray(one.s.road.ys);
+    if (street) collect(genevaPolygonGeometry(wedge, [], 0.06), roadMat);
+    else for (const piece of outsideRoads(wedge, nearbyCarriageways(a, b, half(one)), one.s)) {
+      const geometry = genevaPolygonGeometry(piece, [], 0.055);
+      setPavingStyle(geometry, one.s.road.asphalt ? 3 : 2);
+      collect(geometry, pavingMat);
+    }
+    if (!street || !curbedKinds.has(one.s.road.kind) || !curbedKinds.has(two.s.road.kind)) continue;
+    const from = corner(one, side, 0.08), to = corner(two, -side, 0.08), length = Math.hypot(to.x - from.x, to.z - from.z);
+    const others = [...nearbyCarriageways(from, to, 0.5)].filter(road => road !== two.s);
+    const open = curbIntervals(from, to, one.s, others);
+    if (length < 0.1 || open.length !== 1 || open[0][1] - open[0][0] < 0.9) continue;
+    const kerb = new THREE.BoxGeometry(length + 0.1, 0.18, 0.16);
+    kerb.rotateY(-Math.atan2(to.z - from.z, to.x - from.x));
+    kerb.translate((from.x + to.x) / 2, 0.08, (from.z + to.z) / 2);
+    collect(kerb, curbMat);
   }
   deckContext = false;
   if (ROADWAY) buildSurveyedRoadway({ collect, roadMat, islandMat: sidewalkMat, curbMat, surveyedSegments });
@@ -654,6 +688,8 @@ function buildGenevaCityGrid(scene) {
     ...plazas.flatMap((p) => { const ring = genevaPoints(p.ring); return strips([...ring, ring[0]], 4); }),
   ], PAVING_DIP) };
   for (const p of plazas) nodesIn(p, (i, j, k) => { paved.heights[k] = PAVING_DIP; });
+  // (and more on a steep bank, where grass and path bend at different places)
+  for (let k = 0; k < paved.heights.length; k++) if (paved.heights[k]) paved.heights[k] += 0.15 * Math.max(0, relief(k % TERRAIN.cols, Math.floor(k / TERRAIN.cols)) - 0.4);
   const underPaving = (x, z) => gridHeight(paved, x, z);
   // Lay the flat-built layers on the terrain (see `collect`)
   for (const [material, geometries] of collections) {
