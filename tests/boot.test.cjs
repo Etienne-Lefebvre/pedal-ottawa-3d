@@ -33,7 +33,7 @@ test('native module entry and imports share canonical preloaded URLs on GitHub P
   assert.ok(links.includes(entries[0][1]));
   // (Slop Zürich's Plausible analytics belong to its own domain: Slop Ottawa ships without analytics)
   const appScripts = [...html.matchAll(/<script\b/g)];
-  assert.equal(appScripts.length, 2, 'only the import map and native entry are needed');
+  assert.equal(appScripts.length, 3, 'only the import map, the start-up guard and the native entry are needed');
   const base = 'https://example.test/slop-newyork/';
   const urls = new Set(links.map((src) => new URL(src, base).href));
   for (const src of links) {

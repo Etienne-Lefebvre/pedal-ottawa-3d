@@ -42,6 +42,7 @@ const SAVE_VERSION = 3;
 // Main entry point for Ottawa in Three.js WebGPURenderer & TSL (three.js dev, see index.html)
 
 async function initApp() {
+  window.startup?.run(); // (index.html: what the loading screen says when something goes wrong)
   const container = document.getElementById('canvas-container');
   const loadingOverlay = document.getElementById('loading-overlay');
   const loadingStatus = document.getElementById('loading-status');
@@ -66,6 +67,9 @@ async function initApp() {
     powerPreference: 'high-performance',
     reversedDepthBuffer: true
   });
+  // The browser can take the graphics card away (a driver update, a crash): nothing is drawn from then on
+  const onDeviceLost = renderer.onDeviceLost;
+  renderer.onDeviceLost = function (info) { onDeviceLost.call(this, info); window.startup?.fail('lost'); };
   renderer.setPixelRatio(quality.res);
   // The pixel ratio follows the frame time where the GPU is the limit (the helicopter): js/dynamic-resolution.js
   // (from 1 pixel per CSS pixel, up to 1.5 on a Retina display where there is room)
@@ -771,7 +775,7 @@ async function initApp() {
         for (const object of job) await compile(object);
         done++;
         if (loadingStatus) {
-          const message = done < jobs.length * 0.75 ? tr('Bringing Ottawa to life…', 'Ottawa prend vie…') : 'Your ride is almost ready…';
+          const message = done < jobs.length * 0.75 ? tr('Bringing Ottawa to life…', 'Ottawa prend vie…') : tr('Your ride is almost ready…', 'Votre balade est presque prête…');
           if (loadingStatus.textContent !== message) loadingStatus.textContent = message;
         }
         setLoadingProgress(done / jobs.length);
@@ -904,6 +908,7 @@ async function initApp() {
         perf.attach({ renderer, scene, camera: cameraSystem.camera, sceneTarget: scenePass.renderTarget, extra: { cullingReport, dynamicResolution } });
         initTimings = null;
         if (loadingOverlay) loadingOverlay.classList.add('hidden');
+        window.startup?.done();
         audioSystem.ready = true;
         setLoadingProgress(1);
       });
@@ -946,12 +951,5 @@ async function initApp() {
 
 initApp().catch((error) => {
   console.error(error);
-  const status = document.getElementById('loading-status');
-  if (status) status.textContent = tr('Ottawa couldn’t open this time. Please try again.', 'Ottawa n’a pas pu s’ouvrir. Veuillez réessayer.');
-  document.getElementById('loading-overlay')?.classList.add('has-error');
-  const retry = document.getElementById('loading-retry');
-  if (retry) {
-    retry.hidden = false;
-    retry.addEventListener('click', () => window.location.reload());
-  }
+  window.startup?.fail();
 });

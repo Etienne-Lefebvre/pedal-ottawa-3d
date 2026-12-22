@@ -255,6 +255,36 @@ body::after {
   font-variant-numeric: tabular-nums;
 }
 
+#loading-retry {
+  margin-top: 18px;
+  padding: 9px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--taxi);
+  color: var(--taxi-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+#loading-retry[hidden] {
+  display: none;
+}
+
+#loading-retry:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+#loading-overlay.has-error .loader-track {
+  visibility: hidden;
+}
+
+#loading-overlay.has-error #loading-status {
+  color: var(--text);
+}
+
 @keyframes loader-sweep {
   from { transform: translateX(-100%); }
   to { transform: translateX(290%); }

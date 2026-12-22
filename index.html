@@ -90,6 +90,51 @@
   <link rel="modulepreload" href="./js/perf.js" />
   <link rel="modulepreload" href="./js/dynamic-resolution.js" />
   <link rel="modulepreload" href="./js/main.js" />
+  <!-- When a file doesn't arrive, or an old one doesn't fit the others, js/main.js never runs and can't say so. This does,
+       outside the modules: it tries once more by itself, then says what is wrong and offers a button. -->
+  <script>
+    window.startup = (() => {
+      const texts = {
+        again: ['The connection had a hiccup. Trying again…', 'La connexion a eu un raté. Nouvel essai…'],
+        failed: ['Ottawa couldn’t open this time. Please try again.', 'Ottawa n’a pas pu s’ouvrir. Veuillez réessayer.'],
+        slow: ['This is taking longer than usual. You can wait, or try again.', 'C’est plus long que d’habitude. Vous pouvez patienter ou réessayer.'],
+        lost: ['The 3D display has stopped. Please try again.', 'L’affichage 3D s’est arrêté. Veuillez réessayer.'],
+        retry: ['Try again', 'Réessayer']
+      };
+      const KEY = 'slopottawa.retried', SLOW = 45; // seconds with the page in view
+      let running = false, ready = false, failed = false, seconds = 0;
+      const store = (act) => { try { return act(sessionStorage); } catch { return null; } };
+      const french = () => {
+        const asked = new URLSearchParams(location.search).get('lang');
+        try { return (asked || localStorage.getItem('slopottawa.lang')) === 'fr'; } catch { return asked === 'fr'; }
+      };
+      const say = (what, button = true) => {
+        const overlay = document.getElementById('loading-overlay'), status = document.getElementById('loading-status'), retry = document.getElementById('loading-retry'), i = french() ? 1 : 0;
+        if (!overlay) return document.addEventListener('DOMContentLoaded', () => say(what, button), { once: true });
+        overlay.classList.remove('hidden');
+        overlay.classList.toggle('has-error', what === 'failed' || what === 'lost');
+        status.textContent = texts[what][i];
+        retry.textContent = texts.retry[i];
+        retry.hidden = !button;
+        retry.onclick = () => location.reload();
+      };
+      const fail = (what = 'failed') => {
+        if (failed || (ready && what !== 'lost')) return;
+        failed = true;
+        // (the app never started: a file is missing or out of date, and a second try may well get it)
+        if (!running && store((s) => !s.getItem(KEY) && (s.setItem(KEY, '1'), s.getItem(KEY)))) {
+          say('again', false);
+          setTimeout(() => location.reload(), 1500);
+        } else say(what);
+      };
+      addEventListener('error', (e) => { if (e.target === window ? !/^ResizeObserver/.test(e.message) : e.target.tagName === 'SCRIPT') fail(); }, true);
+      const clock = setInterval(() => {
+        if (ready || failed) clearInterval(clock);
+        else if (!document.hidden && ++seconds === SLOW) say('slow');
+      }, 1000);
+      return { fail, run() { running = true; }, done() { ready = true; failed = false; store((s) => s.removeItem(KEY)); } };
+    })();
+  </script>
   <script type="module" src="./js/main.js"></script>
   <!-- Inter (UI) & Overpass (street-name signs: modelled on Highway Gothic, the US road sign typeface) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -139,6 +184,7 @@
       <div class="loader-title">Slop Ottawa</div>
       <div class="loader-track is-indeterminate" aria-hidden="true"><span id="loading-progress" class="loader-fill"></span></div>
       <div id="loading-status" data-fr="Démarrage…">Starting…</div>
+      <button id="loading-retry" type="button" data-fr="Réessayer" hidden>Try again</button>
     </div>
   </div>
 
