@@ -195,3 +195,82 @@ export function subdivideTriangles(positions, maxEdge, bends = null) {
   }
   return { positions: new Float32Array(outPos), weights: new Float32Array(outW), sources: new Uint32Array(outSrc) };
 }
+
+// `second` as a cut of the triangles that `first` was cut from (both as subdivideTriangles returns them, `second` made from
+// the triangles of `first`)
+export function composeCuts(first, second) {
+  const { positions, weights: w, sources: s } = second, n = s.length;
+  const weights = new Float32Array(n * 3), sources = new Uint32Array(n);
+  for (let v = 0; v < n; v++) {
+    const base = s[v] * 3;
+    sources[v] = first.sources[base];
+    for (let c = 0; c < 3; c++) weights[v * 3 + c] = w[v * 3] * first.weights[base * 3 + c] + w[v * 3 + 1] * first.weights[base * 3 + 3 + c] + w[v * 3 + 2] * first.weights[base * 3 + 6 + c];
+  }
+  return { positions, weights, sources };
+}
+
+// Cuts the triangles of a flat layer along the folds of `grid`: its grid lines and the cells' diagonals. Every piece then
+// lies on one of the grid's triangles, so that layers at different heights above the ground never poke through it or each
+// other. Pieces are only cut further where the ground under them is more than `tolerance` metres from a plane, so level
+// ground costs next to nothing. Takes a flat [x, y, z, …] triangle list; returns what subdivideTriangles does.
+export function cutAtFolds(positions, grid, tolerance = 0.015) {
+  const { cols, rows, cell, minX, minZ, heights } = grid;
+  const pos = [], wts = [], src = [];
+  // Is the ground of the cells between these grid coordinates level or evenly sloped? (against the best plane through its nodes)
+  const even = (u0, u1, v0, v1) => {
+    const i0 = Math.max(0, Math.floor(u0)), i1 = Math.min(cols - 1, Math.ceil(u1)), j0 = Math.max(0, Math.floor(v0)), j1 = Math.min(rows - 1, Math.ceil(v1));
+    const ni = i1 - i0 + 1, nj = j1 - j0 + 1;
+    if (ni < 1 || nj < 1) return true;
+    const mi = (i0 + i1) / 2, mj = (j0 + j1) / 2;
+    let mean = 0, si = 0, sj = 0, low = Infinity, high = -Infinity;
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const h = heights[j * cols + i];
+      mean += h; si += (i - mi) * h; sj += (j - mj) * h;
+      if (h < low) low = h;
+      if (h > high) high = h;
+    }
+    if (high - low <= tolerance) return true;
+    mean /= ni * nj;
+    si = ni > 1 ? si / ((nj * ni * (ni * ni - 1)) / 12) : 0; sj = nj > 1 ? sj / ((ni * nj * (nj * nj - 1)) / 12) : 0;
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      if (Math.abs(mean + (i - mi) * si + (j - mj) * sj - heights[j * cols + i]) > tolerance / 2) return false;
+    }
+    return true;
+  };
+  // (a corner: [x, y, z, its weights on the source triangle's corners, its grid coordinates u, v and u - v])
+  const mid = [0, 0, 0];
+  for (let t = 0, tri = 0; t < positions.length; t += 9, tri++) {
+    const corner = (k) => {
+      const x = positions[t + k * 3], z = positions[t + k * 3 + 2], u = (x - minX) / cell, v = (z - minZ) / cell;
+      return [x, positions[t + k * 3 + 1], z, k === 0 ? 1 : 0, k === 1 ? 1 : 0, k === 2 ? 1 : 0, u, v, u - v];
+    };
+    const stack = [[corner(0), corner(1), corner(2)]];
+    while (stack.length) {
+      const ring = stack.pop(), low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity];
+      for (const p of ring) for (let f = 0; f < 3; f++) { const c = p[6 + f]; if (c < low[f]) low[f] = c; if (c > high[f]) high[f] = c; }
+      // The fold nearest the middle, across the longest way
+      let best = -1, reach = 0;
+      for (let f = 0; f < 3; f++) {
+        const a = Math.floor(low[f] + 1e-4) + 1, b = Math.ceil(high[f] - 1e-4) - 1;
+        if (a > b) continue;
+        mid[f] = Math.max(a, Math.min(b, Math.round((low[f] + high[f]) / 2)));
+        const span = (high[f] - low[f]) * (f === 2 ? 0.7 : 1);
+        if (span > reach) { reach = span; best = f; }
+      }
+      if (best >= 0 && !even(low[0], high[0], low[1], high[1])) {
+        const c = mid[best], f = 6 + best, below = [], above = [];
+        for (let k = 0; k < ring.length; k++) {
+          const a = ring[k], b = ring[(k + 1) % ring.length], da = a[f] - c, db = b[f] - c;
+          if (da <= 0) below.push(a);
+          if (da >= 0) above.push(a);
+          if (da * db < 0) { const s = da / (da - db), m = a.map((q, n) => q + (b[n] - q) * s); m[f] = c; below.push(m); above.push(m); }
+        }
+        if (below.length > 2) stack.push(below);
+        if (above.length > 2) stack.push(above);
+        continue;
+      }
+      for (let k = 1; k + 1 < ring.length; k++) for (const p of [ring[0], ring[k], ring[k + 1]]) { pos.push(p[0], p[1], p[2]); wts.push(p[3], p[4], p[5]); src.push(tri); }
+    }
+  }
+  return { positions: new Float32Array(pos), weights: new Float32Array(wts), sources: new Uint32Array(src) };
+}

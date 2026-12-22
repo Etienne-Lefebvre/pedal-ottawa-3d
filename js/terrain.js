@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { parseTerrain, gridHeight, gridNormal, subdivideTriangles, fillCuts, gradeAlong } from './terrain-grid.js';
+import { parseTerrain, gridHeight, gridNormal, subdivideTriangles, cutAtFolds, composeCuts, fillCuts, gradeAlong } from './terrain-grid.js';
 import { CITY_DATA } from './ottawa-geodata.js';
 import { WORLD_BOUNDS } from './ottawa-frame.js';
 import { LOCKS, alongLocks, bankAt, copingAt, lockWater, lockWaterBelow, toLocks } from './ottawa-locks.js';
@@ -312,7 +312,7 @@ const jettyPaths = [];
     if (alongLocks(s, q, LOCKS.bank + 1)) {
       if (inDeep(x, z)) heights[k] = lockWaterBelow(s) - 1.5;
       else if (s < LOCKS.from) heights[k] = Math.max(bankAt(s, q), copingAt(s)) - 0.1;
-      else if (rim.has(k) || heights[k] < copingAt(s) + 1.2) heights[k] = copingAt(s) - 0.1;
+      else if (rim.has(k) || heights[k] < copingAt(s) + 1.2) heights[k] = Math.min(copingAt(s), copingAt(s + 5.7)) - 0.1; // (under the stairs' foot too)
       continue;
     }
     const bank = bankAt(s, q);
@@ -470,12 +470,12 @@ function interpolateAttribute(attr, weights, sources) {
 }
 
 // Whether a point of a ground layer hangs over the water in front of a quay wall
-const overWater = (x, z) => { if (!inWater(x, z)) return false; const top = overWall(x, z); return top === top; };
+const overWater = (x, z) => { if (!inWater(x, z)) return false; if (alongLocks(...toLocks(x, z))) return true; const top = overWall(x, z); return top === top; };
 /** Cuts what hangs over the water in front of the quay walls off a layer's triangles (as subdivideTriangles returns them) */
 function cutAtWalls({ positions, weights, sources }) {
   const wet = new Uint8Array(positions.length / 3);
   let any = false;
-  for (let v = 0; v < wet.length; v++) if (nearQuay(positions[v * 3], positions[v * 3 + 2]) && overWater(positions[v * 3], positions[v * 3 + 2])) { wet[v] = 1; any = true; }
+  for (let v = 0; v < wet.length; v++) if (alongWalls(positions[v * 3], positions[v * 3 + 2]) && overWater(positions[v * 3], positions[v * 3 + 2])) { wet[v] = 1; any = true; }
   if (!any) return { positions, weights, sources };
   const pos = [], wts = [], src = [];
   const read = (v) => [positions[v * 3], positions[v * 3 + 1], positions[v * 3 + 2], weights[v * 3], weights[v * 3 + 1], weights[v * 3 + 2]];
@@ -496,32 +496,40 @@ function cutAtWalls({ positions, weights, sources }) {
   return { positions: new Float32Array(pos), weights: new Float32Array(wts), sources: new Uint32Array(src) };
 }
 
+// Where the ground follows a quay or the banks of the locks instead of the terrain model
+export const alongWalls = (x, z) => nearQuay(x, z) || bankAt(...toLocks(x, z)) > -Infinity;
 // An edge of a ground layer that would cut across the step from a quay's level bank to the ground behind it
 function bendsAtQuay(ax, az, bx, bz) {
-  if ((bx - ax) ** 2 + (bz - az) ** 2 < 2 || !(nearQuay(ax, az) || nearQuay(bx, bz))) return false;
+  const L = Math.hypot(bx - ax, bz - az), n = Math.ceil(L / 4);
+  if (L < 1.4) return false;
+  let near = false;
+  for (let k = 0; k <= n && !near; k++) near = alongWalls(ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n);
+  if (!near) return false;
+  if (L > 5) return true;
   if (overWater(ax, az) !== overWater(bx, bz)) return true;
   return Math.abs(groundHeight((ax + bx) / 2, (az + bz) / 2) - (groundHeight(ax, az) + groundHeight(bx, bz)) / 2) > 0.12;
 }
 
 /**
- * A flat ground layer (built at a small y offset over a flat world) laid on the terrain: subdivided until no edge is
- * longer than `maxEdge` (the city's streets are smooth at that scale), every vertex lifted onto the surface plus `lift`
- * (so that the chords between vertices stay above the ground), with the terrain's normals.
+ * A flat ground layer (built at a small y offset over a flat world) laid on the terrain: cut along the terrain's folds
+ * (`folds`: another grid to follow, the ground less `sink`; to within `tolerance` metres), every vertex lifted onto the
+ * surface plus `lift`, with the terrain's normals. On water and bridges: split until no edge is longer than `maxEdge`.
  * `deck`: the layer belongs to a bridge and follows its deck. `surface`: 'ground' (default) or 'water'. `sink(x, z)`: metres to
  * go down there, under another layer.
  */
-export function drapeOverlay(geometry, { deck = false, surface = 'ground', maxEdge = 8, lift = 0.05, sink = null } = {}) {
+export function drapeOverlay(geometry, { deck = false, surface = 'ground', maxEdge = 8, lift = 0.05, sink = null, folds = null, tolerance = 0.015 } = {}) {
   const heightAt = deck ? (x, z) => surfaceHeight(x, z) : surface === 'water' ? waterSurfaceHeight : groundHeight;
   const g = geometry.index ? geometry.toNonIndexed() : geometry;
-  const onGround = !deck && surface === 'ground', split = subdivideTriangles(g.attributes.position.array, maxEdge, onGround ? bendsAtQuay : null);
-  const { positions, weights, sources } = onGround ? cutAtWalls(split) : split;
+  const onGround = !deck && surface === 'ground', flat = g.attributes.position.array;
+  const lay = () => { const folded = cutAtFolds(flat, folds || TERRAIN, tolerance); return cutAtWalls(composeCuts(folded, subdivideTriangles(folded.positions, 40, bendsAtQuay))); };
+  const { positions, weights, sources } = onGround ? lay() : subdivideTriangles(flat, maxEdge);
   const normals = new Float32Array(positions.length);
   const n = { x: 0, y: 1, z: 0 };
   for (let v = 0; v < positions.length; v += 3) {
     const x = positions[v], z = positions[v + 2];
     positions[v + 1] += heightAt(x, z) + lift - (sink ? sink(x, z) : 0);
-    // (the quays' banks are level, whatever the terrain model does there)
-    if (onGround && nearQuay(x, z) && quayHeight(x, z) > -Infinity) { n.x = n.z = 0; n.y = 1; } else groundNormal(x, z, n);
+    // (the banks of the quays and the locks are level, whatever the terrain model does there)
+    if (onGround && alongWalls(x, z) && groundHeight(x, z) > gridHeight(TERRAIN, x, z)) { n.x = n.z = 0; n.y = 1; } else groundNormal(x, z, n);
     normals[v] = n.x; normals[v + 1] = n.y; normals[v + 2] = n.z;
   }
   const out = new THREE.BufferGeometry();
@@ -646,7 +654,7 @@ function lockBank(x, z) {
   const bank = bankAt(s, q);
   return bank > -Infinity && !inWater(x, z) ? bank : -Infinity;
 }
-const nearQuay = (x, z) => quayCells !== null && (quayCells.has(Math.floor(x / QCELL) * 100003 + Math.floor(z / QCELL)));
+export const nearQuay = (x, z) => quayCells !== null && (quayCells.has(Math.floor(x / QCELL) * 100003 + Math.floor(z / QCELL)));
 function quayHeight(x, z) {
   const list = quayCells.get(Math.floor(x / QCELL) * 100003 + Math.floor(z / QCELL));
   if (!list) return -Infinity;

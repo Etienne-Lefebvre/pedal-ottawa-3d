@@ -69,7 +69,7 @@ import { GEO } from './city-geodata.js';
 import { LANDMARK_EXCLUSIONS, LANDMARK_TREE_SITES } from './landmarks.js';
 import { genevaPoints, genevaBounds, genevaPolygonGeometry, genevaStrip, genevaRoadSegments, genevaGeometryGroups } from './ottawa-geometry.js';
 import { LOCKS, alongLocks, copingAt, fromLocks, lockPools, toLocks } from './ottawa-locks.js';
-import { buildTerrainMeshes, carveDepths, drapeOverlay, displaceGeometry, groundHeight, waterSurfaceHeight, deckHeight, deckReach, pierClear, inWater, TERRAIN } from './terrain.js';
+import { buildTerrainMeshes, carveDepths, drapeOverlay, displaceGeometry, groundHeight, waterSurfaceHeight, deckHeight, deckReach, pierClear, inWater, alongWalls, TERRAIN } from './terrain.js';
 import { gridHeight } from './terrain-grid.js';
 import { ROADWAY } from './roadway.js';
 
@@ -103,8 +103,8 @@ const railMats = [];
 // traffic islands raised to the kerbs' top, and the kerbs: granite edging along every edge between carriageway and
 // footway or island, 0.16 m wide, standing 0.06 m above the carriageway. On the bridges the OSM decks stay.
 const KERB_W = 0.16, KERB_TOP = 0.17, KERB_FOOT = -0.01;
-const LAWN_SINK = 0.4, LAWN_SLOPE = 0.25; // m the bare ground sinks under the lawns, and more per m of step on a slope
-const PAVING_DIP = 0.2; // m the lawns go down under the streets, paths and plazas that cross them
+const LAWN_SINK = 0.06, QUAY_SINK = 0.4; // m the bare ground sinks under the lawns, and along the quays, where the layers follow the walls
+const PAVING_DIP = 0.1; // m the lawns go down under the streets, paths and plazas that cross them
 // A bridge's own deck (not a street passing well below it) is drawn from OSM
 const onBridgeDeck = (x, z) => {
   const d = deckHeight(x, z);
@@ -187,7 +187,7 @@ function buildSurveyedRoadway({ collect, roadMat, islandMat, curbMat, surveyedSe
   // (non-indexed with a uv, like the OSM strips, so that they merge)
   const lay = (ring, holes, y, lift) => {
     const flat = genevaPolygonGeometry(ring, holes, y);
-    const draped = drapeOverlay(flat, { maxEdge: 6, lift });
+    const draped = drapeOverlay(flat, { lift });
     flat.dispose();
     const g = offDecks(draped);
     triangles += g.attributes.position.count / 3;
@@ -290,7 +290,7 @@ function buildGenevaCityGrid(scene) {
     if (!park.ring || park.ring.length < 6) continue;
     const ring = genevaPoints(park.ring), holes = (park.holes || []).map(genevaPoints);
     const paved = ['square', 'pedestrian', 'plaza'].includes(park.kind);
-    const geometry = genevaPolygonGeometry(ring, holes, paved ? 0.055 : 0.045);
+    const geometry = genevaPolygonGeometry(ring, holes, paved ? 0.035 : 0.045); // (plazas lie a little under the paths across them)
     if (paved) setPavingStyle(geometry, 2);
     collect(geometry, paved ? pavingMat : lawnMat);
     if (paved) pavedPlazaRects.push(genevaBounds(ring));
@@ -451,7 +451,7 @@ function buildGenevaCityGrid(scene) {
       const half = Math.max(0.75, width * 0.5);
       const pieces = outsideRoads(stripPoints(s, half), nearbyCarriageways(s.a, s.b, half), s);
       for (const piece of pieces) {
-        const geometry = genevaPolygonGeometry(piece, [], 0.055);
+        const geometry = genevaPolygonGeometry(piece, [], s.road.asphalt ? 0.065 : 0.055);
         setPavingStyle(geometry, s.road.asphalt ? 3 : 2);
         collect(geometry, pavingMat);
         clippedPedestrianPieces++;
@@ -524,7 +524,7 @@ function buildGenevaCityGrid(scene) {
     deckContext = !!one.s.road.bridge && Array.isArray(one.s.road.ys);
     if (street) collect(genevaPolygonGeometry(wedge, [], 0.06), roadMat);
     else for (const piece of outsideRoads(wedge, nearbyCarriageways(a, b, half(one)), one.s)) {
-      const geometry = genevaPolygonGeometry(piece, [], 0.055);
+      const geometry = genevaPolygonGeometry(piece, [], one.s.road.asphalt ? 0.065 : 0.055);
       setPavingStyle(geometry, one.s.road.asphalt ? 3 : 2);
       collect(geometry, pavingMat);
     }
@@ -681,7 +681,7 @@ function buildGenevaCityGrid(scene) {
       }
     }
   }
-  const depths = carveDepths(carveStrips);
+  const depths = carveDepths(carveStrips, 0.12);
   // The highest step from a terrain node to the ones around it
   const relief = (i, j) => {
     const { cols, rows, heights } = TERRAIN, h = heights[j * cols + i];
@@ -699,15 +699,30 @@ function buildGenevaCityGrid(scene) {
       }
     }
   };
-  // The bare ground sinks under the lawns and plazas too: they bend only every few metres, and bumps in between would
-  // poke through them
+  // The grass goes a little under the streets, paths and plazas that cross it, more where the ground follows a quay's or
+  // a lock's walls instead of the terrain's folds (cutAtFolds, js/terrain-grid.js)
+  const { cols, rows, cell, minX, minZ } = TERRAIN;
+  const alongQuay = (i, j) => [-1, 1].some((u) => [-1, 1].some((v) => alongWalls(minX + (i + u) * cell, minZ + (j + v) * cell)));
+  const plazas = (CITY_DATA.parks || []).filter((p) => p.kind === 'plaza');
+  const strips = (pts, half) => pts.slice(1).map((b, i) => ({ a: pts[i], b, half }));
+  const paved = { ...TERRAIN, heights: carveDepths([
+    ...(CITY_DATA.roads || []).filter((r) => !r.bridge && !r.tunnel).flatMap((r) =>
+      strips(genevaPoints(r.pts), r.width / 2 + (/^(footway|path|cycleway|steps|pedestrian|track|service)$/.test(r.kind) ? 2.5 : 5))),
+    ...plazas.flatMap((p) => { const ring = genevaPoints(p.ring); return strips([...ring, ring[0]], 4); }),
+  ], PAVING_DIP) };
+  for (const p of plazas) nodesIn(p, (i, j, k) => { paved.heights[k] = PAVING_DIP; });
+  for (let k = 0; k < paved.heights.length; k++) {
+    const i = k % cols, j = Math.floor(k / cols);
+    if (paved.heights[k] && alongQuay(i, j)) paved.heights[k] += 0.1 + 0.15 * Math.max(0, relief(i, j) - 0.4);
+  }
+  const grass = { sink: (x, z) => gridHeight(paved, x, z), folds: { ...TERRAIN, heights: TERRAIN.heights.map((h, k) => h - paved.heights[k]) }, tolerance: 0.03 };
+  // The bare ground sinks under the lawns and plazas too, and the ground just outside them where the grass dips
   for (const park of CITY_DATA.parks || []) nodesIn(park, (i, j, k) => {
-    const { cols, rows } = TERRAIN;
-    depths[k] = Math.max(depths[k], LAWN_SINK + LAWN_SLOPE * relief(i, j));
-    // (and the steep ground just outside, whose slope starts under the grass)
-    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      const i1 = i + di, j1 = j + dj;
-      if (i1 >= 0 && j1 >= 0 && i1 < cols && j1 < rows) depths[j1 * cols + i1] = Math.max(depths[j1 * cols + i1], LAWN_SLOPE * relief(i1, j1));
+    const quay = alongQuay(i, j);
+    depths[k] = Math.max(depths[k], quay ? QUAY_SINK + 0.25 * relief(i, j) : 0, paved.heights[k] + LAWN_SINK);
+    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1]]) {
+      const i1 = i + di, j1 = j + dj, k1 = j1 * cols + i1;
+      if (i1 >= 0 && j1 >= 0 && i1 < cols && j1 < rows) depths[k1] = Math.max(depths[k1], quay ? 0.25 * relief(i1, j1) : 0, paved.heights[k1]);
     }
   });
   if (ROADWAY) {
@@ -727,25 +742,13 @@ function buildGenevaCityGrid(scene) {
   for (const mesh of buildTerrainMeshes(groundMat, { depths, carve: (x, z) => (waterAt(x, z) ? 2.5 : 0) })) {
     group.add(mesh);
   }
-  // The grass goes a little under the streets, paths and plazas that cross it
-  const plazas = (CITY_DATA.parks || []).filter((p) => p.kind === 'plaza');
-  const strips = (pts, half) => pts.slice(1).map((b, i) => ({ a: pts[i], b, half }));
-  const paved = { ...TERRAIN, heights: carveDepths([
-    ...(CITY_DATA.roads || []).filter((r) => !r.bridge && !r.tunnel).flatMap((r) =>
-      strips(genevaPoints(r.pts), r.width / 2 + (/^(footway|path|cycleway|steps|pedestrian|track|service)$/.test(r.kind) ? 2.5 : 5))),
-    ...plazas.flatMap((p) => { const ring = genevaPoints(p.ring); return strips([...ring, ring[0]], 4); }),
-  ], PAVING_DIP) };
-  for (const p of plazas) nodesIn(p, (i, j, k) => { paved.heights[k] = PAVING_DIP; });
-  // (and more on a steep bank, where grass and path bend at different places)
-  for (let k = 0; k < paved.heights.length; k++) if (paved.heights[k]) paved.heights[k] += 0.15 * Math.max(0, relief(k % TERRAIN.cols, Math.floor(k / TERRAIN.cols)) - 0.4);
-  const underPaving = (x, z) => gridHeight(paved, x, z);
   // Lay the flat-built layers on the terrain (see `collect`)
   for (const [material, geometries] of collections) {
     for (let i = 0; i < geometries.length; i++) {
       const g = geometries[i];
       if (absolute.has(g)) continue;
       const deck = onDeck.has(g);
-      geometries[i] = material === curbMat ? displaceGeometry(g, { deck }) : drapeOverlay(g, { deck, maxEdge: 5, sink: material === lawnMat ? underPaving : null });
+      geometries[i] = material === curbMat ? displaceGeometry(g, { deck }) : drapeOverlay(g, { deck, maxEdge: 5, ...(material === lawnMat ? grass : {}) });
       if (geometries[i] !== g) g.dispose();
     }
   }

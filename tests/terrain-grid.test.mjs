@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { gridHeight, gridNormal, subdivideTriangles, fillCuts, gradeAlong } from '../js/terrain-grid.js';
+import { gridHeight, gridNormal, subdivideTriangles, cutAtFolds, composeCuts, fillCuts, gradeAlong } from '../js/terrain-grid.js';
 
 // A small rough grid: 9 x 7 nodes, 4 m cells, pseudo-random heights with a quay-like step
 const cols = 9, rows = 7, cell = 4;
@@ -100,4 +100,34 @@ test('a layer is split further where the ground bends, and the splitting ends', 
   }
   assert.ok(Math.abs(area - 32) < 1e-3, 'the same area');
   assert.ok(positions.length / 9 > 4 && positions.length / 9 < 600);
+});
+
+test('layers cut along the folds lie on the ground everywhere, not only at their corners', () => {
+  const tris = new Float32Array([-8, 0, 22, -3, 0, 42, 20, 0, 24, 0.5, 0, 30.5, 0.9, 0, 31.4, 1.5, 0, 30.7]);
+  const { positions, weights, sources } = cutAtFolds(tris, grid, 0.01);
+  let area = 0;
+  for (let t = 0; t < positions.length; t += 9) {
+    const [ax, , az, bx, , bz, cx, , cz] = positions.slice(t, t + 9), signed = ((bx - ax) * (cz - az) - (cx - ax) * (bz - az)) / 2;
+    area += signed;
+    for (const [u, v] of [[1 / 3, 1 / 3], [0.5, 0.5], [0.5, 0], [0, 0.5], [0.1, 0.7]]) {
+      const w = 1 - u - v, flat = w * gridHeight(grid, ax, az) + u * gridHeight(grid, bx, bz) + v * gridHeight(grid, cx, cz);
+      assert.ok(Math.abs(flat - gridHeight(grid, w * ax + u * bx + v * cx, w * az + u * bz + v * cz)) < 0.011);
+    }
+  }
+  const whole = (t) => ((tris[t + 3] - tris[t]) * (tris[t + 8] - tris[t + 2]) - (tris[t + 6] - tris[t]) * (tris[t + 5] - tris[t + 2])) / 2;
+  assert.ok(Math.abs(area - whole(0) - whole(9)) < 1e-2, 'the same area');
+  for (let v = 0; v < sources.length; v++) {
+    const s = sources[v] * 9, z = weights[v * 3] * tris[s + 2] + weights[v * 3 + 1] * tris[s + 5] + weights[v * 3 + 2] * tris[s + 8];
+    assert.ok(Math.abs(z - positions[v * 3 + 2]) < 1e-4);
+  }
+  // cut again, every vertex still knows its place in the first triangles
+  const first = { positions, weights, sources }, again = composeCuts(first, subdivideTriangles(positions, 1.5));
+  assert.ok(again.sources.length > sources.length);
+  for (let v = 0; v < again.sources.length; v++) {
+    const s = again.sources[v] * 9, x = again.weights[v * 3] * tris[s] + again.weights[v * 3 + 1] * tris[s + 3] + again.weights[v * 3 + 2] * tris[s + 6];
+    assert.ok(Math.abs(x - again.positions[v * 3]) < 1e-4);
+  }
+  // level or evenly sloped ground is left whole
+  const plane = { ...grid, heights: heights.map((_, k) => 0.3 * (k % cols) - 0.2 * Math.floor(k / cols)) };
+  assert.equal(cutAtFolds(tris, plane).sources.length, 6);
 });
