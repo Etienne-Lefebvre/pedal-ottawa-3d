@@ -5,9 +5,9 @@ A 3D bike ride through central Ottawa in the browser, ported from [Slop Geneva](
 
 ## Current scope
 
-Milestones 1 to 5 are done: Geneva ran unmodified, then Ottawa's terrain, streets and buildings loaded and you can ride from Laurier and Elgin. Milestone 3 added real street widths, bridge heights, a clean map edge and plazas. Milestone 4 added protected bike lanes, lane markings, rideable pathways and level bridge decks. Milestone 5 added the landmarks: Centre Block, Château Laurier, National Arts Centre and Ottawa Locks. Milestone 6 (red brick, OC Transpo buses, winter with a skateable canal, English and French) is built and waits for the user's test. Don't start milestone 7 until the user asks.
+Milestones 1 to 6 are done: Geneva ran unmodified, then Ottawa's terrain, streets and buildings loaded and you can ride from Laurier and Elgin. Milestone 3 added real street widths, bridge heights, a clean map edge and plazas. Milestone 4 added protected bike lanes, lane markings, rideable pathways and level bridge decks. Milestone 5 added the landmarks: Centre Block, Château Laurier, National Arts Centre and Ottawa Locks. Milestone 6 added red brick, OC Transpo buses, winter with a skateable canal, and English and French. Don't start milestone 7 until the user asks.
 
-Checkpoints, confirmed by the user when ticked:
+Checkpoints, all confirmed by the user:
 
 1. [x] Geneva runs locally; the user rides around and confirms. (Confirmed 21 December 2026.)
 2. [x] The user approves the list of files to change or delete, including resetting the Git history.
@@ -16,7 +16,7 @@ Checkpoints, confirmed by the user when ticked:
 5. [x] Milestone 3 tested by the user in the browser. (Confirmed 21 December 2026.)
 6. [x] Milestone 4 tested by the user in the browser. (Confirmed 21 December 2026.)
 7. [x] Milestone 5 tested by the user in the browser. (Confirmed 22 December 2026.)
-8. [ ] Milestone 6 tested by the user in the browser.
+8. [x] Milestone 6 tested by the user in the browser. (Confirmed 22 December 2026.)
 
 ## Commands
 

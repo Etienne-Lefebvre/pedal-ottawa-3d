@@ -352,7 +352,7 @@ Each one can be a GitHub issue.
 3. **Done (21 December 2026). The city is recognisable.** Building heights are right, the canal and river sit at different levels, and the drop behind Parliament Hill is there.
 4. **Done (21 December 2026). Biking feels right.** Laurier's protected lanes have curbs and posts, and you can ride the canal pathways without getting stuck.
 5. **Done (22 December 2026). Landmarks.** Centre Block and the Peace Tower, Château Laurier, the National Arts Centre, the canal locks. Model them yourself or use openly licensed models.
-6. **Built (22 December 2026), to be tested by the user. Ottawa character.** Red brick, OC Transpo buses, winter with a skateable canal, French and English.
+6. **Done (22 December 2026). Ottawa character.** Red brick, OC Transpo buses, winter with a skateable canal, French and English.
 7. **Publish.** It is a static site, so GitHub Pages works.
 
 Decide after milestone 4 whether to enlarge the area.
