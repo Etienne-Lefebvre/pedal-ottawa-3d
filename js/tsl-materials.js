@@ -2763,7 +2763,11 @@ function createParkLawnMaterial(isMeadow = false) {
       cGrassMid,
       macroPatch.mul(0.45).add(midClover.mul(0.35)).add(mowStripe.mul(0.20))
     );
-    return mix(baseLawn, cGrassSun, microBlade.mul(0.38));
+    // Tufts and blades, close by only (each fades out before it gets finer than a pixel)
+    const pixel = length(fwidth(wp));
+    const tufts = noise2D(wp.mul(13)).sub(0.5).mul(smoothstep(0.045, 0.012, pixel)).mul(0.5);
+    const blades = noise2D(wp.mul(vec2(47, 38))).sub(0.5).mul(smoothstep(0.014, 0.004, pixel)).mul(0.6);
+    return mix(baseLawn, cGrassSun, microBlade.mul(0.38)).mul(tufts.add(blades).add(1));
   })();
 
   mat.normalNode = Fn(() => {
