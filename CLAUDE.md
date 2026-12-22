@@ -5,14 +5,15 @@ A 3D bike ride through central Ottawa in the browser, ported from [Slop Geneva](
 
 ## Current scope
 
-Milestones 1 and 2 are done: Geneva ran unmodified, then Ottawa's terrain, streets and buildings loaded and you can ride from Laurier and Elgin. Landmarks, bike lane details and visual polish were left out on purpose. Don't start milestone 3 until the user asks.
+Milestones 1 and 2 are done: Geneva ran unmodified, then Ottawa's terrain, streets and buildings loaded and you can ride from Laurier and Elgin. Milestone 3 (street widths, bridge heights, the edge of the map, plazas) is built and waits for the user's check in the browser. Landmarks and bike lane details are left out on purpose. Don't start milestone 4 until the user asks.
 
-Checkpoints, all confirmed by the user:
+Checkpoints, confirmed by the user unless open:
 
 1. [x] Geneva runs locally; the user rides around and confirms. (Confirmed 21 December 2026.)
 2. [x] The user approves the list of files to change or delete, including resetting the Git history.
 3. [x] Ottawa frame, terrain and street data built. The user chose the federal survey for building heights.
 4. [x] Geneva-only features removed, no console errors. The user tested Ottawa in the browser. (Confirmed 21 December 2026.)
+5. [ ] Milestone 3 tested by the user in the browser.
 
 ## Commands
 
@@ -28,6 +29,8 @@ python -m venv .venv && .venv/Scripts/python.exe -m pip install -r tools/require
 .venv/Scripts/python.exe -I tools/fetch-ottawa-terrain.py && npm run data:terrain           # data/ottawa-terrain.bin
 .venv/Scripts/python.exe -I tools/fetch-ottawa-heights.py                                   # City building heights
 .venv/Scripts/python.exe -I tools/fetch-ottawa-roofs.py                                     # federal 1 m roof heights
+.venv/Scripts/python.exe -I tools/fetch-ottawa-sidewalks.py                                 # City sidewalks, for street widths
+.venv/Scripts/python.exe -I tools/fetch-ottawa-decks.py                                     # federal bridge deck heights
 npm run data:geo                                                                            # js/ottawa-geodata.js
 ```
 

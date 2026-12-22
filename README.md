@@ -14,10 +14,10 @@ cities in [Slop Cities](https://github.com/zz85/slop-cities).
 
 ## State of the project
 
-Working: terrain, streets, buildings, parks, water, trees, traffic signals, traffic, pedestrians and the street map.
+Working: terrain, streets, bridges, buildings, parks, water, trees, traffic signals, traffic, pedestrians and the street map.
 
-Not done yet: landmarks (Parliament and the others are plain blocks at the right height), Ottawa's bike lanes, bridge
-heights, OC Transpo buses, live weather, and anything beyond the edge of the map.
+Not done yet: landmarks (Parliament and the others are plain blocks at the right height), Ottawa's bike lanes,
+OC Transpo buses, live weather, and anything beyond the edge of the map.
 
 ## Run it
 
@@ -35,6 +35,8 @@ There is no build step. You need Python 3 for the local server, and a browser wi
 | Streets, building footprints, parks, water, trees, signals | OpenStreetMap, 22 December 2026 (UTC) |
 | Terrain | Natural Resources Canada, HRDEM Mosaic, 1 m bare-ground model averaged to 4 m |
 | Building heights | HRDEM Mosaic (surface minus ground), or the City of Ottawa's 3D Buildings LOD1 where that has no answer |
+| Street widths | Measured between the City of Ottawa's sidewalk outlines |
+| Bridge heights | HRDEM Mosaic, 1 m surface model |
 
 Of the 4,084 buildings, 4,069 have a surveyed height. One uses OpenStreetMap's height, one is estimated from its storeys
 and 13 have a default.

@@ -16,6 +16,7 @@ Written 21 December 2026. Put this file in the root of the repo; it also works a
 | Geneva features removed (section 6) | Done. Loads and rides with no console errors in Chrome, and confirmed by the user in the browser (21 December 2026) |
 | Slop Geneva codebase | Ran unmodified on the project computer (21 December 2026) |
 | Ottawa data downloads | Automated and inspected (21 December 2026). Nothing to download by hand |
+| Street widths and bridge heights (section 5) | Built from the City's sidewalk outlines and the federal survey. Waiting for the user's check in the browser |
 
 ## 1. Base project: Slop Geneva
 
@@ -206,7 +207,23 @@ The `LANDMARKS` list in that file is empty for now. Then:
 npm run data:geo
 ```
 
-**Result** (OpenStreetMap as of 22 December 2026, 02:23 UTC): 4,456 roads and paths, 4,084 buildings (3,993 from the federal survey, 76 from the City, 1 from an OSM height, 1 estimated from OSM storeys, 13 with no data and a default by size), 5,851 trees, 191 traffic signals.
+**Result** (OpenStreetMap as of 22 December 2026, 02:23 UTC): 4,328 roads and paths, 40 plazas, 4,084 buildings (3,993 from the federal survey, 76 from the City, 1 from an OSM height, 1 estimated from OSM storeys, 13 with no data and a default by size), 5,851 trees, 191 traffic signals.
+
+### Street widths, bridges and the edge of the map (milestone 3)
+
+```sh
+.venv/Scripts/python.exe -I tools/fetch-ottawa-sidewalks.py   # writes tools/data/cache/ottawa_sidewalks.json
+.venv/Scripts/python.exe -I tools/fetch-ottawa-decks.py       # writes tools/data/cache/bridge_decks.json
+npm run data:geo
+```
+
+- **Widths** are measured from curb to curb between the City's sidewalk outlines (Open Ottawa, "Sidewalks"). Of 790 street pieces, 527 are measured, 230 take the usual width of their kind and 33 keep the old default by lanes. Laurier is 14 to 15 m, Bank about 10.5 m, and Centretown side streets 8 to 9 m, not 6. OpenStreetMap's own `width` still wins where there is one.
+- **Bridge decks** come from the federal 1 m surface model. Buses, trucks and trusses stand on the decks, so each point takes the lower quartile around it. The Laurier Avenue Bridge is at 73.5 m, about 11 m above the canal. The survey is older than three footbridges, including the Pìdàban Footbridge: they run straight from one end to the other.
+- **The edge:** streets, paths and railways are cut where they leave the map. Before, 366 of them went on for up to 4.6 km over nothing.
+- **Plazas and loops:** the original build lost every way that ends where it starts. 24 looped paths and lanes are back, and 40 plazas are now drawn as paved areas, including Marion Dewar Plaza, which was grass.
+- **Lawns:** Geneva hid the join between grass and bare ground under an aerial photo. Without it, the ground came through the grass on slopes, so `js/city-grid.js` now sinks the ground under lawns, and lawns under anything paved.
+
+Known gaps: a narrow lawn along the edge of Marion Dewar Plaza is paved over, and a few short footway pieces are steeper than they should be where they meet a bridge.
 
 ### Trees (later)
 
@@ -228,7 +245,7 @@ OpenStreetMap's trees are used automatically. The City's [tree inventory](https:
 - The seven scenic cameras are gone. Key 8 now selects the aerial camera, and 9 and 0 do nothing.
 - Saved-data keys start with `slopottawa`, and the debugging object is `window.__slopottawa`.
 
-Still to do from the table: white lane markings in `js/cycling.js`, the review of `js/street-details.js`, and street widths. Streets that cross the edge of the map are not cut there, so from the air they stick out over nothing.
+Still to do from the table: white lane markings in `js/cycling.js` and the review of `js/street-details.js`. Street widths and the edge of the map were done in milestone 3 (section 5).
 
 Start with `js/main.js`. These calls build things Ottawa doesn't have. Remove each one, its import, and its later uses, mostly in the update loop near line 900 and in `createDataPanel`:
 
@@ -268,7 +285,7 @@ Found by reading the code (21 December 2026), not in the first version of this p
 
 `js/storefronts.js` and `js/geneva-moorings.js` are only used by removed modules, so they go too. With `buildSurroundings` gone, nothing is drawn beyond the edge of the 2.0 x 2.4 km map.
 
-Also check the street widths. The defaults (`WIDTH` in the geodata builder) are European: 6 m for a residential street and 10 m for a primary road. Ottawa's are usually wider.
+The street widths were European defaults (`WIDTH` in the geodata builder): 6 m for a residential street and 10 m for a primary road. They are now measured (section 5).
 
 ## 7. Milestones
 
@@ -276,7 +293,7 @@ Each one can be a GitHub issue.
 
 1. **Done (21 December 2026). Geneva runs locally.** You can ride a bike in the unmodified project.
 2. **Done (21 December 2026). Ottawa's ground and streets load.** You start at Laurier and Elgin, street names are right, and there are no console errors.
-3. **The city is recognisable.** Building heights are right, the canal and river sit at different levels, and the drop behind Parliament Hill is there.
+3. **Built, waiting for the user's check. The city is recognisable.** Building heights are right, the canal and river sit at different levels, and the drop behind Parliament Hill is there.
 4. **Biking feels right.** Laurier's protected lanes have curbs and posts, and you can ride the canal pathways without getting stuck.
 5. **Landmarks.** Centre Block and the Peace Tower, Château Laurier, the National Arts Centre, the canal locks. Model them yourself or use openly licensed models.
 6. **Ottawa character.** Red brick, OC Transpo buses, winter with a skateable canal, French and English.
@@ -286,8 +303,8 @@ Decide after milestone 4 whether to enlarge the area.
 
 ### Most likely trouble spots
 
-- **The canal locks:** a steep water step on a 4 m grid will probably look wrong and need hand-made geometry.
-- **Bridges over the canal:** Geneva used surveyed bridge heights. Ottawa's will be estimated, so check Laurier, Mackenzie King, Plaza and Corktown.
+- **The canal locks:** on the 4 m grid they step down to the river like a staircase, with rough walls. Good enough from a distance. Real lock gates need hand-made geometry (milestone 5).
+- **Bridges over the canal:** no longer estimated. They use the federal survey (section 5).
 - **Separated bike lanes:** OpenStreetMap may map one as its own path or as a tag on the street. The second kind may not be drawn as a separated lane.
 - **Gatineau:** I didn't find open building heights, so this slice stays on the Ottawa side.
 
@@ -296,7 +313,7 @@ Decide after milestone 4 whether to enlarge the area.
 | Data | Licence |
 |---|---|
 | OpenStreetMap | ODbL. Credit "© OpenStreetMap contributors" |
-| City of Ottawa buildings and trees | Open Government Licence – City of Ottawa. Use its attribution sentence |
+| City of Ottawa buildings, sidewalks and trees | Open Government Licence – City of Ottawa. Use its attribution sentence |
 | HRDEM (Natural Resources Canada) | Open Government Licence – Canada. Confirm on the dataset page |
 | Code | MIT. Keep the original notice |
 
