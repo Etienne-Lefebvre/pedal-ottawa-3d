@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inRings, isFlat, pairs, roofAt, signedArea, toRings } from '../js/building-shapes.js';
+import { churchLook, isChurch, towerCorners } from '../js/churches.js';
 import { cleanRing, polygons } from './osm-geometry.mjs';
 import { mappedPart, metres } from './mapped-parts.mjs';
 import { fitAll, readHighest, readSurvey } from './survey-heights.mjs';
@@ -83,6 +84,11 @@ export async function shapeBuildings(buildings, { plain = new Set(), log = () =>
       const filled = open.length > own.length * 0.06 && open.length > 20 && rest > 2.5;
       if (filled) shapes.unshift({ r: b.ring, ...(b.holes.length && { h: b.holes }), p: [[r2(rest), 0, 0]] });
       b.parts = shapes; b.modelled = 1; tally.mapped++;
+      // (what most of its walls are made of, where only the parts say so)
+      const stuff = {};
+      for (const p of parts) { const s = p.tags['building:material'] || p.tags.material; if (s && s !== 'glass') stuff[s] = (stuff[s] || 0) + Math.abs(signedArea(p.ring)); }
+      const [most] = Object.entries(stuff).sort((x, y) => y[1] - x[1]);
+      if (!b.material && most) b.material = most[0];
       scales.push(`${b.name || b.id} ${shapes.length} parts x${scale.toFixed(2)}${filled ? ` (rest ${rest.toFixed(1)} m)` : ''}`);
       continue;
     }
@@ -100,7 +106,7 @@ export async function shapeBuildings(buildings, { plain = new Set(), log = () =>
     if (low) { tally.plain++; continue; }
     toFit.push(a);
   }
-  const fits = await fitAll(toFit.map(({ b }) => ({ ring: b.ring, holes: b.holes, fine: WORSHIP.test(b.kind) })));
+  const fits = await fitAll(toFit.map(({ b }) => ({ ring: b.ring, holes: b.holes, fine: WORSHIP.test(b.kind), blind: isChurch(b) ? churchLook(b).towers.map((t) => towerCorners(t, 1.7)) : [] })));
   let pieces = 0;
   toFit.forEach(({ b }, i) => {
     const fit = fits[i];

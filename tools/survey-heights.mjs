@@ -46,7 +46,7 @@ export function readHighest() {
   };
 }
 
-/** fitRoofs for every { ring, holes, pitched, fine } (flat rings), in order */
+/** fitRoofs for every { ring, holes, pitched, fine, blind } (flat rings; blind: lists of [x, z]), in order */
 export async function fitAll(jobs) {
   const count = Math.max(1, Math.min(6, os.availableParallelism() - 2));
   const pieces = await Promise.all(Array.from({ length: count }, (_, part) => new Promise((resolve, reject) => {
@@ -59,7 +59,8 @@ export async function fitAll(jobs) {
 if (!isMainThread && workerData?.fitRoofJobs) {
   const { at } = readSurvey(), highest = readHighest();
   parentPort.postMessage(workerData.fitRoofJobs.map((job) => {
-    const ring = pairs(job.ring);
-    return fitRoofs({ ...job, ring, holes: job.holes.map(pairs), heightAt: at, cap: (!job.fine && highest(ring)) || Infinity }); // (for some churches the City's survey leaves out the tower)
+    // (blind: outlines of towers known already, which the roofs around them shouldn't be stretched to)
+    const ring = pairs(job.ring), blind = (job.blind || []).map((r) => toRings(r)), heightAt = blind.length ? (x, z) => (blind.some((r) => inRings(r, x, z)) ? NaN : at(x, z)) : at;
+    return fitRoofs({ ...job, ring, holes: job.holes.map(pairs), heightAt, cap: (!job.fine && highest(ring)) || Infinity }); // (for some churches the City's survey leaves out the tower)
   }));
 }
