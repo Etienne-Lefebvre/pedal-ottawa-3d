@@ -12,8 +12,9 @@ Written 21 December 2026. Put this file in the root of the repo; it also works a
 |---|---|
 | Ottawa coordinate frame (section 3) | Tested: within 0.1 mm of the pyproj library at 11 points |
 | Terrain (section 4) | Built from the real 1 m data: 41.45 m to 89.34 m, no gaps |
-| Building heights (section 5) | Built: 4,026 of 4,084 buildings have a City height. These are heights to the highest point, see section 5 |
-| Slop Geneva codebase | Runs unmodified on the project computer (21 December 2026) |
+| Building heights (section 5) | Built: 4,069 of 4,084 buildings have a surveyed height, mostly from the federal 1 m survey |
+| Geneva features removed (section 6) | Done. Loads and rides with no console errors in Chrome; waiting for the browser test by a person |
+| Slop Geneva codebase | Ran unmodified on the project computer (21 December 2026) |
 | Ottawa data downloads | Automated and inspected (21 December 2026). Nothing to download by hand |
 
 ## 1. Base project: Slop Geneva
@@ -187,10 +188,16 @@ The first version of this plan was wrong about this file. The Open Ottawa GeoJSO
 - **Field:** `HGT_LIDAR`, metres above the ground. It equals `ELEV_TOP - ELEV_BOTTOM` for all 17,432 shapes. Coordinates are NAD83(CSRS) MTM zone 9 (EPSG:2951), and footprints line up with OpenStreetMap's within a metre.
 - **It is the height of the highest point,** spires, masts and penthouses included, not the typical roof. Compared with the federal surface model (HRDEM DSM minus DTM, 1 m), it is typically 0.2 m from the maximum inside each footprint, but more than 5 m above the median roof on 579 of 3,964 buildings and more than 15 m on 159.
 - Examples (City height / median roof from the surface model): West Block 91 / 22 m, East Block 49 / 19 m, First Baptist Church 48 / 16 m, Peace Tower 89 / 74 m, Place de Ville Tower C 112 / 103 m.
-- **City heights come before OpenStreetMap's.** Only 15 buildings have an OSM height and some are wrong: Centre Block is tagged 1 m.
+- **OpenStreetMap's heights come last.** Only 15 buildings have an OSM height and some are wrong: Centre Block is tagged 1 m.
 - A footprint made of several shells takes the height that covers the middle of its area.
 
-**Open decision:** use the median roof from the federal surface model instead, or keep the City's maximums.
+**Decision (21 December 2026): use the federal survey.** Each building takes the height that 70% of its footprint stays under, from the 1 m surface model minus the bare-ground model. That is close to its main roof, without spires and masts. The City's height is the fallback, and the cap: 345 buildings were lowered to it.
+
+```sh
+.venv/Scripts/python.exe -I tools/fetch-ottawa-roofs.py     # writes tools/data/cache/ottawa_roofs.f32
+```
+
+Results: West Block 23.9 m, Centre Block 27.1 m, Peace Tower 80 m, Château Laurier 39.5 m, Place de Ville Tower C 103.5 m.
 
 ### Build
 
@@ -200,7 +207,7 @@ The `LANDMARKS` list in that file is empty for now. Then:
 npm run data:geo
 ```
 
-**Result** (OpenStreetMap as of 22 December 2026, 02:23 UTC): 4,456 roads and paths, 4,084 buildings (4,026 with a City height, 2 from OSM heights, 7 estimated from OSM storeys, 49 with no data and a default by size), 5,851 trees, 191 traffic signals.
+**Result** (OpenStreetMap as of 22 December 2026, 02:23 UTC): 4,456 roads and paths, 4,084 buildings (3,993 from the federal survey, 76 from the City, 1 from an OSM height, 1 estimated from OSM storeys, 13 with no data and a default by size), 5,851 trees, 191 traffic signals.
 
 ### Trees (later)
 
@@ -213,6 +220,16 @@ OpenStreetMap's trees are used automatically. The City's [tree inventory](https:
 `situation` marks street trees and must be one of the French values in the builder's `STREET` pattern.
 
 ## 6. Remove Geneva from the app
+
+**Done (21 December 2026).** 20 scripts and 2 images deleted, 51 scripts left. The lists below are kept as a record. Differences from the plan:
+
+- `js/orthophoto.js`, `js/roadway.js` and `js/streetlights.js` stay as small stand-ins that load nothing, because other modules import them.
+- The weather is a chosen sky, fair by default. There is no live feed yet.
+- The start is on Elgin Street, 20 m south of Laurier, heading north. The seven teleports are the street corners in section 3.
+- The seven scenic cameras are gone. Key 8 now selects the aerial camera, and 9 and 0 do nothing.
+- Saved-data keys start with `slopottawa`, and the debugging object is `window.__slopottawa`.
+
+Still to do from the table: white lane markings in `js/cycling.js`, the review of `js/street-details.js`, and street widths. Streets that cross the edge of the map are not cut there, so from the air they stick out over nothing.
 
 Start with `js/main.js`. These calls build things Ottawa doesn't have. Remove each one, its import, and its later uses, mostly in the update loop near line 900 and in `createDataPanel`:
 

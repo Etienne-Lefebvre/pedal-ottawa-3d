@@ -11,8 +11,8 @@ Stop for the user at each checkpoint:
 
 1. [x] Geneva runs locally; the user rides around and confirms. (Confirmed 21 December 2026.)
 2. [x] The user approves the list of files to change or delete, including resetting the Git history.
-3. [ ] Ottawa frame, terrain and street data built (done, waiting for the user's OK and the building height decision in section 5 of the plan). Show road and building counts, lowest and highest terrain points, and how many buildings got a real height.
-4. [ ] Geneva-only features removed, no console errors; the user tests in the browser.
+3. [x] Ottawa frame, terrain and street data built. The user chose the federal survey for building heights.
+4. [ ] Geneva-only features removed, no console errors (done); the user tests in the browser (waiting).
 
 ## Commands
 
@@ -27,11 +27,13 @@ bash tools/overpass.sh tools/data/cache/osm_geneva.json tools/data/q_geneva.over
 python -m venv .venv && .venv/Scripts/python.exe -m pip install -r tools/requirements.txt   # once
 .venv/Scripts/python.exe -I tools/fetch-ottawa-terrain.py && npm run data:terrain           # data/geneva-terrain.bin
 .venv/Scripts/python.exe -I tools/fetch-ottawa-heights.py                                   # City building heights
+.venv/Scripts/python.exe -I tools/fetch-ottawa-roofs.py                                     # federal 1 m roof heights
 npm run data:geo                                                                            # js/geneva-geodata.js
 ```
 
-- Tests: `overpass.test.mjs` always fails on Windows, because its fake `curl` never runs there. The script itself works. `teleports.test.cjs` fails until step 4 replaces the Geneva landmarks. Everything else passes.
-- The app does not run between steps 3 and 4: the data is Ottawa's, the code still expects Geneva.
+- Tests: `overpass.test.mjs` always fails on Windows, because its fake `curl` never runs there. The script itself works. Everything else passes.
+- To check for console errors without a person, open the app in headless Chrome with Playwright (`npm install`, then `channel: 'chrome'`). `window.__slopottawa` has `ready`, `teleport(key)`, `mode(id)`, `weather(id)` and `camera(id)`.
+- If the app hangs on the loading screen with `ERR_CONNECTION_REFUSED` in the console, reload. The Python server queues only 5 connections and refuses more when the computer is busy.
 - `core.autocrlf` is off for this repo, because CRLF line endings break the bash scripts. Set it again after a fresh clone.
 
 - History starts at Slop Geneva commit `94f8819` without its Swiss data. `git diff 243a623` shows everything changed for Ottawa.
