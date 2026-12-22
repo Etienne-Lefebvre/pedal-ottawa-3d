@@ -150,3 +150,12 @@ test('the paths under the bridges stay open and the crossings are marked', () =>
   assert.ok(CITY.crossings.length > 400 && CITY.crossings.every((c) => /^(lines|ladder|zebra)$/.test(c.style)));
   assert.ok(CITY.crossrides.length > 30);
 });
+
+test('buildings keep the materials OpenStreetMap gives them', () => {
+  const named = (name) => CITY.buildings.find((b) => b.name === name);
+  for (const name of ['East Block', 'West Block', 'Confederation Building']) {
+    assert.equal(named(name).material, 'sandstone', name);
+    assert.equal(named(name).roofMaterial, 'copper', name);
+  }
+  assert.equal(CITY.buildings.filter((b) => 'material' in b && !b.material).length, 0);
+});

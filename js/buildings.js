@@ -1998,8 +1998,8 @@ function buildCityBlocks(scene, { bag = false } = {}) {
     // Exact OSM rings drive the original facade shaders and detail-streaming
     // pools. Thin, oriented facade boxes preserve courtyard openings and the
     // angled street walls of Geneva without Manhattan's synthetic block layouts.
-    const roofBuckets = [[], [], []];
-    const roofMaterials = [0x655c51, 0x857369, 0x676b68].map(c => {
+    const roofBuckets = [[], [], [], []]; // (the last: copper, where it is mapped)
+    const roofMaterials = [0x655c51, 0x857369, 0x676b68, 0x8eb0a3].map(c => {
       const m = new THREE.MeshStandardNodeMaterial({ color: c, roughness: 0.9 });
       m.colorNode = color(c).mul(mx_noise_float(positionWorld.xz.mul(0.9)).mul(0.12).add(0.94));
       return m;
@@ -2029,8 +2029,10 @@ function buildCityBlocks(scene, { bag = false } = {}) {
       const colourName = source.colour?.trim().toLowerCase();
       const facadeColour = updated && colourName && (/^#[0-9a-f]{6}$/.test(colourName) || THREE.Color.NAMES[colourName] !== undefined) ? new THREE.Color(colourName) : null;
       const warmMasonry = facadeColour && facadeColour.r > facadeColour.b * 1.4;
-      const modern = !warmMasonry && ['office', 'commercial', 'hotel', 'retail'].includes(source.kind) && (height > 30 || tone > 0.72);
-      const matIndex = modern ? 3 + Math.floor(rand() * 3) : Math.floor(rand() * 3);
+      // (the mapped material, where there is one: Ottawa's sandstone and granite government buildings)
+      const masonry = { stone: 0, sandstone: 0, limestone: 0, brick: 1, wood: 1, granite: 2 }[source.material];
+      const modern = source.material === 'glass' || masonry === undefined && !warmMasonry && ['office', 'commercial', 'hotel', 'retail'].includes(source.kind) && (height > 30 || tone > 0.72);
+      const matIndex = modern ? 3 + Math.floor(rand() * 3) : masonry ?? Math.floor(rand() * 3);
       const detail = { id: source.id, name: source.name, cx, cz, ...bounds, district: districtAt(cx, cz), maxH: height,
         cornices: [], waterTowers: [], hvacUnits: [], fireEscapes: [], awnings: [], scaffoldSheds: [], yards: [],
         footprints: [{ x0: bounds.minX, x1: bounds.maxX, z0: bounds.minZ, z1: bounds.maxZ, h: height, tone, pts: poly, holes }],
@@ -2095,7 +2097,7 @@ function buildCityBlocks(scene, { bag = false } = {}) {
         roof.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
         roof.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); roof.computeVertexNormals();
       }
-      if (roof) roofBuckets[Math.floor(tone * 3)].push(roof);
+      if (roof) roofBuckets[source.roofMaterial === 'copper' ? 3 : Math.floor(tone * 3)].push(roof);
       if (!bag && !pitched && !holes.length && !source.part && height > 12 && rand() < 0.34) {
         detail.hvacUnits.push({ x: cx, z: cz, y: height, w: 2.2, h: 0.85, d: 3.0, ry: 0 });
       }
