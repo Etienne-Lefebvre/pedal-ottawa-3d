@@ -5,7 +5,7 @@ A 3D bike ride through central Ottawa in the browser, ported from [Slop Geneva](
 
 ## Current scope
 
-Milestones 1 to 4 are done: Geneva ran unmodified, then Ottawa's terrain, streets and buildings loaded and you can ride from Laurier and Elgin. Milestone 3 added real street widths, bridge heights, a clean map edge and plazas. Milestone 4 added protected bike lanes, lane markings, rideable pathways and level bridge decks. Landmarks are left out on purpose. Don't start milestone 5 until the user asks.
+Milestones 1 to 4 are done: Geneva ran unmodified, then Ottawa's terrain, streets and buildings loaded and you can ride from Laurier and Elgin. Milestone 3 added real street widths, bridge heights, a clean map edge and plazas. Milestone 4 added protected bike lanes, lane markings, rideable pathways and level bridge decks. Milestone 5 (landmarks: Centre Block, Château Laurier, National Arts Centre, Ottawa Locks) is built and waits for the user's check. Don't start milestone 6 until the user asks.
 
 Checkpoints, all confirmed by the user:
 
@@ -15,6 +15,7 @@ Checkpoints, all confirmed by the user:
 4. [x] Geneva-only features removed, no console errors. The user tested Ottawa in the browser. (Confirmed 21 December 2026.)
 5. [x] Milestone 3 tested by the user in the browser. (Confirmed 21 December 2026.)
 6. [x] Milestone 4 tested by the user in the browser. (Confirmed 21 December 2026.)
+7. [ ] Milestone 5 tested by the user in the browser.
 
 ## Commands
 
@@ -23,7 +24,7 @@ Run these in Git Bash, not PowerShell or cmd. From those, `bash` is Windows' WSL
 ```sh
 npm run serve    # http://127.0.0.1:8766/ (static files, no build step, no npm install needed)
 npm test         # node --test
-bash tools/overpass.sh tools/data/cache/osm_geneva.json tools/data/q_ottawa.overpassql   # what data:osm runs
+bash tools/overpass.sh tools/data/cache/osm_geneva.json tools/data/q_ottawa.overpassql   # data:osm runs this, then the shops (q_shops.overpassql)
 
 # Data, in this order. Everything downloads by itself into tools/data/cache/ (not in Git)
 python -m venv .venv && .venv/Scripts/python.exe -m pip install -r tools/requirements.txt   # once
@@ -48,6 +49,12 @@ npm run data:geo                                                                
 - `js/ottawa-frame.js` defines the frame: origin `E0`/`N0`, base height `H0`, extent `utm` as [minE, minN, maxE, maxN].
 - UTM zone 18N (EPSG:32618), origin Laurier at Elgin, 445776 / 5029957, H0 41.45 m (CGVD2013).
 - `data/ottawa-terrain.bin` (format ZTR1) is a 4 m grid. Row 0 is the north edge, and heights are relative to `H0`.
+
+## Landmarks and buildings
+
+- `js/landmark-*.js` are the models, listed in `js/landmark-models.js`. `js/landmark-kit.js` has the drawing tools. `js/ottawa-locks.js` describes the locks for the data build, the ground, the water and the gates.
+- Heights inside a model are world heights. A group with `userData.terrain = 'absolute'` isn't lifted onto the terrain. The plain buildings are such a group too.
+- Every module sits flat in `js/` and is preloaded in `index.html`. `tests/boot.test.cjs` checks the count (59).
 
 ## Rules
 

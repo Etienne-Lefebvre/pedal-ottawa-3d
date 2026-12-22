@@ -202,7 +202,7 @@ Results: West Block 23.9 m, Centre Block 27.1 m, Peace Tower 80 m, Château Laur
 
 ### Build
 
-The `LANDMARKS` list in that file is empty for now. Then:
+The `LANDMARKS` list in that file names the modelled landmarks (milestone 5). Then:
 
 ```sh
 npm run data:geo
@@ -258,7 +258,39 @@ Still to do from the table: the review of `js/street-details.js`. Street widths 
 - **One deck per bridge.** The user saw that the Laurier Avenue Bridge split in two: its south sidewalk sloped down 6 m on a ramp of its own. The build had thrown away surveyed heights more than 4 m above the ground, and at a bridge's end the 4 m ground model sags well below the street. Now 17 sidewalks and bike paths on 6 bridges (Laurier, Plaza and Elgin, Mackenzie King, Pretoria, Alexandra) lie level with their road, with railings only along the outside. The ground at bridge ends rises across the full width, and never comes up through a deck. The same fault had put six pieces of the Queensway 4 to 5 m too low.
 - **Surfaces.** Paths mapped as asphalt look like asphalt, and streets no longer have wedge-shaped gaps on the outside of bends.
 
-Known gaps: the walkways on the canal locks don't meet the ground at their ends (up to 2.5 m off, milestone 5). 23 short stretches are steeper than 12 %. The worst (42 %) is beside Albert Street at the west edge, where the 4 m terrain is lumpy. Shared-lane markings (a bicycle and arrows in a car lane) aren't drawn. No code was copied from Slop Toronto.
+Known gaps: 23 short stretches are steeper than 12 %. The worst (42 %) is beside Albert Street at the west edge, where the 4 m terrain is lumpy. Shared-lane markings (a bicycle and arrows in a car lane) aren't drawn. No code was copied from Slop Toronto.
+
+### Landmarks (milestone 5)
+
+**Built, waiting for the user's check.** Everything is modelled in code, in the project's own files. No outside models were used.
+
+| Landmark | File | From data | From general knowledge, simplified |
+|---|---|---|---|
+| Centre Block, Peace Tower, Library of Parliament | `js/landmark-parliament.js` | Outline (OpenStreetMap), wall, roof and tower heights (federal survey) | Windows, dormers, buttresses, clock, mouldings |
+| Château Laurier | `js/landmark-chateau.js` | Outline, eaves, ridges, towers, the pavilion beside the bridge | Windows, dormers, turrets, mouldings |
+| National Arts Centre | `js/landmark-arts-centre.js` | Outline, halls and terraces | Panels, windows, parapets, planters |
+| Ottawa Locks | `js/ottawa-locks.js`, `js/landmark-locks.js` | Eight chambers, water levels, wall heights, gates, stairs | Timber, ironwork, winches, mooring posts |
+
+- **Four start points** in the teleport menu: Centre Block, Ottawa Locks, Château Laurier and National Arts Centre. The street map and the place names know them too.
+- **The way to the river is open.** The canal now runs under the Plaza Bridge, and you can ride down Canal Lane beside the locks. OpenStreetMap tags Canal Lane as a tunnel there, but it is only a bridge.
+- **Clean edges.** Ground, lawns and paths are cut at the quay walls, and laid exactly on the folds of the 4 m ground model (`cutAtFolds` in `js/terrain-grid.js`). Before, grass came through the paths.
+- **To add a landmark:** draw it with `js/landmark-kit.js`, list it in `js/landmark-models.js` with the ids of the plain buildings it replaces, and add it to `LANDMARKS` in `tools/build-ottawa-geodata.mjs` for its name and start point. `tests/landmarks.test.mjs` checks the models.
+
+Changes to the whole city, each in its own commit, found while checking the landmarks:
+
+- **The sun** stood in the north. It is now in the southwest in the afternoon. Daytime shadows are less blue and the grass is calmer.
+- **Buildings on slopes** hung in the air at one end, and their roofs tilted with the ground. They are level now, with a foundation down to the ground (`standBuilding` in `js/terrain-grid.js`).
+- **Shop fronts and front doors** were drawn at the height of the river, so downtown had none. They are at street level now. Shop windows and signs follow 1,136 shops, restaurants and banks from OpenStreetMap (`tools/data/q_shops.overpassql`). The signs show the kind of shop in both languages, not its name.
+- **Traffic lights** stood in the middle of the crossing street, because OpenStreetMap marks the middle of the junction. `tools/traffic-signals.mjs` puts a pole on the far right corner for each approach. **Assumption:** the pole positions follow the usual Ontario layout. They aren't surveyed.
+- **Materials:** 51 buildings have a mapped wall material (stone, brick, granite, glass or wood) and 8 a mapped copper roof. They are used. Red brick is still milestone 6.
+
+Known gaps:
+
+- East Block, West Block and the War Memorial are not modelled. The two blocks are plain buildings with stone walls and flat copper roofs.
+- The central walk up to the Peace Tower isn't mapped in OpenStreetMap, so it isn't drawn.
+- The ground under the Plaza Bridge can't be surveyed from the air. It is interpolated between its two ends.
+- The bank between the locks and Major's Hill Park isn't mapped. It is drawn as grass.
+- One path on the east side under the Plaza Bridge is left out, and Canal Lane is up to 20 % steep for a few metres.
 
 Start with `js/main.js`. These calls build things Ottawa doesn't have. Remove each one, its import, and its later uses, mostly in the update loop near line 900 and in `createDataPanel`:
 
@@ -308,7 +340,7 @@ Each one can be a GitHub issue.
 2. **Done (21 December 2026). Ottawa's ground and streets load.** You start at Laurier and Elgin, street names are right, and there are no console errors.
 3. **Done (21 December 2026). The city is recognisable.** Building heights are right, the canal and river sit at different levels, and the drop behind Parliament Hill is there.
 4. **Done (21 December 2026). Biking feels right.** Laurier's protected lanes have curbs and posts, and you can ride the canal pathways without getting stuck.
-5. **Landmarks.** Centre Block and the Peace Tower, Château Laurier, the National Arts Centre, the canal locks. Model them yourself or use openly licensed models.
+5. **Built (22 December 2026), waiting for the user's check. Landmarks.** Centre Block and the Peace Tower, Château Laurier, the National Arts Centre, the canal locks. Model them yourself or use openly licensed models.
 6. **Ottawa character.** Red brick, OC Transpo buses, winter with a skateable canal, French and English.
 7. **Publish.** It is a static site, so GitHub Pages works.
 
@@ -316,7 +348,7 @@ Decide after milestone 4 whether to enlarge the area.
 
 ### Most likely trouble spots
 
-- **The canal locks:** on the 4 m grid they step down to the river like a staircase, with rough walls. Good enough from a distance. Real lock gates need hand-made geometry (milestone 5).
+- **The canal locks:** the 4 m grid can't hold them, so `js/ottawa-locks.js` describes the flight by hand (milestone 5).
 - **Bridges over the canal:** no longer estimated. They use the federal survey (section 5).
 - **Separated bike lanes:** the ones mapped as their own path get a curb and posts. The ones that are only a tag on the street are drawn as painted lanes.
 - **Gatineau:** I didn't find open building heights, so this slice stays on the Ottawa side.

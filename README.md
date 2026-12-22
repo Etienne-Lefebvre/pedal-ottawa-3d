@@ -4,7 +4,7 @@ A 3D bike ride through central Ottawa in the browser, at 1:1 and on the real rel
 [three.js](https://threejs.org/), WebGPURenderer and TSL.
 
 You start by bike on Elgin Street at Laurier Avenue. The map covers 2.0 × 2.4 km: Elgin, Laurier, the Rideau Canal,
-Parliament Hill, the edge of the ByWard Market and part of uOttawa. You can also walk, drive, ride a cargo bike or fly a
+Parliament Hill, the Ottawa Locks, the ByWard Market and part of uOttawa. You can also walk, drive, ride a cargo bike or fly a
 helicopter.
 
 This is a port of [Slop Geneva](https://github.com/emmanpi/slop-geneva) by emmanpi, itself based on
@@ -14,11 +14,16 @@ cities in [Slop Cities](https://github.com/zz85/slop-cities).
 
 ## State of the project
 
-Working: terrain, streets, bridges, buildings, parks, water, trees, protected bike lanes, the canal pathways, traffic
-signals, traffic, pedestrians and the street map.
+Working: terrain, streets, bridges, buildings, shop fronts, parks, water, trees, protected bike lanes, the canal
+pathways, traffic lights, traffic, pedestrians and the street map. Centre Block and the Peace Tower, the Château Laurier,
+the National Arts Centre and the Ottawa Locks are modelled in detail.
 
-Not done yet: landmarks (Parliament and the others are plain blocks at the right height), OC Transpo buses,
-live weather, and anything beyond the edge of the map.
+Not done yet: other landmarks such as East Block, West Block and the War Memorial, OC Transpo buses, live weather, and
+anything beyond the edge of the map.
+
+The outlines and heights of the landmarks come from the data below. Their windows, ornaments and ironwork are modelled
+from general knowledge and simplified. Traffic lights are at the mapped junctions, but their poles stand where Ontario
+usually puts them.
 
 OpenStreetMap doesn't say what separates each bike lane from traffic, so every lane inside a street's curbs gets the same
 concrete curb and white posts.
@@ -36,9 +41,9 @@ There is no build step. You need Python 3 for the local server, and a browser wi
 
 | What | Source |
 | --- | --- |
-| Streets, building footprints, parks, water, trees, signals | OpenStreetMap, 22 December 2026 (UTC) |
+| Streets, building footprints, shops, parks, water, trees, signals | OpenStreetMap, 22 December 2026 (UTC) |
 | Terrain | Natural Resources Canada, HRDEM Mosaic, 1 m bare-ground model averaged to 4 m |
-| Building heights | HRDEM Mosaic (surface minus ground), or the City of Ottawa's 3D Buildings LOD1 where that has no answer |
+| Building and landmark heights | HRDEM Mosaic (surface minus ground), or the City of Ottawa's 3D Buildings LOD1 where that has no answer |
 | Street widths | Measured between the City of Ottawa's sidewalk outlines |
 | Bridge heights | HRDEM Mosaic, 1 m surface model |
 
