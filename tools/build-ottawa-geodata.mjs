@@ -17,6 +17,7 @@ import { phenoClass } from '../js/phenology.js';
 import { ROADWAY } from '../js/roadway.js';
 import { toWorld, flat, geomPts, inFrame, ringArea, bbox, bboxInFrame, rdp, simplifyWay, closed, cleanRing, polygons, clipToFrame, cutAtFrame } from './osm-geometry.mjs';
 import { measureWidths } from './street-widths.mjs';
+import { layBikeLanes, carLanes, streetClipper } from './bike-lanes.mjs';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const OUT = process.argv[2] || path.join(DIR, '..', 'js', 'ottawa-geodata.js');
@@ -134,6 +135,8 @@ function noteLevel(e, pts, kept, record, bridge, tunnel) {
     deckWays.push({ record, nodes: e.nodes, pts, kept: kept.map((p) => index.get(p)), minor, sidewalk: e.tags.footway === 'sidewalk' });
   } else if (!tunnel) for (const id of e.nodes) (minor ? minorGroundNodes : groundNodes).add(id);
 }
+const crossrides = [], crosswalks = [];
+const centred = (t) => t.centreline === 'yes' || t.centerline === 'yes';
 const drivable = [];
 const deckWays = []; // every rendered bridge way: { record, nodes, pts (full), kept (indices of the simplified points), minor }
 // Nodes of rendered ways at ground level. Paths & steps often hang off a bridge's side (stairs down to the street or the
@@ -156,7 +159,7 @@ const measuredWidth = new Map();
   if (fs.existsSync(SIDEWALKS)) {
     const rings = JSON.parse(fs.readFileSync(SIDEWALKS, 'utf8')).sidewalks.map((r) => r.map(([E, N]) => { const p = utmToWorld(E, N); return [p.x, p.z]; }));
     const streets = elements.filter((e) => e.type === 'way' && DRIVABLE.has(e.tags?.highway) && !(e.tags.tunnel && e.tags.tunnel !== 'no') && !((num(e.tags.layer) ?? 0) < 0))
-      .map((e) => ({ id: e.id, pts: e.pts, kind: e.tags.highway, lanes: num(e.tags.lanes) ?? LANES[e.tags.highway.replace(/_link$/, '')] ?? 1, oneway: /^(yes|1|-1)$/.test(e.tags.oneway || '') }));
+      .map((e) => ({ id: e.id, name: e.tags.name || '', pts: e.pts, kind: e.tags.highway, lanes: num(e.tags.lanes) ?? LANES[e.tags.highway.replace(/_link$/, '')] ?? 1, oneway: /^(yes|1|-1)$/.test(e.tags.oneway || '') }));
     const n = measureWidths(streets, rings);
     for (const s of streets) if (s.width) measuredWidth.set(s.id, s.width);
     log(`street widths: ${n.measured} ways measured between sidewalks, ${n.usual} with the usual width of their kind, ${n.unknown} by lanes`);
@@ -195,7 +198,13 @@ for (const e of elements) {
   if (!t.highway || /^(proposed|construction|platform|bus_stop|corridor|elevator|raceway|bridleway)$/.test(t.highway)) continue;
   // OSM maps crosswalks as footways across the carriageway: the engine paints its own (and would take them
   // for sidewalks in the middle of the street)
-  if (t.footway === 'crossing' || t.cycleway === 'crossing' || t.path === 'crossing') continue;
+  if (t.footway === 'crossing' || t.cycleway === 'crossing' || t.path === 'crossing') {
+    if (tunnel || bridge) continue;
+    crosswalks.push({ pts: flat(pts), half: 2, style: { lines: 'lines', ladder: 'ladder', zebra: 'zebra' }[t['crossing:markings']] });
+    // A bike crossing links two tracks; its markings, where they are mapped, are two dashed lines
+    if (t.highway === 'cycleway') crossrides.push({ id: `w${e.id}`, pts: flat(simplifyWay(pts, 0.5)), width: num(t.width) ?? WIDTH.cycleway, dir: t.oneway === 'yes' ? 1 : t.oneway === '-1' ? -1 : 0, ...(t['crossing:markings'] === 'dashes' && { dashes: 1 }), ...(centred(t) && { centre: 1 }) });
+    continue;
+  }
   if (plazaWays.has(Number(String(e.id).split('-')[0]))) continue; // drawn as an area, with the parks
   // The Rues-Basses (Marché, Croix-d'Or, Rive, Confédération) are a pedestrian zone the trams cross, mapped as a
   // residential street open to public transport (psv): walked from facade to facade, with no cars
@@ -208,6 +217,8 @@ for (const e of elements) {
   // Geneva's tram streets: the tracks share the carriageway (OSM railway=tram ways run along them)
   const kept = simplifyWay(pts, 0.5);
   const record = { id: `w${e.id}`, pts: flat(kept), bridge, tunnel, layer, name: t.name || '', width: r1(width), lanes, oneway, reverse: t.oneway === '-1', kind, nodeIds: e.nodes || [] };
+  if (/^(footway|path|cycleway)$/.test(kind) && t.surface === 'asphalt') record.asphalt = 1;
+  if (kind === 'cycleway' && centred(t)) record.centre = 1; // a centre line between the two directions
   // Cycle lanes along a street (OSM cycleway, cycleway:both|left|right): [left, right] of the way's drawing direction,
   // 'L' a lane (solid line), 'A' an advisory lane (dashed), 'B' a shared bus lane, 'T' a track beside it; lowercase:
   // ridden against the way's direction (a contraflow lane on a one-way street)
@@ -228,7 +239,7 @@ for (const e of elements) {
   roads.push(record);
   noteLevel(e, pts, kept, record, bridge, tunnel);
   if (DRIVABLE.has(kind) && !tunnel && t.access !== 'no' && t.motor_vehicle !== 'no' && e.nodes && e.nodes.length === e.geometry.length) {
-    drivable.push({ name: t.name || '', width: r1(width), lanes, dir: !oneway ? 0 : t.oneway === '-1' ? -1 : 1, nodes: e.nodes, pts, bridge });
+    drivable.push({ name: t.name || '', width: r1(width), lanes, dir: !oneway ? 0 : t.oneway === '-1' ? -1 : 1, nodes: e.nodes, pts, bridge, record });
   }
 }
 
@@ -258,9 +269,20 @@ for (const e of elements) {
   log(`pedestrian zones: ${zoneWays.length} ways of the Rues-Basses, ${zoneWays.filter((r) => r.rails).length} with tram tracks`);
 }
 
+// --- Bike lanes in the streets (tools/bike-lanes.mjs) ---------------------------------------------------------------------
+{
+  const n = layBikeLanes(roads, crosswalks);
+  log(`bike lanes: ${n.metres} m of tracks inside a street's curbs, ${n.separators} m of it with a curb and posts, ${n.streets} street pieces leave them room; ${crossrides.length} bike crossings`);
+}
+
+// Crosswalks whose markings are mapped: two lines, a ladder or a zebra, from curb to curb
+const onStreets = streetClipper(roads);
+const crossings = crosswalks.filter((c) => c.style).flatMap((c) => onStreets(c.pts).map((pts) => ({ pts, style: c.style })));
+log(`crosswalks: ${crossings.length} with mapped markings`);
+
 // --- Street centreline graph: ways cut at every node shared by two ways (and at their ends) ----------------------------
 // links: [node a, node b, name index, width, lanes, direction (1: a -> b, -1: b -> a, 0: both), inner shape points [x, z, ...],
-//         1 when on a bridge]
+//         1 when on a bridge, else 0, where bikes have lanes of their own: the cars' lanes (tools/bike-lanes.mjs carLanes)]
 const roadGraph = (() => {
   const uses = new Map();
   for (const w of drivable) for (const id of new Set(w.nodes)) uses.set(id, (uses.get(id) || 0) + 1);
@@ -280,7 +302,8 @@ const roadGraph = (() => {
       const seg = w.pts.slice(start, i + 1);
       const inner = rdp(seg, 0.4).slice(1, -1).flatMap(([x, z]) => [r1(x), r1(z)]);
       const link = [nodeOf(w.nodes[start], seg[0]), nodeOf(w.nodes[i], seg[seg.length - 1]), nameOf(w.name), w.width, w.lanes, w.dir, inner];
-      if (w.bridge) link.push(1); // on a bridge deck (heights: the matching roads[].ys)
+      if (w.bridge || w.record.bike) link.push(w.bridge ? 1 : 0); // on a bridge deck (heights: the matching roads[].ys)
+      if (w.record.bike) link.push(carLanes({ width: w.width, lanes: w.lanes, dir: w.dir, bike: w.record.bike }));
       links.push(link);
       start = i;
     }
@@ -687,7 +710,7 @@ const data = {
     areas,
     counts: { buildings: buildings.length, roads: roads.length, water: water.length, parks: parks.length, railways: railways.length, trees: trees.length, signals: signals.length, fountains: fountains.length, tramStops: tramStops.length }
   },
-  buildings, roads, water, parks, railways, trees, signals, fountains, tramStops, landmarks, roadGraph, terrainPatches, underpasses, signalPoles, signalHeads
+  buildings, roads, water, parks, railways, trees, signals, fountains, tramStops, landmarks, crossrides, crossings, roadGraph, terrainPatches, underpasses, signalPoles, signalHeads
 };
 fs.writeFileSync(OUT, `// js/ottawa-geodata.js — GENERATED by tools/build-ottawa-geodata.mjs, do not edit by hand.\n// Central Ottawa in the UTM 18N world frame of js/ottawa-frame.js. © OpenStreetMap contributors (ODbL), City of Ottawa, Natural Resources Canada.\nexport const CITY_DATA = ${JSON.stringify(data)};\n`);
 log(`wrote ${OUT} (${(fs.statSync(OUT).size / 1048576).toFixed(1)} MB)`, JSON.stringify(data.meta.counts));

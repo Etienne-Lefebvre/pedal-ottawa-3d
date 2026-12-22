@@ -7,8 +7,9 @@ const median = (a) => a.sort((p, q) => p - q)[a.length >> 1];
 const plausible = (w, lanes) => w >= Math.max(5, lanes * 2.7) && w <= lanes * 3.5 + 6.5;
 
 /**
- * Sets `width` on every street of `ways` ({ id, pts: [[x, z], ...], kind, lanes, oneway }) and returns how many were
- * measured and how many took the typical measured width of their kind and lanes. `rings`: sidewalk outlines [[x, z], ...].
+ * Sets `width` on every street of `ways` ({ id, name, pts: [[x, z], ...], kind, lanes, oneway }) and returns how many were
+ * measured and how many took a usual one: that of the same street's measured pieces with as many lanes, else the typical
+ * width of their kind and lanes. `rings`: sidewalk outlines [[x, z], ...].
  */
 export function measureWidths(ways, rings) {
   const grid = new Map();
@@ -39,6 +40,8 @@ export function measureWidths(ways, rings) {
     return { curb: hit && hit[4] === null ? best : null, street: !!hit && hit[4] !== null };
   };
   const typical = new Map(), key = (w) => `${w.kind.replace(/_link$/, '')} ${w.lanes}`;
+  const own = new Map(), ownKey = (w) => `${w.name} ${w.lanes} ${w.oneway}`; // [width, length] of a named street's pieces
+  const length = (w) => w.pts.reduce((L, p, i) => (i ? L + Math.hypot(p[0] - w.pts[i - 1][0], p[1] - w.pts[i - 1][1]) : 0), 0);
   let measured = 0, usual = 0;
   const open = [];
   for (const w of ways) {
@@ -60,8 +63,11 @@ export function measureWidths(ways, rings) {
     w.width = width; measured++;
     if (!typical.has(key(w))) typical.set(key(w), []);
     typical.get(key(w)).push(width);
+    if (w.name) own.set(ownKey(w), [...(own.get(ownKey(w)) || []), [width, length(w)]]);
   }
   for (const w of open) {
+    const same = w.name && own.get(ownKey(w));
+    if (same) { w.width = same.reduce((a, [m, L]) => a + m * L, 0) / same.reduce((a, [, L]) => a + L, 0); usual++; continue; }
     const like = typical.get(key(w));
     if (like && like.length >= 3) { w.width = median(like.slice()); usual++; }
   }
