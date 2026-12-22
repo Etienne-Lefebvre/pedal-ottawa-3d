@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { parseTerrain, gridHeight, gridNormal, subdivideTriangles, fillCuts } from './terrain-grid.js';
+import { parseTerrain, gridHeight, gridNormal, subdivideTriangles, fillCuts, gradeAlong } from './terrain-grid.js';
 import { CITY_DATA } from './ottawa-geodata.js';
 import { WORLD_BOUNDS } from './ottawa-frame.js';
 
@@ -49,20 +49,27 @@ export const inWater = (x, z) => WATER.some((w) => x >= w.minX && x <= w.maxX &&
 
 // Bridgeheads: the survey lowers the ground under bridges towards the river, bridgeheads included. The data tool lists
 // where the surveyed road is higher (CITY_DATA.terrainPatches); the ground rises smoothly to meet it there (never
-// inside the rivers and the lake).
+// inside the rivers and the lake, nor under the bridge, where a street or a path passes).
 {
   const { cols, rows, cell, minX, minZ, heights } = TERRAIN;
+  const passes = (x, z) => (CITY_DATA.underpasses || []).some(([ax, az, bx, bz, half]) => {
+    const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1e-9)));
+    return Math.hypot(ax + t * dx - x, az + t * dz - z) < half + cell;
+  });
   for (const { x, z, h, r } of CITY_DATA.terrainPatches || []) {
     for (let j = Math.max(0, Math.ceil((z - r - minZ) / cell)); j <= Math.min(rows - 1, Math.floor((z + r - minZ) / cell)); j++) {
       for (let i = Math.max(0, Math.ceil((x - r - minX) / cell)); i <= Math.min(cols - 1, Math.floor((x + r - minX) / cell)); i++) {
         const nx = minX + i * cell, nz = minZ + j * cell, d = Math.hypot(nx - x, nz - z);
-        if (d > r || inWater(nx, nz)) continue;
+        if (d > r || inWater(nx, nz) || passes(nx, nz)) continue;
         const t = 1 - d / r, w = t * t * (3 - 2 * t), k = j * cols + i;
         heights[k] = Math.max(heights[k], heights[k] + (h - heights[k]) * w);
       }
     }
   }
 }
+// Streets and bike paths steeper than 15% are walls and stairs beside them, smeared by the 4 m grid
+gradeAlong(TERRAIN, CITY_DATA.roads.filter((r) => !r.bridge && !r.tunnel &&
+  /^(cycleway|(trunk|primary|secondary|tertiary)(_link)?|residential|unclassified|living_street)$/.test(r.kind)).map((r) => ({ pts: r.pts, half: r.width / 2 })), { skip: inWater });
 // (on the quays' levelled banks, the quay's height: see SHORE below; set once the shores are known)
 let quayCells = null;
 // Beyond the city's terrain grid: the ground another module provides (js/canton-ground.js: the canton's 4 m tiles where
@@ -499,17 +506,19 @@ function quayHeight(x, z) {
   let best = -Infinity;
   for (const s of list) {
     const t = ((x - s.x0) * s.ux + (z - s.z0) * s.uz) / s.L;
-    if (t < 0 || t > 1) continue;
     const d = (x - s.x0) * s.nx + (z - s.z0) * s.nz;
     if (d < -0.12 || d > (s.band ?? QUAY.BAND)) continue;
-    const h = s.top0 + (s.top1 - s.top0) * t + (d < 0.45 ? 0.08 : 0); // the coping stone stands 8 cm proud
+    // (a little past its ends, further inland: where the shore bends, the banks of two segments part)
+    const past = (0.3 * Math.max(0, d)) / s.L;
+    if (t < -past || t > 1 + past) continue;
+    const h = s.top0 + (s.top1 - s.top0) * Math.max(0, Math.min(1, t)) + (d < 0.45 ? 0.08 : 0); // the coping stone stands 8 cm proud
     if (h > best) best = h;
   }
   return best;
 }
 export const SHORE = (() => {
   const [minX, minZ, maxX, maxZ] = WORLD_BOUNDS;
-  const inFrame = (x, z) => x > minX + 6 && x < maxX - 6 && z > minZ + 6 && z < maxZ - 6;
+  const inFrame = (x, z) => x > minX && x < maxX && z > minZ && z < maxZ; // (the water is cut 20 m beyond)
   const segs = [];
   for (const w of CITY_DATA.water) {
     if (/^(pond|basin|reservoir|fountain)$/.test(w.kind || '')) continue;
@@ -569,7 +578,9 @@ export const SHORE = (() => {
     for (let k = i + 1; k <= Math.min(raw.length - 1, i + 5) && joined[k]; k++) { sum += raw[k]; n++; }
     return sum / n;
   });
-  const deck = (x, z, water) => { const d = deckHeight(x, z); return d === d && d > water + 1; };
+  // (a deck low over the bank is an abutment; one with headroom lets the bank and its path run on under it)
+  const HEADROOM = 2.2;
+  const deck = (x, z, water, top) => { const d = deckHeight(x, z); return d === d && d > water + 1 && d < top + HEADROOM; };
   segs.forEach((s, i) => {
     const prev = i > 0 && joined[i], next = i + 1 < segs.length && joined[i + 1];
     s.top0 = prev ? (smooth[i] + smooth[i - 1]) / 2 : smooth[i];
@@ -577,10 +588,11 @@ export const SHORE = (() => {
     s.drop = (s.top0 + s.top1) / 2 - s.water;
     s.wall = s.drop > QUAY.WALL;
     // under a bridge's deck (its abutment): the wall runs on beneath, the bank and railing stop at its edge
-    s.underDeck = deck((s.x0 + s.x1) / 2 + s.nx * 0.25, (s.z0 + s.z1) / 2 + s.nz * 0.25, s.water) ||
-      deck(s.x0 + s.nx * 0.25, s.z0 + s.nz * 0.25, s.water) || deck(s.x1 + s.nx * 0.25, s.z1 + s.nz * 0.25, s.water);
+    const top = (s.top0 + s.top1) / 2;
+    s.underDeck = deck((s.x0 + s.x1) / 2 + s.nx * 0.25, (s.z0 + s.z1) / 2 + s.nz * 0.25, s.water, top) ||
+      deck(s.x0 + s.nx * 0.25, s.z0 + s.nz * 0.25, s.water, top) || deck(s.x1 + s.nx * 0.25, s.z1 + s.nz * 0.25, s.water, top);
   });
-  segs.push(...jetty.map((s) => ({ ...s, underDeck: deck((s.x0 + s.x1) / 2 + s.nx * 0.25, (s.z0 + s.z1) / 2 + s.nz * 0.25, s.water) })));
+  segs.push(...jetty.map((s) => ({ ...s, underDeck: deck((s.x0 + s.x1) / 2 + s.nx * 0.25, (s.z0 + s.z1) / 2 + s.nz * 0.25, s.water, s.top0) })));
   // the levelled banks, indexed for groundHeight
   const cells = new Map();
   for (const s of segs) {

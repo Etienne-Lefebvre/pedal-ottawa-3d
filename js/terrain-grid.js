@@ -52,6 +52,52 @@ export function gridNormal(grid, x, z, out = { x: 0, y: 1, z: 0 }) {
   return out;
 }
 
+// Evens out `grid` along `lines` ([{ pts: flat [x, z, …], half }]), in place, where the ground along them is steeper than
+// `max`: a wall beside a path, smeared over the grid's cells, leaves humps in it. The wanted profile lies midway between
+// the lowest one above the ground and the highest one below it that keep to `max`, so gentler ground does not change. The
+// nodes around the line move by the difference, less and less from `half` + 3 m to `half` + 9 m away. Returns how many moved.
+export function gradeAlong(grid, lines, { max = 0.15, skip = () => false, passes = 3 } = {}) {
+  const { cols, rows, cell, minX, minZ, heights } = grid;
+  const moved = new Set();
+  for (let pass = 0; pass < passes; pass++) {
+    const shift = new Map(); // node -> [weighted shift, weight]
+    for (const { pts, half } of lines) {
+      const line = [];
+      for (let i = 2; i < pts.length; i += 2) {
+        const [ax, az, bx, bz] = pts.slice(i - 2, i + 2), n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az)));
+        for (let k = i > 2 ? 1 : 0; k <= n; k++) line.push([ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n]);
+      }
+      const g = line.map(([x, z]) => gridHeight(grid, x, z)), above = g.slice(), below = g.slice();
+      const step = line.map((p, i) => (i ? Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) * max : 0));
+      for (let i = 1; i < g.length; i++) { above[i] = Math.max(above[i], above[i - 1] - step[i]); below[i] = Math.min(below[i], below[i - 1] + step[i]); }
+      for (let i = g.length - 2; i >= 0; i--) { above[i] = Math.max(above[i], above[i + 1] - step[i + 1]); below[i] = Math.min(below[i], below[i + 1] + step[i + 1]); }
+      const near = new Map(); // node -> [distance, shift] of the nearest point of this line
+      const reach = half + 9;
+      line.forEach(([x, z], s) => {
+        const d = (above[s] + below[s]) / 2 - g[s];
+        for (let j = Math.max(0, Math.ceil((z - reach - minZ) / cell)); j <= Math.min(rows - 1, Math.floor((z + reach - minZ) / cell)); j++) {
+          for (let i = Math.max(0, Math.ceil((x - reach - minX) / cell)); i <= Math.min(cols - 1, Math.floor((x + reach - minX) / cell)); i++) {
+            const k = j * cols + i, r = Math.hypot(minX + i * cell - x, minZ + j * cell - z);
+            if (r < reach && !(near.has(k) && near.get(k)[0] <= r)) near.set(k, [r, d]);
+          }
+        }
+      });
+      for (const [k, [r, d]] of near) {
+        const w = Math.max(0, Math.min(1, (reach - r) / 6));
+        if (!shift.has(k)) shift.set(k, [0, 0, 0]);
+        const e = shift.get(k);
+        e[0] += d * w * w; e[1] += w; e[2] = Math.max(e[2], w);
+      }
+    }
+    for (const [k, [sum, weight]] of shift) {
+      const d = sum / Math.max(weight, 1e-6);
+      if (Math.abs(d) < 0.02 || skip(minX + (k % cols) * cell, minZ + Math.floor(k / cols) * cell)) continue;
+      heights[k] += d; moved.add(k);
+    }
+  }
+  return moved.size;
+}
+
 // Fills the pits of `grid` along `corridors` ([{ pts: flat [x, z, …], half }]), in place: the trenches that a 4 m grid
 // turns into lumpy slopes under the streets drawn along them. A node within `half` of a corridor (unless `skip(x, z)`) is
 // a pit when it lies `depth` or more under the median of the ground `ring` metres around it (other corridor nodes left

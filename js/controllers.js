@@ -280,6 +280,7 @@ function addBikeCable(parent, points, material, radius = 0.0032) {
 // Walking surface for the player's pedestrian (its rig samples it around its feet)
 const personGround = (controllers, x, z, nearY) => controllers.getGroundHeight(x, z, 'person', nearY);
 
+const MAP_MARGIN = 1; // m from the edge of the map, where the player stops: paths run along it
 function collisionBody(mode, radius, heading, margin = 0) {
   const car = mode === 'car';
   const cargoBike = mode === 'cargobike';
@@ -1714,11 +1715,11 @@ class ThirdPersonControllerManager {
     }
     const B = heli ? HELI_BOUNDS : ISLAND_BOUNDS;
     pos.x = Math.max(B.minX, Math.min(B.maxX, pos.x));
-    pos.z = Math.max(B.minZ + (heli ? 0 : 30), Math.min(B.maxZ, pos.z));
+    pos.z = Math.max(B.minZ + (heli ? 0 : MAP_MARGIN), Math.min(B.maxZ - (heli ? 0 : MAP_MARGIN), pos.z));
     if (this.activeMode !== 'helicopter' && getIslandBoundsAtZ) {
       const shore = getIslandBoundsAtZ(pos.z);
-      const minShoreX = shore.westX + 8.0;
-      const maxShoreX = shore.eastX - 8.0;
+      const minShoreX = shore.westX + MAP_MARGIN;
+      const maxShoreX = shore.eastX - MAP_MARGIN;
       if (pos.x < minShoreX) {
         pos.x = minShoreX;
         if (carEntity && carEntity.speed) carEntity.speed *= 0.4;
@@ -2036,7 +2037,14 @@ class ThirdPersonControllerManager {
     b.position.x += Math.sin(b.heading) * b.speed * dt;
     b.position.z += Math.cos(b.heading) * b.speed * dt;
     this.resolveHorizontalCollision(b.position, 0.65, null, b);
-    b.position.y = this.getGroundHeight(b.position.x, b.position.z, mode, b.position.y);
+    const ground = this.getGroundHeight(b.position.x, b.position.z, mode, b.position.y);
+    // A step in the ground (a kerb, the end of a bridge's deck) is taken over about 0.2 s, a slope exactly
+    const step = ground - (b.groundY ?? ground);
+    if (Math.abs(step) > 1.2) b.stepY = 0;
+    else if (Math.abs(step) > 0.03 + 0.35 * Math.abs(b.speed) * dt) b.stepY = (b.stepY || 0) - step;
+    b.stepY = (b.stepY || 0) * Math.exp(-10 * dt);
+    b.groundY = ground;
+    b.position.y = ground + b.stepY;
 
     const targetLean = -turnInput * Math.min(1.0, Math.abs(b.speed) / 9.0) * 0.34;
     b.leanAngle += (targetLean - b.leanAngle) * Math.min(1, dt * 9);

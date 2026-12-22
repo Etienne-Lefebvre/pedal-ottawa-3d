@@ -536,14 +536,17 @@ function buildGenevaCityGrid(scene) {
         return { cx, cz, l };
       };
       box(half * 2, -0.02, -1.15, 0);
-      // Parapets: along the stretches where no other deck continues the bridge beyond this one's edge
+      // Parapets: along the stretches where no other deck continues the bridge beyond this one's edge, and no path or
+      // street on the ground comes onto it there
+      const joined = (x, z, deck) => Math.abs(groundHeight(x, z) - deck) < 1.2 &&
+        nearestRoads(x, z, 12).some((q) => !q.road.bridge && q.road !== s.road && q.dist < q.road.w / 2 + 1);
       const steps = Math.max(1, Math.round(len / PARAPET_STEP));
       for (const side of [-1, 1]) {
         const offset = side * (half - PARAPET / 2);
         const edge = (i) => {
           const t = (i + 0.5) / steps, x = a.x + (b.x - a.x) * t + nx * side * (half + 0.5), z = a.z + (b.z - a.z) * t + nz * side * (half + 0.5);
           const other = deckHeight(x, z, ya + (yb - ya) * t);
-          return !(other === other && Math.abs(other - (ya + (yb - ya) * t)) < 1.5);
+          return !(other === other && Math.abs(other - (ya + (yb - ya) * t)) < 1.5) && !joined(x, z, ya + (yb - ya) * t);
         };
         for (let i = 0; i < steps;) {
           if (!edge(i)) { i++; continue; }
@@ -556,7 +559,7 @@ function buildGenevaCityGrid(scene) {
           const hx = l / 2, hz = PARAPET / 2, cs = s.ux, sn = -s.uz;
           const ex = Math.abs(cs) * hx + Math.abs(sn) * hz, ez = Math.abs(sn) * hx + Math.abs(cs) * hz;
           colliders.push({ minX: cx - ex, maxX: cx + ex, minZ: cz - ez, maxZ: cz + ez, baseY: Math.min(y0, y1),
-            minY: Math.min(y0, y1) - 1.15, maxY: Math.max(y0, y1) + 1.05, obb: { cx, cz, hx, hz, cs, sn } });
+            minY: Math.min(y0, y1) - 0.1, maxY: Math.max(y0, y1) + 1.05, obb: { cx, cz, hx, hz, cs, sn } });
           bridgeParapets++;
           i = j;
         }
