@@ -1,4 +1,4 @@
-// What Ottawa's ordinary buildings are made of. OpenStreetMap has the material of 53 buildings and the colour of 44; those
+// What Ottawa's ordinary buildings are made of. OpenStreetMap has the material of 51 buildings and the colour of 43; those
 // are used as mapped. For the others this is an assumption, not data: houses and small old buildings in Centretown,
 // Sandy Hill and Lowertown are mostly red brick, so four in five get one of a few reds.
 

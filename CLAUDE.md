@@ -5,9 +5,9 @@ A 3D bike ride through central Ottawa in the browser, ported from [Slop Geneva](
 
 ## Current scope
 
-Milestones 1 to 5 are done: Geneva ran unmodified, then Ottawa's terrain, streets and buildings loaded and you can ride from Laurier and Elgin. Milestone 3 added real street widths, bridge heights, a clean map edge and plazas. Milestone 4 added protected bike lanes, lane markings, rideable pathways and level bridge decks. Milestone 5 added the landmarks: Centre Block, Château Laurier, National Arts Centre and Ottawa Locks. Don't start milestone 6 until the user asks.
+Milestones 1 to 5 are done: Geneva ran unmodified, then Ottawa's terrain, streets and buildings loaded and you can ride from Laurier and Elgin. Milestone 3 added real street widths, bridge heights, a clean map edge and plazas. Milestone 4 added protected bike lanes, lane markings, rideable pathways and level bridge decks. Milestone 5 added the landmarks: Centre Block, Château Laurier, National Arts Centre and Ottawa Locks. Milestone 6 (red brick, OC Transpo buses, winter with a skateable canal, English and French) is built and waits for the user's test. Don't start milestone 7 until the user asks.
 
-Checkpoints, all confirmed by the user:
+Checkpoints, confirmed by the user when ticked:
 
 1. [x] Geneva runs locally; the user rides around and confirms. (Confirmed 21 December 2026.)
 2. [x] The user approves the list of files to change or delete, including resetting the Git history.
@@ -16,6 +16,7 @@ Checkpoints, all confirmed by the user:
 5. [x] Milestone 3 tested by the user in the browser. (Confirmed 21 December 2026.)
 6. [x] Milestone 4 tested by the user in the browser. (Confirmed 21 December 2026.)
 7. [x] Milestone 5 tested by the user in the browser. (Confirmed 22 December 2026.)
+8. [ ] Milestone 6 tested by the user in the browser.
 
 ## Commands
 
@@ -24,7 +25,7 @@ Run these in Git Bash, not PowerShell or cmd. From those, `bash` is Windows' WSL
 ```sh
 npm run serve    # http://127.0.0.1:8766/ (static files, no build step, no npm install needed)
 npm test         # node --test
-bash tools/overpass.sh tools/data/cache/osm_geneva.json tools/data/q_ottawa.overpassql   # data:osm runs this, then the shops (q_shops.overpassql)
+bash tools/overpass.sh tools/data/cache/osm_geneva.json tools/data/q_ottawa.overpassql   # data:osm runs this, then the shops (q_shops) and the winter features (q_winter)
 
 # Data, in this order. Everything downloads by itself into tools/data/cache/ (not in Git)
 python -m venv .venv && .venv/Scripts/python.exe -m pip install -r tools/requirements.txt   # once
@@ -34,10 +35,11 @@ python -m venv .venv && .venv/Scripts/python.exe -m pip install -r tools/require
 .venv/Scripts/python.exe -I tools/fetch-ottawa-sidewalks.py                                 # City sidewalks, for street widths
 .venv/Scripts/python.exe -I tools/fetch-ottawa-decks.py                                     # federal bridge deck heights
 npm run data:geo                                                                            # js/ottawa-geodata.js
+.venv/Scripts/python.exe -I tools/fetch-ottawa-buses.py [YYYY-MM-DD]                        # js/ottawa-buses.js, one day of OC Transpo's timetable
 ```
 
 - Tests: `overpass.test.mjs` always fails on Windows, because its fake `curl` never runs there. The script itself works. Everything else passes.
-- To check for console errors without a person, open the app in headless Chrome with Playwright (`npm install`, then `channel: 'chrome'`). `window.__slopottawa` has `ready`, `teleport(key)`, `mode(id)`, `weather(id)` and `camera(id)`.
+- To check for console errors without a person, open the app in headless Chrome with Playwright (`npm install`, then `channel: 'chrome'`). `window.__slopottawa` has `ready`, `teleport(key)`, `mode(id)`, `weather(id)`, `camera(id)` and `skate()`.
 - If the app hangs on the loading screen with `ERR_CONNECTION_REFUSED` in the console, reload. The Python server queues only 5 connections and refuses more when the computer is busy.
 - `core.autocrlf` is off for this repo, because CRLF line endings break the bash scripts. Set it again after a fresh clone.
 
@@ -55,6 +57,13 @@ npm run data:geo                                                                
 - `js/landmark-*.js` are the models, listed in `js/landmark-models.js`. `js/landmark-kit.js` has the drawing tools. `js/ottawa-locks.js` describes the locks for the data build, the ground, the water and the gates.
 - Heights inside a model are world heights. A group with `userData.terrain = 'absolute'` isn't lifted onto the terrain. The plain buildings are such a group too.
 - Every module sits flat in `js/` and is preloaded in `index.html`. `tests/boot.test.cjs` checks the count (68).
+
+## Languages and winter
+
+- Text is in English and French: `tr(en, fr)` in code, `data-fr` or `data-lang` in `index.html`. New text needs both. French street names come from OpenStreetMap.
+- `js/winter.js` turns the day of the year into temperature, snow, ice and the skating season. `js/seasons.js` holds them as uniforms.
+- `js/snow.js` puts snow on every static material. `material.userData.snow` picks the kind: `full` (default), `walk`, `road`, `track`, `trees` or `none`.
+- `js/ice.js` knows where the ice and the stairs are and how high. `js/skateway.js` draws them and the skaters. Colliders with `inWinter` set only count in or out of the skating season.
 
 ## Rules
 

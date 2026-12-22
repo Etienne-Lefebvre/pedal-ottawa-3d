@@ -12,7 +12,7 @@ Written 21 December 2026. Put this file in the root of the repo; it also works a
 |---|---|
 | Ottawa coordinate frame (section 3) | Tested: within 0.1 mm of the pyproj library at 11 points |
 | Terrain (section 4) | Built from the real 1 m data: 41.45 m to 89.34 m, no gaps |
-| Building heights (section 5) | Built: 4,069 of 4,084 buildings have a surveyed height, mostly from the federal 1 m survey |
+| Building heights (section 5) | Built: 4,069 of 4,082 buildings have a surveyed height, mostly from the federal 1 m survey |
 | Geneva features removed (section 6) | Done. Loads and rides with no console errors in Chrome, and confirmed by the user in the browser (21 December 2026) |
 | Slop Geneva codebase | Ran unmodified on the project computer (21 December 2026) |
 | Ottawa data downloads | Automated and inspected (21 December 2026). Nothing to download by hand |
@@ -208,7 +208,7 @@ The `LANDMARKS` list in that file names the modelled landmarks (milestone 5). Th
 npm run data:geo
 ```
 
-**Result** (OpenStreetMap as of 22 December 2026, 02:23 UTC): 4,328 roads and paths, 40 plazas, 4,084 buildings (3,993 from the federal survey, 76 from the City, 1 from an OSM height, 1 estimated from OSM storeys, 13 with no data and a default by size), 5,851 trees, 191 traffic signals.
+**Result** (OpenStreetMap as of 22 December 2026, 02:23 UTC): 4,319 roads and paths, 40 plazas, 4,082 buildings (3,993 from the federal survey, 76 from the City, 1 from an OSM height, 1 estimated from OSM storeys, 11 with no data and a default by size), 5,851 trees, 191 traffic signals.
 
 ### Street widths, bridges and the edge of the map (milestone 3)
 
@@ -282,7 +282,7 @@ Changes to the whole city, each in its own commit, found while checking the land
 - **Buildings on slopes** hung in the air at one end, and their roofs tilted with the ground. They are level now, with a foundation down to the ground (`standBuilding` in `js/terrain-grid.js`).
 - **Shop fronts and front doors** were drawn at the height of the river, so downtown had none. They are at street level now. Shop windows and signs follow 1,136 shops, restaurants and banks from OpenStreetMap (`tools/data/q_shops.overpassql`). The signs show the kind of shop in both languages, not its name.
 - **Traffic lights** stood in the middle of the crossing street, because OpenStreetMap marks the middle of the junction. `tools/traffic-signals.mjs` puts a pole on the far right corner for each approach. **Assumption:** the pole positions follow the usual Ontario layout. They aren't surveyed.
-- **Materials:** 51 buildings have a mapped wall material (stone, brick, granite, glass or wood) and 8 a mapped copper roof. They are used. Red brick is still milestone 6.
+- **Materials:** 51 buildings have a mapped wall material (stone, brick, granite, glass or wood) and 8 a mapped copper roof. They are used.
 
 Known gaps:
 
@@ -291,6 +291,17 @@ Known gaps:
 - The ground under the Plaza Bridge can't be surveyed from the air. It is interpolated between its two ends.
 - The bank between the locks and Major's Hill Park isn't mapped. It is drawn as grass.
 - One path on the east side under the Plaza Bridge is left out, and Canal Lane is up to 20 % steep for a few metres.
+
+### Ottawa character (milestone 6)
+
+- **Red brick.** Mapped materials (51 buildings) and colours (43) from OpenStreetMap come first. **Assumption:** of the other houses and small old buildings, four in five are red brick and the rest buff, brown or painted. The rules are in `js/wall-colours.js`.
+- **English and French.** The whole page follows the language button. French street names come from OpenStreetMap. Blue signs in both languages ("rue Elgin St.") stand at 275 corners. **Assumption:** the signs stand where they usually do. Their places aren't surveyed.
+- **OC Transpo buses.** `tools/fetch-ottawa-buses.py` reads OC Transpo's timetable (GTFS) for Wednesday 13 January 2027: 27 lines, 1,435 trips and 106 stops on the map. It isn't live. The buses are white and red but carry no emblem, because the open data licence doesn't cover emblems.
+- **Winter.** Temperatures follow the airport's monthly means of 1991–2020. **Assumptions:** snow builds from 28 November to 16 December and melts from 16 March to 5 April. The water freezes from 12 to 29 December and opens from 16 to 28 March. The trees' dates for leaves and autumn colours are an estimate.
+- **The skateway.** From 11 January to 10 March, the dates of its 2025 season, you can walk down the winter stairs and skate 2.0 km of the canal. The outline of the ice, nine stairs, two changing huts and three outdoor rinks come from OpenStreetMap (`tools/data/q_winter.overpassql`). **Assumption:** the look of the stairs, huts, benches and signs is typical, not surveyed. Food stands aren't mapped, so there are none.
+- **Fixed on the way.** The two changing huts used to stand in the canal all year as 14 m high blocks.
+
+Known gap: snow depth follows the season. The snowy weather whitens the ground at once in any season, but nothing piles up.
 
 Start with `js/main.js`. These calls build things Ottawa doesn't have. Remove each one, its import, and its later uses, mostly in the update loop near line 900 and in `createDataPanel`:
 
@@ -341,7 +352,7 @@ Each one can be a GitHub issue.
 3. **Done (21 December 2026). The city is recognisable.** Building heights are right, the canal and river sit at different levels, and the drop behind Parliament Hill is there.
 4. **Done (21 December 2026). Biking feels right.** Laurier's protected lanes have curbs and posts, and you can ride the canal pathways without getting stuck.
 5. **Done (22 December 2026). Landmarks.** Centre Block and the Peace Tower, Château Laurier, the National Arts Centre, the canal locks. Model them yourself or use openly licensed models.
-6. **Ottawa character.** Red brick, OC Transpo buses, winter with a skateable canal, French and English.
+6. **Built (22 December 2026), to be tested by the user. Ottawa character.** Red brick, OC Transpo buses, winter with a skateable canal, French and English.
 7. **Publish.** It is a static site, so GitHub Pages works.
 
 Decide after milestone 4 whether to enlarge the area.
@@ -359,6 +370,8 @@ Decide after milestone 4 whether to enlarge the area.
 |---|---|
 | OpenStreetMap | ODbL. Credit "© OpenStreetMap contributors" |
 | City of Ottawa buildings, sidewalks and trees | Open Government Licence – City of Ottawa. Use its attribution sentence |
+| OC Transpo timetable (GTFS) | Open Government Licence – City of Ottawa. No emblems, no suggestion of endorsement |
+| Climate normals 1991–2020 (Environment and Climate Change Canada) | Twelve monthly means, as listed on Wikipedia |
 | HRDEM (Natural Resources Canada) | Open Government Licence – Canada. Confirm on the dataset page |
 | Code | MIT. Keep the original notice |
 
