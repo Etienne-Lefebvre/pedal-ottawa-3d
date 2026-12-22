@@ -2,9 +2,8 @@
 # Repository settings: Pages > Build and deployment > Source: GitHub Actions.
 name: Pages
 
+# Started by hand only (Actions tab), so that a push never publishes the site.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
