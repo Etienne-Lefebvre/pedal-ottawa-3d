@@ -31,7 +31,7 @@ import {
   avenueX,
   getBroadwayX,
   EAST_RIVER_BRIDGES,
-  GENEVA_DATA,
+  CITY_DATA,
   districtAt
 } from './city-config.js';
 import {
@@ -261,7 +261,7 @@ function carve(r, holes, axis = 'x') {
 // `bag`: 3D BAG meshes already supply the facades and roofs, so only colliders and street-level details are built here.
 function buildCityBlocks(scene, { bag = false } = {}) {
   const group = new THREE.Group();
-  group.name = GENEVA_DATA ? 'GenevaCityBlocks' : 'ManhattanCityBlocks';
+  group.name = CITY_DATA ? 'GenevaCityBlocks' : 'ManhattanCityBlocks';
   const colliders = [];
 
   // Frame of the lots being populated. Irregular blocks come with frontage frames (city-config.js BLOCKS: lots laid
@@ -327,8 +327,8 @@ function buildCityBlocks(scene, { bag = false } = {}) {
     }],
     // 1: Historic Warm Red/Terracotta Brick (Garment District / Chelsea / SoHo / Upper West Side)
     [createPreWarBuildingMaterial, {
-      stoneColor: GENEVA_DATA ? 0xc8b49b : 0xa45a45,
-      trimColor: GENEVA_DATA ? 0xe4dac5 : 0xcab9a0,
+      stoneColor: CITY_DATA ? 0xc8b49b : 0xa45a45,
+      trimColor: CITY_DATA ? 0xe4dac5 : 0xcab9a0,
       windowGlassColor: 0x16222e,
       windowWidth: 2.4,
       floorHeight: 3.5,
@@ -338,8 +338,8 @@ function buildCityBlocks(scene, { bag = false } = {}) {
     }],
     // 2: Classic NYC Brownstone & Dark Masonry (Cross-street rowhouses, Village & Harlem)
     [createPreWarBuildingMaterial, {
-      stoneColor: GENEVA_DATA ? 0xb1b4a1 : 0x765443,
-      trimColor: GENEVA_DATA ? 0xd7d9c9 : 0x503a2e,
+      stoneColor: CITY_DATA ? 0xb1b4a1 : 0x765443,
+      trimColor: CITY_DATA ? 0xd7d9c9 : 0x503a2e,
       windowGlassColor: 0x151e26,
       windowWidth: 2.2,
       floorHeight: 3.4,
@@ -1994,7 +1994,7 @@ function buildCityBlocks(scene, { bag = false } = {}) {
     for (let k = 0; k < n; k++) out.push([x0, x1, z0 + k * (s + gap), z0 + k * (s + gap) + s]);
     return out;
   }
-  if (GENEVA_DATA) {
+  if (CITY_DATA) {
     // Exact OSM rings drive the original facade shaders and detail-streaming
     // pools. Thin, oriented facade boxes preserve courtyard openings and the
     // angled street walls of Geneva without Manhattan's synthetic block layouts.
@@ -2008,7 +2008,7 @@ function buildCityBlocks(scene, { bag = false } = {}) {
       const b = pts[(i + 1) % pts.length]; return sum + a.x * b.z - b.x * a.z;
     }, 0) / 2;
     let built = 0;
-    for (const source of GENEVA_DATA.buildings || []) {
+    for (const source of CITY_DATA.buildings || []) {
       if ((LANDMARK_SOURCE_EXCLUSIONS.has(source.id) || LANDMARK_SOURCE_EXCLUSIONS.has(source.osmId))) continue;
       if (!source.ring || source.ring.length < 6) continue;
       const poly = genevaPoints(source.ring), holes = (source.holes || []).map(genevaPoints);
@@ -2117,7 +2117,7 @@ function buildCityBlocks(scene, { bag = false } = {}) {
     }
     group.userData = { city: 'Ottawa', buildings: built, originalFacadeShaders: true, originalDetailStreaming: true };
   }
-  for (const b of GENEVA_DATA ? [] : BLOCKS) {
+  for (const b of CITY_DATA ? [] : BLOCKS) {
     if (b.park > 0.6 || b.median) continue;
     minLot = b.frames ? 12 : 15;
     for (const [th, px, pz, rects] of b.frames || [[0, 0, 0, b.rects]]) {
@@ -2236,7 +2236,7 @@ function buildCityBlocks(scene, { bag = false } = {}) {
   buckets.forEach((items, matIdx) => {
     if (items.length === 0) return;
     let firstMesh;
-    for (const cell of GENEVA_DATA ? genevaSpatialGroups(items) : [items]) {
+    for (const cell of CITY_DATA ? genevaSpatialGroups(items) : [items]) {
       const inst = createFacadeBoxes(materials[matIdx], cell);
       inst.castShadow = true;
       inst.receiveShadow = true;

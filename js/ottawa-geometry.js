@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { GENEVA_DATA } from './city-config.js';
+import { CITY_DATA } from './city-config.js';
 
 // Geometry adapters only: rendering stays in the upstream WebGPU/TSL systems.
 export const CITY_RENDER_CELL = 750;
@@ -66,7 +66,7 @@ export function genevaRoadSegments() {
   if (segments) return segments;
   segments = [];
   roadIndex = new Map();
-  for (const road of GENEVA_DATA.roads || []) {
+  for (const road of CITY_DATA.roads || []) {
     if (road.tunnel || !road.pts) continue;
     const points = genevaPoints(road.pts);
     for (let i = 1; i < points.length; i++) {

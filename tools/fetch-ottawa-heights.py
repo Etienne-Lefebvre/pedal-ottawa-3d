@@ -33,7 +33,7 @@ ITEMS = {
     "Old Ottawa East": "df2044863d6a4edd916dedb7d9973483",
 }
 FIELD = "HGT_LIDAR"
-MIN_E, MIN_N, MAX_E, MAX_N = 444800, 5028900, 446800, 5031300  # FRAME.lv95 in js/ottawa-frame.js (UTM 18N)
+MIN_E, MIN_N, MAX_E, MAX_N = 444800, 5028900, 446800, 5031300  # FRAME.utm in js/ottawa-frame.js (UTM 18N)
 MARGIN = 100
 STEP = 2
 CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "cache")

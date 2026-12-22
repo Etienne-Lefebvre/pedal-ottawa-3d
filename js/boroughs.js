@@ -51,7 +51,7 @@ import {
   streetZ
 } from './city-config.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { GENEVA_DATA, ISLAND_BOUNDS, waterAt } from './city-config.js';
+import { CITY_DATA, ISLAND_BOUNDS, waterAt } from './city-config.js';
 
 // Retain the upstream surrounding-city renderer as an isolated module factory.
 // Its New York raster initializers must not execute against Geneva's data.
@@ -3406,7 +3406,7 @@ function buildBoroughs(scene) {
   // fabricate New York borough skylines or islands outside that survey.
   const group = new THREE.Group();
   group.name = 'GenevaBoundaryContext';
-  group.userData = { city: GENEVA_DATA.meta.city, coverage: GENEVA_DATA.meta.lv95 || GENEVA_DATA.meta.geographicBounds, boundaryContext: 'mapped survey' };
+  group.userData = { city: CITY_DATA.meta.city, coverage: CITY_DATA.meta.utm || CITY_DATA.meta.geographicBounds, boundaryContext: 'mapped survey' };
   scene.add(group);
   return { group, ridgeHeightAt, landAt: boroughLandAt, colliders: [], update() {} };
 }

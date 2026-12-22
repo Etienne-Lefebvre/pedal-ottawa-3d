@@ -15,7 +15,7 @@ from rasterio.warp import Resampling, reproject, transform_bounds
 from rasterio.windows import from_bounds
 
 URL = "https://canelevation-dem.s3.ca-central-1.amazonaws.com/hrdem-mosaic-1m/9_2-mosaic-1m-{}.tif"
-MIN_E, MIN_N, MAX_E, MAX_N = 444800, 5028900, 446800, 5031300  # FRAME.lv95 in js/ottawa-frame.js (UTM 18N)
+MIN_E, MIN_N, MAX_E, MAX_N = 444800, 5028900, 446800, 5031300  # FRAME.utm in js/ottawa-frame.js (UTM 18N)
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "cache", "ottawa_roofs.f32")
 
 

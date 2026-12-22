@@ -41,8 +41,8 @@ npm run data:geo                                                                
 ## Coordinates
 
 - 1 unit = 1 m. x = east, z = **south** (north is -z), y = height above `FRAME.H0`.
-- `js/ottawa-frame.js` defines the frame: origin `E0`/`N0`, base height `H0`, extent `lv95` as [minE, minN, maxE, maxN].
-- UTM zone 18N (EPSG:32618), origin Laurier at Elgin, 445776 / 5029957, H0 41.45 m (CGVD2013). The `lv95` names are kept from Geneva but mean UTM 18N.
+- `js/ottawa-frame.js` defines the frame: origin `E0`/`N0`, base height `H0`, extent `utm` as [minE, minN, maxE, maxN].
+- UTM zone 18N (EPSG:32618), origin Laurier at Elgin, 445776 / 5029957, H0 41.45 m (CGVD2013).
 - `data/ottawa-terrain.bin` (format ZTR1) is a 4 m grid. Row 0 is the north edge, and heights are relative to `H0`.
 
 ## Rules

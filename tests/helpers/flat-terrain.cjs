@@ -16,6 +16,6 @@ const terrain = {
 const surroundings = { surroundingsHeight: () => 0 };
 const frame = {
   FRAME: { E0: 2500000, N0: 1118000, H0: 372 },
-  lv95ToWorld: (E, N) => ({ x: E - 2500000, z: 1118000 - N })
+  utmToWorld: (E, N) => ({ x: E - 2500000, z: 1118000 - N })
 };
 module.exports = { flatTerrainImports: { './terrain.js': terrain, './surroundings.js': surroundings, './ottawa-frame.js': frame } };

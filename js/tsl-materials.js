@@ -59,7 +59,7 @@ import {
 import {
   CENTRAL_PARK_BOUNDS,
   ISLAND_BOUNDS,
-  GENEVA_DATA,
+  CITY_DATA,
   waterAt
 } from './city-config.js';
 import { seasonDay } from './seasons.js';
@@ -2507,7 +2507,7 @@ function getGenevaReflectionBanks() {
     return farthest < 0 ? [a, b] : [...simplify(points.slice(0, farthest + 1), tolerance).slice(0, -1), ...simplify(points.slice(farthest), tolerance)];
   };
   const banks = [];
-  for (const water of GENEVA_DATA.water) for (const outline of [water.ring, ...(water.holes || [])]) {
+  for (const water of CITY_DATA.water) for (const outline of [water.ring, ...(water.holes || [])]) {
     const points = [];
     for (let i = 0; i < outline.length; i += 2) points.push([outline[i], outline[i + 1]]);
     if (points.length < 3) continue;
@@ -2523,7 +2523,7 @@ function getGenevaReflectionBanks() {
     }
   }
   banks.sort((a, b) => b.length - a.length);
-  const buildings = GENEVA_DATA.buildings.filter(b => !b.part && b.h > 5 && b.h < 160).map(b => {
+  const buildings = CITY_DATA.buildings.filter(b => !b.part && b.h > 5 && b.h < 160).map(b => {
     let x = 0, z = 0;
     for (let i = 0; i < b.ring.length; i += 2) { x += b.ring[i]; z += b.ring[i + 1]; }
     const points = b.ring.length / 2;
@@ -2571,7 +2571,7 @@ function createWaterMaterial() {
   // When constant it is a uniform: Firefox's WGSL compiler (naga) rejects the all-constant expressions that a literal
   // would make here and downstream (abstract types outside constant expressions)
   const pondAt = (y) => { const t = Math.min(1, Math.max(0, (y - harbourY - 1.0) / 1.0)); return t * t * (3 - 2 * t); };
-  const pond = GENEVA_DATA ? uniform(pondAt(-0.65)) : smoothstep(harbourY + 1.0, harbourY + 2.0, positionWorld.y);
+  const pond = CITY_DATA ? uniform(pondAt(-0.65)) : smoothstep(harbourY + 1.0, harbourY + 2.0, positionWorld.y);
 
   // [tile size (m), rotation (rad), RMS slope]: incommensurate scales & angles so no pattern repeats
   const LAYERS = [

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { FRAME } from '../js/ottawa-frame.js';
 
 const src = process.argv[2] || 'tools/data/cache/ottawa_dtm.f32';
-const [minE, minN, maxE, maxN] = FRAME.lv95, cell = FRAME.terrainCell;
+const [minE, minN, maxE, maxN] = FRAME.utm, cell = FRAME.terrainCell;
 const cols = (maxE - minE) / cell + 1, rows = (maxN - minN) / cell + 1;
 const raw = fs.readFileSync(src);
 if (raw.length !== cols * rows * 4) throw new Error(`expected ${cols} x ${rows} Float32 values, got ${raw.length / 4}`);

@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { parseTerrain, gridHeight, gridNormal, subdivideTriangles, fillCuts } from './terrain-grid.js';
-import { GENEVA_DATA } from './ottawa-geodata.js';
+import { CITY_DATA } from './ottawa-geodata.js';
 import { WORLD_BOUNDS } from './ottawa-frame.js';
 
 // Geneva's relief for the engine (which was written for a flat Manhattan at y = 0).
@@ -38,9 +38,9 @@ async function loadBinary(url) {
 
 export const TERRAIN = parseTerrain(await loadBinary(TERRAIN_URL));
 
-// The rivers and the lake (GENEVA_DATA.water rings, flat [x, z, …])
+// The rivers and the lake (CITY_DATA.water rings, flat [x, z, …])
 const pip = (ring, x, z) => { let inside = false; for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) { if ((ring[i + 1] > z) !== (ring[j + 1] > z) && x < ((ring[j] - ring[i]) * (z - ring[i + 1])) / (ring[j + 1] - ring[i + 1]) + ring[i]) inside = !inside; } return inside; };
-const WATER = GENEVA_DATA.water.map((w) => {
+const WATER = CITY_DATA.water.map((w) => {
   let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
   for (let i = 0; i < w.ring.length; i += 2) { minX = Math.min(minX, w.ring[i]); maxX = Math.max(maxX, w.ring[i]); minZ = Math.min(minZ, w.ring[i + 1]); maxZ = Math.max(maxZ, w.ring[i + 1]); }
   return { ring: w.ring, holes: w.holes || [], minX, maxX, minZ, maxZ };
@@ -48,11 +48,11 @@ const WATER = GENEVA_DATA.water.map((w) => {
 export const inWater = (x, z) => WATER.some((w) => x >= w.minX && x <= w.maxX && z >= w.minZ && z <= w.maxZ && pip(w.ring, x, z) && !w.holes.some((h) => pip(h, x, z)));
 
 // Bridgeheads: the survey lowers the ground under bridges towards the river, bridgeheads included. The data tool lists
-// where the surveyed road is higher (GENEVA_DATA.terrainPatches); the ground rises smoothly to meet it there (never
+// where the surveyed road is higher (CITY_DATA.terrainPatches); the ground rises smoothly to meet it there (never
 // inside the rivers and the lake).
 {
   const { cols, rows, cell, minX, minZ, heights } = TERRAIN;
-  for (const { x, z, h, r } of GENEVA_DATA.terrainPatches || []) {
+  for (const { x, z, h, r } of CITY_DATA.terrainPatches || []) {
     for (let j = Math.max(0, Math.ceil((z - r - minZ) / cell)); j <= Math.min(rows - 1, Math.floor((z + r - minZ) / cell)); j++) {
       for (let i = Math.max(0, Math.ceil((x - r - minX) / cell)); i <= Math.min(cols - 1, Math.floor((x + r - minX) / cell)); i++) {
         const nx = minX + i * cell, nz = minZ + j * cell, d = Math.hypot(nx - x, nz - z);
@@ -88,7 +88,7 @@ const DECK_CELL = 32;
 export const deckHalfWidth = (r) => (r.width ? r.width / 2 + (/^(footway|path|steps|cycleway|pedestrian)$/.test(r.kind) ? 0.6 : 3.2) : 3);
 const deckCells = new Map();
 let deckSegments = 0;
-for (const list of [GENEVA_DATA.roads, GENEVA_DATA.railways]) {
+for (const list of [CITY_DATA.roads, CITY_DATA.railways]) {
   for (const r of list) {
     if (!r.bridge || r.tunnel || !r.ys) continue;
     const half = deckHalfWidth(r);
@@ -140,7 +140,7 @@ export function surfaceHeight(x, z, nearY) {
 // count: the lanes running beneath a viaduct along it (the Hardstrasse under the Hardbrücke) keep its piers.
 const STREET_CELL = 48;
 const streetCells = new Map();
-for (const r of GENEVA_DATA.roads) {
+for (const r of CITY_DATA.roads) {
   if (r.bridge || r.tunnel || !/^(motorway|trunk|primary|secondary|tertiary)(_link)?$|^(residential|unclassified|living_street|service)$/.test(r.kind)) continue;
   const half = (r.width || 6) / 2;
   for (let i = 0; i + 2 < r.pts.length; i += 2) {
@@ -182,7 +182,7 @@ export function pierClear(x, z, ux, uz, half) {
 {
   const APPROACH = 150;
   const DRIVABLE = /^(motorway|trunk|primary|secondary|tertiary)(_link)?$|^(residential|unclassified|living_street)$/;
-  const streets = GENEVA_DATA.roads.filter((r) => DRIVABLE.test(r.kind));
+  const streets = CITY_DATA.roads.filter((r) => DRIVABLE.test(r.kind));
   const key = (x, z) => `${Math.round(x * 10)},${Math.round(z * 10)}`;
   const at = new Map(); // point -> [street, point index] of the open streets through it
   for (const r of streets) {
@@ -246,7 +246,7 @@ const jettyPaths = [];
 // water steeply, where js/quays.js stands its quay walls, instead of a sloping band of terrain sticking out of it
 {
   const { cols, rows, cell, minX, minZ, heights } = TERRAIN;
-  const deep = WATER.filter((w, i) => !/^(pond|basin|reservoir|fountain)$/.test(GENEVA_DATA.water[i].kind || ''));
+  const deep = WATER.filter((w, i) => !/^(pond|basin|reservoir|fountain)$/.test(CITY_DATA.water[i].kind || ''));
   const inDeep = (x, z) => deep.some((w) => x >= w.minX && x <= w.maxX && z >= w.minZ && z <= w.maxZ && pip(w.ring, x, z) && !w.holes.some((h) => pip(h, x, z)));
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
     const x = minX + i * cell, z = minZ + j * cell;
@@ -259,7 +259,7 @@ const jettyPaths = [];
   // Jetties and moles: the paths OSM maps out over the water (the Jetée du Jet-d'eau, the Pâquis' jetty) are a few
   // metres wide, under the terrain model's 4 m grid: the ground rises to 0.8 m above the water along them, as wide as
   // the path and a metre more
-  for (const r of GENEVA_DATA.roads) {
+  for (const r of CITY_DATA.roads) {
     if (r.bridge || r.tunnel || !/^(footway|path|pedestrian|cycleway|service|steps)$/.test(r.kind)) continue;
     const half = (r.width || 3) / 2 + 1;
     for (let p = 2; p < r.pts.length; p += 2) {
@@ -510,7 +510,7 @@ export const SHORE = (() => {
   const [minX, minZ, maxX, maxZ] = WORLD_BOUNDS;
   const inFrame = (x, z) => x > minX + 6 && x < maxX - 6 && z > minZ + 6 && z < maxZ - 6;
   const segs = [];
-  for (const w of GENEVA_DATA.water) {
+  for (const w of CITY_DATA.water) {
     if (/^(pond|basin|reservoir|fountain)$/.test(w.kind || '')) continue;
     for (const ring of [w.ring, ...(w.holes || [])]) {
       if (ring.length < 8) continue;

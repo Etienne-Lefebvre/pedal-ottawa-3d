@@ -1,15 +1,15 @@
 import { GEO } from './city-geodata.js';
-import { lonLatToWorld, lv95ToWorld } from './ottawa-frame.js';
+import { lonLatToWorld, utmToWorld } from './ottawa-frame.js';
 
 // Ottawa's spatial adapter for mrdoob/slop-newyork's engine, after Slop Geneva (emmanpi/slop-geneva), Slop Zürich
 // (colorfield/slop-zurich) and the irregular-city data path of the Slop Berlin, Warsaw and Utrecht forks. The export
 // names of New York and Geneva are kept as API aliases; all visible geography is Ottawa.
 // 1 unit = 1 metre, x = UTM 18N east, z = UTM 18N south (grid north up), origin Laurier at Elgin (js/ottawa-frame.js).
-const GENEVA_DATA = GEO.geneva;
+const CITY_DATA = GEO.geneva;
 const toPts = (flat) => { const out=[]; for(let i=0;i<flat.length;i+=2)out.push({x:flat[i],z:flat[i+1]});return out; };
 // WGS84 -> UTM 18N (js/ottawa-frame.js)
 const projectLonLat = (lon,lat) => lonLatToWorld(lon,lat);
-const [minX,minZ,maxX,maxZ] = GENEVA_DATA.meta.bounds;
+const [minX,minZ,maxX,maxZ] = CITY_DATA.meta.bounds;
 const ISLAND_BOUNDS = {minX,maxX,minZ,maxZ,sidewalkHeight:0.22,waterLevel:-2.2};
 const CUT_Z=minZ;
 const CITY_OUTLINE=toPts(GEO.outline);
@@ -24,10 +24,10 @@ const ROOSEVELT_ISLAND_POLYGON=[],GOVERNORS_ISLAND_POLYGON=[],NJ_SHORELINE_POLYG
 const LIBERTY_STATUE_POS={x:0,z:0};
 // The legacy park bounds describe a raised Central Park lawn: Ottawa has none.
 const CENTRAL_PARK_BOUNDS={minX:-99999,maxX:-99998,minZ:-99999,maxZ:-99998};
-const ROADS=GENEVA_DATA.roads.filter(r=>!r.tunnel).map(r=>({...r,raw:r.name,name:r.name||`Unnamed ${r.kind}`,w:r.width,dir:r.oneway?(r.reverse?-1:1):0,highway:/motorway|trunk/.test(r.kind),pts:toPts(r.pts)}));
+const ROADS=CITY_DATA.roads.filter(r=>!r.tunnel).map(r=>({...r,raw:r.name,name:r.name||`Unnamed ${r.kind}`,w:r.width,dir:r.oneway?(r.reverse?-1:1):0,highway:/motorway|trunk/.test(r.kind),pts:toPts(r.pts)}));
 const DRIVABLE=new Set(['motorway','motorway_link','trunk','trunk_link','primary','primary_link','secondary','secondary_link','tertiary','tertiary_link','residential','unclassified','living_street']);
 const ROAD_DRIVING=ROADS.filter(r=>DRIVABLE.has(r.kind));
-const GENEVA_AREAS=(GENEVA_DATA.meta.areas||[]).map(a=>({...a,polygons:(a.polygons||[]).map(p=>({
+const GENEVA_AREAS=(CITY_DATA.meta.areas||[]).map(a=>({...a,polygons:(a.polygons||[]).map(p=>({
  poly:toPts(p.ring),holes:(p.holes||[]).map(toPts)
 }))}));
 // Quarters (Quartiere) from the official city boundaries mapped in OSM; bounding boxes keep the polygon tests rare.
@@ -52,7 +52,7 @@ function makeBlock(b,id,park=0){
  a*=.5;cx=a?cx/(6*a):(minX+maxX)/2;cz=a?cz/(6*a):(minZ+maxZ)/2;
  return {id,osmId:b.id,poly,holes,rects:[],frames:null,park,parkName:park?b.name:'',rect:false,area:Math.abs(a),minX,maxX,minZ,maxZ,cx,cz,median:false,district:districtAt(cx,cz)};
 }
-const BLOCKS=[...GENEVA_DATA.buildings.filter(b=>!b.part).map((b,i)=>makeBlock(b,i)),...GENEVA_DATA.parks.map((b,i)=>makeBlock(b,'park:'+i,1))];
+const BLOCKS=[...CITY_DATA.buildings.filter(b=>!b.part).map((b,i)=>makeBlock(b,i)),...CITY_DATA.parks.map((b,i)=>makeBlock(b,'park:'+i,1))];
 const LANDMARK_BLOCKS=new Set();
 const LANDMARK_SITES=GEO.landmarks;
 function getBlockBounds(col,row){return BLOCKS[Number.isInteger(col)?col:0]||{minX:0,maxX:0,minZ:0,maxZ:0,cx:0,cz:0,width:0,depth:0};}
@@ -152,7 +152,7 @@ function blocksInRect(minX, maxX, minZ, maxZ) {
 }
 
 
-const WATER_POLYGONS=GENEVA_DATA.water.map(w=>{const poly=toPts(w.ring);return {...w,poly,inner:(w.holes||[]).map(toPts),minX:Math.min(...poly.map(p=>p.x)),maxX:Math.max(...poly.map(p=>p.x)),minZ:Math.min(...poly.map(p=>p.z)),maxZ:Math.max(...poly.map(p=>p.z))};});
+const WATER_POLYGONS=CITY_DATA.water.map(w=>{const poly=toPts(w.ring);return {...w,poly,inner:(w.holes||[]).map(toPts),minX:Math.min(...poly.map(p=>p.x)),maxX:Math.max(...poly.map(p=>p.x)),minZ:Math.min(...poly.map(p=>p.z)),maxZ:Math.max(...poly.map(p=>p.z))};});
 function waterAtExact(x,z){return WATER_POLYGONS.some(w=>x>=w.minX&&x<=w.maxX&&z>=w.minZ&&z<=w.maxZ&&pointInPoly(w.poly,x,z)&&!w.inner.some(h=>pointInPoly(h,x,z)));}
 // The river and the canal are mapped water polygons, and traffic calls waterAt many times per frame.
 // A 4 m grid (scanline even-odd fill) answers inside/outside; only cells crossed by a shoreline use the exact test.
@@ -191,7 +191,7 @@ function arrivalAt(p,name=null){const q=nearestDrivingPoint(p.x,p.z,name)||(name
 function arrival(lon,lat,name=null){return arrivalAt(projectLonLat(lon,lat),name);}
 // The start: on Elgin Street, 20 m south of Laurier Avenue, heading north towards Parliament Hill, on the right-hand
 // side of the street
-const spawnPoint=lv95ToWorld(445776,5029957);
+const spawnPoint=utmToWorld(445776,5029957);
 const defaultSpawn=arrivalAt(spawnPoint,'Elgin Street');
 if(Math.cos(defaultSpawn.heading)>0)defaultSpawn.heading+=Math.PI;
 defaultSpawn.x-=Math.sin(defaultSpawn.heading)*20;defaultSpawn.z-=Math.cos(defaultSpawn.heading)*20;
@@ -210,11 +210,11 @@ const CITY_LANDMARKS=[
  ['elginargyle','Elgin and Argyle','Elgin / Argyle',446304,5029069,'','Elgin Street',null],
 ].map(([id,name,short,E,N,district,road,landmark])=>{
  const site=landmark&&LANDMARK_SITES[landmark];
- return {id,name,short,...(site?{x:site.x,z:site.z}:lv95ToWorld(E,N)),district,road,E,N,landmark};
+ return {id,name,short,...(site?{x:site.x,z:site.z}:utmToWorld(E,N)),district,road,E,N,landmark};
 });
 const TELEPORT_LOCATIONS={};
 for(const lm of CITY_LANDMARKS){
- const p=arrivalAt(lv95ToWorld(lm.E,lm.N),lm.road);
+ const p=arrivalAt(utmToWorld(lm.E,lm.N),lm.road);
  TELEPORT_LOCATIONS[lm.id]=Math.hypot(p.x-lm.x,p.z-lm.z)<400?p:arrivalAt(lm);
  // (at a street corner: along the street)
  if(lm.landmark){const t=TELEPORT_LOCATIONS[lm.id];t.heading=Math.atan2(lm.x-t.x,lm.z-t.z);}
@@ -257,7 +257,7 @@ function walkSignal(time, isAvenue) {
   return t < walk;
 }
 export {
-  GENEVA_DATA, GENEVA_AREAS, toPts, projectLonLat, pointInPoly, waterAt, waterAtExact, nearestDrivingPoint, defaultSpawn, sidewalkAt,
+  CITY_DATA, GENEVA_AREAS, toPts, projectLonLat, pointInPoly, waterAt, waterAtExact, nearestDrivingPoint, defaultSpawn, sidewalkAt,
   AVENUES,
   ALL_AVENUES,
   CENTRAL_PARK_BOUNDS,

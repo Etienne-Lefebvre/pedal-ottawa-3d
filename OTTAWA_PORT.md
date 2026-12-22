@@ -70,7 +70,6 @@ Replace all of `js/ottawa-frame.js` with this. The origin is Laurier Avenue West
 ```js
 // World frame for Ottawa. 1 unit = 1 m, x = east, z = south, y = height above FRAME.H0.
 // Projection: UTM zone 18N on the WGS84 ellipsoid (EPSG:32618).
-// The "lv95" names are kept from Slop Geneva so its other modules still import cleanly; here they mean UTM 18N.
 const A = 6378137, F = 1 / 298.257223563, K0 = 0.9996, FE = 500000, LON0 = -75;
 const N1 = F / (2 - F), N2 = N1 * N1, N3 = N2 * N1, N4 = N3 * N1;
 const R = (A / (1 + N1)) * (1 + N2 / 4 + N4 / 64);
@@ -79,7 +78,7 @@ const ALPHA = [N1 / 2 - (2 * N2) / 3 + (5 * N3) / 16, (13 * N2) / 48 - (3 * N3) 
 const BETA = [N1 / 2 - (2 * N2) / 3 + (37 * N3) / 96, N2 / 48 + N3 / 15, (17 * N3) / 480];
 const rad = Math.PI / 180;
 
-export function wgs84ToLv95(lon, lat) {
+export function wgs84ToUtm(lon, lat) {
   const phi = lat * rad, lam = (lon - LON0) * rad, s = Math.sin(phi);
   const t = Math.sinh(Math.atanh(s) - E2 * Math.atanh(E2 * s));
   const xi = Math.atan2(t, Math.cos(lam)), eta = Math.atanh(Math.sin(lam) / Math.hypot(1, t));
@@ -92,7 +91,7 @@ export function wgs84ToLv95(lon, lat) {
   return { E: FE + K0 * R * y, N: K0 * R * x };
 }
 
-export function lv95ToWgs84(E, N) {
+export function utmToWgs84(E, N) {
   const x = N / (K0 * R), y = (E - FE) / (K0 * R);
   let xi = x, eta = y;
   BETA.forEach((b, i) => {
@@ -111,25 +110,25 @@ export const FRAME = {
   E0: 445776, // Laurier Ave W at Elgin St
   N0: 5029957,
   H0: 41.45, // the lowest ground in the frame (the Ottawa River), CGVD2013
-  lv95: [444800, 5028900, 446800, 5031300], // [minE, minN, maxE, maxN]: 2.0 x 2.4 km
+  utm: [444800, 5028900, 446800, 5031300], // [minE, minN, maxE, maxN]: 2.0 x 2.4 km
   terrainCell: 4
 };
 
-export const lv95ToWorld = (east, north) => ({ x: east - FRAME.E0, z: FRAME.N0 - north });
-export const worldToLv95 = (x, z) => ({ E: FRAME.E0 + x, N: FRAME.N0 - z });
-export const lonLatToWorld = (lon, lat) => { const p = wgs84ToLv95(lon, lat); return lv95ToWorld(p.E, p.N); };
-export const worldToLonLat = (x, z) => { const p = worldToLv95(x, z); return lv95ToWgs84(p.E, p.N); };
+export const utmToWorld = (east, north) => ({ x: east - FRAME.E0, z: FRAME.N0 - north });
+export const worldToUtm = (x, z) => ({ E: FRAME.E0 + x, N: FRAME.N0 - z });
+export const lonLatToWorld = (lon, lat) => { const p = wgs84ToUtm(lon, lat); return utmToWorld(p.E, p.N); };
+export const worldToLonLat = (x, z) => { const p = worldToUtm(x, z); return utmToWgs84(p.E, p.N); };
 
 // World bounds [minX, minZ, maxX, maxZ]
 export const WORLD_BOUNDS = [
-  FRAME.lv95[0] - FRAME.E0, FRAME.N0 - FRAME.lv95[3], FRAME.lv95[2] - FRAME.E0, FRAME.N0 - FRAME.lv95[1]
+  FRAME.utm[0] - FRAME.E0, FRAME.N0 - FRAME.utm[3], FRAME.utm[2] - FRAME.E0, FRAME.N0 - FRAME.utm[1]
 ];
 ```
 
 Some modules import `js/swiss-projection.js` directly. Replace that whole file with one line:
 
 ```js
-export { wgs84ToLv95, lv95ToWgs84 } from './ottawa-frame.js';
+export { wgs84ToUtm, utmToWgs84 } from './ottawa-frame.js';
 ```
 
 `js/swissbuildings3d.js` also imports `ecefToLv95`, which no longer exists. The app will fail to load until you remove that module in section 6.
@@ -243,7 +242,7 @@ Then edit:
 
 | File | Change |
 |---|---|
-| `js/city-config.js` | `spawnPoint` to `lv95ToWorld(445776, 5029957)`, start street to the exact OpenStreetMap name, `CITY_LANDMARKS` to the places in section 3, and the code just after `defaultSpawn` that refers to Geneva landmarks |
+| `js/city-config.js` | `spawnPoint` to `utmToWorld(445776, 5029957)`, start street to the exact OpenStreetMap name, `CITY_LANDMARKS` to the places in section 3, and the code just after `defaultSpawn` that refers to Geneva landmarks |
 | `js/weather.js` | Live feed is a Geneva station. Use a fixed preset first, then Environment Canada |
 | `js/cycling.js` | `YELLOW` to white for Ottawa lane markings |
 | `js/street-details.js` | The file with the most Geneva references (114 lines). Review signs, furniture and flags |

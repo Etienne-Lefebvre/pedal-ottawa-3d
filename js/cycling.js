@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { float, texture, uv } from 'three/tsl';
-import { GENEVA_DATA } from './ottawa-geodata.js';
+import { CITY_DATA } from './ottawa-geodata.js';
 import { deckHeight, groundHeight, surfaceHeight, ROAD_TOP } from './terrain.js';
 
 // Geneva's cycle network (OSM): the separate cycle tracks (highway=cycleway, among them the two-way track along the
@@ -35,7 +35,7 @@ function polyline(flat, dir, kind, onDeck) {
 }
 function buildNetwork() {
   const lines = [];
-  for (const r of GENEVA_DATA.roads) {
+  for (const r of CITY_DATA.roads) {
     if (r.tunnel) continue;
     if (r.kind === 'cycleway') {
       if (r.pts.length < 4) continue;

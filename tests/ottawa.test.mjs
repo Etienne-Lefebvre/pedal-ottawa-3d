@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { FRAME, WORLD_BOUNDS, lv95ToWgs84, lv95ToWorld, wgs84ToLv95 } from '../js/ottawa-frame.js';
-import { GENEVA_DATA as CITY } from '../js/ottawa-geodata.js';
+import { FRAME, WORLD_BOUNDS, utmToWgs84, utmToWorld, wgs84ToUtm } from '../js/ottawa-frame.js';
+import { CITY_DATA as CITY } from '../js/ottawa-geodata.js';
 import { gridHeight, parseTerrain } from '../js/terrain-grid.js';
 
 const file = fs.readFileSync(new URL('../data/ottawa-terrain.bin', import.meta.url));
@@ -16,7 +16,7 @@ test('the frame matches UTM 18N (reference values from pyproj)', () => {
     [-75.6975, 45.4215, 445430.90142, 5030012.03791],
     [-75.6801407, 45.43319796, 446800.00019, 5031299.99901]
   ]) {
-    const p = wgs84ToLv95(lon, lat), q = lv95ToWgs84(p.E, p.N);
+    const p = wgs84ToUtm(lon, lat), q = utmToWgs84(p.E, p.N);
     assert.ok(Math.hypot(p.E - E, p.N - N) < 0.001);
     assert.ok(Math.abs(q.lon - lon) < 1e-9 && Math.abs(q.lat - lat) < 1e-9);
   }
@@ -43,7 +43,7 @@ test('the streets meet at Laurier and Elgin, the origin', () => {
 });
 
 test('the canal lies well above the river', () => {
-  const canal = lv95ToWorld(446160, 5030120), river = metres(terrain.heights.reduce((a, b) => Math.min(a, b)));
+  const canal = utmToWorld(446160, 5030120), river = metres(terrain.heights.reduce((a, b) => Math.min(a, b)));
   assert.ok(metres(gridHeight(terrain, canal.x, canal.z)) - river > 15);
 });
 

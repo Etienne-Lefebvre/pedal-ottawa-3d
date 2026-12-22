@@ -42,7 +42,7 @@ import {
   blockAt,
   EAST_RIVER_BRIDGES,
   CUT_Z,
-  GENEVA_DATA,
+  CITY_DATA,
   nearestRoads,
   pointInPoly,
   waterAt
@@ -231,7 +231,7 @@ function buildGenevaCityGrid(scene) {
 
   // The ground is the terrain model itself (swissALTI3D), carved a few metres under the rivers and the lake so that
   // their surfaces (the lowest ground around, see terrain.js) show over a dark bed.
-  const water = (GENEVA_DATA.water || []).filter(w => w.ring?.length >= 6);
+  const water = (CITY_DATA.water || []).filter(w => w.ring?.length >= 6);
   const carveStrips = []; // roads and paths at ground level: the drawn terrain sinks a little under them (terrain.js)
   for (const feature of water) {
     const ring = genevaPoints(feature.ring), holes = (feature.holes || []).map(genevaPoints);
@@ -262,7 +262,7 @@ function buildGenevaCityGrid(scene) {
       }
     }
   }
-  for (const park of GENEVA_DATA.parks || []) {
+  for (const park of CITY_DATA.parks || []) {
     if (!park.ring || park.ring.length < 6) continue;
     const ring = genevaPoints(park.ring), holes = (park.holes || []).map(genevaPoints);
     const paved = ['square', 'pedestrian', 'plaza'].includes(park.kind);
@@ -274,7 +274,7 @@ function buildGenevaCityGrid(scene) {
 
   // Tempelhofer Feld retains the former airport's mapped runway and apron
   // surfaces. These are park ground geometry, not new traffic corridors.
-  for (const feature of GENEVA_DATA.aeroways || []) {
+  for (const feature of CITY_DATA.aeroways || []) {
     if (feature.ring?.length >= 6) {
       collect(genevaPolygonGeometry(genevaPoints(feature.ring), (feature.holes || []).map(genevaPoints), 0.065), roadMat);
     } else if (feature.pts?.length >= 4) {
@@ -569,7 +569,7 @@ function buildGenevaCityGrid(scene) {
       }
     }
   }
-  for (const tree of GENEVA_DATA.trees || []) {
+  for (const tree of CITY_DATA.trees || []) {
     const h = Math.abs(Math.sin(tree.x * 1.9 + tree.z * 8.1));
     // Inventory trees: their genus picks the crown shape and the seasonal calendar (js/phenology.js)
     const pheno = tree.g ?? 0;
@@ -601,7 +601,7 @@ function buildGenevaCityGrid(scene) {
   }
   const landmarkTrees = parkTreeSites.length - mappedTreeCount;
   const hash = (x, z, seed) => { const n = Math.sin(x * 12.9898 + z * 78.233 + seed) * 43758.5453; return n - Math.floor(n); };
-  for (const park of GENEVA_DATA.parks || []) {
+  for (const park of CITY_DATA.parks || []) {
     if (!['wood', 'forest'].includes(park.kind) && park.name !== 'Viktoriapark') continue;
     const ring = genevaPoints(park.ring), holes = (park.holes || []).map(genevaPoints), bounds = genevaBounds(ring);
     for (let gx = Math.ceil(bounds.minX / 14); gx <= Math.floor(bounds.maxX / 14); gx++) {
@@ -661,7 +661,7 @@ function buildGenevaCityGrid(scene) {
       group.add(mesh);
     }
   }
-  group.userData = { terrain: 'absolute', city: GENEVA_DATA.meta.city, source: 'OpenStreetMap, NRCan HRDEM', roads: roadSegments.length, bridgeSegments: bridgeSlabs.length, bridgePiers, bridgeParapets, mappedTrees: mappedTreeCount, landmarkTrees, proceduralWoodlandTrees: parkTreeSites.length - mappedTreeCount - landmarkTrees,
+  group.userData = { terrain: 'absolute', city: CITY_DATA.meta.city, source: 'OpenStreetMap, NRCan HRDEM', roads: roadSegments.length, bridgeSegments: bridgeSlabs.length, bridgePiers, bridgeParapets, mappedTrees: mappedTreeCount, landmarkTrees, proceduralWoodlandTrees: parkTreeSites.length - mappedTreeCount - landmarkTrees,
     clippedPedestrianPieces, clippedSidewalkPieces, curbRuns, junctionClippedCurbs: true, junctionClippedSidewalks: true };
   scene.add(group);
   return { group, sidewalks, footprints, highwayLanes: [], colliders };
@@ -2077,7 +2077,7 @@ function buildWaterfrontPiers(group) {
 }
 
 function buildCityGrid(scene) {
-  if (GENEVA_DATA) return buildGenevaCityGrid(scene);
+  if (CITY_DATA) return buildGenevaCityGrid(scene);
   const group = new THREE.Group();
   group.name = 'ManhattanCityGrid';
 
