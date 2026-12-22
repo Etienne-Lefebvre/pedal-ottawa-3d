@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { gridHeight, gridNormal, subdivideTriangles, fillCuts } from '../js/terrain-grid.js';
+import { gridHeight, gridNormal, subdivideTriangles, fillCuts, gradeAlong } from '../js/terrain-grid.js';
 
 // A small rough grid: 9 x 7 nodes, 4 m cells, pseudo-random heights with a quay-like step
 const cols = 9, rows = 7, cell = 4;
@@ -69,4 +69,20 @@ test('fillCuts raises the trench leading to a seed, not the hollows beyond it no
   assert.equal(g.heights[node(8, 40)], 2, 'skipped node');
   for (let x = 104; x <= 132; x += 4) assert.equal(g.heights[node(x, 40)], 2, `hollow beyond the trench at x = ${x}`);
   for (let k = 0; k < before.length; k++) assert.ok(g.heights[k] >= before[k], 'only raises');
+});
+
+test('gradeAlong evens out a hump in a path and leaves gentle and distant ground alone', () => {
+  // 40 x 20 nodes, 4 m cells, rising 4 % eastwards, with a 2 m hump across the path at x = 80
+  const g = { cols: 40, rows: 20, cell: 4, minX: 0, minZ: 0, heights: new Float32Array(800) };
+  for (let k = 0; k < 800; k++) g.heights[k] = (k % 40) * 0.16;
+  for (const z of [32, 36, 40, 44, 48]) g.heights[(z / 4) * 40 + 20] += 2;
+  const before = Float32Array.from(g.heights);
+  const steepest = () => { let m = 0; for (let x = 2; x < 154; x++) m = Math.max(m, Math.abs(gridHeight(g, x + 1, 40) - gridHeight(g, x, 40))); return m; };
+  assert.ok(steepest() > 0.4);
+  assert.ok(gradeAlong(g, [{ pts: [0, 40, 156, 40], half: 1.5 }]) > 0);
+  assert.ok(steepest() < 0.22, `still ${steepest()}`);
+  for (let k = 0; k < 800; k++) {
+    const x = (k % 40) * 4, z = Math.floor(k / 40) * 4;
+    if (Math.abs(z - 40) > 12 || Math.abs(x - 80) > 40) assert.ok(Math.abs(g.heights[k] - before[k]) < 1e-6, `moved at ${x}, ${z}`);
+  }
 });

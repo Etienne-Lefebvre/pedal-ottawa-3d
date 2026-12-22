@@ -98,3 +98,55 @@ test('loops and plazas keep their shape', () => {
   assert.ok(CITY.roads.every((r) => r.pts.length > 4 || r.pts[0] !== r.pts[2] || r.pts[1] !== r.pts[3]));
   assert.ok(CITY.parks.filter((p) => p.kind === 'plaza').length > 30);
 });
+
+const pieces = (pts) => { const out = []; for (let i = 2; i < pts.length; i += 2) out.push(pts.slice(i - 2, i + 2)); return out; };
+const lengthOf = (pts) => pieces(pts).reduce((L, [ax, az, bx, bz]) => L + Math.hypot(bx - ax, bz - az), 0);
+
+test('Laurier has protected lanes on both sides', () => {
+  const laurier = CITY.roads.find((r) => r.name === 'Laurier Avenue West' && lengthOf(r.pts) > 60);
+  assert.ok(laurier);
+  // the two one-way tracks west of Elgin, by their OpenStreetMap numbers
+  for (const id of ['w581290097', 'w589537682']) {
+    const lane = CITY.roads.find((r) => r.id === id);
+    const protectedLength = lane.sep.reduce((L, [a, b]) => L + b - a, 0);
+    assert.ok(protectedLength > lengthOf(lane.pts) * 0.6, `${id}: ${protectedLength} m`);
+  }
+});
+
+test('separators lie on their track', () => {
+  for (const r of CITY.roads) for (const [a, b, side] of r.sep || []) {
+    assert.ok(r.kind === 'cycleway' && a >= 0 && b > a && b <= lengthOf(r.pts) + 0.2 && Math.abs(side) === 1, r.id);
+  }
+});
+
+test('car lanes stay out of the bike tracks', () => {
+  const g = CITY.roadGraph, at = (n) => [g.nodes[n * 2], g.nodes[n * 2 + 1]];
+  const lanes = [];
+  for (const [a, b, , , , , mid, bridge, cars] of g.links) {
+    if (!cars) continue;
+    for (const [ax, az, bx, bz] of pieces([...at(a), ...mid, ...at(b)])) {
+      const L = Math.hypot(bx - ax, bz - az), rx = -(bz - az) / L, rz = (bx - ax) / L;
+      for (const o of [...cars[0], ...cars[1].map((v) => -v)]) lanes.push([ax + rx * o, az + rz * o, (bx - ax) / L, (bz - az) / L, L, !!bridge]);
+    }
+  }
+  let metres = 0, overlapping = 0;
+  for (const r of CITY.roads) if (r.sep) for (const [ax, az, bx, bz] of pieces(r.pts)) {
+    const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L;
+    for (let s = 0.5; s < L; s++) {
+      metres++;
+      const x = ax + ux * s, z = az + uz * s;
+      if (lanes.some(([px, pz, dx, dz, l, bridge]) => {
+        const t = (x - px) * dx + (z - pz) * dz;
+        return bridge === !!r.bridge && t > 0 && t < l && Math.abs(dx * ux + dz * uz) > 0.9 && Math.abs((x - px) * dz - (z - pz) * dx) < 0.9 + r.width / 2;
+      })) overlapping++;
+    }
+  }
+  assert.ok(metres > 4000, `${metres} m of separated tracks`);
+  assert.ok(overlapping / metres < 0.03, `${overlapping} of ${metres} m`);
+});
+
+test('the paths under the bridges stay open and the crossings are marked', () => {
+  assert.ok(CITY.underpasses.length > 100);
+  assert.ok(CITY.crossings.length > 400 && CITY.crossings.every((c) => /^(lines|ladder|zebra)$/.test(c.style)));
+  assert.ok(CITY.crossrides.length > 30);
+});
