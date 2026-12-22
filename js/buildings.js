@@ -1,5 +1,4 @@
 import * as THREE from 'three/webgpu';
-import { insidePhotomesh } from './photomesh.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createFireEscapes } from './fire-escapes.js';
 import {
@@ -2065,7 +2064,7 @@ function buildCityBlocks(scene, { bag = false } = {}) {
           }
           // (none in the photomesh test areas: the real shop fronts are in the mesh; none in front of the
           // swissBUILDINGS3D buildings (`bag`), whose facades are not where OSM's footprints put them)
-          if (shop && length > 9 && rand() < 0.48 && !bag && !insidePhotomesh(x, z)) {
+          if (shop && length > 9 && rand() < 0.48 && !bag) {
             const count = Math.min(3, Math.floor(length / 8));
             for (let j = 0; j < count; j++) {
               const t = (j + 0.5) / count;
@@ -2116,7 +2115,7 @@ function buildCityBlocks(scene, { bag = false } = {}) {
         pieces.forEach(g => g.dispose());
       }
     }
-    group.userData = { city: 'Genève', buildings: built, originalFacadeShaders: true, originalDetailStreaming: true };
+    group.userData = { city: 'Ottawa', buildings: built, originalFacadeShaders: true, originalDetailStreaming: true };
   }
   for (const b of GENEVA_DATA ? [] : BLOCKS) {
     if (b.park > 0.6 || b.median) continue;

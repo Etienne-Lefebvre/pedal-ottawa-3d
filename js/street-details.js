@@ -681,7 +681,7 @@ function buildStreetDetails(scene) {
     const wiresGeo = new THREE.BufferGeometry();
     wiresGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     const wires = new THREE.LineSegments(wiresGeo, new THREE.LineBasicNodeMaterial({ color: 0x2a2c2e }));
-    wires.name = 'TPGOverheadLines';
+    wires.name = 'OverheadLines';
     wires.userData.terrain = 'absolute';
     wires.frustumCulled = false;
     overheadGroup.add(wires);

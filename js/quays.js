@@ -1,7 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { attribute, float, floor, fract, mix, mx_noise_float, normalWorld, positionWorld, smoothstep, step, time, uv, vec2, vec3 } from 'three/tsl';
 import { QUAY, SHORE } from './terrain.js';
-import { hideInPhotomesh } from './photomesh.js';
 
 // Where the city meets the Léman and the Rhône: along every shore of the lake and the rivers (the water polygons'
 // edges with land on one side) —
@@ -26,7 +25,7 @@ function wallMaterial() {
   col = mix(col, vec3(0.13, 0.17, 0.08), algae.mul(0.75));
   m.colorNode = mix(col, col.mul(0.6), joint);
   m.roughnessNode = mix(float(0.85), float(0.3), wet);
-  return hideInPhotomesh(m);
+  return m;
 }
 
 function copingMaterial() {
@@ -34,7 +33,7 @@ function copingMaterial() {
   const joint = step(fract(attribute('aQuay', 'vec2').x.div(1.6)), 0.02);
   const stone = vec3(0.56, 0.54, 0.5).mul(mx_noise_float(positionWorld.mul(1.7)).mul(0.07).add(0.96));
   m.colorNode = mix(stone, stone.mul(0.65), joint);
-  return hideInPhotomesh(m);
+  return m;
 }
 
 // The bank laid flat: the quay's paving (granite setts; the orthophoto there still shows the water's glare)
@@ -44,7 +43,7 @@ function bankMaterial() {
   const tone = mx_noise_float(floor(positionWorld.xz.mul(2.4)).mul(0.9)).mul(0.1).add(0.95);
   const paving = vec3(0.29, 0.28, 0.265).mul(tone);
   m.colorNode = mix(paving, paving.mul(0.7), sett).mul(mx_noise_float(positionWorld.mul(0.5)).mul(0.08).add(0.96));
-  return hideInPhotomesh(m);
+  return m;
 }
 
 function foamMaterial() {
@@ -67,7 +66,7 @@ function railingMaterial() {
   const post = step(fract(along.div(2.2)), 0.04);
   m.opacityNode = bar.add(rails).add(post).min(1);
   m.alphaTestNode = float(0.5); // (alphaTestNode, not alphaTest: see createTreeMaterial (tsl-materials.js))
-  return hideInPhotomesh(m);
+  return m;
 }
 
 export function buildQuays(scene) {

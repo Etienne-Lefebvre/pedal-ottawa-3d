@@ -1039,7 +1039,7 @@ function createTreeField(scene, sites, shared = null) {
 
   // Follow the view camera of every scene render (shadow cascades are orthographic and keep the view's levels)
   const viewPos = new V3();
-  // (a hidden or disposed field skips its update: the canton's tile fields come and go, js/canton-ground.js)
+  // (a hidden or disposed field skips its update)
   let disposed = false;
   const shown = () => { for (let o = group; o; o = o.parent) if (!o.visible) return false; return true; };
   const prevBeforeRender = scene.onBeforeRender;

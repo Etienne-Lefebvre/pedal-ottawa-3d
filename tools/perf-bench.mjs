@@ -37,13 +37,11 @@ const HEIGHT = Number(args.height || 945);
 // Street level by bike; from the helicopter (~90 m above the ground: the far shadow cascade reaches further and far
 // more of the city is in view).
 const VIEWS = {
-  cornavin: { key: 'cornavin', mode: 'cyclist' }, // station, dense streets, traffic & trams
-  montblanc: { key: 'montblanc', mode: 'cyclist' }, // the bridge: flags, the Rade, boats, SSR on the water
-  jetdeau: { key: 'jetdeau', mode: 'cyclist' }, // the lake, moored boats
-  cathedrale: { key: 'cathedrale', mode: 'cyclist' }, // old town, photomesh
-  plainpalais: { key: 'plainpalais', mode: 'cyclist' }, // photomesh, the plain
-  heliRade: { key: 'montblanc', mode: 'helicopter' }, // over the Rade, the city all around
-  heliVieilleVille: { key: 'cathedrale', mode: 'helicopter' } // over the old town and its photomesh
+  laurierelgin: { key: 'laurierelgin', mode: 'cyclist' }, // the start: offices, Confederation Park, traffic
+  elginwellington: { key: 'elginwellington', mode: 'cyclist' }, // by Parliament Hill
+  rideausussex: { key: 'rideausussex', mode: 'cyclist' }, // dense streets east of the canal
+  elginsomerset: { key: 'elginsomerset', mode: 'cyclist' }, // Centretown's small blocks
+  heliLaurier: { key: 'laurierelgin', mode: 'helicopter' } // over downtown, the city all around
 };
 
 const RENDER_SWITCHES = {
@@ -79,7 +77,7 @@ async function openCity(browser, extra = '') {
   const url = `${BASE}?${q}${extra ? '&' + extra : ''}`;
   const t0 = Date.now();
   await page.goto(url);
-  await page.waitForFunction(() => window.__slopgeneva?.ready && window.__perf, null, { timeout: 180000, polling: 500 });
+  await page.waitForFunction(() => window.__slopottawa?.ready && window.__perf, null, { timeout: 180000, polling: 500 });
   log(`loaded ${extra || 'baseline'} in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   return { context, page };
 }
@@ -92,7 +90,7 @@ async function measure(page, ms = MEASURE) {
 
 async function gotoView(page, view) {
   await page.evaluate(({ key, mode }) => {
-    const s = window.__slopgeneva;
+    const s = window.__slopottawa;
     s.mode(mode);
     s.camera('chase');
     s.teleport(key);
@@ -122,7 +120,7 @@ async function main() {
   const result = { date: new Date().toISOString(), fixed: FIXED, viewport: [WIDTH, HEIGHT], views: {}, inventory: null, render: {} };
   try {
     let { context, page } = await openCity(browser);
-    const keys = await page.evaluate(() => Object.keys(window.__slopgeneva.TELEPORT_LOCATIONS));
+    const keys = await page.evaluate(() => Object.keys(window.__slopottawa.TELEPORT_LOCATIONS));
     const layers = await page.evaluate(() => window.__perf.layers());
     const systems = await page.evaluate(() => window.__perf.systems.filter((s) => !['render', 'hud', 'controls', 'misc', 'culling'].includes(s)));
     result.inventory = await page.evaluate(() => window.__perf.inventory());

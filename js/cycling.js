@@ -2,7 +2,6 @@ import * as THREE from 'three/webgpu';
 import { float, texture, uv } from 'three/tsl';
 import { GENEVA_DATA } from './geneva-geodata.js';
 import { deckHeight, groundHeight, surfaceHeight, ROAD_TOP } from './terrain.js';
-import { hideInPhotomesh } from './photomesh.js';
 
 // Geneva's cycle network (OSM): the separate cycle tracks (highway=cycleway, among them the two-way track along the
 // lake's quays) and the cycle lanes along the streets (js/geneva-geodata.js `cyc`: [left, right] of each way).
@@ -199,7 +198,7 @@ function buildMarkings(lines) {
     g.setAttribute('position', new THREE.Float32BufferAttribute(tri, 3));
     g.computeVertexNormals();
     const m = new THREE.MeshStandardNodeMaterial({ color: YELLOW, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2, side: THREE.DoubleSide });
-    const mesh = new THREE.Mesh(g, hideInPhotomesh(m));
+    const mesh = new THREE.Mesh(g, m);
     mesh.receiveShadow = true;
     mesh.renderOrder = 1;
     group.add(mesh);
@@ -212,7 +211,7 @@ function buildMarkings(lines) {
     const m = new THREE.MeshStandardNodeMaterial({ color: YELLOW, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2, side: THREE.DoubleSide });
     m.opacityNode = texture(pictogramTexture(), uv()).r;
     m.alphaTestNode = float(0.5); // (alphaTestNode, not alphaTest: see createTreeMaterial (tsl-materials.js))
-    const mesh = new THREE.Mesh(g, hideInPhotomesh(m));
+    const mesh = new THREE.Mesh(g, m);
     mesh.receiveShadow = true;
     mesh.renderOrder = 1;
     group.add(mesh);

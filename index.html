@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Slop Geneva</title>
+  <title>Slop Ottawa</title>
   <link rel="icon" href="data:," />
-  <meta name="description" content="Slop Geneva: the centre of Geneva at 1:1 on its real relief, built with Three.js WebGPURenderer and TSL from swisstopo (swissBUILDINGS3D, swissALTI3D) and OpenStreetMap data, with a full street map, third-person navigation (Person, Car, Cyclist, Cargo bike, Helicopter), and 11 cinematic cameras at 60 FPS." />
+  <meta name="description" content="Slop Ottawa: a bike ride through central Ottawa at 1:1 on its real relief, built with Three.js WebGPURenderer and TSL from OpenStreetMap, City of Ottawa and Natural Resources Canada open data. Ported from Slop Geneva." />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <!-- three.js dev branch pinned to a commit (builds committed to mrdoob/three.js@dev, served by jsDelivr) -->
   <script type="importmap">
@@ -20,7 +20,6 @@
   </script>
   <!-- Fetch the city modules in parallel before stylesheets; the module graph controls evaluation order. -->
   <link rel="modulepreload" href="./js/geneva-geodata.js" />
-  <link rel="modulepreload" href="./js/swiss-projection.js" />
   <link rel="modulepreload" href="./js/geneva-frame.js" />
   <link rel="modulepreload" href="./js/terrain-grid.js" />
   <link rel="modulepreload" href="./js/terrain.js" />
@@ -42,12 +41,8 @@
   <link rel="modulepreload" href="./js/street-details.js" />
   <link rel="modulepreload" href="./js/road-network.js" />
   <link rel="modulepreload" href="./js/road-paint.js" />
-  <link rel="modulepreload" href="./js/road-marks.js" />
   <link rel="modulepreload" href="./js/roadway.js" />
   <link rel="modulepreload" href="./js/streetlights.js" />
-  <link rel="modulepreload" href="./js/rade-flags.js" />
-  <link rel="modulepreload" href="./js/moored-boats.js" />
-  <link rel="modulepreload" href="./js/geneva-moorings.js" />
   <link rel="modulepreload" href="./js/traffic.js" />
   <link rel="modulepreload" href="./js/pedestrian-system.js" />
   <link rel="modulepreload" href="./js/pedestrian-routes.js" />
@@ -63,30 +58,15 @@
   <link rel="modulepreload" href="./js/audio-sources.js" />
   <link rel="modulepreload" href="./js/audio-acoustics.js" />
   <link rel="modulepreload" href="./js/audio-system.js" />
-  <link rel="modulepreload" href="./js/swissbuildings3d.js" />
-  <link rel="modulepreload" href="./js/storefronts.js" />
-  <link rel="modulepreload" href="./js/surroundings.js" />
-  <link rel="modulepreload" href="./js/trams.js" />
-  <link rel="modulepreload" href="./js/jet-deau.js" />
   <link rel="modulepreload" href="./js/orthophoto.js" />
-  <link rel="modulepreload" href="./js/photomesh.js" />
   <link rel="modulepreload" href="./js/phenology.js" />
   <link rel="modulepreload" href="./js/seasons.js" />
   <link rel="modulepreload" href="./js/sim-clock.js" />
-  <link rel="modulepreload" href="./js/transit-data.js" />
-  <link rel="modulepreload" href="./js/boats.js" />
-  <link rel="modulepreload" href="./js/canton.js" />
   <link rel="modulepreload" href="./js/weather.js" />
   <link rel="modulepreload" href="./js/tpg-buses.js" />
-  <link rel="modulepreload" href="./js/planes.js" />
-  <link rel="modulepreload" href="./js/fireworks.js" />
   <link rel="modulepreload" href="./js/quays.js" />
   <link rel="modulepreload" href="./js/cycling.js" />
-  <link rel="modulepreload" href="./js/data-panel.js" />
   <link rel="modulepreload" href="./js/i18n.js" />
-  <link rel="modulepreload" href="./js/canton-ground.js" />
-  <link rel="modulepreload" href="./js/city-far-ground.js" />
-  <link rel="modulepreload" href="./js/communes.js" />
   <link rel="modulepreload" href="./js/perf.js" />
   <link rel="modulepreload" href="./js/dynamic-resolution.js" />
   <link rel="modulepreload" href="./js/main.js" />
@@ -135,26 +115,26 @@
   <!-- Loading Screen -->
   <div id="loading-overlay" role="status" aria-live="polite">
     <div class="loader">
-      <img class="loader-logo loader-arms" src="./assets/geneva-coat-of-arms.svg" alt="Coat of arms of Geneva" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'mta-bullet loader-bullet',textContent:'G'}))" />
-      <div class="loader-title" data-fr="Slop Genève">Slop Geneva</div>
+      <span class="mta-bullet loader-bullet">O</span>
+      <div class="loader-title">Slop Ottawa</div>
       <div class="loader-track is-indeterminate" aria-hidden="true"><span id="loading-progress" class="loader-fill"></span></div>
       <div id="loading-status">Initializing WebGPURenderer &amp; TSL Shaders...</div>
     </div>
   </div>
 
   <!-- 3D WebGPU Viewport Container -->
-  <main id="canvas-container" aria-label="3D Interactive Slop Geneva Viewport"></main>
+  <main id="canvas-container" aria-label="3D Interactive Slop Ottawa Viewport"></main>
 
   <!-- Top-Left: Brand & Renderer Telemetry -->
   <header class="hud hud-top-left">
     <div class="panel brand">
-      <img class="brand-logo" src="./assets/geneva-flag.svg" alt="Geneva flag" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'mta-bullet',textContent:'G'}))" />
+      <span class="mta-bullet">O</span>
       <div class="brand-titles">
         <div class="brand-heading">
-          <h1 data-fr="Slop Genève">Slop Geneva</h1>
-          <a class="repo-link" href="https://github.com/emmanpi/slop-geneva" target="_blank" rel="noopener noreferrer" aria-label="Slop Geneva on GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a>
+          <h1>Slop Ottawa</h1>
+          <a class="repo-link" href="https://github.com/emmanpi/slop-geneva" target="_blank" rel="noopener noreferrer" aria-label="Based on Slop Geneva, on GitHub (opens in a new tab)">after Slop Geneva <span aria-hidden="true">↗</span></a>
         </div>
-        <div class="brand-subtitle">three.js · WebGPU · TSL · <span id="hud-fps" class="fps-ok">60</span> fps · <span id="hud-clock" title="The city's clock (TPG timetables)" data-fr-title="Heure de la ville (horaires TPG)">16:45</span></div>
+        <div class="brand-subtitle">three.js · WebGPU · TSL · <span id="hud-fps" class="fps-ok">60</span> fps · <span id="hud-clock" title="The city's clock" data-fr-title="Heure de la ville">16:45</span></div>
       </div>
     </div>
   </header>
@@ -177,7 +157,7 @@
         </button>
       </div>
       <span class="toolbar-divider" aria-hidden="true"></span>
-      <button id="btn-weather" class="tool-btn" type="button" popovertarget="weather-popover" title="Weather (MeteoSwiss, Genève-Cointrin)" data-fr-title="Météo (MeteoSwiss, Genève-Cointrin)">
+      <button id="btn-weather" class="tool-btn" type="button" popovertarget="weather-popover" title="Weather" data-fr-title="Météo">
         <svg class="icon" aria-hidden="true"><use href="#i-cloud"/></svg><span class="tool-label" id="weather-label" data-fr="Météo">Weather</span><svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-down"/></svg>
       </button>
       <button id="btn-season" class="tool-btn" type="button" popovertarget="season-popover" title="The trees' season" data-fr-title="Saison des arbres">
@@ -186,13 +166,7 @@
       <button id="btn-teleport" class="tool-btn" type="button" popovertarget="teleport-popover" title="Teleport the active player" data-fr-title="Téléporter le joueur">
         <svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg><span class="tool-label" data-fr="Aller à">Teleport</span><svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-down"/></svg>
       </button>
-      <button id="btn-data" class="tool-btn" type="button" title="The data: every layer added, its sources and numbers" data-fr-title="Les données : toutes les couches ajoutées, leurs sources et leurs chiffres">
-        <svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><span class="tool-label" data-fr="Données">Data</span>
-      </button>
-      <button id="btn-photomesh" class="tool-btn" type="button" aria-pressed="false" title="Experimental: the SITG 3D photomesh, the real city in photos over the old town and Plainpalais (downloaded when switched on). Off, the procedural facades stand there [P]" data-fr-title="Expérimental : le photomaillage 3D (SITG), la vraie ville en photo sur la vieille ville et Plainpalais (téléchargé à l’activation). Désactivé, les façades procédurales sont là [P]">
-        <svg class="icon" aria-hidden="true"><use href="#i-cube"/></svg><span class="tool-label">Photomesh</span>
-      </button>
-      <button id="btn-open-map" class="tool-btn" type="button" title="Full Genève city street map [M]" data-fr-title="Plan complet de Genève [M]">
+      <button id="btn-open-map" class="tool-btn" type="button" title="Full street map [M]" data-fr-title="Plan complet [M]">
         <svg class="icon" aria-hidden="true"><use href="#i-map"/></svg><span class="tool-label" data-fr="Plan">Map</span><kbd>M</kbd>
       </button>
       <span class="toolbar-divider" aria-hidden="true"></span>
@@ -209,11 +183,10 @@
   <!-- Weather (js/weather.js) -->
   <div id="weather-popover" class="popover" popover data-side="below" data-anchor="hud-toolbar" aria-label="Météo">
     <div class="pop-title" data-fr="Météo">Weather</div>
-    <button class="pop-item active" data-weather="reel" type="button"><span class="pop-name" data-fr="Météo réelle">Live weather</span><span class="pop-sub" data-fr="MeteoSwiss · Genève-Cointrin">MeteoSwiss · Genève-Cointrin</span></button>
-    <button class="pop-item" data-weather="beau" type="button"><span class="pop-name" data-fr="Beau temps">Fair</span><span class="pop-sub" data-fr="soleil, petit vent du sud-ouest">sun, a light south-west wind</span></button>
-    <button class="pop-item" data-weather="bise" type="button"><span class="pop-name" data-fr="Bise">Bise</span><span class="pop-sub" data-fr="ciel clair, vent froid du nord-est">clear sky, cold north-east wind</span></button>
+    <button class="pop-item active" data-weather="beau" type="button"><span class="pop-name" data-fr="Beau temps">Fair</span><span class="pop-sub" data-fr="soleil, petit vent du sud-ouest">sun, a light south-west wind</span></button>
+    <button class="pop-item" data-weather="bise" type="button"><span class="pop-name" data-fr="Vent froid">Cold wind</span><span class="pop-sub" data-fr="ciel clair, vent froid du nord-est">clear sky, cold north-east wind</span></button>
     <button class="pop-item" data-weather="pluie" type="button"><span class="pop-name" data-fr="Pluie">Rain</span><span class="pop-sub" data-fr="ciel couvert, averses">overcast, showers</span></button>
-    <button class="pop-item" data-weather="brouillard" type="button"><span class="pop-name" data-fr="Stratus">Stratus</span><span class="pop-sub" data-fr="le brouillard de novembre">November’s fog</span></button>
+    <button class="pop-item" data-weather="brouillard" type="button"><span class="pop-name" data-fr="Brouillard">Fog</span><span class="pop-sub" data-fr="ciel bas, air calme">low sky, still air</span></button>
     <button class="pop-item" data-weather="neige" type="button"><span class="pop-name" data-fr="Neige">Snow</span><span class="pop-sub" data-fr="flocons, gel">flakes, frost</span></button>
   </div>
 
@@ -225,96 +198,53 @@
     <button class="pop-item" data-season="ete" type="button"><span class="pop-name" data-fr="Été">Summer</span><span class="pop-sub" data-fr="mi-juillet">mid-July</span></button>
     <button class="pop-item" data-season="automne" type="button"><span class="pop-name" data-fr="Automne">Autumn</span><span class="pop-sub" data-fr="fin octobre · couleurs">late October · colours</span></button>
     <button class="pop-item" data-season="hiver" type="button"><span class="pop-name" data-fr="Hiver">Winter</span><span class="pop-sub" data-fr="mi-janvier · arbres nus">mid-January · bare trees</span></button>
-    <div class="pop-title" data-fr="Évènement">Event</div>
-    <button class="pop-item" data-season="premieraout" type="button"><span class="pop-name" data-fr="1er Août">1st of August</span><span class="pop-sub" data-fr="fête nationale · feu d’artifice sur la Rade, 22 h">Swiss National Day · fireworks over the Rade, 22:00</span></button>
   </div>
 
   <!-- Teleport Destinations (native popover: light-dismiss & Esc) -->
   <div id="teleport-popover" class="popover" popover data-side="below" data-anchor="hud-toolbar" aria-label="Teleport the active player">
     <div class="pop-title" data-fr="Aller à">Teleport to</div>
-    <button id="tp-cornavin" class="pop-item tp-btn" data-teleport="cornavin" type="button"><span class="pop-name">Gare Cornavin</span><span class="pop-sub">Place de Cornavin · Grottes</span></button>
-    <button id="tp-montblanc" class="pop-item tp-btn" data-teleport="montblanc" type="button"><span class="pop-name">Pont du Mont-Blanc</span><span class="pop-sub">Rade · Pâquis</span></button>
-    <button id="tp-jetdeau" class="pop-item tp-btn" data-teleport="jetdeau" type="button"><span class="pop-name">Jet d’eau</span><span class="pop-sub">Quai Gustave-Ador · Eaux-Vives</span></button>
-    <button id="tp-bainspaquis" class="pop-item tp-btn" data-teleport="bainspaquis" type="button"><span class="pop-name">Bains des Pâquis</span><span class="pop-sub">Quai du Mont-Blanc · Pâquis</span></button>
-    <button id="tp-bergues" class="pop-item tp-btn" data-teleport="bergues" type="button"><span class="pop-name">Hôtel des Bergues</span><span class="pop-sub">Île Rousseau · Saint-Gervais</span></button>
-    <button id="tp-cathedrale" class="pop-item tp-btn" data-teleport="cathedrale" type="button"><span class="pop-name">Cathédrale Saint-Pierre</span><span class="pop-sub">Vieille-Ville · Cité</span></button>
-    <button id="tp-hoteldeville" class="pop-item tp-btn" data-teleport="hoteldeville" type="button"><span class="pop-name">Hôtel de Ville</span><span class="pop-sub">Vieille-Ville · Cité</span></button>
-    <button id="tp-placeneuve" class="pop-item tp-btn" data-teleport="placeneuve" type="button"><span class="pop-name">Place Neuve</span><span class="pop-sub">Grand Théâtre · Cité</span></button>
-    <button id="tp-bastions" class="pop-item tp-btn" data-teleport="bastions" type="button"><span class="pop-name">Parc des Bastions</span><span class="pop-sub">Uni Bastions · Cité</span></button>
-    <button id="tp-plainpalais" class="pop-item tp-btn" data-teleport="plainpalais" type="button"><span class="pop-name">Plaine de Plainpalais</span><span class="pop-sub">Plainpalais</span></button>
-    <button id="tp-bfm" class="pop-item tp-btn" data-teleport="bfm" type="button"><span class="pop-name">Bâtiment des Forces Motrices</span><span class="pop-sub">Pont de la Coulouvrenière · Jonction</span></button>
-    <button id="tp-jonction" class="pop-item tp-btn" data-teleport="jonction" type="button"><span class="pop-name">Pointe de la Jonction</span><span class="pop-sub">Rhône &amp; Arve · Jonction</span></button>
-    <button id="tp-eauxvives" class="pop-item tp-btn" data-teleport="eauxvives" type="button"><span class="pop-name">Parc des Eaux-Vives</span><span class="pop-sub">Quai Gustave-Ador · Eaux-Vives</span></button>
-    <button id="tp-nations" class="pop-item tp-btn" data-teleport="nations" type="button"><span class="pop-name">Palais des Nations</span><span class="pop-sub">Place des Nations · Servette</span></button>
-    <button id="tp-ariana" class="pop-item tp-btn" data-teleport="ariana" type="button"><span class="pop-name">Musée Ariana</span><span class="pop-sub">Avenue de la Paix · Pregny</span></button>
+    <button id="tp-laurierelgin" class="pop-item tp-btn" data-teleport="laurierelgin" type="button"><span class="pop-name">Laurier and Elgin</span><span class="pop-sub">Start</span></button>
+    <button id="tp-elginwellington" class="pop-item tp-btn" data-teleport="elginwellington" type="button"><span class="pop-name">Elgin and Wellington</span><span class="pop-sub">Near Parliament Hill</span></button>
+    <button id="tp-bankwellington" class="pop-item tp-btn" data-teleport="bankwellington" type="button"><span class="pop-name">Bank and Wellington</span><span class="pop-sub">West end of Parliament Hill</span></button>
+    <button id="tp-rideausussex" class="pop-item tp-btn" data-teleport="rideausussex" type="button"><span class="pop-name">Rideau and Sussex</span><span class="pop-sub">East of the canal</span></button>
+    <button id="tp-lauriernicholas" class="pop-item tp-btn" data-teleport="lauriernicholas" type="button"><span class="pop-name">Laurier and Nicholas</span><span class="pop-sub">East of the canal</span></button>
+    <button id="tp-elginsomerset" class="pop-item tp-btn" data-teleport="elginsomerset" type="button"><span class="pop-name">Elgin and Somerset</span><span class="pop-sub">Centretown</span></button>
+    <button id="tp-elginargyle" class="pop-item tp-btn" data-teleport="elginargyle" type="button"><span class="pop-name">Elgin and Argyle</span><span class="pop-sub">South end of Elgin</span></button>
   </div>
 
-  <!-- Bottom edge: data attribution, always on screen (swisstopo terms, OSM attribution guidelines) -->
+  <!-- Bottom edge: data attribution, always on screen (OSM attribution guidelines, open government licences) -->
   <div class="hud hud-attribution">
-    © swisstopo · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> · SITG ·
+    © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> · City of Ottawa · NRCan ·
     <button id="btn-credits" class="attribution-btn" type="button">Data &amp; credits</button>
   </div>
 
-  <dialog id="data-dialog" class="credits-dialog data-dialog" aria-labelledby="data-title">
-    <div class="credits-head">
-      <h2 id="data-title" data-fr="Ce que Slop Genève ajoute">What Slop Geneva adds</h2>
-      <form method="dialog"><button class="credits-close" type="submit" aria-label="Close" data-fr-aria="Fermer">×</button></form>
-    </div>
-    <div id="data-body"></div>
-  </dialog>
   <dialog id="credits-dialog" class="credits-dialog" aria-labelledby="credits-title">
     <div class="credits-head">
       <h2 id="credits-title">Data &amp; credits</h2>
       <form method="dialog"><button class="credits-close" type="submit" aria-label="Close">×</button></form>
     </div>
-    <p>Slop Geneva is built from open government data and OpenStreetMap. It is an unofficial project, not affiliated with swisstopo, the State of Geneva or the City of Geneva.</p>
+    <p>Slop Ottawa is built from OpenStreetMap and open government data. It is an unofficial project, not affiliated with the City of Ottawa or the Government of Canada.</p>
     <ul class="credits-list">
       <li>
-        <b>swissBUILDINGS3D 3.0</b>: buildings and roofs.<br>
-        <b>swissALTI3D</b>: the terrain.<br>
-        <b>swissSURFACE3D Raster</b>: the bridge decks.<br>
-        <b>SWISSIMAGE</b>: the orthophoto on the roofs and the ground.<br>
-        <span class="credits-source">© swisstopo, Federal Office of Topography swisstopo (<a href="https://www.swisstopo.admin.ch/de/nutzungsbedingungen-kostenlose-geodaten-und-geodienste" target="_blank" rel="noopener noreferrer">terms of use</a>)</span>
-      </li>
-      <li>
-        <b>swissALTIRegio</b>: the surroundings, out to the Jura, the Salève and the Mont-Blanc.<br>
-        <span class="credits-source">Bundesamt für Landestopografie swisstopo; Tarquini S., I. Isola, M. Favalli, A. Battistini, G. Dotta (2023). TINITALY, a digital elevation model of Italy with a 10 meters cell size (Version 1.1). Istituto Nazionale di Geofisica e Vulcanologia (INGV). https://doi.org/10.13127/tinitaly/1.1; DGM Österreich, geoland.at; DGM1, Bayerische Vermessungsverwaltung – www.geodaten.bayern.de; DGM 1 Baden-Württemberg: LGL, www.lgl-bw.de, dl-de/by-2-0; RGEAlti, Institut National de l'information géographique et forestière, données originales téléchargées sur https://geoservices.ign.fr/rgealti#telechargement5m, mise à jour du juillet 2023</span>
-      </li>
-      <li>
-        <b>OpenStreetMap</b>: streets, tram and rail lines, building footprints, parks and water.<br>
+        <b>OpenStreetMap</b>: streets, building footprints, parks, water, trees and traffic signals.<br>
         <span class="credits-source">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>, Open Database License (ODbL)</span>
       </li>
       <li>
-        <b>Inventaire cantonal des arbres</b>: the trees.<br>
-        <span class="credits-source">État de Genève (OCAN), <a href="https://ckan.opendata.swiss/dataset/inventaire-cantonal-des-arbres-isoles" target="_blank" rel="noopener noreferrer">Inventaire cantonal des arbres isolés, SITG</a> (open data)</span>
+        <b>High Resolution Digital Elevation Model (HRDEM Mosaic)</b>: the terrain and most building heights.<br>
+        <span class="credits-source">Natural Resources Canada. Contains information licensed under the <a href="https://open.canada.ca/en/open-government-licence-canada" target="_blank" rel="noopener noreferrer">Open Government Licence – Canada</a>.</span>
       </li>
       <li>
-        <b>Marquages routiers, signalisation lumineuse & domaine routier</b>: the road markings, the traffic signals and their poles, and the carriageways, islands and kerbs, as surveyed.<br>
-        <span class="credits-source">État de Genève (OCT), <a href="https://ckan.opendata.swiss/dataset/marquages-routiers-lignes-des-marquages-par-mode-de-circulation1" target="_blank" rel="noopener noreferrer">Marquages routiers</a> and <a href="https://ckan.opendata.swiss/dataset/signalisation-lumineuse-boites-a-feux1" target="_blank" rel="noopener noreferrer">Signalisation lumineuse</a>; État de Genève, <a href="https://ckan.opendata.swiss/dataset/domaine-routier-par-objet-niveau-du-sol1" target="_blank" rel="noopener noreferrer">Domaine routier par objet</a>; SITG (open data)</span><br>
-        <b>Lignes aériennes TPG</b>: the tram and trolleybus masts, span wires, droppers and contact wires, as surveyed; the street lamps OpenStreetMap maps (the others are placed along the kerbs and on the span wires).<br>
-        <span class="credits-source">Transports publics genevois, TPG mâts, haubans, suspensions et lignes de contact, SITG (open data); street lamps © OpenStreetMap contributors (ODbL)</span><br>
-        <b>Bateaux amarrés</b>: a boat at every mooring place on the water, sized as authorised; the steamer « Genève » (OSM); a CGN steamer at each CGN pier (timetable stops).<br>
-        <span class="credits-source">État de Genève (OCEau), <a href="https://ckan.opendata.swiss/organization/canton-geneve" target="_blank" rel="noopener noreferrer">Places d'amarrage</a>, SITG (open data); © OpenStreetMap contributors; opentransportdata.swiss</span>
-      </li>
-      <li>
-        <b>Photomaillage 3D 2019</b>: the real city around the Plaine de Plainpalais.<br>
-        <span class="credits-source">Source: Système d'information du territoire à Genève (<a href="https://sitg.ge.ch" target="_blank" rel="noopener noreferrer">SITG</a>), open data</span>
-      </li>
-      <li>
-        <b>RegBL</b>: the building periods and storeys behind the facades.<br>
-        <b>MeteoSwiss</b>: the live weather at Genève-Cointrin.<br>
-        <b>Coat of arms of Geneva</b> on the loading screen: Wikimedia Commons, Jérôme Blum (public domain).<br>
-        <b>opentransportdata.swiss</b>: the official timetable (GTFS) the TPG trams run on.<br>
-        <span class="credits-source">Federal Statistical Office (FSO), Federal Register of Buildings and Dwellings, <a href="https://www.housing-stat.ch/" target="_blank" rel="noopener noreferrer">housing-stat.ch</a> (open data)</span>
+        <b>3D Buildings LOD1</b>: the other building heights.<br>
+        <span class="credits-source">City of Ottawa. Contains information licensed under the <a href="https://open.ottawa.ca/pages/open-data-licence" target="_blank" rel="noopener noreferrer">Open Government Licence – City of Ottawa</a>.</span>
       </li>
     </ul>
-    <p class="credits-source">Code under the MIT License, after colorfield's <a href="https://github.com/colorfield/slop-zurich" target="_blank" rel="noopener noreferrer">Slop Zürich</a> and mrdoob's <a href="https://github.com/mrdoob/slop-newyork" target="_blank" rel="noopener noreferrer">Slop New York</a>. Built with <a href="https://threejs.org" target="_blank" rel="noopener noreferrer">three.js</a> (MIT).</p>
+    <p class="credits-source">Code under the MIT License, ported from emmanpi's <a href="https://github.com/emmanpi/slop-geneva" target="_blank" rel="noopener noreferrer">Slop Geneva</a>, after colorfield's <a href="https://github.com/colorfield/slop-zurich" target="_blank" rel="noopener noreferrer">Slop Zürich</a> and mrdoob's <a href="https://github.com/mrdoob/slop-newyork" target="_blank" rel="noopener noreferrer">Slop New York</a>. Built with <a href="https://threejs.org" target="_blank" rel="noopener noreferrer">three.js</a> (MIT).</p>
   </dialog>
 
   <!-- Bottom-Left: Street-Name Signs & Live GPS Radar Minimap -->
   <div class="hud hud-bottom-left">
     <div id="hud-location" class="location" aria-live="off"></div>
-    <aside id="minimap-card" class="panel radar" aria-label="Live Genève Street Radar Minimap" title="Open the full Genève city street map [M]">
+    <aside id="minimap-card" class="panel radar" aria-label="Live street radar minimap" title="Open the full street map [M]">
       <canvas id="minimap-canvas"></canvas>
       <span class="radar-north" aria-hidden="true">N</span>
       <kbd class="radar-key">M</kbd>
@@ -389,40 +319,33 @@
     </div>
   </section>
 
-  <!-- All Cameras: 3 Follow Cameras + 7 Iconic NYC Vantage Cameras + Auto-Director Drone -->
+  <!-- All Cameras: 3 Follow Cameras + Auto-Director Drone -->
   <div id="camera-popover" class="popover" popover data-side="above" data-anchor="hud-cluster" data-align="hud-cluster" aria-label="Multiple Camera Angles">
     <div class="pop-title" data-fr="Suivre">Follow</div>
     <button id="cam-chase" class="pop-item cam-btn active" data-camera="chase" type="button"><span class="pop-name" data-fr="Poursuite">3rd-Person Chase</span></button>
     <button id="cam-action" class="pop-item cam-btn" data-camera="action" type="button"><span class="pop-name" data-fr="Action, plan bas">Low-Angle Action</span><kbd>6</kbd></button>
     <button id="cam-pov" class="pop-item cam-btn" data-camera="pov" type="button"><span class="pop-name" data-fr="Vue subjective">First-Person / Cockpit</span><kbd>7</kbd></button>
     <div class="pop-title" data-fr="Points de vue">Scenic</div>
-    <button id="cam-centralPark" class="pop-item cam-btn" data-camera="centralPark" type="button"><span class="pop-name">Promenade de la Treille</span></button>
-    <button id="cam-fifthAve" class="pop-item cam-btn" data-camera="fifthAve" type="button"><span class="pop-name">Pont de la Machine &amp; Saint-Pierre</span><kbd>8</kbd></button>
-    <button id="cam-timesSquare" class="pop-item cam-btn" data-camera="timesSquare" type="button"><span class="pop-name">Rue du Rhône</span><kbd>9</kbd></button>
-    <button id="cam-chryslerGCT" class="pop-item cam-btn" data-camera="chryslerGCT" type="button"><span class="pop-name">Gare Cornavin &amp; Notre-Dame</span><kbd>0</kbd></button>
-    <button id="cam-observatory" class="pop-item cam-btn" data-camera="observatory" type="button"><span class="pop-name">Tours de Saint-Pierre</span></button>
-    <button id="cam-bryantPark" class="pop-item cam-btn" data-camera="bryantPark" type="button"><span class="pop-name">Place des Nations</span></button>
-    <button id="cam-waterfront" class="pop-item cam-btn" data-camera="waterfront" type="button"><span class="pop-name">Rade &amp; Jet d’eau</span></button>
-    <button id="cam-drone" class="pop-item cam-btn" data-camera="drone" type="button"><span class="pop-name" data-fr="Réalisation aérienne">Auto-Director Aerial</span></button>
+    <button id="cam-drone" class="pop-item cam-btn" data-camera="drone" type="button"><span class="pop-name" data-fr="Réalisation aérienne">Auto-Director Aerial</span><kbd>8</kbd></button>
   </div>
 
-  <!-- Full-Screen Interactive New York City Street Map ([M]) -->
-  <section id="fullmap-modal" class="fullmap-modal hidden" role="dialog" aria-modal="true" aria-label="Full Genève Interactive Street Map">
+  <!-- Full-Screen Interactive Street Map ([M]) -->
+  <section id="fullmap-modal" class="fullmap-modal hidden" role="dialog" aria-modal="true" aria-label="Full interactive street map">
     <div id="fullmap-canvas-wrap" class="fullmap-canvas-wrap">
       <canvas id="fullmap-canvas"></canvas>
     </div>
 
     <div class="fullmap-header">
       <div class="panel fullmap-title">
-        <img class="brand-logo" src="./assets/geneva-flag.svg" alt="Geneva flag" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'mta-bullet',textContent:'G'}))" />
+        <span class="mta-bullet">O</span>
         <div>
-          <h2>Plan de Genève</h2>
-          <p id="fullmap-player-info" class="fullmap-subtitle">You are at the Pont du Mont-Blanc</p>
+          <h2 data-fr="Plan d’Ottawa">Map of Ottawa</h2>
+          <p id="fullmap-player-info" class="fullmap-subtitle">You are at Laurier and Elgin</p>
         </div>
       </div>
       <label class="panel fullmap-search-wrap">
         <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
-        <input id="fullmap-search" class="fullmap-search" type="text" placeholder="Search streets &amp; landmarks — Rue du Rhône, Quai du Mont-Blanc, Saint-Pierre…" aria-label="Search street or landmark" autocomplete="off" spellcheck="false" />
+        <input id="fullmap-search" class="fullmap-search" type="text" placeholder="Search streets — Elgin, Laurier, Wellington…" aria-label="Search street or landmark" autocomplete="off" spellcheck="false" />
       </label>
       <button id="close-fullmap-btn" class="panel tool-btn fullmap-close" type="button" title="Close map [M / Esc]" data-fr-title="Fermer le plan [M / Échap]">
         <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg><span class="tool-label" data-fr="Fermer">Close</span><kbd>Esc</kbd>
@@ -430,7 +353,7 @@
     </div>
 
     <div class="map-controls">
-      <div class="panel map-compass" title="True north · Manhattan's street grid runs 29° east of it">
+      <div class="panel map-compass" title="Grid north">
         <svg viewBox="0 0 44 44" aria-hidden="true">
           <g id="map-compass-needle">
             <path d="M22 9.5 25.6 22h-7.2z" fill="#f05a4f"/>
@@ -445,7 +368,7 @@
       </div>
       <div class="panel map-zoom">
         <button id="map-center-player" class="icon-btn" type="button" title="Street view around you" aria-label="Center on player"><svg class="icon" aria-hidden="true"><use href="#i-locate"/></svg></button>
-        <button id="map-view-all" class="icon-btn" type="button" title="All of Manhattan (125th St to Battery Park)" aria-label="Fit all of Manhattan"><svg class="icon" aria-hidden="true"><use href="#i-fit"/></svg></button>
+        <button id="map-view-all" class="icon-btn" type="button" title="The whole map" aria-label="Fit the whole map"><svg class="icon" aria-hidden="true"><use href="#i-fit"/></svg></button>
       </div>
     </div>
 
@@ -460,7 +383,7 @@
       <span class="legend-item"><span class="legend-swatch landmark-swatch"></span>Landmark</span>
       <span class="legend-item"><span class="legend-swatch gps-swatch"></span>GPS route</span>
       <span class="legend-item"><span class="legend-swatch bridge-swatch"></span>Bridge / Hwy</span>
-      <span class="legend-item legend-credits">© swisstopo · © OpenStreetMap contributors · SITG · OFS RegBL</span>
+      <span class="legend-item legend-credits">© OpenStreetMap contributors · City of Ottawa · NRCan</span>
       <span id="fullmap-counts" class="legend-counts"></span>
     </div>
   </section>

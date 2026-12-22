@@ -3,38 +3,22 @@ import { pass, mrt, output, normalView, positionView, metalness, roughness, vec2
 import { ssr } from 'three/addons/tsl/display/SSRNode.js';
 import { createPostProcessing } from './post-processing.js';
 import { ClusteredLighting } from 'three/addons/lighting/ClusteredLighting.js';
-import { getLocationLabel, isTypingInField, ROADS, CITY_LANDMARKS, TELEPORT_LOCATIONS, defaultSpawn, ISLAND_BOUNDS } from './city-config.js';
-import { loadCommunes } from './communes.js';
+import { getLocationLabel, isTypingInField, ROADS, CITY_LANDMARKS, TELEPORT_LOCATIONS, ISLAND_BOUNDS } from './city-config.js';
 import { buildCityGrid } from './city-grid.js';
 import { buildBoroughs } from './boroughs.js';
 import { buildLandmarks } from './landmarks.js';
 import { buildCityBlocks } from './buildings.js';
-import { streamSwissBuildings } from './swissbuildings3d.js';
-import { buildSurroundings } from './surroundings.js';
-import { buildCanton } from './canton.js';
-import { buildCantonGround } from './canton-ground.js';
-import { buildCityFarGround } from './city-far-ground.js';
-import { buildTrams } from './trams.js';
-import { buildJetDeau } from './jet-deau.js';
 import { createWeather, WEATHER_PRESETS } from './weather.js';
-import { buildBoats } from './boats.js';
-import { buildPlanes } from './planes.js';
-import { buildFireworks } from './fireworks.js';
 import { buildQuays } from './quays.js';
 import { buildCycling } from './cycling.js';
-import { buildRadeFlags } from './rade-flags.js';
-import { buildMooredBoats } from './moored-boats.js';
-import { createDataPanel } from './data-panel.js';
 import { applyI18n, setLang, lang, tr } from './i18n.js';
-import { buildPhotomesh, photomeshOn, setStreetView } from './photomesh.js';
-import { placeOnTerrain, liftColliders, groundHeight } from './terrain.js';
+import { placeOnTerrain, liftColliders } from './terrain.js';
 import { FRAME } from './geneva-frame.js';
 import { simClock, PRESET_HOURS } from './sim-clock.js';
 import { SEASON_PRESETS, setSeason, initSeasonFromURL, seasonDay } from './seasons.js';
 import { buildStreetDetails } from './street-details.js';
 import { createTrafficSystem, createHighwayTraffic } from './traffic.js';
 import { buildRoadPaint } from './road-paint.js';
-import { buildRoadMarks } from './road-marks.js';
 import { ThirdPersonControllerManager } from './controllers.js';
 import { TouchControls } from './touch-controls.js';
 import { GamepadControls } from './gamepad-controls.js';
@@ -46,11 +30,11 @@ import { CityAudioSystem } from './audio-system.js';
 import { perf } from './perf.js';
 import { createDynamicResolution } from './dynamic-resolution.js';
 
-// Saved player state (localStorage 'slopgeneva-player-state'); older versions are ignored
+// Saved player state (localStorage 'slopottawa-player-state'); older versions are ignored
 const SAVE_VERSION = 3;
 
 // js/main.js
-// Main entry point for Genève in Three.js WebGPURenderer & TSL (three.js dev, see index.html)
+// Main entry point for Ottawa in Three.js WebGPURenderer & TSL (three.js dev, see index.html)
 
 async function initApp() {
   const container = document.getElementById('canvas-container');
@@ -103,7 +87,6 @@ async function initApp() {
   container.dataset.threeRevision = THREE.REVISION;
 
   // 2. Build Scene & Physical Atmospheric Sky / PMREM IBL / 4096x4096 Shadow Lighting
-  loadCommunes(); // the canton's communes: the map, the location beyond the city (js/communes.js)
   const scene = new THREE.Scene();
   const lightingSystem = new LightingSystem(scene, renderer);
   if (!quality.shadows) lightingSystem.sunLight.castShadow = false;
@@ -113,69 +96,20 @@ async function initApp() {
     loadingStatus.textContent = 'Opening the streets…';
   }
 
-  // 3. Build Geneva's ground, landmarks, blocks, street details & traffic. The engine builds them for a flat world: the
-  // static scenery is laid onto the terrain once built (terrain.js); swissBUILDINGS3D and the ground are already in place.
+  // 3. Build Ottawa's ground, landmarks, blocks, street details & traffic. The engine builds them for a flat world: the
+  // static scenery is laid onto the terrain once built (terrain.js); the ground is already in place.
   const flatWorld = new Set(scene.children);
   const cityGrid = buildCityGrid(scene);
   markInit('cityGrid');
-  // The relief around the city, out to the Alps (swissALTIRegio)
-  try {
-    await buildSurroundings(scene);
-  } catch (error) {
-    console.warn('[surroundings] the horizon stays empty:', error);
-  }
-  const canton = buildCanton(scene);
-  const cantonGround = buildCantonGround(scene); // the canton's 1 km ground tiles (data/canton/), streamed
-  markInit('surroundings');
-  const trams = buildTrams(scene);
-  markInit('trams');
-  const jet = buildJetDeau(scene);
-  const weather = createWeather({ scene, lighting: lightingSystem, jet });
-  const boats = buildBoats(scene);
-  const planes = buildPlanes(scene);
-  const fireworks = buildFireworks(scene);
+  const weather = createWeather({ scene, lighting: lightingSystem });
   const quays = buildQuays(scene);
-  markInit('jetDeau');
-  // The SITG photomesh over its two test areas: an experiment, off by default and kept out of the city's loading (its
-  // tiles download only once switched on). The Photomesh button switches it (remembered once clicked, or ?photomesh=1)
-  {
-    let on = false;
-    try { if (localStorage.getItem('slopgeneva.photomesh.v2') === '1') on = true; } catch { /* private window */ }
-    const q = new URLSearchParams(location.search).get('photomesh');
-    if (q === '0' || q === '1') on = q === '1';
-    photomeshOn.value = on ? 1 : 0;
-  }
-  const photomesh = buildPhotomesh(scene);
-  const photomeshBtn = document.getElementById('btn-photomesh');
-  function setPhotomesh(on, remember = false) {
-    photomesh.setEnabled(on);
-    photomeshBtn?.setAttribute('aria-pressed', String(on));
-    photomeshBtn?.classList.toggle('active', on);
-    if (remember) try { localStorage.setItem('slopgeneva.photomesh.v2', on ? '1' : '0'); } catch { /* private window */ }
-  }
-  photomeshBtn?.addEventListener('click', () => setPhotomesh(!photomesh.enabled, true));
-  setPhotomesh(photomeshOn.value > 0.5);
+  markInit('quays');
   const boroughs = buildBoroughs(scene, { sidewalks: cityGrid.sidewalks });
   markInit('boroughs');
   const { colliders: landmarkColliders } = buildLandmarks(scene);
   markInit('landmarks');
-  // Real swissBUILDINGS3D volumes stream in nearest first (the rest keeps loading while playing); the OSM-extruded
-  // buildings remain the fallback when swisstopo's tiles can't be reached.
-  let swissBuildings = null;
-  let swissStream = null;
-  try {
-    const savedSpawn = (() => { try { const s = JSON.parse(localStorage.getItem('slopgeneva-player-state')); return s?.version === SAVE_VERSION ? s.entities?.[s.activeMode] : null; } catch { return null; } })();
-    const stream = swissStream = streamSwissBuildings(scene, {
-      groundHeight,
-      center: Number.isFinite(savedSpawn?.x) ? savedSpawn : defaultSpawn,
-      onProgress: (done, total) => { if (loadingStatus && !swissBuildings) loadingStatus.textContent = `Loading swissBUILDINGS3D ${done}/${total}…`; }
-    });
-    swissBuildings = await stream.ready;
-  } catch (error) {
-    console.warn('[swissbuildings3d] falling back to OSM buildings:', error);
-  }
-  markInit('swissbuildings3d');
-  const cityBlocks = buildCityBlocks(scene, { bag: !!swissBuildings });
+  // The buildings, extruded from their OpenStreetMap footprints to their surveyed heights
+  const cityBlocks = buildCityBlocks(scene, { bag: false });
   markInit('blocks');
   const allColliders = liftColliders([...landmarkColliders, ...cityBlocks.colliders, ...boroughs.colliders, ...(cityGrid.colliders || []), ...(quays.userData.colliders || [])]);
 
@@ -195,14 +129,8 @@ async function initApp() {
   markInit('traffic');
   const signalBinding = streetDetails.bindSignals(trafficSystem.network);
   if (signalBinding.heads) console.log(`[signals] ${signalBinding.matched}/${signalBinding.heads} surveyed vehicle heads on a signalised approach`);
-  trafficSystem.setTramBodies(trams.bodies);
   // The cycle tracks and lanes, and their cyclists (the traffic's bicycles)
   const cycling = buildCycling(scene, trafficSystem.bikeParts);
-  buildRadeFlags(scene); // the flags along the Pont du Mont-Blanc
-  const mooredBoats = buildMooredBoats(scene); // the boats at their moorings, the steamers at the quays
-  // The Data panel: every layer added, its source and numbers (some live)
-  const dataPanel = createDataPanel({ swissStream, canton, photomesh, cycling, trams, trafficSystem, boats, planes, weather });
-  document.getElementById('btn-data')?.addEventListener('click', () => dataPanel.open());
   // English by default; the EN / FR button switches live (js/i18n.js)
   applyI18n();
   document.getElementById('btn-lang')?.addEventListener('click', () => setLang(lang() === 'fr' ? 'en' : 'fr'));
@@ -223,17 +151,15 @@ async function initApp() {
   buildRoadPaint(scene, trafficSystem.network);
   for (const root of scene.children.filter((o) => !beforePaint.has(o))) placeOnTerrain(root, terrainStats);
   console.info('[terrain] laid on the relief:', JSON.stringify(terrainStats));
-  // The markings as surveyed (SITG) over the orthophoto's, which hides the generated paint (loaded in the background)
-  const roadMarks = buildRoadMarks(scene, { replaces: [cycling.markings] });
   markInit('roadPaint');
 
   // 4. Initialize Third-Person Controllers (Person, Car, Cyclist, Cargo Bike, Helicopter) & Multi-Camera System
   const controllerManager = new ThirdPersonControllerManager(scene, allColliders);
   // Reuse teleport placement so saved players return at rest, close to their last positions. A first visit (or a save
-  // from an older version) starts by bike at Bellevue (city-config.js defaultSpawn).
+  // from an older version) starts by bike at Laurier and Elgin (city-config.js defaultSpawn).
   let restored = false;
   try {
-    const saved = JSON.parse(localStorage.getItem('slopgeneva-player-state'));
+    const saved = JSON.parse(localStorage.getItem('slopottawa-player-state'));
     if (saved?.version === SAVE_VERSION) {
       restored = true;
       for (const mode of Object.keys(controllerManager.entities)) {
@@ -252,7 +178,7 @@ async function initApp() {
       const entities = Object.fromEntries(Object.entries(controllerManager.entities).map(([mode, entity]) => [mode, {
         x: entity.position.x, y: entity.position.y, z: entity.position.z, heading: entity.heading
       }]));
-      localStorage.setItem('slopgeneva-player-state', JSON.stringify({ version: SAVE_VERSION, activeMode: controllerManager.activeMode, entities }));
+      localStorage.setItem('slopottawa-player-state', JSON.stringify({ version: SAVE_VERSION, activeMode: controllerManager.activeMode, entities }));
     } catch { /* Storage may be disabled or full. */ }
   }
 
@@ -288,8 +214,6 @@ async function initApp() {
   setupSceneCulling(scene, cullingRoots, lightingSystem.sunLight.shadow);
   // Small casters (props, vehicles, people, the players) shade the near sun cascade only
   const nearCasters = setupNearShadows(scene, cameraSystem.camera, lightingSystem.sunLight.shadow);
-  // The city's ground seen from the air: a light one beyond the camera's surroundings (js/city-far-ground.js)
-  const cityFarGround = buildCityFarGround(scene, scene.getObjectByName('GenevaCityGrid'));
   console.info(`[shadows] ${nearCasters} small casters in the near cascade only`);
 
   // Initialize static world matrices once, including the chunks and shadow proxies created above.
@@ -413,7 +337,7 @@ async function initApp() {
     helicopter: [[['W', 'S'], ['Pitch', 'Tangage']], [['A', 'D'], ['Yaw', 'Lacet']], [['Space', 'E'], ['Ascend', 'Monter']], [['Q', 'C'], ['Descend', 'Descendre']], [['Shift'], ['Boost', 'Turbo']]]
   };
   // The player's vehicles and the follow cameras, in both languages
-  const MODE_LABELS = { person: ['Pedestrian', 'Piéton'], car: ['Genève Taxi', 'Taxi genevois'], cyclist: ['Genève Cyclist', 'Cycliste genevois'], cargobike: ['Cargo bike', 'Vélo-cargo'], helicopter: ['Sightseeing Helicopter', 'Hélicoptère de tourisme'] };
+  const MODE_LABELS = { person: ['Pedestrian', 'Piéton'], car: ['Ottawa Taxi', 'Taxi d’Ottawa'], cyclist: ['Ottawa Cyclist', 'Cycliste d’Ottawa'], cargobike: ['Cargo bike', 'Vélo-cargo'], helicopter: ['Sightseeing Helicopter', 'Hélicoptère de tourisme'] };
   const CAMERA_LABELS = { chase: 'Poursuite', action: 'Action, plan bas', pov: 'Vue subjective', drone: 'Réalisation aérienne', fixed: 'Caméra de test' };
 
   // Boosted top speeds in km/h (controllers.js caps them at 8.2, 36, 19 & 52 m/s): full scale of the speed meter
@@ -543,19 +467,13 @@ async function initApp() {
   const seasonButtons = document.querySelectorAll('[data-season]');
   function selectSeason(id) {
     setSeason(id);
-    // an evening of fireworks: night, and the show's hour on the city's clock
-    const preset = SEASON_PRESETS[id];
-    if (preset?.event) {
-      selectTime('midnight');
-      simClock.seconds = preset.hour * 3600;
-    }
     seasonButtons.forEach((b) => b.classList.toggle('active', b.dataset.season === id));
     const label = document.getElementById('season-label');
     if (label) label.textContent = SEASON_PRESETS[id] ? tr(SEASON_PRESETS[id].en, SEASON_PRESETS[id].label) : tr('Season', 'Saison');
   }
   initSeasonFromURL();
 
-  // Weather (js/weather.js): MeteoSwiss's live values at Cointrin unless the menu or ?meteo= picks a sky
+  // Weather (js/weather.js): a fair sky unless the menu or ?meteo= picks another
   const weatherButtons = document.querySelectorAll('[data-weather]');
   const weatherLabel = document.getElementById('weather-label');
   function selectWeather(id) {
@@ -647,8 +565,7 @@ async function initApp() {
   }
 
   function teleportTo(x, z, heading = Math.PI) {
-    // Beyond the mapped city there are no streets to walk, ride or drive (the canton's relief and buildings only): by
-    // helicopter there
+    // Beyond the mapped city there are no streets to walk, ride or drive: by helicopter there
     const b = ISLAND_BOUNDS;
     if ((x < b.minX || x > b.maxX || z < b.minZ || z > b.maxZ) && controllerManager.activeMode !== 'helicopter') selectMode('helicopter');
     const destination = controllerManager.teleportActiveTo(x, z, heading);
@@ -706,7 +623,7 @@ async function initApp() {
     });
   }
 
-  // Global keyboard shortcuts for modes (1-5), cameras (V / 6-0), and HUD (H)
+  // Global keyboard shortcuts for modes (1-5), cameras (V / 6-8), and HUD (H)
   window.addEventListener('keydown', (e) => {
     if (isTypingInField(e)) return;
     switch (e.code) {
@@ -732,22 +649,13 @@ async function initApp() {
         selectCamera('pov', true);
         break;
       case 'Digit8':
-        selectCamera('fifthAve', true);
-        break;
-      case 'Digit9':
-        selectCamera('timesSquare', true);
-        break;
-      case 'Digit0':
-        selectCamera('chryslerGCT', true);
+        selectCamera('drone', true);
         break;
       case 'KeyV':
         cycleCamera(e.shiftKey ? -1 : 1);
         break;
       case 'KeyH':
         if (hudToggleBtn) hudToggleBtn.click();
-        break;
-      case 'KeyP':
-        if (!e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey) photomeshBtn?.click();
         break;
       case 'KeyN':
         if (!e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey) audioSystem.setEnabled(!audioSystem.enabled);
@@ -779,7 +687,7 @@ async function initApp() {
   // The loading screen stays up while the shaders compile (precompileShaders() & the warm-up frame, see the loop) and
   // until the first frame is on screen
   if (loadingStatus) {
-    loadingStatus.textContent = 'Bringing Genève to life…';
+    loadingStatus.textContent = 'Bringing Ottawa to life…';
   }
 
   // 6b. Shader pre-compilation behind the loading screen. compileAsync() builds the node graphs in slices and has the GPU
@@ -849,7 +757,7 @@ async function initApp() {
         for (const object of job) await compile(object);
         done++;
         if (loadingStatus) {
-          const message = done < jobs.length * 0.75 ? 'Bringing Genève to life…' : 'Your ride is almost ready…';
+          const message = done < jobs.length * 0.75 ? 'Bringing Ottawa to life…' : 'Your ride is almost ready…';
           if (loadingStatus.textContent !== message) loadingStatus.textContent = message;
         }
         setLoadingProgress(done / jobs.length);
@@ -900,31 +808,8 @@ async function initApp() {
       );
     }
     if (perf.run('highway')) highwayTraffic.update(dt, cameraSystem.camera, controllerManager.getActiveEntity(), controllerManager.activeMode);
-    if (perf.run('boats')) boats.update(dt, elapsed);
-    if (perf.run('mooredBoats')) mooredBoats.update(elapsed, cameraSystem.camera);
     if (perf.run('weather')) weather.update(dt, cameraSystem.camera);
-    if (perf.run('planes')) {
-      planes.setWind(weather.state.current);
-      planes.update();
-    }
-    if (perf.run('fireworks')) fireworks.update(dt);
-    jet.setSwiss(Math.floor(seasonDay.value) === 212); // the 1st of August
     if (perf.run('cycling')) cycling.update(dt, cameraSystem.camera);
-    if (perf.run('photomesh')) {
-      // street level: the procedural city near the camera, the photomesh beyond (js/photomesh.js)
-      const c = cameraSystem.camera.position;
-      setStreetView(c.x, c.z, c.y - groundHeight(c.x, c.z));
-      photomesh.update(cameraSystem.camera.position);
-    }
-    if (perf.run('canton')) {
-      canton.update(cameraSystem.camera);
-      cantonGround.update(cameraSystem.camera);
-      cityFarGround.update(cameraSystem.camera);
-    }
-    if (perf.run('trams')) {
-      trams.update(dt, { vehicles: [trafficSystem.cars, trafficSystem.buses, trafficSystem.bikes], player: controllerManager.getActiveEntity().position });
-      trams.collidePlayer(controllerManager.getActiveEntity(), controllerManager.activeMode, controllerManager);
-    }
     perf.run('misc');
     if (!document.hidden && now >= nextPlayerSave) {
       savePlayerState();
@@ -936,7 +821,6 @@ async function initApp() {
       if (cityBlocks.updateLights) cityBlocks.updateLights(cameraSystem.camera);
     }
     if (perf.run('streetDetails') && streetDetails.update) streetDetails.update(cameraSystem.camera);
-    if (perf.run('roadMarks')) roadMarks.update(cameraSystem.camera);
     if (perf.run('lighting')) lightingSystem.update(cameraSystem.currentPos);
     if (perf.run('map')) mapSystem.update();
     if (perf.run('audio')) audioSystem.update(dt, elapsed, cameraSystem.camera, lightingSystem.activePresetId === 'midnight');
@@ -976,14 +860,13 @@ async function initApp() {
       const device = renderer.backend.device;
       Promise.resolve(device && device.queue.onSubmittedWorkDone()).catch(() => {}).then(() => {
         markInit('gpu');
-        selectWeather(WEATHER_PRESETS[meteo] ? meteo : 'reel');
+        selectWeather(WEATHER_PRESETS[meteo] ? meteo : 'beau');
         console.log(`[init] ${initTimings.join(', ')}`);
         // Spike test hooks (tools/probe.mjs, evidence screenshots)
-        window.__slopgeneva = {
+        window.__slopottawa = {
           ready: true, firstFrameAt: performance.now(), init: initTimings.join(', '),
           backend: renderer.backend.isWebGPUBackend ? 'WebGPU' : 'WebGL fallback',
-          scene, renderer, cameraSystem, controllerManager, TELEPORT_LOCATIONS, trafficSystem, swissBuildings: swissStream, trams, boats, photomesh, canton, weatherSystem: weather, setPhotomesh, planes, fireworksSystem: fireworks, cycling,
-          fireworks(on = true) { fireworks.set(on); },
+          scene, renderer, cameraSystem, controllerManager, TELEPORT_LOCATIONS, trafficSystem, weatherSystem: weather, cycling,
           teleport(key) { const l = TELEPORT_LOCATIONS[key]; return teleportTo(l.x, l.z, l.heading); },
           teleportXZ(x, z, heading = 0) { return teleportTo(x, z, heading); },
           mode(m) { selectMode(m); },
@@ -1019,7 +902,7 @@ async function initApp() {
       const activeEnt = controllerManager.getActiveEntity();
       const mode = controllerManager.activeMode;
       const kmh = Math.round(Math.abs(activeEnt.speed) * 3.6);
-      const altitudeM = Math.round(activeEnt.position.y + FRAME.H0); // metres above sea level (m ü. M.)
+      const altitudeM = Math.round(activeEnt.position.y + FRAME.H0); // metres above sea level (CGVD2013)
 
       if (elFps) {
         elFps.textContent = String(currentFps);
@@ -1042,7 +925,7 @@ async function initApp() {
 initApp().catch((error) => {
   console.error(error);
   const status = document.getElementById('loading-status');
-  if (status) status.textContent = 'Genève couldn’t open this time. Please try again.';
+  if (status) status.textContent = 'Ottawa couldn’t open this time. Please try again.';
   document.getElementById('loading-overlay')?.classList.add('has-error');
   const retry = document.getElementById('loading-retry');
   if (retry) {
