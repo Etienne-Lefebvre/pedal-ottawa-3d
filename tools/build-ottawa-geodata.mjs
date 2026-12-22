@@ -661,12 +661,12 @@ const signalPoles = [], signalHeads = [];
     nodes: e.nodes, pts: e.pts ?? geomPts(e.geometry), width: width.get(`w${e.id}`) || 6,
     oneway: e.tags.oneway === '-1' ? -1 : /^(yes|1)$/.test(e.tags.oneway || '') || e.tags.junction === 'roundabout' ? 1 : 0
   }));
-  const streets = []; // [ax, az, bx, bz, half width] of each drivable way's segments
-  for (const r of roads) if (DRIVABLE.has(r.kind) && !r.tunnel) for (let i = 0; i + 3 < r.pts.length; i += 2) streets.push([...r.pts.slice(i, i + 4), (r.width || 6) / 2]);
-  const KERB = 0.6; // m from the carriageway's edge, on the sidewalk
+  // [ax, az, bx, bz, how far the poles stay from its axis] of each segment: 0.6 m beside a carriageway, 0.4 m beside a bike path
+  const streets = [];
+  for (const r of roads) if ((DRIVABLE.has(r.kind) || r.kind === 'cycleway') && !r.tunnel) for (let i = 0; i + 3 < r.pts.length; i += 2) streets.push([...r.pts.slice(i, i + 4), r.kind === 'cycleway' ? (r.width || 2.5) / 2 + 0.4 : (r.width || 6) / 2 + 0.6]);
   const onRoad = (x, z) => !inFrame(x, z) || streets.some(([ax, az, bx, bz, h]) => {
     const dx = bx - ax, dz = bz - az, q = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
-    return Math.hypot(ax + dx * q - x, az + dz * q - z) < h + KERB;
+    return Math.hypot(ax + dx * q - x, az + dz * q - z) < h;
   });
   const mapped = elements.filter((e) => e.type === 'node' && e.tags?.highway === 'traffic_signals').map((e) => { const [x, z] = toWorld(e.lon, e.lat); return { id: e.id, x, z }; });
   const { poles, left, junctions } = placeSignals({ signals: mapped, ways, onRoad });
