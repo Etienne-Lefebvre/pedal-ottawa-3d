@@ -20,9 +20,11 @@ import {
   clamp,
   mix,
   step,
-  smoothstep
+  smoothstep,
+  mod
 } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { snowCover } from './seasons.js';
 
 // js/pedestrians.js
 // Skinned, procedurally animated New Yorkers: the sidewalk crowds (traffic.js), the player's pedestrian and the
@@ -726,6 +728,7 @@ const COAT_COLORS_F = [0x7a2630, 0xb89a72, 0x2e3e5c, 0x1f1d22, 0xc9c1b2, 0x5b6b4
 const SHIRT_COLORS = [0xe8e6e0, 0xb8c4d8, 0xcfc8b8, 0x9aa7b8];
 const LEG_COLORS = [0x22242c, 0x35485b, 0x51473d, 0x7c7160, 0x252526];
 const LEG_COLORS_F = [0x1c1c22, 0x2f4a6e, 0x46413b, 0xcfc8bb, 0x5a2a2e];
+const HAT_COLORS = [0xa32029, 0x1f2b47, 0x29292c, 0xd9d4c7, 0x35543f, 0x66406f, 0xc4852a];
 const SKIN_COLORS = [0xc68863, 0xa96f4c, 0x8a5535, 0x6b3d24, 0xd9a077];
 const HAIR_COLORS = [0x1a1512, 0x3a2a1a, 0x584022, 0x6e6862, 0x2a2624, 0x8f6d43, 0x5e3020];
 
@@ -751,14 +754,16 @@ const qrot = (q, v) => v.add(cross(q.xyz, cross(q.xyz, v).add(v.mul(q.w))).mul(2
  */
 function createPersonMaterial(pose) {
   const mat = new THREE.MeshStandardNodeMaterial({ metalness: 0 });
+  mat.userData.snow = 'none'; // (js/snow.js)
   const base = int(instanceIndex).mul(STRIDE);
-  const info = pose.element(base.add(STRIDE - 1)); // seed, female, girth, hair
+  const info = pose.element(base.add(STRIDE - 1)); // seed, female, girth, hair (+ 2: on skates)
 
   mat.positionNode = Fn(() => {
     const skin = attribute('skin', 'vec4');
     const extra = attribute('extra', 'vec3');
     // hair volume on the shell (part 6), hair length on the long hair (part 7)
-    const hairAmount = mix(clamp(info.w.mul(2.0), 0.0, 1.0), clamp(info.w.mul(2.0).sub(1.0), 0.0, 1.0), step(PART.LONG_HAIR - 0.5, skin.w));
+    const hair = mod(info.w, 2.0);
+    const hairAmount = mix(clamp(hair.mul(2.0), 0.0, 1.0), clamp(hair.mul(2.0).sub(1.0), 0.0, 1.0), step(PART.LONG_HAIR - 0.5, skin.w));
     const p = attribute('position', 'vec3')
       .add(vec3(extra.x, 0.0, extra.y).mul(info.z.sub(1.0)))
       .add(attribute('femaleDelta', 'vec3').mul(info.y))
@@ -791,6 +796,12 @@ function createPersonMaterial(pose) {
     const hairCol = pickColorFromPalette(HAIR_COLORS, lane(3.0)).toVar();
     const coatCol = mix(pickColorFromPalette(COAT_COLORS, lane(29.0)), pickColorFromPalette(COAT_COLORS_F, lane(29.0)), female).toVar();
     const shirtCol = pickColorFromPalette(SHIRT_COLORS, lane(71.0)).toVar();
+    // Winter: most wear a woollen hat and mittens, half of them a scarf (js/seasons.js)
+    const cold = step(0.5, snowCover);
+    const hatCol = pickColorFromPalette(HAT_COLORS, lane(97.0)).toVar();
+    const hat = step(lane(101.0), 0.72).mul(cold);
+    const handCol = mix(skinCol, mix(hatCol, color(0x1d1e22), step(0.4, lane(13.0))), step(lane(43.0), 0.85).mul(cold));
+    const scarf = step(lane(53.0), 0.55).mul(cold);
     const legsCol = mix(pickColorFromPalette(LEG_COLORS, lane(47.0)), pickColorFromPalette(LEG_COLORS_F, lane(47.0)), female);
 
     // Head: skin, hairline (none for the bald), eyes, brows, lips
@@ -808,9 +819,10 @@ function createPersonMaterial(pose) {
       skinCol.mul(color(0xb06a5c)).mul(1.15),
       mouth.mul(0.7)
     );
-    const headCol = mix(faceCol, hairCol, hairMask);
+    const wool = hatCol.mul(sin(q.y.mul(900.0)).mul(0.08).add(0.94));
+    const headCol = mix(faceCol, mix(hairCol, wool, hat), hairMask);
     const hairStrands = hairCol.mul(sin(q.x.mul(170.0).add(q.z.mul(130.0))).mul(0.06).add(0.97));
-    const hairPartCol = mix(hairStrands, skinCol, bald.mul(step(q.y, 1.755)));
+    const hairPartCol = mix(mix(hairStrands, skinCol, bald.mul(step(q.y, 1.755))), wool, hat.mul(isPart(partId, PART.HAIR)));
 
     // Torso: collar & neck, tailored jacket (lapels, shirt V) or casual coat (zip, collar band), hem, trousers below
     const tailored = step(0.42, lane(89.0));
@@ -834,7 +846,7 @@ function createPersonMaterial(pose) {
       shirtCol,
       shirtV
     );
-    const torsoCol = mix(mix(legsCol, jacketCol, hem), skinCol, neck);
+    const torsoCol = mix(mix(legsCol, jacketCol, hem), mix(skinCol, hatCol, scarf), neck);
 
     // Sleeves: cuffs (shirt cuff under a tailored jacket)
     const cuff = smoothstep(0.93, 0.96, along);
@@ -858,7 +870,10 @@ function createPersonMaterial(pose) {
       .mul(step(q.z, 0.09))
       .mul(step(0.075, q.y))
       .mul(sneaker);
-    const shoeCol = mix(mix(upperCol, soleCol, sole), color(0xb8b4aa), laces.mul(0.6));
+    // (or skates: black or white boots on a steel blade)
+    const skates = step(1.5, vInfo.w);
+    const bootCol = mix(color(0x1a1b1e), color(0xe4e2dc), step(0.5, lane(31.0)));
+    const shoeCol = mix(mix(mix(upperCol, bootCol, skates), mix(soleCol, color(0x9aa2a8), skates), sole), color(0xb8b4aa), laces.mul(0.6));
 
     return mix(
       mix(
@@ -868,7 +883,7 @@ function createPersonMaterial(pose) {
             sleeveCol,
             isPart(partId, PART.ARM)
           ),
-          skinCol,
+          handCol,
           isPart(partId, PART.HAND)
         ),
         headCol,
@@ -1029,7 +1044,7 @@ class PersonRig {
    * @param {object} o - seed (dresses them), scale (height / 1.75 m), female, girth (build, ~0.9-1.15),
    *   hair (0 short .. 0.5 voluminous .. 1 long), armSwing & stride (gait personality, ~1)
    */
-  constructor({ seed = 0, scale = 1, female = false, girth = 1, hair = 0.2, armSwing = 1, stride = 1 } = {}) {
+  constructor({ seed = 0, scale = 1, female = false, girth = 1, hair = 0.2, armSwing = 1, stride = 1, skates = false } = {}) {
     this.seed = seed;
     this.s = scale;
     this.female = female ? 1 : 0;
@@ -1057,6 +1072,12 @@ class PersonRig {
     this.feet = [makeFoot(1), makeFoot(-1)];
     this.pose = new Float32Array(STRIDE * 4);
     this.pose.set([seed, this.female, girth, hair], (STRIDE - 1) * 4);
+    this.onSkates = skates;
+  }
+
+  /** In skates or in shoes */
+  set onSkates(on) {
+    this.pose[STRIDE * 4 - 1] = this.hair + (on ? 2 : 0);
   }
 
   get legLength() {
@@ -1616,5 +1637,70 @@ class PersonRig {
     }
   }
 }
+
+/**
+ * Skating: at (x, z) on the ice at height `iceY`, gliding towards `heading` at `speed`. `effort`: 0 coasting on both
+ * feet .. 1 striding. `handsBehind`: the easy skater's, clasped behind the back.
+ */
+PersonRig.prototype.skate = function (dt, x, z, heading, speed, iceY, effort = 1, handsBehind = false) {
+  const s = this.s, j = this.bind;
+  dt = Math.min(Math.max(dt, 1e-4), 0.1);
+  this.placed = false; // (back on foot, the walk starts from standing)
+  this.speed = 0; // (no footsteps)
+  this.time += dt;
+  this.x = x;
+  this.z = z;
+  this.yaw = wrap(this.yaw + wrap(heading - this.yaw) * (1 - Math.exp(-dt / 0.12)));
+  this.effort = (this.effort || 0) + (effort - (this.effort || 0)) * (1 - Math.exp(-dt / 0.35));
+  const e = this.effort;
+  this.phase = (this.phase + dt * (0.4 + 0.055 * speed) * (0.35 + 0.65 * e)) % 1;
+  const wave = Math.sin(this.phase * Math.PI * 2); // > 0 while the left foot carries
+  const sinY = Math.sin(this.yaw), cosY = Math.cos(this.yaw);
+
+  // Low over bent knees, leaning into the glide, the weight over the foot that carries it
+  this.sway = 0.075 * wave * e * s;
+  this.pelvisYaw = 0.1 * wave * e;
+  this.pelvisRoll = -0.05 * wave * e;
+  this.pelvisTilt = 0.12 + 0.2 * e;
+  this.setPelvisRotation();
+  this.pelvisY = iceY + ANKLE_H * s + this.legLength * (0.965 - 0.09 * e - 0.02 * e * Math.abs(wave)) + (PELVIS_Y - HIP_Y) * s;
+  _pelvis.set(x + cosY * this.sway, this.pelvisY, z - sinY * this.sway);
+  this.writeBone(BONE.PELVIS, _qPelvis, _pelvis);
+  _qChest.copy(_qPelvis).multiply(qY(_q, -0.22 * wave * e)).multiply(qX(_q, 0.06 + 0.16 * e)).multiply(qZ(_q, 0.07 * wave * e));
+  _chest.copy(j[BONE.CHEST]).sub(j[BONE.PELVIS]).multiplyScalar(s).applyQuaternion(_qPelvis).add(_pelvis);
+  this.writeBone(BONE.CHEST, _qChest, _chest);
+  qY(_qa, this.yaw + Math.sin(this.time * 0.31 + this.seed) * 0.2 * (1 - e)).multiply(qX(_q, 0.06));
+  _v.copy(j[BONE.HEAD]).sub(j[BONE.CHEST]).multiplyScalar(s).applyQuaternion(_qChest).add(_chest);
+  this.writeBone(BONE.HEAD, _qa, _v);
+
+  for (let i = 0; i < 2; i++) {
+    const side = SIDES[i];
+    // Arms: swinging across the stride, a little out for balance; or behind the back
+    const flex = handsBehind ? -0.62 : 0.12 - side * wave * 0.55 * e;
+    _shoulder.copy(j[LIMB.upperArm[i]]).sub(j[BONE.CHEST]).multiplyScalar(s).applyQuaternion(_qChest).add(_chest);
+    _qUpper.copy(_qChest).multiply(qZ(_q, side * ((handsBehind ? 0.2 : 0.24) - ARM_BIND_ABDUCTION))).multiply(qX(_q, -flex));
+    this.writeBone(LIMB.upperArm[i], _qUpper, _shoulder);
+    _v.copy(j[LIMB.forearm[i]]).sub(j[LIMB.upperArm[i]]).multiplyScalar(s).applyQuaternion(_qUpper).add(_shoulder);
+    _q2.copy(_qUpper);
+    if (handsBehind) _q2.multiply(qZ(_q, -side * 1.05));
+    else _q2.multiply(qX(_q, -(0.4 + 0.35 * e + 0.3 * Math.max(0, flex))));
+    this.writeBone(LIMB.forearm[i], _q2, _v);
+
+    // Legs: glide on one foot, push it out to the side and back, bring it home over the ice
+    const u = (this.phase + (i === 0 ? 0 : 0.5)) % 1;
+    const push = smooth(0.42, 0.72, u), home = smooth(0.74, 1, u), lift = u > 0.74 ? Math.sin(Math.PI * (u - 0.74) / 0.26) : 0;
+    const out = lerp(0.07, 0.36, push * (1 - home)), ahead = lerp(0.07, -0.26, push * (1 - home)) - 0.1 * lift;
+    const lateral = side * lerp(0.085, out, e) * s, forward = lerp(side * 0.05, ahead, e) * s;
+    const foot = this.feet[i], yaw = this.yaw + side * (0.08 + 0.42 * push * (1 - home) * e);
+    _target.set(x + cosY * lateral + sinY * forward, iceY + (ANKLE_H + 0.1 * lift * e) * s, z - sinY * lateral + cosY * forward);
+    _hip.copy(j[LIMB.thigh[i]]).sub(j[BONE.PELVIS]).multiplyScalar(s).applyQuaternion(_qPelvis).add(_pelvis);
+    foot.contact = 0;
+    const ankle = this.solveLeg(i, _hip, _target, yaw);
+    qY(_qa, yaw).multiply(qX(_q, 0.45 * lift * e));
+    this.writeBone(LIMB.foot[i], _qa, ankle);
+    _v.copy(j[LIMB.toe[i]]).sub(j[LIMB.foot[i]]).multiplyScalar(s).applyQuaternion(_qa).add(ankle);
+    this.writeBone(LIMB.toe[i], _qa, _v);
+  }
+};
 
 export { BONE as PERSON_BONES, buildPersonGeometry, createPersonMaterial, PersonCrowd, PersonRig, PEDESTRIAN_DIVE_DURATION };
