@@ -5,14 +5,14 @@ A 3D bike ride through central Ottawa in the browser, ported from [Slop Geneva](
 
 ## Current scope
 
-Milestones 1 and 2 only: Geneva runs unmodified, then Ottawa's terrain, streets and buildings load and you can ride from Laurier and Elgin. No landmarks, bike lane details or visual polish yet.
+Milestones 1 and 2 are done: Geneva ran unmodified, then Ottawa's terrain, streets and buildings loaded and you can ride from Laurier and Elgin. Landmarks, bike lane details and visual polish were left out on purpose. Don't start milestone 3 until the user asks.
 
-Stop for the user at each checkpoint:
+Checkpoints, all confirmed by the user:
 
 1. [x] Geneva runs locally; the user rides around and confirms. (Confirmed 21 December 2026.)
 2. [x] The user approves the list of files to change or delete, including resetting the Git history.
 3. [x] Ottawa frame, terrain and street data built. The user chose the federal survey for building heights.
-4. [ ] Geneva-only features removed, no console errors (done); the user tests in the browser (waiting).
+4. [x] Geneva-only features removed, no console errors. The user tested Ottawa in the browser. (Confirmed 21 December 2026.)
 
 ## Commands
 
