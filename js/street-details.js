@@ -726,8 +726,8 @@ function buildStreetDetails(scene) {
     }
     if (STREETLIGHTS) buildGenevaLighting();
     const sitgPoles = CITY_DATA.signalPoles || [], sitgHeads = CITY_DATA.signalHeads || [];
-    // Signals as surveyed by the canton (tools/build-ottawa-geodata.mjs): each pole where it stands, a cantilever's arm
-    // over the carriageway, and its heads around it facing the traffic (or the crossing) they control. Heads facing
+    // The traffic lights (tools/traffic-signals.mjs): each pole where it stands, its arm over the
+    // carriageway, and its heads around it facing the traffic (or the crossing) they control. Heads facing
     // the same way stand side by side; a cantilever repeats its first vehicle head at the end of its arm.
     const byPole = new Map();
     for (let j = 0; j < sitgHeads.length; j += 3) {
@@ -1567,7 +1567,7 @@ function buildStreetDetails(scene) {
     }
   }
 
-  // Each surveyed vehicle head shows the phase of the approach it faces: the network edge whose traffic flows the way
+  // Each vehicle head shows the phase of the approach it faces: the network edge whose traffic flows the way
   // the head looks back from, ending near it (traffic.js: right-of-way group 0 runs on the 'avenue' phase, the others
   // on the 'street' one). Its lenses stay in that phase's mesh only, and the junction becomes signalised. Called once
   // the road network exists (after placeOnTerrain: the instances keep their lifted positions).
@@ -1598,7 +1598,9 @@ function buildStreetDetails(scene) {
         }
       }
       if (best) { matched++; best.to.signal = true; }
-      hide(best && best.axisIndex !== 0 ? sitgAveLenses : sitgStreetLenses, h.index);
+      // (at the edge of the map, where no traffic runs: by the way the street goes)
+      const avenue = best ? best.axisIndex === 0 : Math.abs(h.fz) >= Math.abs(h.fx);
+      hide(avenue ? sitgStreetLenses : sitgAveLenses, h.index);
     }
     sitgAveLenses.instanceMatrix.needsUpdate = sitgStreetLenses.instanceMatrix.needsUpdate = true;
     return { heads: sitgPhased.length, matched };

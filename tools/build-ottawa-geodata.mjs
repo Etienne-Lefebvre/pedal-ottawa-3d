@@ -15,9 +15,9 @@ import { fileURLToPath } from 'node:url';
 import { FRAME, WORLD_BOUNDS, lonLatToWorld, utmToWorld } from '../js/ottawa-frame.js';
 import { parseTerrain, gridHeight } from '../js/terrain-grid.js';
 import { phenoClass } from '../js/phenology.js';
-import { ROADWAY } from '../js/roadway.js';
 import { toWorld, flat, geomPts, inFrame, ringArea, bbox, bboxInFrame, rdp, simplifyWay, closed, cleanRing, polygons, clipToFrame, cutAtFrame } from './osm-geometry.mjs';
 import { measureWidths } from './street-widths.mjs';
+import { placeSignals } from './traffic-signals.mjs';
 import { roadBeside, joinPath, deckReach } from './bridge-decks.mjs';
 import { GATE_WALK, LOCKS, fromLocks, gateDeck, gateOf } from '../js/ottawa-locks.js';
 import { layBikeLanes, carLanes, streetClipper } from './bike-lanes.mjs';
@@ -651,136 +651,30 @@ if (fs.existsSync(TREES)) {
   log(`using ${trees.length} trees from the cantonal inventory`);
 }
 
-// --- Traffic signals as surveyed (SITG, Office cantonal des transports: tools/fetch-sitg-roadway.mjs) -------------------
-// The survey draws each signal head as a plan symbol a few metres off the pole that carries it (1.4 m to 10 m, half
-// within 3.6 m), turned by its bearing (degrees clockwise from grid north) in the direction of the traffic it controls.
-// Each head goes on the nearest surveyed pole within POLE_REACH (or a pole of its own), facing back up that traffic.
-// signalPoles: [x, z, arm x, arm z] per pole (the arm of a cantilever pole reaching over the carriageway, else 0, 0);
-// signalHeads: [pole index, facing (radians, the yaw of a +z face), kind] with kind 0 vehicle, 1 pedestrian,
-// 2 cyclist, 3 flashing amber.
+// --- Traffic lights: poles on the corners of the junctions OpenStreetMap marks (tools/traffic-signals.mjs) -----------------
+// signalPoles: [x, z, arm x, arm z] per pole (the arm reaching over the lanes, else 0, 0);
+// signalHeads: [pole index, facing (radians, the yaw of a +z face), kind] with kind 0 vehicle, 1 pedestrian.
 const signalPoles = [], signalHeads = [];
 {
-  const read = (name) => { const f = path.join(CACHE, `sitg_${name}.json`); return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')).features : null; };
-  const boxes = read('otc_sl_equipement_boitefeux'), masts = read('otc_sl_reseau_mat');
-  if (boxes && masts) {
-    const POLE_REACH = 6;
-    const kindOf = (t) => (/^3x(100|200|300)/.test(t) ? 0 : /^piéton/.test(t) ? 1 : /^vélo/.test(t) ? 2 : /^clign(-droite|-gauche|-supplémentaire)?$/.test(t) ? 3 : -1);
-    const poles = masts.map((m) => ({ ...utmToWorld(m.E, m.N), cantilever: /Porte a faux/.test(m.TYPE_DE_MAT || ''), heads: [] }));
-    const cell = (x, z) => `${Math.floor(x / 8)}/${Math.floor(z / 8)}`;
-    const grid = new Map();
-    const index = (p) => { const k = cell(p.x, p.z); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(p); };
-    poles.forEach(index);
-    const nearestPole = (x, z, reach) => {
-      let best = null, bd = reach;
-      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
-        for (const p of grid.get(`${Math.floor(x / 8) + i}/${Math.floor(z / 8) + j}`) || []) {
-          const d = Math.hypot(p.x - x, p.z - z);
-          if (d < bd) { bd = d; best = p; }
-        }
-      }
-      return best;
-    };
-    for (const b of boxes) {
-      const kind = kindOf(b.TYPE_FEUX || '');
-      if (kind < 0 || b.ANGLE == null) continue;
-      const { x, z } = utmToWorld(b.E, b.N);
-      if (!inFrame(x, z)) continue;
-      let pole = nearestPole(x, z, POLE_REACH);
-      if (!pole) { pole = nearestPole(x, z, 0.8) || { x, z, cantilever: false, heads: [] }; if (!pole.heads.length) { poles.push(pole); index(pole); } }
-      // bearing a clockwise from north: the traffic flows along (sin a, cos a) east-north, i.e. (sin a, -cos a) in x-z;
-      // the head faces the other way, -flow, which a yaw of -a turns +z onto
-      const a = (b.ANGLE * Math.PI) / 180;
-      pole.heads.push([r2(Math.atan2(-Math.sin(a), Math.cos(a))), kind]);
-    }
-    const streets = []; // [ax, az, bx, bz, half width] of each drivable way's segments
-    for (const r of roads) if (DRIVABLE.has(r.kind) && !r.tunnel) for (let i = 0; i + 3 < r.pts.length; i += 2) streets.push([...r.pts.slice(i, i + 4), (r.width || 6) / 2]);
-    // How far (x, z) lies inside the modelled carriageways, and the way out across the deepest one
-    const KERB = 0.6; // m from the carriageway's edge, on the footway
-    const intrusion = (x, z) => {
-      let worst = null;
-      for (const [ax, az, bx, bz, h] of streets) {
-        if (Math.min(ax, bx) > x + h || Math.max(ax, bx) < x - h || Math.min(az, bz) > z + h || Math.max(az, bz) < z - h) continue;
-        const dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz;
-        if (l2 < 0.01) continue;
-        const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2));
-        const px = ax + dx * t, pz = az + dz * t, d = Math.hypot(x - px, z - pz);
-        const depth = h + KERB - d;
-        if (depth > 0.01 && (!worst || depth > worst.depth)) {
-          // out across the way, on the side the point already is (either side when on its axis)
-          const l = Math.sqrt(l2), nx = -dz / l, nz = dx / l, side = (x - px) * nx + (z - pz) * nz;
-          worst = { depth, px, pz, nx, nz, side, h };
-        }
-      }
-      return worst;
-    };
-    // The survey's plan symbols stand off their poles, often over the road, and the OSM carriageways cover some of
-    // the islands that carry poles: a pole on the modelled carriageway is moved out to its kerb (the nearer side
-    // that is clear of every carriageway, within MAX_SHIFT m)
-    const MAX_SHIFT = 9;
-    let moved = 0, stuck = 0;
-    // With the cadastre's carriageways (data/geneva-roadway.bin), a pole is on the road only where they say so (the
-    // islands are not), and moves to the nearest point a kerb's width clear of them
-    const surveyed = ROADWAY && ((x, z) => [[0, 0], [KERB, 0], [-KERB, 0], [0, KERB], [0, -KERB]].some(([dx, dz]) => ROADWAY.onCarriageway(x + dx, z + dz)));
-    for (const p of poles) {
-      p.ox = p.x; p.oz = p.z;
-      if (surveyed) {
-        if (!p.heads.length || !ROADWAY.onCarriageway(p.x, p.z)) continue;
-        let best = null;
-        for (let r = 0.5; r <= MAX_SHIFT && !best; r += 0.25) {
-          for (let k = 0; k < 32; k++) {
-            const a = (k / 32) * Math.PI * 2, x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r;
-            if (!surveyed(x, z)) { best = { x, z }; break; }
-          }
-        }
-        if (best) { p.x = best.x; p.z = best.z; moved++; } else stuck++;
-        continue;
-      }
-      if (!p.heads.length || !intrusion(p.x, p.z)) continue;
-      let done = false;
-      for (let step = 0; step < 4 && !done; step++) {
-        const w = intrusion(p.x, p.z);
-        if (!w) { done = true; break; }
-        const options = (Math.abs(w.side) > 0.05 ? [Math.sign(w.side), -Math.sign(w.side)] : [1, -1])
-          .map((s) => ({ x: w.px + w.nx * s * (w.h + KERB), z: w.pz + w.nz * s * (w.h + KERB) }))
-          .filter((c) => Math.hypot(c.x - p.ox, c.z - p.oz) <= MAX_SHIFT)
-          .sort((a, b) => (intrusion(a.x, a.z) ? 1 : 0) - (intrusion(b.x, b.z) ? 1 : 0) || Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z));
-        if (!options.length) break;
-        p.x = options[0].x; p.z = options[0].z;
-      }
-      if (done || !intrusion(p.x, p.z)) moved++;
-      else { stuck++; p.x = p.ox; p.z = p.oz; }
-    }
-    // Cantilever arms reach from the pole across the traffic its vehicle heads face, toward the carriageway's axis
-    const axisNear = (x, z) => {
-      let best = null, bd = 25;
-      for (const [ax, az, bx, bz] of streets) {
-        if (Math.min(ax, bx) > x + bd || Math.max(ax, bx) < x - bd || Math.min(az, bz) > z + bd || Math.max(az, bz) < z - bd) continue;
-        const dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz;
-        if (l2 < 0.01) continue;
-        const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2));
-        const px = ax + dx * t, pz = az + dz * t, d = Math.hypot(px - x, pz - z);
-        if (d < bd) { bd = d; best = { x: px, z: pz, d }; }
-      }
-      return best;
-    };
-    for (const p of poles) {
-      if (!p.heads.length) continue;
-      let arm = [0, 0];
-      const vehicle = p.heads.find(([, kind]) => kind === 0);
-      const axis = p.cantilever && vehicle && axisNear(p.x, p.z);
-      if (axis && axis.d > 2) {
-        // across the face direction, on the side of the axis, as far as the axis less a lane's half
-        const cx = Math.cos(vehicle[0]), cz = -Math.sin(vehicle[0]);
-        const side = Math.sign((axis.x - p.x) * cx + (axis.z - p.z) * cz) || 1;
-        const reach = Math.min(6, Math.max(2.5, Math.abs((axis.x - p.x) * cx + (axis.z - p.z) * cz) - 1.5));
-        arm = [r2(cx * side * reach), r2(cz * side * reach)];
-      }
-      const i = signalPoles.length / 4;
-      signalPoles.push(r2(p.x), r2(p.z), arm[0], arm[1]);
-      for (const [yaw, kind] of p.heads) signalHeads.push(i, yaw, kind);
-    }
-    log(`signals (SITG): ${signalPoles.length / 4} poles, ${signalHeads.length / 3} heads (${['vehicle', 'pedestrian', 'cyclist', 'flashing'].map((label, k) => `${signalHeads.filter((v, j) => j % 3 === 2 && v === k).length} ${label}`).join(', ')}), ${poles.filter((p) => p.heads.length && p.cantilever).length} cantilevers; ${moved} moved off the carriageway to its kerb, ${stuck} left`);
-  }
+  const width = new Map(roads.map((r) => [r.id, r.width]));
+  const ways = elements.filter((e) => e.type === 'way' && DRIVABLE.has(e.tags?.highway) && width.has(`w${e.id}`)).map((e) => ({
+    nodes: e.nodes, pts: e.pts ?? geomPts(e.geometry), width: width.get(`w${e.id}`) || 6,
+    oneway: e.tags.oneway === '-1' ? -1 : /^(yes|1)$/.test(e.tags.oneway || '') || e.tags.junction === 'roundabout' ? 1 : 0
+  }));
+  const streets = []; // [ax, az, bx, bz, half width] of each drivable way's segments
+  for (const r of roads) if (DRIVABLE.has(r.kind) && !r.tunnel) for (let i = 0; i + 3 < r.pts.length; i += 2) streets.push([...r.pts.slice(i, i + 4), (r.width || 6) / 2]);
+  const KERB = 0.6; // m from the carriageway's edge, on the sidewalk
+  const onRoad = (x, z) => !inFrame(x, z) || streets.some(([ax, az, bx, bz, h]) => {
+    const dx = bx - ax, dz = bz - az, q = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+    return Math.hypot(ax + dx * q - x, az + dz * q - z) < h + KERB;
+  });
+  const mapped = elements.filter((e) => e.type === 'node' && e.tags?.highway === 'traffic_signals').map((e) => { const [x, z] = toWorld(e.lon, e.lat); return { id: e.id, x, z }; });
+  const { poles, left, junctions } = placeSignals({ signals: mapped, ways, onRoad });
+  poles.forEach((p, i) => {
+    signalPoles.push(r2(p.x), r2(p.z), r2(p.arm[0]), r2(p.arm[1]));
+    signalHeads.push(i, r2(p.yaw), 0, i, r2(p.yaw), 1);
+  });
+  log(`traffic lights: ${poles.length} poles at ${junctions} junctions (${mapped.length} mapped lights), ${left} approaches without room for one`);
 }
 
 const data = {

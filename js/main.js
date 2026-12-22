@@ -128,7 +128,7 @@ async function initApp() {
   ], streetDetails.signalIntersections);
   markInit('traffic');
   const signalBinding = streetDetails.bindSignals(trafficSystem.network);
-  if (signalBinding.heads) console.log(`[signals] ${signalBinding.matched}/${signalBinding.heads} surveyed vehicle heads on a signalised approach`);
+  if (signalBinding.heads) console.log(`[signals] ${signalBinding.matched}/${signalBinding.heads} vehicle heads on a signalised approach`);
   // The cycle tracks and lanes, and their cyclists (the traffic's bicycles)
   const cycling = buildCycling(scene, trafficSystem.bikeParts);
   // English by default; the EN / FR button switches live (js/i18n.js)
