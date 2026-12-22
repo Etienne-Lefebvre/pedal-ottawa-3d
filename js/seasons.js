@@ -1,7 +1,7 @@
 import { uniform } from 'three/tsl';
 import { iceOn, skatewayOpenOn, snowOn } from './winter.js';
 
-// Seasons: the trees of the cantonal inventory (SITG) follow their genus through the year: leafing out in spring,
+// Seasons: the trees follow their genus through the year: leafing out in spring,
 // turning in autumn (maples orange & red, limes and birches yellow, planes tan, chestnuts browning early, oaks and
 // beeches bronze), shedding their leaves in late autumn and standing bare in winter; conifers & evergreens stay green.
 // The day of the year is a shared uniform (default: today's date; ?jour=AAAA-MM-JJ or ?saison=printemps|ete|automne|hiver
@@ -17,9 +17,9 @@ export function dayOfYear(date) {
 
 export const SEASON_PRESETS = {
   aujourdhui: { en: 'Today', label: "Aujourd'hui", day: null },
-  printemps: { en: 'Spring', label: 'Printemps', sub: 'fin avril', day: 115 },
+  printemps: { en: 'Spring', label: 'Printemps', sub: 'mi-mai', day: 137 },
   ete: { en: 'Summer', label: 'Été', sub: 'mi-juillet', day: 195 },
-  automne: { en: 'Autumn', label: 'Automne', sub: 'fin octobre', day: 300 },
+  automne: { en: 'Autumn', label: 'Automne', sub: 'mi-octobre', day: 286 },
   hiver: { en: 'Winter', label: 'Hiver', sub: 'mi-janvier', day: 15 }
 };
 

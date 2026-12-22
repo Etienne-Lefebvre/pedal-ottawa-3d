@@ -2,6 +2,7 @@ import * as THREE from 'three/webgpu';
 import { float, mix, positionGeometry, step, texture, uv, vec3 } from 'three/tsl';
 import { CITY_DATA } from './ottawa-geodata.js';
 import { deckHeight, groundHeight, surfaceHeight, ROAD_TOP } from './terrain.js';
+import { snowCover } from './seasons.js';
 import { laySnow } from './snow.js';
 
 // Ottawa's cycle network (OSM): the separate cycle tracks (highway=cycleway: the protected lanes on Laurier and O'Connor,
@@ -355,7 +356,9 @@ export function buildCycling(scene, bikeParts) {
     const cam = camera.position;
     while (riders.length < RIDERS) { const r = {}; if (!place(r, cam)) break; riders.push(r); }
     let k = 0;
+    const out = Math.round(RIDERS * (1 - 0.7 * snowCover.value)); // (few ride on in the snow)
     for (const r of riders) {
+      if (k >= out) break;
       r.s += r.speed * dt * r.dir;
       if (r.s < 0 || r.s > r.l.len) { if (!onward(r)) place(r, cam); }
       at(r.l, r.s, p);

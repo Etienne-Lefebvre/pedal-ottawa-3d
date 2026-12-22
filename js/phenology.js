@@ -1,18 +1,19 @@
 // Tree phenology per genus (pure data: shared by js/seasons.js, js/trees.js and tools/build-ottawa-geodata.mjs)
 
-// Phenology classes. Days of the year (Genève, lowland):
+// Phenology classes. Days of the year (Geneva's dates, moved to Ottawa's: leaves three weeks later in spring, colours two
+// weeks earlier in autumn, at their best around Thanksgiving; an estimate, not observations):
 //  out: [leaves appear, full leaf]   turn: [colour starts, full colour]   fall: [leaves start dropping, bare]
 //  autumn: the turned colour (sRGB)  shape: engine crown shape (0 plane, 1 pinnate locust, 2 broad elm)
 export const PHENO = [
-  { name: 'feuillu', out: [100, 125], turn: [285, 310], fall: [305, 335], autumn: 0xb08a2c, shape: 2 },
+  { name: 'feuillu', out: [122, 147], turn: [273, 298], fall: [291, 321], autumn: 0xb08a2c, shape: 2 },
   { name: 'persistant', evergreen: true, shape: 2 },
-  { name: 'érable', out: [95, 118], turn: [278, 300], fall: [300, 325], autumn: 0xcc6a22, shape: 2 },
-  { name: 'platane', out: [110, 135], turn: [295, 322], fall: [315, 350], autumn: 0xa37b3c, shape: 0 },
-  { name: 'marronnier', out: [92, 112], turn: [235, 280], fall: [275, 305], autumn: 0x8a5a24, shape: 2 },
-  { name: 'tilleul', out: [105, 125], turn: [275, 298], fall: [292, 318], autumn: 0xc9a227, shape: 2 },
-  { name: 'chêne', out: [112, 135], turn: [295, 320], fall: [318, 360], autumn: 0x8c5b26, shape: 2 },
-  { name: 'jaune', out: [100, 122], turn: [282, 302], fall: [300, 325], autumn: 0xdcb421, shape: 1 },
-  { name: 'rouge', out: [95, 118], turn: [280, 302], fall: [300, 325], autumn: 0xa63c22, shape: 2 }
+  { name: 'érable', out: [117, 140], turn: [266, 288], fall: [286, 311], autumn: 0xcc6a22, shape: 2 },
+  { name: 'platane', out: [132, 157], turn: [283, 310], fall: [301, 336], autumn: 0xa37b3c, shape: 0 },
+  { name: 'marronnier', out: [114, 134], turn: [223, 268], fall: [261, 291], autumn: 0x8a5a24, shape: 2 },
+  { name: 'tilleul', out: [127, 147], turn: [263, 286], fall: [278, 304], autumn: 0xc9a227, shape: 2 },
+  { name: 'chêne', out: [134, 157], turn: [283, 308], fall: [304, 346], autumn: 0x8c5b26, shape: 2 },
+  { name: 'jaune', out: [122, 144], turn: [270, 290], fall: [286, 311], autumn: 0xdcb421, shape: 1 },
+  { name: 'rouge', out: [117, 140], turn: [268, 290], fall: [286, 311], autumn: 0xa63c22, shape: 2 }
 ];
 
 const GENUS = {
