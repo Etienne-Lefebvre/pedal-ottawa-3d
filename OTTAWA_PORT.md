@@ -353,7 +353,7 @@ Each one can be a GitHub issue.
 4. **Done (21 December 2026). Biking feels right.** Laurier's protected lanes have curbs and posts, and you can ride the canal pathways without getting stuck.
 5. **Done (22 December 2026). Landmarks.** Centre Block and the Peace Tower, Château Laurier, the National Arts Centre, the canal locks. Model them yourself or use openly licensed models.
 6. **Done (22 December 2026). Ottawa character.** Red brick, OC Transpo buses, winter with a skateable canal, French and English.
-7. **Published (22 December 2026), to be tested by the user.** GitHub Pages serves it at https://etienne-lefebvre.github.io/slop-ottawa/. `.github/workflows/pages.yml` runs the tests and publishes, only when started by hand.
+7. **Done (22 December 2026). Publish.** GitHub Pages serves it at https://etienne-lefebvre.github.io/slop-ottawa/. `.github/workflows/pages.yml` runs the tests and publishes, only when started by hand.
 
 The area stays as it is: the user decided not to enlarge it (22 December 2026).
 
