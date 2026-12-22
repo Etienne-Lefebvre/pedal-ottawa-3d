@@ -161,6 +161,7 @@ async function initApp() {
     if (wl) wl.textContent = weather.summary();
     updateSoundButton();
     touchControls.setMode(mode);
+    placeModeIndicator();
   });
   const highwayTraffic = createHighwayTraffic(scene, cityGrid.highwayLanes);
   const beforePaint = new Set(scene.children);
