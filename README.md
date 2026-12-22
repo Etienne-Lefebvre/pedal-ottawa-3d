@@ -3,6 +3,8 @@
 A 3D bike ride through central Ottawa in the browser, at 1:1 and on the real relief. Built with
 [three.js](https://threejs.org/), WebGPURenderer and TSL.
 
+**Ride it in your browser: https://etienne-lefebvre.github.io/slop-ottawa/** (recent Chrome, Edge or Safari on a computer).
+
 You start by bike on Elgin Street at Laurier Avenue. The map covers 2.0 × 2.4 km: Elgin, Laurier, the Rideau Canal,
 Parliament Hill, the Ottawa Locks, the ByWard Market and part of uOttawa. You can also walk, drive, ride a cargo bike, fly a
 helicopter, and skate on the canal in winter. The page is in English and French.
