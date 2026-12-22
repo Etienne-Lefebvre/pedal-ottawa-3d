@@ -98,6 +98,33 @@ export function gradeAlong(grid, lines, { max = 0.15, skip = () => false, passes
   return moved.size;
 }
 
+// Takes the smear of a wall's far side out of `grid`, in place: around `ring` ([{ x, z }, …], the outline of a raised platform
+// that is drawn on its own), nodes less than `inside` m in and `outside` m out go down to the ground `reach` m out from the
+// nearest point of the wall. Never raises any. Returns how many moved.
+export function lowerBeside(grid, ring, { inside = 5.7, outside = 5, reach = 7 } = {}) {
+  const { cols, rows, cell, minX, minZ, heights } = grid, before = { ...grid, heights: heights.slice() };
+  const xs = ring.map((p) => p.x), zs = ring.map((p) => p.z);
+  const contains = (x, z) => { let odd = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const a = ring[i], b = ring[j]; if ((a.z > z) !== (b.z > z) && x < ((b.x - a.x) * (z - a.z)) / (b.z - a.z) + a.x) odd = !odd; } return odd; };
+  let moved = 0;
+  for (let j = Math.max(0, Math.ceil((Math.min(...zs) - outside - minZ) / cell)); j <= Math.min(rows - 1, Math.floor((Math.max(...zs) + outside - minZ) / cell)); j++) {
+    for (let i = Math.max(0, Math.ceil((Math.min(...xs) - outside - minX) / cell)); i <= Math.min(cols - 1, Math.floor((Math.max(...xs) + outside - minX) / cell)); i++) {
+      const x = minX + i * cell, z = minZ + j * cell;
+      let near = Infinity, h = 0;
+      ring.forEach((a, k) => {
+        const b = ring[(k + 1) % ring.length], dx = b.x - a.x, dz = b.z - a.z, L2 = dx * dx + dz * dz || 1e-9;
+        const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / L2)), px = a.x + dx * t, pz = a.z + dz * t, d = Math.hypot(px - x, pz - z);
+        if (d >= near) return;
+        let nx = dz / Math.sqrt(L2), nz = -dx / Math.sqrt(L2);
+        if (contains(px + nx * 0.05, pz + nz * 0.05)) { nx = -nx; nz = -nz; }
+        near = d; h = gridHeight(before, px + nx * reach, pz + nz * reach);
+      });
+      const k = j * cols + i;
+      if (near < (contains(x, z) ? inside : outside) && h < heights[k]) { heights[k] = h; moved++; }
+    }
+  }
+  return moved;
+}
+
 // Fills the pits of `grid` along `corridors` ([{ pts: flat [x, z, …], half }]), in place: the trenches that a 4 m grid
 // turns into lumpy slopes under the streets drawn along them. A node within `half` of a corridor (unless `skip(x, z)`) is
 // a pit when it lies `depth` or more under the median of the ground `ring` metres around it (other corridor nodes left

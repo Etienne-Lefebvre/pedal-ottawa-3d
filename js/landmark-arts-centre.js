@@ -14,6 +14,25 @@ const { RECT, SHOPFRONT } = WINDOW;
 // The whole site (OpenStreetMap), the platform the terraces stand on
 const SITE = [[-69, 22.8], [-62.3, 33.4], [-55.5, 33.2], [-52.8, 38], [-43.4, 37.6], [-40, 43.4], [-26.3, 43.2], [-21, 49.4], [55.1, 48.7], [67.6, 48.9], [66.5, 46.7], [67.7, 44.8], [76.5, 44.9], [77.8, 47], [76.6, 49.1], [90.6, 49.3], [85.4, 41.3], [90.8, 32.2], [56.9, -25.1], [21.7, -24.8], [25.2, -31.5], [8.7, -59], [2.3, -59], [-9.1, -77.5], [-17.3, -77.5], [-22, -68.5], [-64.6, -68.7], [-71, -57.8], [-71, -13]];
 
+// The terraces on it
+const SOUTH = [[-69, 22.8], [-62.3, 33.4], [-55.5, 33.2], [-52.8, 38], [-43.4, 37.6], [-40, 43.4], [-26.3, 43.2], [-21, 49.4], [55.1, 48.7], [60, 41], [79, 39.6], [81.6, 31], [57.5, -14], [36, -12], [10, -2], [-10, 0], [-58, 0], [-66, 8]];
+const NORTH = [[-20, -34], [-13, -45], [8, -51], [16.4, -60.4], [39.4, -21], [36, -6], [10, 3], [-8, 4], [-8, -19]];
+const UPPER = [[9.5, -53], [16.4, -60.4], [38.6, -23.6], [20, -10.5], [14.3, -13.4], [-5.7, -40.6], [7, -47]];
+const LEVELS = [[SITE, 32.1], [SOUTH, 35.1], [NORTH, 36.2], [UPPER, 38]];
+
+/** The height of the platform or the terrace under a point (for the trees standing on them), or -Infinity beside them */
+export function terraceHeight(x, z) {
+  const { ox, oz, ux, uz } = ARTS_CENTRE_FRAME, L = Math.hypot(ux, uz), dx = (x - ox) / L, dz = (z - oz) / L, p = [dx * ux + dz * uz, -dx * uz + dz * ux];
+  const inside = (ring) => ring.reduce((odd, a, i) => { const b = ring[(i + 1) % ring.length]; return (a[1] > p[1]) !== (b[1] > p[1]) && p[0] < ((b[0] - a[0]) * (p[1] - a[1])) / (b[1] - a[1]) + a[0] ? !odd : odd; }, false);
+  return Math.max(...LEVELS.map(([ring, y]) => (inside(ring) ? y : -Infinity)));
+}
+
+/** The platform: the ground drawn inside it stays below its top (the terrain model follows the terraces, roughly) */
+export const ARTS_CENTRE_PLATFORM = {
+  y: 32.1,
+  ring: SITE.map(([x, z]) => { const { ox, oz, ux, uz } = ARTS_CENTRE_FRAME, L = Math.hypot(ux, uz); return { x: ox + (ux * x - uz * z) / L, z: oz + (uz * x + ux * z) / L }; })
+};
+
 export function buildArtsCentre() {
   const m = new LandmarkModel('National Arts Centre', ARTS_CENTRE_FRAME);
   m.style.stone = { color: [0.155, 0.122, 0.09], data: [2.5, 1.25, 0.12, 0.55] };
@@ -36,17 +55,14 @@ export function buildArtsCentre() {
   });
 
   // The platform and its terraces, going up from the canal
-  m.prism(SITE, FOOT, 32.1, { top: paving });
+  m.prism(SITE, FOOT, ARTS_CENTRE_PLATFORM.y, { top: paving });
   m.parapet([[56.9, -25.1], [90.8, 32.2], [85.4, 41.3], [79, 39.6], [81.6, 31], [57.5, -14.4], [38.6, -19.5], [36, -25]], 32.1, 0.95, 0.4);
   for (const b of m.bays([90.8, 32.2], [56.9, -25.1], { pitch: 4.6, margin: 2 })) m.window(b.x, b.z, b.nx, b.nz, 27.6, 4, 3.3, SHOPFRONT);
-  const south = [[-69, 22.8], [-62.3, 33.4], [-55.5, 33.2], [-52.8, 38], [-43.4, 37.6], [-40, 43.4], [-26.3, 43.2], [-21, 49.4], [55.1, 48.7], [60, 41], [79, 39.6], [81.6, 31], [57.5, -14], [36, -12], [10, -2], [-10, 0], [-58, 0], [-66, 8]];
-  m.prism(south, 30, 35.1, { top: paving });
-  m.parapet(south, 35.1, 0.95, 0.4);
-  const north = [[-20, -34], [-13, -45], [8, -51], [16.4, -60.4], [39.4, -21], [36, -6], [10, 3], [-8, 4], [-8, -19]];
-  m.prism(north, 30, 36.2, { top: paving });
-  const upper = [[9.5, -53], [16.4, -60.4], [38.6, -23.6], [20, -10.5], [14.3, -13.4], [-5.7, -40.6], [7, -47]];
-  m.prism(upper, 35, 38, { top: paving });
-  m.parapet(upper, 38, 0.95, 0.4);
+  m.prism(SOUTH, 30, 35.1, { top: paving });
+  m.parapet(SOUTH, 35.1, 0.95, 0.4);
+  m.prism(NORTH, 30, 36.2, { top: paving });
+  m.prism(UPPER, 35, 38, { top: paving });
+  m.parapet(UPPER, 38, 0.95, 0.4);
 
   // Southam Hall: the auditorium and its stage tower, the highest part
   const hall = [[-52, 1.5], [-17, 1.5], [-6.4, -18], [-15.7, -31.3], [-25, -31.3], [-30, -39], [-41.4, -39], [-46.5, -31.3], [-55.7, -31.3], [-63.6, -17]];

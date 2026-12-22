@@ -68,6 +68,7 @@ import {
 import { GEO } from './city-geodata.js';
 import { LANDMARK_EXCLUSIONS, LANDMARK_TREE_SITES } from './landmarks.js';
 import { genevaPoints, genevaBounds, genevaPolygonGeometry, genevaStrip, genevaRoadSegments, genevaGeometryGroups } from './ottawa-geometry.js';
+import { ARTS_CENTRE_PLATFORM, terraceHeight } from './landmark-arts-centre.js';
 import { LOCKS, alongLocks, copingAt, fromLocks, lockPools, toLocks } from './ottawa-locks.js';
 import { buildTerrainMeshes, carveDepths, drapeOverlay, displaceGeometry, groundHeight, waterSurfaceHeight, deckHeight, deckReach, pierClear, inWater, alongWalls, TERRAIN } from './terrain.js';
 import { gridHeight } from './terrain-grid.js';
@@ -646,7 +647,7 @@ function buildGenevaCityGrid(scene) {
     const h = Math.abs(Math.sin(tree.x * 1.9 + tree.z * 8.1));
     // Inventory trees: their genus picks the crown shape and the seasonal calendar (js/phenology.js)
     const pheno = tree.g ?? 0;
-    parkTreeSites.push({ x: tree.x, z: tree.z, y: 0.09, scale: tree.h ? Math.max(0.45, Math.min(1.8, tree.h / 13)) : 0.66 + h * 0.62,
+    parkTreeSites.push({ x: tree.x, z: tree.z, y: 0.09 + Math.max(0, terraceHeight(tree.x, tree.z) - groundHeight(tree.x, tree.z)), scale: tree.h ? Math.max(0.45, Math.min(1.8, tree.h / 13)) : 0.66 + h * 0.62,
       species: tree.g != null ? (PHENO[pheno].shape === 2 && h < 0.3 ? 0 : PHENO[pheno].shape) : h < 0.42 ? 0 : h < 0.65 ? 1 : 2, yaw: h * Math.PI * 2, pheno });
   }
   // OSM often maps a wooded area without mapping each individual tree. Fill
@@ -733,6 +734,8 @@ function buildGenevaCityGrid(scene) {
       if (i1 >= 0 && j1 >= 0 && i1 < cols && j1 < rows) depths[k1] = Math.max(depths[k1], quay ? 0.25 * relief(i1, j1) : 0, paved.heights[k1]);
     }
   });
+  const site = ARTS_CENTRE_PLATFORM.ring.flatMap((p) => [p.x, p.z]);
+  nodesIn({ ring: site }, (i, j, k) => { depths[k] = Math.max(depths[k], TERRAIN.heights[k] - ARTS_CENTRE_PLATFORM.y + 0.4); });
   if (ROADWAY) {
     // under the surveyed carriageways, a metre in from their edges
     const { cols, rows, cell, minX, minZ } = TERRAIN;
@@ -745,7 +748,7 @@ function buildGenevaCityGrid(scene) {
   // The bare ground between the mapped surfaces (courtyards, track fields, verges): the orthophoto too
   // The ground outside the mapped lawns, woods and plazas is paving; where it is too steep for that, grass
   const groundMat = fadeToOrtho(createSidewalkMaterial());
-  const steep = smoothstep(0.955, 0.925, normalWorldGeometry.y);
+  const steep = smoothstep(0.984, 0.966, normalWorldGeometry.y);
   // (and the bank between the Ottawa Locks and Major's Hill Park, which isn't mapped as anything: grass too)
   const [lx, lz] = fromLocks(0, 0), [dx, dz] = fromLocks(1, 0).map((v, k) => v - [lx, lz][k]), flight = positionWorld.xz.sub(vec2(lx, lz));
   const down = flight.dot(vec2(dx, dz)), across = flight.dot(vec2(-dz, dx));

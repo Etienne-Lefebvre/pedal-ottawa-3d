@@ -1,7 +1,8 @@
 import * as THREE from 'three/webgpu';
-import { parseTerrain, gridHeight, gridNormal, subdivideTriangles, cutAtFolds, composeCuts, fillCuts, gradeAlong } from './terrain-grid.js';
+import { parseTerrain, gridHeight, gridNormal, subdivideTriangles, cutAtFolds, composeCuts, fillCuts, gradeAlong, lowerBeside } from './terrain-grid.js';
 import { CITY_DATA } from './ottawa-geodata.js';
 import { WORLD_BOUNDS } from './ottawa-frame.js';
+import { ARTS_CENTRE_PLATFORM } from './landmark-arts-centre.js';
 import { LOCKS, alongLocks, bankAt, copingAt, lockWater, lockWaterBelow, toLocks } from './ottawa-locks.js';
 
 // Geneva's relief for the engine (which was written for a flat Manhattan at y = 0).
@@ -86,6 +87,9 @@ export const inWater = (x, z) => {
     }
   }
 }
+// The terraces of the National Arts Centre count as ground in the survey: on the 4 m grid they spill over the sidewalks
+// below their walls (js/landmark-arts-centre.js draws both)
+lowerBeside(TERRAIN, ARTS_CENTRE_PLATFORM.ring);
 // Streets and bike paths steeper than 15% are walls and stairs beside them, smeared by the 4 m grid
 gradeAlong(TERRAIN, CITY_DATA.roads.filter((r) => !r.bridge && !r.tunnel &&
   /^(cycleway|(trunk|primary|secondary|tertiary)(_link)?|residential|unclassified|living_street)$/.test(r.kind)).map((r) => ({ pts: r.pts, half: r.width / 2 })), { skip: inWater });
