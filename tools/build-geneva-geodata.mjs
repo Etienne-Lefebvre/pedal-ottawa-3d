@@ -1,11 +1,11 @@
 // tools/build-geneva-geodata.mjs — writes js/geneva-geodata.js for the engine's irregular-city data path (GEO.geneva)
-// Sources (see package.json "data" scripts):
-//   tools/data/cache/osm_geneva.json        OpenStreetMap, query tools/data/q_geneva.overpassql
-//   tools/data/cache/osm_geneva_areas.json  OpenStreetMap quartiers & communes, query tools/data/q_geneva_areas.overpassql
-//   tools/data/cache/geneva_trees.json      SITG cantonal tree inventory (tools/fetch-geneva-trees.mjs)
-// Frame: js/geneva-frame.js (LV95 offset: x = east, z = south, metres). Buildings are drawn from swisstopo's
-// swissBUILDINGS3D at runtime (js/swissbuildings3d.js); the OSM footprints below drive colliders, sidewalks & the
-// fallback extrusions. Terrain heights live in data/geneva-terrain.bin (tools/build-geneva-terrain.mjs).
+// (the geneva-* names stay until Ottawa renders)
+// Sources:
+//   tools/data/cache/osm_geneva.json        OpenStreetMap, query tools/data/q_geneva.overpassql (tools/overpass.sh)
+//   tools/data/cache/ottawa_heights.json    City of Ottawa building heights (tools/fetch-ottawa-heights.py)
+//   tools/data/cache/geneva_trees.json      optional tree inventory; OSM's trees otherwise
+// Frame: js/geneva-frame.js (UTM 18N offset: x = east, z = south, metres). Terrain heights live in
+// data/geneva-terrain.bin (tools/fetch-ottawa-terrain.py, then tools/build-ottawa-terrain.mjs).
 // usage: node tools/build-geneva-geodata.mjs [out.js]
 import fs from 'node:fs';
 import path from 'node:path';
@@ -29,7 +29,7 @@ const r2 = (v) => Math.round(v * 100) / 100;
 const r1 = (v) => Math.round(v * 10) / 10;
 const num = (v) => { const n = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? n : null; };
 
-// --- Buildings (footprints; the volumes come from swissBUILDINGS3D) ------------------------------------------------------
+// --- Buildings (OSM footprints; heights from the City's survey below) ------------------------------------------------------
 const buildings = [];
 for (const e of osm.elements) {
   const t = e.tags || {};
@@ -42,8 +42,8 @@ for (const e of osm.elements) {
     const levels = num(t['building:levels']);
     let h = num(t.height), src = 'height';
     if (h == null && levels != null) { h = levels * 3.2 + (t['roof:shape'] && t['roof:shape'] !== 'flat' ? 3 : 1); src = 'building:levels'; }
-    // Without a height (and before the survey below): small footprints are sheds, kiosks and garages, the rest Geneva's
-    // 5-7 storey blocks
+    // Without a height (and before the survey below): small footprints are sheds, kiosks and garages; 14 m is Geneva's
+    // default for the rest
     if (h == null) { const a = Math.abs(ringArea(ring)); h = a < 40 ? 3 : a < 120 ? 6 : 14; src = 'default'; }
     buildings.push({
       id: `${e.type[0]}${e.id}${i ? '_' + i : ''}`, ring: flat(ring), holes: p.holes.map((hh) => flat(cleanRing(hh))), h: r1(h),
@@ -53,56 +53,39 @@ for (const e of osm.elements) {
   }
 }
 
-// --- Real heights for the footprints OSM leaves without one ---------------------------------------------------------------
-// Most of Geneva's OSM buildings carry no height. The stored swissBUILDINGS3D tiles give every surveyed building its
-// height (batch table Height, at its Latitude/Longitude); failing that, the RegBL storeys (GASTW) give an estimate.
-// They set the colliders and the fallback extrusions (a kiosk is not 14 m high).
+// --- Real heights: the City of Ottawa's 3D Buildings LOD1 (tools/fetch-ottawa-heights.py) --------------------------------
+// The City's shells are sampled every `step` metres. A footprint takes the height covering the middle of its area (the
+// median sample), so that a thin tower on a wide podium doesn't lift the whole building. The survey comes before
+// OSM's height tags: some of those are wrong (Centre Block is tagged 1 m). These are heights to each shell's highest
+// point, spires and masts included.
 {
-  const SB = path.join(DIR, '..', 'data', 'swissbuildings3d');
-  const points = [];
-  if (fs.existsSync(path.join(SB, 'index.json'))) {
-    const index = JSON.parse(fs.readFileSync(path.join(SB, 'index.json'), 'utf8'));
-    for (const t of index.tiles) {
-      const b = fs.readFileSync(path.join(SB, index.base, t.u));
-      const ftJ = b.readUInt32LE(12), ftB = b.readUInt32LE(16), btJ = b.readUInt32LE(20);
-      const bt = btJ ? JSON.parse(b.toString('utf8', 28 + ftJ + ftB, 28 + ftJ + ftB + btJ)) : {};
-      (bt.Latitude || []).forEach((lat, k) => {
-        if (!(bt.Height?.[k] > 0)) return;
-        const [x, z] = toWorld(bt.Longitude[k], lat);
-        points.push({ x, z, h: bt.Height[k], src: 'swissbuildings3d' });
-      });
-    }
-  }
-  const GWR = path.join(CACHE, 'gwr', 'gebaeude_batiment_edificio.csv');
-  if (fs.existsSync(GWR)) {
-    const lines = fs.readFileSync(GWR, 'utf8').split('\n'), head = lines[0].split('\t');
-    const cE = head.indexOf('GKODE'), cN = head.indexOf('GKODN'), cF = head.indexOf('GASTW');
-    for (let i = 1; i < lines.length; i++) {
-      const f = lines[i].split('\t');
-      if (!f[cF]) continue;
-      const { x, z } = lv95ToWorld(+f[cE], +f[cN]);
-      if (inFrame(x, z)) points.push({ x, z, h: +f[cF] * 3.1 + 1, src: 'regbl' });
-    }
-  }
+  const { step, points } = readJson('ottawa_heights.json');
+  const MIN_COVER = 0.3; // share of the footprint the survey must cover
   const CELL = 40, grid = new Map();
-  for (const p of points) { const k = `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`; if (!grid.has(k)) grid.set(k, []); grid.get(k).push(p); }
+  for (let i = 0; i < points.length; i += 3) {
+    const { x, z } = lv95ToWorld(points[i], points[i + 1]);
+    const k = `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`;
+    if (!grid.has(k)) grid.set(k, []);
+    grid.get(k).push([x, z, points[i + 2]]);
+  }
   const inside = (ring, x, z) => { let c = false; for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) { if ((ring[i + 1] > z) !== (ring[j + 1] > z) && x < ((ring[j] - ring[i]) * (z - ring[i + 1])) / (ring[j + 1] - ring[i + 1]) + ring[i]) c = !c; } return c; };
-  const tally = { swissbuildings3d: 0, regbl: 0 };
+  const flatArea = (ring) => Math.abs(ringArea(Array.from({ length: ring.length / 2 }, (_, i) => [ring[i * 2], ring[i * 2 + 1]])));
   for (const b of buildings) {
-    if (b.heightSource === 'height') continue;
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
     for (let i = 0; i < b.ring.length; i += 2) { x0 = Math.min(x0, b.ring[i]); x1 = Math.max(x1, b.ring[i]); z0 = Math.min(z0, b.ring[i + 1]); z1 = Math.max(z1, b.ring[i + 1]); }
-    let best = null;
+    const found = [];
     for (let i = Math.floor(x0 / CELL); i <= Math.floor(x1 / CELL); i++) for (let j = Math.floor(z0 / CELL); j <= Math.floor(z1 / CELL); j++) {
-      for (const p of grid.get(`${i},${j}`) || []) {
-        if (!inside(b.ring, p.x, p.z)) continue;
-        // the survey first, then the tallest
-        if (!best || (p.src === 'swissbuildings3d' && best.src !== 'swissbuildings3d') || (p.src === best.src && p.h > best.h)) best = p;
-      }
+      for (const [x, z, h] of grid.get(`${i},${j}`) || []) if (inside(b.ring, x, z) && !b.holes.some((hole) => inside(hole, x, z))) found.push(h);
     }
-    if (best) { b.h = r1(Math.max(2.5, best.h)); b.heightSource = best.src; tally[best.src]++; }
+    const area = flatArea(b.ring) - b.holes.reduce((a, hole) => a + flatArea(hole), 0);
+    if (!found.length || found.length * step * step < MIN_COVER * area) continue;
+    found.sort((p, q) => p - q);
+    b.h = r1(Math.max(2.5, found[found.length >> 1]));
+    b.heightSource = 'ottawa_lod1';
   }
-  log(`footprint heights: ${tally.swissbuildings3d} from swissBUILDINGS3D, ${tally.regbl} from the RegBL storeys`);
+  const tally = {};
+  for (const b of buildings) tally[b.heightSource] = (tally[b.heightSource] || 0) + 1;
+  log(`building heights: ${tally.ottawa_lod1 || 0} of ${buildings.length} from the City of Ottawa, ${tally.height || 0} from OSM heights, ${tally['building:levels'] || 0} estimated from OSM storeys, ${tally.default || 0} without data (default by size)`);
 }
 
 // --- Roads & railways ---------------------------------------------------------------------------------------------------
@@ -417,7 +400,8 @@ const terrainPatches = []; // bridgeheads where the terrain must rise to the sur
 
 // --- Quarters (Quartiere, OSM admin_level 10) -----------------------------------------------------------------------------
 const areas = [];
-for (const e of readJson('osm_geneva_areas.json').elements) {
+// (optional: no neighbourhood names without the file)
+for (const e of fs.existsSync(path.join(CACHE, 'osm_geneva_areas.json')) ? readJson('osm_geneva_areas.json').elements : []) {
   const name = e.tags?.name;
   if (!name) continue;
   const polys = polygons(e).map((p) => ({ ring: flat(cleanRing(p.ring, 2)), holes: p.holes.map((h) => flat(cleanRing(h, 2))) }));
@@ -425,26 +409,8 @@ for (const e of readJson('osm_geneva_areas.json').elements) {
 }
 
 // --- Landmarks: footprints of named buildings (by OSM name, or by id when unnamed) ------------------------------------------------------------------------------
-const LANDMARKS = {
-  'Cathédrale Saint-Pierre': ['Cathédrale Saint-Pierre'],
-  'Gare Cornavin': ['w301355984'], // the station building is unnamed (the named ways are its platform roofs)
-  'Palais des Nations': ['Palais des Nations'],
-  'Hôtel de Ville': ['Hôtel de Ville', 'Hôtel-de-Ville'],
-  'Grand Théâtre': ['Grand Théâtre de Genève'],
-  'Uni Bastions': ['Université de Genève - Uni Bastions (bâtiment principal)'],
-  'Musée d’art et d’histoire': ['Musée d\'Art et d\'Histoire'],
-  'Victoria Hall': ['Victoria Hall'],
-  'Bâtiment des Forces Motrices': ['Bâtiment des Forces Motrices', 'BFM'],
-  'Hôtel des Bergues': ['Four Seasons Hôtel des Bergues'],
-  'Musée Ariana': ['Musée Ariana'],
-  'Basilique Notre-Dame': ['Église Notre-Dame'],
-  'Palais de Justice': ['Palais de Justice'],
-  'Temple de la Madeleine': ['Temple de la Madeleine'],
-  'Église russe': ['Église Russe'],
-  'Temple de la Fusterie': ['Temple de la Fusterie'],
-  'Uni Mail': ['Université de Genève - Uni Mail'],
-  'Palais Wilson': ['Palais Wilson']
-};
+// (none yet: { label: [OSM names or ids] })
+const LANDMARKS = {};
 const landmarks = {};
 for (const b of buildings) {
   const key = Object.keys(LANDMARKS).find((k) => LANDMARKS[k].includes(b.name) || LANDMARKS[k].includes(b.id));
@@ -607,25 +573,23 @@ const signalPoles = [], signalHeads = [];
 
 const data = {
   meta: {
-    name: FRAME.name, city: 'Genève',
+    name: FRAME.name, city: 'Ottawa',
     bounds: WORLD_BOUNDS,
     lv95: FRAME.lv95,
-    frame: `x = LV95 east - ${FRAME.E0}, z = ${FRAME.N0} - LV95 north, metres; y = height - ${FRAME.H0} m a.s.l.`,
-    coordinateSystem: 'x east, z south, metres (Swiss LV95 grid)',
+    frame: `x = UTM 18N east - ${FRAME.E0}, z = ${FRAME.N0} - UTM 18N north, metres; y = height - ${FRAME.H0} m (CGVD2013)`,
+    coordinateSystem: 'x east, z south, metres (UTM zone 18N, EPSG:32618)',
     origin: { E: FRAME.E0, N: FRAME.N0, H: FRAME.H0 },
     sources: [
       { name: 'OpenStreetMap contributors', license: 'ODbL 1.0', attribution: '© OpenStreetMap contributors' },
-      { name: 'État de Genève, OCAN: Inventaire cantonal des arbres isolés (SITG)', license: 'Open data SITG', url: 'https://ckan.opendata.swiss/dataset/inventaire-cantonal-des-arbres-isoles' },
-      { name: 'État de Genève, OCT: signalisation lumineuse, boîtes à feux & mâts (SITG)', license: 'Open data SITG', url: 'https://ckan.opendata.swiss/dataset/signalisation-lumineuse-boites-a-feux1' },
-      { name: 'swisstopo swissALTI3D (terrain, data/geneva-terrain.bin)', license: 'OGD swisstopo', attribution: '© swisstopo' },
-      { name: 'swisstopo swissBUILDINGS3D 3.0 (buildings, streamed)', license: 'OGD swisstopo', attribution: '© swisstopo' }
+      { name: 'City of Ottawa: 3D Buildings LOD1 (building heights)', license: 'Open Government Licence – City of Ottawa', url: 'https://open.ottawa.ca/datasets/3c737857fb174e748b51669cde5e5906_0' },
+      { name: 'Natural Resources Canada: HRDEM Mosaic, 1 m DTM (terrain, data/geneva-terrain.bin)', license: 'Open Government Licence – Canada', url: 'https://open.canada.ca/data/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b' }
     ],
     areas,
     counts: { buildings: buildings.length, roads: roads.length, water: water.length, parks: parks.length, railways: railways.length, trees: trees.length, signals: signals.length, fountains: fountains.length, tramStops: tramStops.length }
   },
   buildings, roads, water, parks, railways, trees, signals, fountains, tramStops, landmarks, roadGraph, terrainPatches, signalPoles, signalHeads
 };
-fs.writeFileSync(OUT, `// js/geneva-geodata.js — GENERATED by tools/build-geneva-geodata.mjs, do not edit by hand.\n// Geneva city centre in the LV95 world frame of js/geneva-frame.js. © OpenStreetMap contributors (ODbL), SITG (État de Genève), swisstopo.\nexport const GENEVA_DATA = ${JSON.stringify(data)};\n`);
+fs.writeFileSync(OUT, `// js/geneva-geodata.js — GENERATED by tools/build-geneva-geodata.mjs, do not edit by hand.\n// Central Ottawa in the UTM 18N world frame of js/geneva-frame.js. © OpenStreetMap contributors (ODbL), City of Ottawa, Natural Resources Canada.\nexport const GENEVA_DATA = ${JSON.stringify(data)};\n`);
 log(`wrote ${OUT} (${(fs.statSync(OUT).size / 1048576).toFixed(1)} MB)`, JSON.stringify(data.meta.counts));
 log('landmarks:', Object.keys(landmarks).join(', '), '| missing:', Object.keys(LANDMARKS).filter((k) => !landmarks[k]).join(', '));
 log('areas:', areas.map((a) => a.name).join(', '));
