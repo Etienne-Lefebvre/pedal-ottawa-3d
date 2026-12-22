@@ -51,6 +51,7 @@ import {
   createRoadSurfaceMaterial,
   createSidewalkMaterial,
   createCurbMaterial,
+  createBridgeConcreteMaterial,
   createWaterMaterial,
   createParkLawnMaterial,
   cityUniforms,
@@ -208,7 +209,7 @@ function buildGenevaCityGrid(scene) {
   group.name = 'GenevaCityGrid';
   const roadMat = createRoadSurfaceMaterial();
   const sidewalkMat = createSidewalkMaterial();
-  const curbMat = createCurbMaterial();
+  const curbMat = createCurbMaterial(), concreteMat = createBridgeConcreteMaterial();
   const waterMat = createWaterMaterial();
   waterMat.name = 'CityWater'; // (stays detailed from the helicopter: city-far-ground.js)
   const lawnMat = createParkLawnMaterial(false);
@@ -551,7 +552,7 @@ function buildGenevaCityGrid(scene) {
       const len = Math.hypot(b.x - a.x, b.z - a.z);
       // A box along [u0, u1] of the piece (fractions), `w` across at `offset`, from `bottom` to `top` around the deck
       // (`slab`: across the whole deck, whose edges may run at an angle to it)
-      const box = (w, top, bottom, offset, u0 = 0, u1 = 1, material = curbMat, slab = false) => {
+      const box = (w, top, bottom, offset, u0 = 0, u1 = 1, material = concreteMat, slab = false) => {
         const l = len * (u1 - u0), cx = a.x + (b.x - a.x) * (u0 + u1) / 2 + nx * offset, cz = a.z + (b.z - a.z) * (u0 + u1) / 2 + nz * offset;
         const g = new THREE.BoxGeometry(l + 0.04, 1, w);
         g.rotateY(-Math.atan2(b.z - a.z, b.x - a.x));
@@ -571,7 +572,7 @@ function buildGenevaCityGrid(scene) {
         collect(g, material, { world: true });
         return { cx, cz, l };
       };
-      box(1, -0.02, -1.15, 0, 0, 1, curbMat, true);
+      box(1, -0.02, -1.15, 0, 0, 1, concreteMat, true);
       // Parapets: along the stretches where no other deck continues the bridge beyond this one's edge, and no path or
       // street on the ground comes onto it there
       const joined = (x, z, deck) => (s.road.beside && Math.abs(groundHeight(x, z) - deck) < 0.5) || Math.abs(groundHeight(x, z) - deck) < 1.2 &&
@@ -606,7 +607,7 @@ function buildGenevaCityGrid(scene) {
         const pier = new THREE.BoxGeometry(1.2, top - under + 0.5, (left + right) * 0.6);
         pier.rotateY(-Math.atan2(b.z - a.z, b.x - a.x));
         pier.translate(mid.x + nx * middle, under - 0.5 + (top - under + 0.5) / 2, mid.z + nz * middle);
-        collect(pier, curbMat, { world: true });
+        collect(pier, concreteMat, { world: true });
         bridgePiers++;
       }
     }
@@ -736,7 +737,7 @@ function buildGenevaCityGrid(scene) {
       chunk.forEach(g => g.dispose());
       if (!merged) continue;
       const mesh = new THREE.Mesh(merged, material);
-      mesh.receiveShadow = material !== waterMat; mesh.castShadow = material === curbMat || railMats.includes(material);
+      mesh.receiveShadow = material !== waterMat; mesh.castShadow = material === curbMat || material === concreteMat || railMats.includes(material);
       if (firstMesh) mesh.userData.sharesPipelineWith = firstMesh;
       else firstMesh = mesh;
       group.add(mesh);

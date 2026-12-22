@@ -1929,6 +1929,25 @@ function createSidewalkMaterial() {
   return mat;
 }
 
+/** Weathered concrete for bridge decks' sides and undersides, and piers: tall faces, so the pattern follows the height too */
+function createBridgeConcreteMaterial() {
+  const mat = new THREE.MeshStandardNodeMaterial({ metalness: 0, roughness: 0.88 });
+  mat.aoNode = canyonSkyAONode();
+  mat.colorNode = Fn(() => {
+    const p = positionWorld, along = p.x.add(p.z.mul(0.83));
+    const detail = smoothstep(160.0, 14.0, length(p.sub(cameraPosition)));
+    const upright = smoothstep(0.7, 0.4, abs(normalWorldGeometry.y));
+    const patches = noise2D(vec2(along.mul(0.35), p.y.mul(0.5).add(p.x.mul(0.2)))).mul(0.6).add(noise2D(vec2(along.mul(1.7), p.y.mul(1.9).add(p.z))).mul(0.4));
+    const speckle = noise2D(vec2(along.mul(15.0), p.y.mul(15.0).add(p.x.mul(9.0)))).sub(0.5).mul(0.07).mul(detail);
+    // rain streaks run down the upright faces
+    const streaks = noise2D(vec2(along.mul(2.3), p.y.mul(0.18))).mul(0.22).mul(upright);
+    const joints = gridLine(p.y, 1.2, 0.02).mul(upright).mul(detail).mul(0.3);
+    const concrete = mix(color(0x5d5b55), color(0x7d7a72), patches).add(speckle);
+    return concrete.mul(float(1.0).sub(streaks)).mul(float(1.0).sub(joints));
+  })();
+  return mat;
+}
+
 /**
  * NYC Dressed Granite Curbstone TSL Material (ported from SidewalkGenerator.js `createCurbMaterial`)
  * Dense cool grey flamed granite with 1.5m segment joints, grimier road-facing vertical face,
@@ -3156,6 +3175,7 @@ export {
   createRoadPaintMaterial,
   createSidewalkMaterial,
   createCurbMaterial,
+  createBridgeConcreteMaterial,
   createBillboardMaterial,
   createWaterMaterial,
   createParkLawnMaterial,
