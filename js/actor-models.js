@@ -977,13 +977,13 @@ function carPlateTexture() {
   canvas.width = 128;
   canvas.height = 256;
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#f2b718';
+  ctx.fillStyle = '#eef1f3'; // (Ontario: blue on white, four letters and three digits)
   ctx.fillRect(0, 0, 128, 256);
-  ctx.fillStyle = '#17212c';
+  ctx.fillStyle = '#23458f';
   ctx.font = 'bold 25px monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ['4KM 728', '7TR 319', '2BJ 506', '6XL 842'].forEach((label, row) => ctx.fillText(label, 64, row * 64 + 33));
+  ['CKMT 728', 'BXTR 319', 'DBJV 506', 'CRXL 842'].forEach((label, row) => ctx.fillText(label, 64, row * 64 + 33));
   _carPlateTexture = new THREE.CanvasTexture(canvas);
   _carPlateTexture.colorSpace = THREE.SRGBColorSpace;
   return _carPlateTexture;
@@ -1230,7 +1230,7 @@ function createLoftedCarMaterial(spec, fixedColorHex = null) {
   body = mix(body, body.mul(pocketShade), platePocket);
   body = mix(body, color(0x303438), trunkHandle);
   body = mix(body, color(0x24292d), plateRecess);
-  body = mix(body, color(0xf2b718), plates);
+  body = mix(body, color(0xe9edf0), plates);
   const plateVariant = floor(fract(paint.r.mul(7).add(paint.g.mul(13)).add(paint.b.mul(17))).mul(4));
   const plateUV = vec2(p.x.div(-0.31).add(0.5), p.y.sub(plateR).div(0.12).add(0.5));
   const plateColor = texture(carPlateTexture(), vec2(plateUV.x, plateUV.y.add(plateVariant).div(4))).rgb;
@@ -1510,9 +1510,9 @@ let _busLoftedMat = null;
  * - Wraparound split windshield with gasket & centre post, destination sign band above it; rear window & engine
  *   louvres on the rear face
  * - Continuous side window band with mullions, the driver's window, glazed curb-side front & rear doors
- * - MTA livery: pearl white with the vivid blue band & cyan ribbon below the windows and a dark skirt
+ * - OC Transpo's colours: white, with a red front and a red tail that sweeps up to the roof, and a grey skirt
  * - Headlamps, turn signals (per-instance `busState`: brake, left (+x), right (-x)), tail / brake light columns,
- *   NY plates; black trims & light-grey roof pods
+ *   Ontario plates; black trims & light-grey roof pods
  */
 function createLoftedBusMaterial() {
   if (_busLoftedMat) return _busLoftedMat;
@@ -1562,12 +1562,13 @@ function createLoftedBusMaterial() {
   const glass = clamp(max(max(frontGlass, rearGlass), max(max(sideBand.mul(mullion), driverWin), max(d0.glass, d1.glass))), 0.0, 1.0);
   const seal = clamp(max(max(frontSeal, rearSeal), max(max(sideSeal, signBand), doorFrame)), 0.0, 1.0);
 
-  // TPG livery: white with an orange band and a darker orange line, charcoal skirt
+  // OC Transpo: white, a red front that leans back over the driver's window, a red tail whose edge climbs towards the
+  // rear, and a grey skirt all round
   const shadeY = smoothstep(0.34, 1.2, p.y).mul(0.2).add(0.8);
-  const blueStripe = smoothstep(0.9, 0.93, p.y).mul(smoothstep(1.2, 1.17, p.y));
-  const cyanRibbon = smoothstep(0.84, 0.86, p.y).mul(smoothstep(0.885, 0.865, p.y));
   const skirt = smoothstep(0.53, 0.5, p.y);
-  const livery = mix(mix(mix(color(0xf2f2f0), color(0xee5a00), blueStripe), color(0xb83a00), cyanRibbon), color(0x1c2026), skirt).mul(shadeY);
+  const nose = step(s.zFront - 0.62, p.z.add(p.y.sub(1.3).mul(0.28)));
+  const tail = step(p.z, float(s.zRear + 2.7).sub(p.y.sub(0.5).mul(0.62)));
+  const livery = mix(mix(color(0xf1f1ee), color(0xc4161c), max(nose, tail)), color(0x5c6266), skirt).mul(shadeY);
 
   // Lamps: twin round headlamps & amber turn signals in black pods; red tail / brake light columns, amber turn &
   // white reverse lamps at the rear corners; plates
@@ -1590,7 +1591,7 @@ function createLoftedBusMaterial() {
   body = mix(body, color(0x9a0d14), tailLamp);
   body = mix(body, color(0xc8641a), turnRear);
   body = mix(body, color(0xe8eef2), reverse);
-  body = mix(body, color(0xf2b718), plate);
+  body = mix(body, color(0xe9edf0), plate);
   const glassTint = mix(color(0x0e1a26), color(0x1b3046), clamp(p.y.sub(1.3).mul(0.8), 0.0, 1.0));
   body = mix(body, glassTint, glass);
 

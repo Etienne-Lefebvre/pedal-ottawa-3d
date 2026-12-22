@@ -82,7 +82,8 @@ async function initApp() {
     initMark = now;
   };
 
-  await renderer.init();
+  // (the street name signs are drawn with the web font: wait for it, though not long)
+  await Promise.all([renderer.init(), Promise.race([document.fonts?.load('700 44px Overpass'), new Promise((done) => setTimeout(done, 2000))]).catch(() => {})]);
   markInit('renderer');
   console.info(`[renderer] Three.js r${THREE.REVISION}; ${renderer.backend.isWebGPUBackend ? 'WebGPU' : 'WebGL fallback'}`);
   container.dataset.renderer = renderer.backend.isWebGPUBackend ? 'WebGPU' : 'WebGL fallback';

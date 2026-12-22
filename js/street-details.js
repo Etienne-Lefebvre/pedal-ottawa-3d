@@ -23,6 +23,7 @@ import { bryantParkLawn } from './landmarks.js';
 import { nearestGenevaRoad } from './ottawa-geometry.js';
 import { STREETLIGHTS } from './streetlights.js';
 import { buildStreetSigns } from './street-signs.js';
+import { buildBusStops } from './bus-stops.js';
 import { surfaceHeight } from './terrain.js';
 
 // js/street-details.js
@@ -713,6 +714,7 @@ function buildStreetDetails(scene) {
     }
     if (STREETLIGHTS) buildGenevaLighting();
     buildStreetSigns(group, addPole);
+    buildBusStops(group, addPole);
     const sitgPoles = CITY_DATA.signalPoles || [], sitgHeads = CITY_DATA.signalHeads || [];
     // The traffic lights (tools/traffic-signals.mjs): each pole where it stands, its arm over the
     // carriageway, and its heads around it facing the traffic (or the crossing) they control. Heads facing

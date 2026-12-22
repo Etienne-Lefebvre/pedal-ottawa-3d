@@ -22,7 +22,8 @@ import {
   createLoftedBusMaterial
 } from './actor-models.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { createSignAtlas, createBusLines } from './bus-lines.js';
+import { createSignAtlas, createBusLines, expandTimetable } from './bus-lines.js';
+import { BUSES } from './ottawa-buses.js';
 import { simClock } from './sim-clock.js';
 import { cycleRouteAlong } from './cycling.js';
 
@@ -262,7 +263,7 @@ function createTrafficSystem(scene, sidewalks, obstacles, signalIntersections) {
   );
 
   // =========================================================================
-  // 2. LOFTED MTA SELECT BUS SERVICE BLUE & WHITE CITY BUSES (32 BUSES)
+  // 2. OC TRANSPO'S BUSES
   // =========================================================================
   const busBodyGeo = buildLoftedBusBodyGeometry();
   // Per-instance lamp state the bus material reads: brake lights, left (+x) & right (-x) turn signals (renderBus)
@@ -272,12 +273,12 @@ function createTrafficSystem(scene, sidewalks, obstacles, signalIntersections) {
   const busHeaderGeo = buildBusSignGeometry();
 
   const busBodyMat = createLoftedBusMaterial();
-  // TPG lines & destinations (js/bus-lines.js): one row of the sign atlas per bus (aSign)
+  // Lines & destinations (js/bus-lines.js): one row of the sign atlas per bus (aSign)
   const signs = createSignAtlas();
   const busDestMat = signs.material;
   const busSignRows = new THREE.InstancedBufferAttribute(new Float32Array(NUM_BUSES), 1);
   busHeaderGeo.setAttribute('aSign', busSignRows);
-  const busLines = createBusLines(edges);
+  const busLines = createBusLines(edges, expandTimetable(BUSES));
   let busesToReline = -1;
 
   const busWheelMat = createBusWheelMaterial();
@@ -739,13 +740,13 @@ function createTrafficSystem(scene, sidewalks, obstacles, signalIntersections) {
   const weights = [];
   function chooseMove(v, fromLane) {
     const e = v.edge;
-    // A TPG bus on its line: the move onto the line's next edge
+    // A bus on its line: the move onto the line's next edge
     if (v.line) {
       const { edges: route } = v.line.route;
       const next = route[v.line.idx] === e ? route[v.line.idx + 1] : undefined;
       const m = next && e.moves.find((mv) => mv.to === next);
-      if (m) return m;
-      v.line = null; // off its line (the end of the roads near the player): on like any bus
+      if (m && (!fromLane || m.out[v.lane] >= 0)) return m;
+      v.line = null; // off its line (the end of the roads near the player, or in the wrong lane): on like any bus
     }
     let total = 0;
     for (let k = 0; k < e.moves.length; k++) {
@@ -1136,7 +1137,7 @@ function createTrafficSystem(scene, sidewalks, obstacles, signalIntersections) {
         v.leaderSpeed = v._tramSpeed;
       }
     }
-    // A TPG bus at its stops: pulls up, doors open for 12-22 s
+    // A bus at its stops: pulls up, doors open for 12-22 s
     if (v.line && !v.conn) {
       for (const st of v.line.route.stops) {
         if (st.e !== e || v.line.served.has(st)) continue;
@@ -1502,11 +1503,13 @@ function createTrafficSystem(scene, sidewalks, obstacles, signalIntersections) {
     if (v.bus) {
       v.line = null;
       v.signRow = 0;
-      const line = busLines.assign(new Set(nearEdges), simClock.seconds);
+      const line = busLines.assign(new Set(nearEdges), simClock.seconds, new Set(buses.flatMap((b) => b.line?.trip ?? [])));
       if (line) {
-        const e = line.route.edges[line.idx];
-        for (let attempt = 0; attempt < 6; attempt++) {
-          const lane = Math.floor(Math.random() * e.lanes.length);
+        const e = line.route.edges[line.idx], next = line.route.edges[line.idx + 1];
+        const turn = next && e.moves.find((mv) => mv.to === next); // (a lane that goes where the line goes)
+        const lanes = e.lanes.map((_, i) => i).filter((i) => !turn || turn.out[i] >= 0);
+        for (let attempt = 0; attempt < 6 && lanes.length; attempt++) {
+          const lane = lanes[Math.floor(Math.random() * lanes.length)];
           const s = v.half + 5 + Math.random() * Math.max(0, e.len - 2 * v.half - 10);
           const x = e.sx + e.dx * s + e.rx * e.lanes[lane];
           const z = e.sz + e.dz * s + e.rz * e.lanes[lane];
@@ -1524,6 +1527,12 @@ function createTrafficSystem(scene, sidewalks, obstacles, signalIntersections) {
           place(v, e, lane, s);
           return true;
         }
+      }
+      // No trip of the timetable passes here now: off the road, and another look in a few seconds
+      if (busLines.state.ready) {
+        v.edge = null;
+        v.retryAt = clock + 2 + Math.random() * 4;
+        return false;
       }
     }
     for (let attempt = 0; attempt < 12; attempt++) {
@@ -1898,6 +1907,7 @@ function createTrafficSystem(scene, sidewalks, obstacles, signalIntersections) {
       const d = v.edge ? Math.hypot(v.x - focusX, v.z - focusZ) : Infinity;
       // (buses placed before the timetable came in are placed again, on lines, once it has: at start-up)
       const reline = v.bus && !v.line && busesToReline > 0;
+      if (v.bus && !v.edge && !jump && clock < (v.retryAt ?? 0)) continue;
       // a bicycle that had no other way than a street with a cycle lane: placed again elsewhere once out of sight
       const offCycle = v.bike && v.edge?.cycle && hasView && !visible(v.x, v.z, 3);
       if (d <= (jump ? NEAR_RADIUS : VEHICLE_RADIUS) && !reline && !offCycle) continue;
