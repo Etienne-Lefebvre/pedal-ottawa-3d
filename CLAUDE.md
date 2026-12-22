@@ -5,7 +5,7 @@ A 3D bike ride through central Ottawa in the browser, ported from [Slop Geneva](
 
 ## Current scope
 
-Milestones 1 to 4 are done: Geneva ran unmodified, then Ottawa's terrain, streets and buildings loaded and you can ride from Laurier and Elgin. Milestone 3 added real street widths, bridge heights, a clean map edge and plazas. Milestone 4 added protected bike lanes, lane markings, rideable pathways and level bridge decks. Milestone 5 (landmarks: Centre Block, Château Laurier, National Arts Centre, Ottawa Locks) is built and waits for the user's check. Don't start milestone 6 until the user asks.
+Milestones 1 to 5 are done: Geneva ran unmodified, then Ottawa's terrain, streets and buildings loaded and you can ride from Laurier and Elgin. Milestone 3 added real street widths, bridge heights, a clean map edge and plazas. Milestone 4 added protected bike lanes, lane markings, rideable pathways and level bridge decks. Milestone 5 added the landmarks: Centre Block, Château Laurier, National Arts Centre and Ottawa Locks. Don't start milestone 6 until the user asks.
 
 Checkpoints, all confirmed by the user:
 
@@ -15,7 +15,7 @@ Checkpoints, all confirmed by the user:
 4. [x] Geneva-only features removed, no console errors. The user tested Ottawa in the browser. (Confirmed 21 December 2026.)
 5. [x] Milestone 3 tested by the user in the browser. (Confirmed 21 December 2026.)
 6. [x] Milestone 4 tested by the user in the browser. (Confirmed 21 December 2026.)
-7. [ ] Milestone 5 tested by the user in the browser.
+7. [x] Milestone 5 tested by the user in the browser. (Confirmed 22 December 2026.)
 
 ## Commands
 

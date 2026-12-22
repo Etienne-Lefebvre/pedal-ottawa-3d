@@ -262,7 +262,7 @@ Known gaps: 23 short stretches are steeper than 12 %. The worst (42 %) is beside
 
 ### Landmarks (milestone 5)
 
-**Built, waiting for the user's check.** Everything is modelled in code, in the project's own files. No outside models were used.
+Everything is modelled in code, in the project's own files. No outside models were used.
 
 | Landmark | File | From data | From general knowledge, simplified |
 |---|---|---|---|
@@ -340,7 +340,7 @@ Each one can be a GitHub issue.
 2. **Done (21 December 2026). Ottawa's ground and streets load.** You start at Laurier and Elgin, street names are right, and there are no console errors.
 3. **Done (21 December 2026). The city is recognisable.** Building heights are right, the canal and river sit at different levels, and the drop behind Parliament Hill is there.
 4. **Done (21 December 2026). Biking feels right.** Laurier's protected lanes have curbs and posts, and you can ride the canal pathways without getting stuck.
-5. **Built (22 December 2026), waiting for the user's check. Landmarks.** Centre Block and the Peace Tower, Château Laurier, the National Arts Centre, the canal locks. Model them yourself or use openly licensed models.
+5. **Done (22 December 2026). Landmarks.** Centre Block and the Peace Tower, Château Laurier, the National Arts Centre, the canal locks. Model them yourself or use openly licensed models.
 6. **Ottawa character.** Red brick, OC Transpo buses, winter with a skateable canal, French and English.
 7. **Publish.** It is a static site, so GitHub Pages works.
 
