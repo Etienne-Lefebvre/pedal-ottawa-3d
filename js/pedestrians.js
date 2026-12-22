@@ -775,7 +775,8 @@ function createPersonMaterial(pose) {
     return mix(qrot(qa, p).mul(ta.w).add(ta.xyz), qrot(qb, p).mul(tb.w).add(tb.xyz), w);
   })();
 
-  const vInfo = varying(info, 'vPersonInfo');
+  // (flat: blended across a triangle, the seed's last digits vary from pixel to pixel, and so would the colours drawn from it)
+  const vInfo = varying(info, 'vPersonInfo').setInterpolation(THREE.InterpolationSamplingType.FLAT, THREE.InterpolationSamplingMode.EITHER);
   const isPart = (partId, id) => step(abs(partId.sub(id)), 0.25);
   const lane = (salt) => fract(sin(vInfo.x.add(salt).mul(12.9898)).mul(43758.5453));
   const partOf = () => attribute('skin', 'vec4').w;
