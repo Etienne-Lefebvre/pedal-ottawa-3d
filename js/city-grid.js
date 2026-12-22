@@ -68,6 +68,7 @@ import { GEO } from './city-geodata.js';
 import { LANDMARK_EXCLUSIONS, LANDMARK_TREE_SITES } from './landmarks.js';
 import { genevaPoints, genevaBounds, genevaPolygonGeometry, genevaStrip, genevaRoadSegments, genevaGeometryGroups } from './ottawa-geometry.js';
 import { buildTerrainMeshes, carveDepths, drapeOverlay, displaceGeometry, groundHeight, waterSurfaceHeight, deckHeight, deckHalfWidth, pierClear, inWater, TERRAIN } from './terrain.js';
+import { gridHeight } from './terrain-grid.js';
 import { ROADWAY } from './roadway.js';
 
 // Live construction data consumed by the building and street-detail builders after buildCityGrid().
@@ -100,6 +101,7 @@ const railMats = [];
 // traffic islands raised to the kerbs' top, and the kerbs: granite edging along every edge between carriageway and
 // footway or island, 0.16 m wide, standing 0.06 m above the carriageway. On the bridges the OSM decks stay.
 const KERB_W = 0.16, KERB_TOP = 0.17, KERB_FOOT = -0.01;
+const LAWN_SINK = 0.4, LAWN_SLOPE = 0.25; // m the bare ground sinks under the lawns, and more per m of step on a slope
 // A bridge's own deck (not a street passing well below it) is drawn from OSM
 const onBridgeDeck = (x, z) => {
   const d = deckHeight(x, z);
@@ -617,6 +619,30 @@ function buildGenevaCityGrid(scene) {
     }
   }
   const depths = carveDepths(carveStrips);
+  // The highest step from a terrain node to the ones around it
+  const relief = (i, j) => {
+    const { cols, rows, heights } = TERRAIN, h = heights[j * cols + i];
+    return Math.max(...[[1, 0], [-1, 0], [0, 1], [0, -1]].map(([di, dj]) => (i + di < 0 || j + dj < 0 || i + di >= cols || j + dj >= rows ? 0 : Math.abs(heights[(j + dj) * cols + i + di] - h))));
+  };
+  // The bare ground sinks under the lawns too: the grass bends only every few metres, and bumps in between would poke
+  // through it
+  for (const park of CITY_DATA.parks || []) {
+    if (!park.ring || park.ring.length < 6) continue;
+    const { cols, rows, cell, minX, minZ } = TERRAIN;
+    const ring = genevaPoints(park.ring), holes = (park.holes || []).map(genevaPoints), b = genevaBounds(ring);
+    for (let j = Math.max(0, Math.ceil((b.minZ - minZ) / cell)); j <= Math.min(rows - 1, Math.floor((b.maxZ - minZ) / cell)); j++) {
+      for (let i = Math.max(0, Math.ceil((b.minX - minX) / cell)); i <= Math.min(cols - 1, Math.floor((b.maxX - minX) / cell)); i++) {
+        const k = j * cols + i, x = minX + i * cell, z = minZ + j * cell;
+        if (!pointInPoly(ring, x, z) || holes.some((h) => pointInPoly(h, x, z))) continue;
+        depths[k] = Math.max(depths[k], LAWN_SINK + LAWN_SLOPE * relief(i, j));
+        // (and the steep ground just outside, whose slope starts under the grass)
+        for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const i1 = i + di, j1 = j + dj;
+          if (i1 >= 0 && j1 >= 0 && i1 < cols && j1 < rows) depths[j1 * cols + i1] = Math.max(depths[j1 * cols + i1], LAWN_SLOPE * relief(i1, j1));
+        }
+      }
+    }
+  }
   if (ROADWAY) {
     // under the surveyed carriageways, a metre in from their edges
     const { cols, rows, cell, minX, minZ } = TERRAIN;
@@ -631,13 +657,19 @@ function buildGenevaCityGrid(scene) {
   for (const mesh of buildTerrainMeshes(groundMat, { depths, carve: (x, z) => (waterAt(x, z) ? 2.5 : 0) })) {
     group.add(mesh);
   }
+  // The grass goes a little under the streets and paths that cross it
+  const paved = { ...TERRAIN, heights: carveDepths((CITY_DATA.roads || []).filter((r) => !r.bridge && !r.tunnel).flatMap((r) => {
+    const pts = genevaPoints(r.pts), half = r.width / 2 + (/^(footway|path|cycleway|steps|pedestrian|track|service)$/.test(r.kind) ? 2.5 : 5);
+    return pts.slice(1).map((b, i) => ({ a: pts[i], b, half }));
+  }), 0.2) };
+  const underPaving = (x, z) => gridHeight(paved, x, z);
   // Lay the flat-built layers on the terrain (see `collect`)
   for (const [material, geometries] of collections) {
     for (let i = 0; i < geometries.length; i++) {
       const g = geometries[i];
       if (absolute.has(g)) continue;
       const deck = onDeck.has(g);
-      geometries[i] = material === curbMat ? displaceGeometry(g, { deck }) : drapeOverlay(g, { deck, maxEdge: material === lawnMat ? 10 : 8 });
+      geometries[i] = material === curbMat ? displaceGeometry(g, { deck }) : drapeOverlay(g, { deck, maxEdge: 5, sink: material === lawnMat ? underPaving : null });
       if (geometries[i] !== g) g.dispose();
     }
   }

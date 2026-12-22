@@ -363,9 +363,10 @@ function interpolateAttribute(attr, weights, sources) {
  * A flat ground layer (built at a small y offset over a flat world) laid on the terrain: subdivided until no edge is
  * longer than `maxEdge` (the city's streets are smooth at that scale), every vertex lifted onto the surface plus `lift`
  * (so that the chords between vertices stay above the ground), with the terrain's normals.
- * `deck`: the layer belongs to a bridge and follows its deck. `surface`: 'ground' (default) or 'water'.
+ * `deck`: the layer belongs to a bridge and follows its deck. `surface`: 'ground' (default) or 'water'. `sink(x, z)`: metres to
+ * go down there, under another layer.
  */
-export function drapeOverlay(geometry, { deck = false, surface = 'ground', maxEdge = 8, lift = 0.05 } = {}) {
+export function drapeOverlay(geometry, { deck = false, surface = 'ground', maxEdge = 8, lift = 0.05, sink = null } = {}) {
   const heightAt = deck ? (x, z) => surfaceHeight(x, z) : surface === 'water' ? waterSurfaceHeight : groundHeight;
   const g = geometry.index ? geometry.toNonIndexed() : geometry;
   const { positions, weights, sources } = subdivideTriangles(g.attributes.position.array, maxEdge);
@@ -373,7 +374,7 @@ export function drapeOverlay(geometry, { deck = false, surface = 'ground', maxEd
   const n = { x: 0, y: 1, z: 0 };
   for (let v = 0; v < positions.length; v += 3) {
     const x = positions[v], z = positions[v + 2];
-    positions[v + 1] += heightAt(x, z) + lift;
+    positions[v + 1] += heightAt(x, z) + lift - (sink ? sink(x, z) : 0);
     groundNormal(x, z, n);
     normals[v] = n.x; normals[v + 1] = n.y; normals[v + 2] = n.z;
   }
@@ -455,7 +456,7 @@ export function placeOnTerrain(root, stats = { rigid: 0, instances: 0, draped: 0
           obj.updateMatrixWorld(true);
         }
         const flat = size.y < 0.6 && obj.isMesh;
-        if (flat) { const g = drapeOverlay(obj.geometry, { deck: !!obj.userData.deck, maxEdge: 16 }); if (g !== obj.geometry) { obj.geometry.dispose(); obj.geometry = g; } stats.draped++; }
+        if (flat) { const g = drapeOverlay(obj.geometry, { deck: !!obj.userData.deck, maxEdge: 5 }); if (g !== obj.geometry) { obj.geometry.dispose(); obj.geometry = g; } stats.draped++; }
         else { displaceGeometry(obj.geometry, { deck: true }); stats.displaced++; }
       }
       for (const child of [...obj.children]) visit(child);
