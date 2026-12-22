@@ -3,6 +3,7 @@ import test from 'node:test';
 import { LandmarkModel, WINDOW, area, inset, ngon, outward, rect, triangulate } from '../js/landmark-kit.js';
 import { LANDMARK_MODELS } from '../js/landmark-models.js';
 import { CITY_DATA } from '../js/ottawa-geodata.js';
+import { LOCKS, copingAt, fromLocks, gateDeck, gateOf, lockPools, lockWater, toLocks } from '../js/ottawa-locks.js';
 
 const FLAT = { ox: 0, oz: 0, ux: 1, uz: 0 };
 const corners = (part) => { const p = part.position, out = []; for (let i = 0; i < p.length; i += 3) out.push([p[i], p[i + 1], p[i + 2]]); return out; };
@@ -61,7 +62,8 @@ test('windows lie on their wall, facing the same way', () => {
 });
 
 // Highest points from the federal surface survey, metres above sea level less FRAME.H0
-const TOPS = { Parliament: 143.6, 'Château Laurier': 94, 'National Arts Centre': 57.8 };
+// (the locks': the railing on the top gate)
+const TOPS = { Parliament: 143.6, 'Château Laurier': 94, 'National Arts Centre': 57.8, 'Ottawa Locks': 24.3 };
 
 for (const { build, buildings } of LANDMARK_MODELS) {
   const model = build();
@@ -87,3 +89,40 @@ for (const { build, buildings } of LANDMARK_MODELS) {
     mapped.forEach((v, i) => near(box[i], v, 4, `side ${i} of its bounding box`));
   });
 }
+
+test('the locks go down from the canal to the river, each gate between two levels', () => {
+  assert.equal(LOCKS.water.length, LOCKS.gates.length + 1, 'a level above, between and below the gates');
+  for (let k = 1; k < LOCKS.water.length; k++) assert.ok(LOCKS.water[k] <= LOCKS.water[k - 1], 'never uphill');
+  LOCKS.gates.forEach(([tip, hinge], k) => {
+    assert.ok(tip < hinge, 'the leaves point up the canal, against the water');
+    near(lockWater(...fromLocks(tip - 1, 0)), LOCKS.water[k], 1e-9, 'the water above the gate');
+    if (hinge + 1 < LOCKS.to) near(lockWater(...fromLocks(hinge + 1, 3)), LOCKS.water[k + 1], 1e-9, 'the water below the gate');
+    assert.ok(copingAt(tip) > LOCKS.water[k] + 1, 'the walls stand above the water');
+  });
+  const [s, q] = toLocks(...fromLocks(120, -7));
+  near(s, 120, 1e-9, 'along'); near(q, -7, 1e-9, 'across');
+  assert.ok(Number.isNaN(lockWater(...fromLocks(120, 30))), 'no lock water away from the locks');
+});
+
+test('every level piece of lock water lies between its own gates, and together they cover the outline once', () => {
+  const canal = CITY_DATA.water.find((w) => w.kind !== 'lock' && w.ring.length < 400 && lockPools(w.ring).length > 12);
+  assert.ok(canal, "the canal's outline along the locks");
+  const pools = lockPools(canal.ring), flat = (ring) => ring.reduce((out, v, i) => (i % 2 ? out : [...out, [v, ring[i + 1]]]), []);
+  for (const { y, ring } of pools) for (const [x, z] of flat(ring)) {
+    const [s, q] = toLocks(x, z), nudge = [-0.2, 0.2].map((d) => lockWater(...fromLocks(s + d, q * 0.98)));
+    assert.ok(nudge.some((level) => level === y) || s < -52 || s > 290, `${s.toFixed(1)}/${q.toFixed(1)} belongs to the water at ${y}`);
+  }
+  near(pools.reduce((sum, p) => sum + Math.abs(area(flat(p.ring))), 0), Math.abs(area(flat(canal.ring))), 5, 'covered area');
+});
+
+test('the mapped footbridges across the locks are the nine gates, their planks just above the walls', () => {
+  const walks = CITY_DATA.roads.filter((r) => r.gate !== undefined);
+  assert.deepEqual(walks.map((r) => r.gate).sort(), [0, 1, 2, 3, 4, 5, 6, 7, 8]);
+  for (const r of walks) {
+    assert.equal(gateOf(r.pts), r.gate);
+    for (const y of r.ys) near(y, gateDeck(r.gate), 0.01, r.id);
+    for (const i of [0, r.pts.length - 2]) near(gateDeck(r.gate), copingAt(toLocks(r.pts[i], r.pts[i + 1])[0]), 0.35, `${r.id}: a step down to the bank`);
+  }
+  // (the locks are straight; the canal's other footbridges are no gates)
+  assert.equal(gateOf([600, 60, 640, 90]), -1);
+});

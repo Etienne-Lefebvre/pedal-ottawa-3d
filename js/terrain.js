@@ -2,6 +2,7 @@ import * as THREE from 'three/webgpu';
 import { parseTerrain, gridHeight, gridNormal, subdivideTriangles, fillCuts, gradeAlong } from './terrain-grid.js';
 import { CITY_DATA } from './ottawa-geodata.js';
 import { WORLD_BOUNDS } from './ottawa-frame.js';
+import { LOCKS, alongLocks, bankAt, copingAt, lockWater, lockWaterBelow, toLocks } from './ottawa-locks.js';
 
 // Geneva's relief for the engine (which was written for a flat Manhattan at y = 0).
 //  - groundHeight(x, z): the bare-earth surface (swissALTI3D, data/ottawa-terrain.bin, with the bridgeheads raised and
@@ -101,7 +102,7 @@ export const groundHeight = (x, z) => {
   }
   const g = gridHeight(TERRAIN, x, z);
   if (!quayCells) return g;
-  const q = quayHeight(x, z);
+  const q = Math.max(quayHeight(x, z), lockBank(x, z));
   return q > g ? q : g;
 };
 export const groundNormal = (x, z, out) => gridNormal(TERRAIN, x, z, out);
@@ -286,7 +287,7 @@ const WATER_LEVEL = (() => {
   }
   return { ...TERRAIN, heights: out };
 })();
-export const waterSurfaceHeight = (x, z) => gridHeight(WATER_LEVEL, x, z);
+export const waterSurfaceHeight = (x, z) => { const lock = lockWater(x, z); return lock === lock ? lock : gridHeight(WATER_LEVEL, x, z); };
 
 // The jetties' paths (below: raised above the water, with quay walls and railings along both sides, see SHORE)
 const jettyPaths = [];
@@ -296,10 +297,27 @@ const jettyPaths = [];
   const { cols, rows, cell, minX, minZ, heights } = TERRAIN;
   const deep = WATER.filter((w, i) => !/^(pond|basin|reservoir|fountain)$/.test(CITY_DATA.water[i].kind || ''));
   const inDeep = (x, z) => deep.some((w) => x >= w.minX && x <= w.maxX && z >= w.minZ && z <= w.maxZ && pip(w.ring, x, z) && !w.holes.some((h) => pip(h, x, z)));
-  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+  const rim = new Set(); // the corners of the grid cells with both water and land, in the Ottawa Locks
+  for (let j = 0; j + 1 < rows; j++) for (let i = 0; i + 1 < cols; i++) {
     const x = minX + i * cell, z = minZ + j * cell;
+    if (![[0, 0], [1, 0], [0, 1], [1, 1]].every(([a, b]) => alongLocks(...toLocks(x + a * cell, z + b * cell), LOCKS.bank + 1, 6))) continue;
+    let open = false;
+    for (let a = 0; a <= 8 && !open; a++) for (let b = 0; b <= 8 && !open; b++) open = inDeep(x + (a * cell) / 8, z + (b * cell) / 8);
+    if (open) for (const k of [0, 1, cols, cols + 1]) rim.add(j * cols + i + k);
+  }
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    const x = minX + i * cell, z = minZ + j * cell, [s, q] = toLocks(x, z), k = j * cols + i;
+    // The Ottawa Locks: a bed under each chamber, and banks level with the tops of the walls (js/ottawa-locks.js),
+    // except where the hillside rises beside them
+    if (alongLocks(s, q, LOCKS.bank + 1)) {
+      if (inDeep(x, z)) heights[k] = lockWaterBelow(s) - 1.5;
+      else if (s < LOCKS.from) heights[k] = Math.max(bankAt(s, q), copingAt(s)) - 0.1;
+      else if (rim.has(k) || heights[k] < copingAt(s) + 1.2) heights[k] = copingAt(s) - 0.1;
+      continue;
+    }
+    const bank = bankAt(s, q);
+    if (bank > -Infinity && !inDeep(x, z)) { heights[k] = s < LOCKS.from ? bank - 0.1 : Math.max(heights[k], bank - 0.1); continue; }
     if (!inDeep(x, z)) continue;
-    const k = j * cols + i;
     // (only the water's own surface: piers and jetties standing in the lake's polygon, the Bains des Pâquis', stay)
     if (heights[k] > WATER_LEVEL.heights[k] + 0.3) continue;
     heights[k] = Math.min(heights[k], WATER_LEVEL.heights[k] - 1.5);
@@ -622,6 +640,12 @@ export function liftColliders(colliders) {
 export const QUAY = { STEP: 1.5, BAND: 4, WALL: 0.7, RAILING: 1.4 };
 const OVERHANG = 2.5; // (how far a path or lawn mapped over the water's edge is kept level with the bank: overWall)
 const QCELL = 8;
+// (the banks of the Ottawa Locks: level with their walls, up to the water's edge)
+function lockBank(x, z) {
+  const [s, q] = toLocks(x, z);
+  const bank = bankAt(s, q);
+  return bank > -Infinity && !inWater(x, z) ? bank : -Infinity;
+}
 const nearQuay = (x, z) => quayCells !== null && (quayCells.has(Math.floor(x / QCELL) * 100003 + Math.floor(z / QCELL)));
 function quayHeight(x, z) {
   const list = quayCells.get(Math.floor(x / QCELL) * 100003 + Math.floor(z / QCELL));
@@ -653,7 +677,7 @@ function overWall(x, z) {
 export const SHORE = (() => {
   const [minX, minZ, maxX, maxZ] = WORLD_BOUNDS;
   const inFrame = (x, z) => x > minX && x < maxX && z > minZ && z < maxZ; // (the water is cut 20 m beyond)
-  const segs = [];
+  const segs = [], lockSegs = new Set();
   for (const w of CITY_DATA.water) {
     if (/^(pond|basin|reservoir|fountain)$/.test(w.kind || '')) continue;
     for (const ring of [w.ring, ...(w.holes || [])]) {
@@ -668,10 +692,21 @@ export const SHORE = (() => {
           const x0 = ax + ((bx - ax) * k) / n, z0 = az + ((bz - az) * k) / n;
           const x1 = ax + ((bx - ax) * (k + 1)) / n, z1 = az + ((bz - az) * (k + 1)) / n;
           const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
-          const left = inWater(mx - uz * 2.5, mz + ux * 2.5), right = inWater(mx + uz * 2.5, mz - ux * 2.5);
+          // (the locks' walls have recesses half a metre deep)
+          const [along, across] = toLocks(mx, mz), lock = alongLocks(along, across), off = lock ? 0.15 : 2.5;
+          const left = inWater(mx - uz * off, mz + ux * off), right = inWater(mx + uz * off, mz - ux * off);
           if (left === right) continue;
           const nx = left ? uz : -uz, nz = left ? -ux : ux; // towards the land
           if (!inFrame(mx + nx * QUAY.BAND, mz + nz * QUAY.BAND)) continue;
+          // (the locks lie in two overlapping outlines, the canal's and their own: one wall is enough)
+          const key = `${along.toFixed(1)}/${across.toFixed(1)}`;
+          if (lock) {
+            if (lockSegs.has(key)) continue;
+            lockSegs.add(key);
+            const top0 = copingAt(toLocks(x0, z0)[0]), top1 = copingAt(toLocks(x1, z1)[0]);
+            segs.push({ x0, z0, x1, z1, nx, nz, ux, uz, L: L / n, water: waterSurfaceHeight(mx - nx * 0.3, mz - nz * 0.3), lock: { top0, top1 } });
+            continue;
+          }
           segs.push({ x0, z0, x1, z1, nx, nz, ux, uz, L: L / n, water: waterSurfaceHeight(mx - nx * 3, mz - nz * 3) });
         }
       }
@@ -716,6 +751,8 @@ export const SHORE = (() => {
   const HEADROOM = 2.2;
   const deck = (x, z, water, top) => { const d = deckHeight(x, z); return d === d && d > water + 1 && d < top + HEADROOM; };
   segs.forEach((s, i) => {
+    // (the locks' walls: as high as surveyed, without railings)
+    if (s.lock) { Object.assign(s, s.lock, { wall: true, underDeck: false, band: 0.45, drop: (s.lock.top0 + s.lock.top1) / 2 - s.water }); return; }
     const prev = i > 0 && joined[i], next = i + 1 < segs.length && joined[i + 1];
     s.top0 = prev ? (smooth[i] + smooth[i - 1]) / 2 : smooth[i];
     s.top1 = next ? (smooth[i] + smooth[i + 1]) / 2 : smooth[i];
@@ -730,7 +767,7 @@ export const SHORE = (() => {
   // the levelled banks, indexed for groundHeight
   const cells = new Map();
   for (const s of segs) {
-    if (!s.wall || s.underDeck) continue;
+    if (!s.wall || s.underDeck || s.lock) continue;
     const band = s.band ?? QUAY.BAND;
     const xs = [s.x0, s.x1, s.x0 + s.nx * band, s.x1 + s.nx * band], zs = [s.z0, s.z1, s.z0 + s.nz * band, s.z1 + s.nz * band];
     for (let i = Math.floor((Math.min(...xs) - OVERHANG) / QCELL); i <= Math.floor((Math.max(...xs) + OVERHANG) / QCELL); i++) {

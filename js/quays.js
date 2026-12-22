@@ -75,7 +75,7 @@ export function buildQuays(scene) {
   group.userData.terrain = 'absolute';
   const segs = SHORE;
   const { BAND, RAILING } = QUAY;
-  const wall = { pos: [], q: [] }, coping = { pos: [], q: [] }, bank = { pos: [] }, foam = { pos: [], q: [] }, rail = [];
+  const quayWall = { pos: [], q: [] }, quayCoping = { pos: [], q: [] }, lockWall = { pos: [], q: [] }, lockCoping = { pos: [], q: [] }, bank = { pos: [] }, foam = { pos: [], q: [] }, rail = [];
   const quad = (t, a, b, c, d, qa, qb, qc, qd) => {
     t.pos.push(...a, ...b, ...c, ...a, ...c, ...d);
     if (t.q) t.q.push(...qa, ...qb, ...qc, ...qa, ...qc, ...qd);
@@ -84,7 +84,7 @@ export function buildQuays(scene) {
   for (let si = 0; si < segs.length; si++) {
     const s = segs[si];
     const L = Math.hypot(s.x1 - s.x0, s.z1 - s.z0);
-    const { top0, top1, drop, underDeck } = s;
+    const { top0, top1, drop, underDeck } = s, wall = s.lock ? lockWall : quayWall, coping = s.lock ? lockCoping : quayCoping;
     const band = s.band ?? BAND;
     const w = s.water;
     // the foam, out over the water from the shore
@@ -108,7 +108,7 @@ export function buildQuays(scene) {
         quad(bank, i0, i1, [s.x1 + s.nx * band, top1, s.z1 + s.nz * band], [s.x0 + s.nx * band, top0, s.z0 + s.nz * band]);
       }
       // a railing on the high quays: posts every ~2.2 m, two rails
-      if ((s.railing || drop > RAILING) && !underDeck) rail.push({ x0: s.x0 + s.nx * 0.25, z0: s.z0 + s.nz * 0.25, x1: s.x1 + s.nx * 0.25, z1: s.z1 + s.nz * 0.25, y0: cy0, y1: cy1, L });
+      if ((s.railing || drop > RAILING) && !underDeck && !s.lock) rail.push({ x0: s.x0 + s.nx * 0.25, z0: s.z0 + s.nz * 0.25, x1: s.x1 + s.nx * 0.25, z1: s.z1 + s.nz * 0.25, y0: cy0, y1: cy1, L });
     } else beaches++;
     along += L;
   }
@@ -125,8 +125,11 @@ export function buildQuays(scene) {
     group.add(m);
     return m;
   };
-  mesh(wall, wallMaterial(vec3(0.3, 0.29, 0.265)));
-  mesh(coping, copingMaterial(vec3(0.36, 0.35, 0.325)));
+  mesh(quayWall, wallMaterial(vec3(0.3, 0.29, 0.265)));
+  mesh(quayCoping, copingMaterial(vec3(0.36, 0.35, 0.325)));
+  // The Ottawa Locks' walls: older, darker stone
+  mesh(lockWall, wallMaterial(vec3(0.235, 0.22, 0.19)));
+  mesh(lockCoping, copingMaterial(vec3(0.3, 0.285, 0.25)));
   mesh(bank, bankMaterial(), false);
   const foamMesh = mesh(foam, foamMaterial(), false);
   if (foamMesh) { foamMesh.renderOrder = 1; foamMesh.receiveShadow = false; }

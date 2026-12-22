@@ -68,6 +68,7 @@ import {
 import { GEO } from './city-geodata.js';
 import { LANDMARK_EXCLUSIONS, LANDMARK_TREE_SITES } from './landmarks.js';
 import { genevaPoints, genevaBounds, genevaPolygonGeometry, genevaStrip, genevaRoadSegments, genevaGeometryGroups } from './ottawa-geometry.js';
+import { LOCKS, alongLocks, copingAt, fromLocks, lockPools, toLocks } from './ottawa-locks.js';
 import { buildTerrainMeshes, carveDepths, drapeOverlay, displaceGeometry, groundHeight, waterSurfaceHeight, deckHeight, deckReach, pierClear, inWater, TERRAIN } from './terrain.js';
 import { gridHeight } from './terrain-grid.js';
 import { ROADWAY } from './roadway.js';
@@ -239,6 +240,13 @@ function buildGenevaCityGrid(scene) {
   for (const feature of water) {
     const ring = genevaPoints(feature.ring), holes = (feature.holes || []).map(genevaPoints);
     // The lake is level; the Rhône and the Arve fall a few metres across the city and follow their surface
+    // The Ottawa Locks: a level piece between each two gates (from the canal's outline, which holds the locks' own one)
+    const locks = ring.filter((p) => alongLocks(...toLocks(p.x, p.z))).length > ring.length / 2;
+    if (locks && feature.kind === 'lock') continue;
+    if (locks) {
+      for (const pool of lockPools(feature.ring)) collect(genevaPolygonGeometry(genevaPoints(pool.ring), [], pool.y + 0.04), waterMat, { world: true });
+      continue;
+    }
     let lo = Infinity, hi = -Infinity;
     for (const p of ring) { const h = waterSurfaceHeight(p.x, p.z); lo = Math.min(lo, h); hi = Math.max(hi, h); }
     collect(hi - lo < 0.4 ? genevaPolygonGeometry(ring, holes, lo + 0.04)
@@ -265,6 +273,17 @@ function buildGenevaCityGrid(scene) {
         wall.computeVertexNormals();
         collect(wall, curbMat, { world: true });
       }
+    }
+  }
+  // The grass along the locks' walls, level with them (js/ottawa-locks.js)
+  for (const side of [-1, 1]) {
+    const edge = (s) => { let q = LOCKS.bank; while (q > 3.6 && !waterAt(...fromLocks(s, side * q))) q -= 0.06; return q; }, step = 0.5;
+    for (let s = LOCKS.from, inner = edge(s); s < LOCKS.to; s += step) {
+      const next = edge(s + step), at = (a, q) => { const [x, z] = fromLocks(a, side * q); return { x, z }; };
+      const geometry = genevaPolygonGeometry([at(s, inner), at(s + step, next), at(s + step, LOCKS.bank), at(s, LOCKS.bank)], [], 0), p = geometry.attributes.position;
+      for (let v = 0; v < p.count; v++) p.setY(v, copingAt(toLocks(p.getX(v), p.getZ(v))[0]) + 0.02);
+      collect(geometry, lawnMat, { world: true });
+      inner = next;
     }
   }
   for (const park of CITY_DATA.parks || []) {
@@ -420,6 +439,7 @@ function buildGenevaCityGrid(scene) {
   };
   let surveyedSegments = 0;
   for (const s of roadSegments) {
+    if (s.road.gate !== undefined) continue; // (the walkways on the lock gates: landmark-locks.js)
     const width = s.width;
     const y = 0.06;
     deckContext = !!s.road.bridge && Array.isArray(s.road.ys);

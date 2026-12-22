@@ -18,6 +18,7 @@ import { ROADWAY } from '../js/roadway.js';
 import { toWorld, flat, geomPts, inFrame, ringArea, bbox, bboxInFrame, rdp, simplifyWay, closed, cleanRing, polygons, clipToFrame, cutAtFrame } from './osm-geometry.mjs';
 import { measureWidths } from './street-widths.mjs';
 import { roadBeside, joinPath, deckReach } from './bridge-decks.mjs';
+import { gateDeck, gateOf } from '../js/ottawa-locks.js';
 import { layBikeLanes, carLanes, streetClipper } from './bike-lanes.mjs';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -131,6 +132,9 @@ const RAIL = /^(rail|light_rail|tram|subway|funicular|narrow_gauge)$/;
 function noteLevel(e, pts, kept, record, bridge, tunnel) {
   if (!e.nodes || e.nodes.length !== pts.length) return;
   const minor = MINOR.test(e.tags.highway || '');
+  // The walkways across the Ottawa Locks lie on the gates, just above the walls (js/ottawa-locks.js)
+  const gate = bridge && minor ? gateOf(record.pts) : -1;
+  if (gate >= 0) { record.gate = gate; record.ys = kept.map(() => r2(gateDeck(gate))); return; }
   if (bridge) {
     const index = new Map(pts.map((p, i) => [p, i]));
     deckWays.push({ record, nodes: e.nodes, pts, kept: kept.map((p) => index.get(p)), minor });
@@ -516,7 +520,24 @@ const terrainPatches = []; // bridgeheads where the terrain must rise to the sur
   });
   {
     const spans = [];
-    for (const way of deckWays) for (let i = 1; i < way.pts.length; i++) spans.push({ a: way.pts[i - 1], b: way.pts[i], ya: deckAt(way.nodes[i - 1]), yb: deckAt(way.nodes[i]) });
+    for (const way of deckWays) for (let i = 1; i < way.pts.length; i++) spans.push({ a: way.pts[i - 1], b: way.pts[i], ya: deckAt(way.nodes[i - 1]), yb: deckAt(way.nodes[i]), half: (way.record.width || 4) / 2 });
+    // A path tagged as a tunnel that only runs under a wide bridge (Canal Lane under the Plaza Bridge) is open to the sky
+    // on both sides, at the level of the ground: a path like any other
+    const covered = (x, z) => spans.some(({ a, b, ya, yb, half }) => {
+      const dx = b[0] - a[0], dz = b[1] - a[1], t = ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1);
+      return t >= 0 && t <= 1 && Math.hypot(a[0] + dx * t - x, a[1] + dz * t - z) < half + 4 && ya + (yb - ya) * t - gridHeight(TERRAIN, x, z) > 2.5;
+    });
+    for (const r of roads) {
+      if (!r.tunnel || !MINOR.test(r.kind)) continue;
+      let n = 0, under = 0;
+      for (let i = 2; i < r.pts.length; i += 2) {
+        const [ax, az, bx, bz] = r.pts.slice(i - 2, i + 2), k = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 3));
+        for (let j = 0; j <= k; j++) { n++; if (covered(ax + (bx - ax) * j / k, az + (bz - az) * j / k)) under++; }
+      }
+      if (under < n * 0.9) continue;
+      r.tunnel = false; r.layer = 0;
+      log(`  ${r.id} ${r.name}: a tunnel only in name, under a bridge`);
+    }
     for (const r of [...roads, ...railways]) {
       if (r.bridge || r.tunnel) continue;
       const half = (r.width || 4) / 2;
