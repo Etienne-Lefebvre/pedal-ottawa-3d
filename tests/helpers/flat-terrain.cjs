@@ -18,4 +18,7 @@ const frame = {
   FRAME: { E0: 2500000, N0: 1118000, H0: 372 },
   utmToWorld: (E, N) => ({ x: E - 2500000, z: 1118000 - N })
 };
-module.exports = { flatTerrainImports: { './terrain.js': terrain, './surroundings.js': surroundings, './ottawa-frame.js': frame } };
+// No skateway either (js/ice.js); a test may put ice on the ground
+const ice = { STAIRS: [], onIce: () => false, winterGround: () => NaN };
+const seasons = { winter: { skating: false } };
+module.exports = { flatTerrainImports: { './ice.js': ice, './seasons.js': seasons, './terrain.js': terrain, './surroundings.js': surroundings, './ottawa-frame.js': frame } };

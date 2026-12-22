@@ -37,7 +37,7 @@ function coverOfTrees() {
 }
 
 // A soft surface over the joints and grain of the ground beneath, trodden or drifted
-const snowNormal = Fn(() => {
+export const snowNormal = Fn(() => {
   const p = positionWorld.xz, near = smoothstep(0.12, 0.02, length(fwidth(p)));
   return bumpNormal(noise2D(p.mul(0.8)).mul(0.05).add(noise2D(p.mul(5.5)).mul(0.012).mul(near)));
 })();

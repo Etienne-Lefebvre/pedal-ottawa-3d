@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { attribute, float, floor, fract, mix, mx_noise_float, normalWorld, positionWorld, smoothstep, step, time, uv, vec2, vec3 } from 'three/tsl';
-import { iceCover } from './seasons.js';
+import { onCanal, stairHeight } from './ice.js';
+import { iceCover, winter } from './seasons.js';
 import { QUAY, SHORE } from './terrain.js';
 
 // Where the city meets the Léman and the Rhône: along every shore of the lake and the rivers (the water polygons'
@@ -76,7 +77,7 @@ export function buildQuays(scene) {
   group.userData.terrain = 'absolute';
   const segs = SHORE;
   const { BAND, RAILING } = QUAY;
-  const quayWall = { pos: [], q: [] }, quayCoping = { pos: [], q: [] }, lockWall = { pos: [], q: [] }, lockCoping = { pos: [], q: [] }, bank = { pos: [] }, foam = { pos: [], q: [] }, rail = [];
+  const quayWall = { pos: [], q: [] }, quayCoping = { pos: [], q: [] }, lockWall = { pos: [], q: [] }, lockCoping = { pos: [], q: [] }, bank = { pos: [] }, foam = { pos: [], q: [] }, rail = [], gates = [], iceWalls = [];
   const quad = (t, a, b, c, d, qa, qb, qc, qd) => {
     t.pos.push(...a, ...b, ...c, ...a, ...c, ...d);
     if (t.q) t.q.push(...qa, ...qb, ...qc, ...qa, ...qc, ...qd);
@@ -109,7 +110,10 @@ export function buildQuays(scene) {
         quad(bank, i0, i1, [s.x1 + s.nx * band, top1, s.z1 + s.nz * band], [s.x0 + s.nx * band, top0, s.z0 + s.nz * band]);
       }
       // a railing on the high quays: posts every ~2.2 m, two rails
-      if ((s.railing || drop > RAILING) && !underDeck && !s.lock) rail.push({ x0: s.x0 + s.nx * 0.25, z0: s.z0 + s.nz * 0.25, x1: s.x1 + s.nx * 0.25, z1: s.z1 + s.nz * 0.25, y0: cy0, y1: cy1, L });
+      // (at the skateway's stairs, a gate: taken away in winter, js/ice.js)
+      const mx = (s.x0 + s.x1) / 2, mz = (s.z0 + s.z1) / 2, atStairs = stairHeight(mx, mz, 0.35);
+      if (!s.lock && onCanal(mx - s.nx, mz - s.nz)) iceWalls.push({ x0: s.x0 + s.nx * 0.3, z0: s.z0 + s.nz * 0.3, x1: s.x1 + s.nx * 0.3, z1: s.z1 + s.nz * 0.3, y0: w - 1, y1: Math.min(top0, top1) - 0.15 });
+      if ((s.railing || drop > RAILING) && !underDeck && !s.lock) (atStairs === atStairs ? gates : rail).push({ x0: s.x0 + s.nx * 0.25, z0: s.z0 + s.nz * 0.25, x1: s.x1 + s.nx * 0.25, z1: s.z1 + s.nz * 0.25, y0: cy0, y1: cy1, L });
     } else beaches++;
     along += L;
   }
@@ -137,9 +141,11 @@ export function buildQuays(scene) {
 
   // Railings: the same iron balustrade as the bridges' (js/city-grid.js), so the two meet at the corner: a thin panel
   // cut into bars between a handrail and a bottom rail, with a post every 2.2 m
-  if (rail.length) {
+  const iron = railingMaterial();
+  const railing = (pieces) => {
+    if (!pieces.length) return null;
     const pos = [], uvs = [];
-    for (const r of rail) {
+    for (const r of pieces) {
       const h = 1.05;
       pos.push(r.x0, r.y0, r.z0, r.x1, r.y1, r.z1, r.x1, r.y1 + h, r.z1, r.x0, r.y0, r.z0, r.x1, r.y1 + h, r.z1, r.x0, r.y0 + h, r.z0);
       uvs.push(0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1);
@@ -148,22 +154,27 @@ export function buildQuays(scene) {
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
     g.computeVertexNormals();
-    const railMesh = new THREE.Mesh(g, railingMaterial());
+    const railMesh = new THREE.Mesh(g, iron);
     railMesh.castShadow = true;
     railMesh.userData.terrain = 'absolute';
     group.add(railMesh);
-  }
+    return railMesh;
+  };
+  railing(rail);
+  group.userData.gates = railing(gates);
   // The railings are solid: one oriented box per piece (0.25 m in from the edge, 1.05 m high), for the player
-  const colliders = rail.map((r) => {
+  const solid = (r, bottom, top) => {
     const cx = (r.x0 + r.x1) / 2, cz = (r.z0 + r.z1) / 2, L = Math.hypot(r.x1 - r.x0, r.z1 - r.z0) || 1e-6;
     const ux = (r.x1 - r.x0) / L, uz = (r.z1 - r.z0) / L;
     const hx = L / 2 + 0.05, hz = 0.12, cs = ux, sn = -uz;
     const ex = Math.abs(cs) * hx + Math.abs(sn) * hz, ez = Math.abs(sn) * hx + Math.abs(cs) * hz;
-    const y = Math.min(r.y0, r.y1);
-    return { minX: cx - ex, maxX: cx + ex, minZ: cz - ez, maxZ: cz + ez, baseY: y, minY: y - 0.5, maxY: Math.max(r.y0, r.y1) + 1.05, obb: { cx, cz, hx, hz, cs, sn } };
-  });
-  group.userData.colliders = colliders;
+    return { minX: cx - ex, maxX: cx + ex, minZ: cz - ez, maxZ: cz + ez, baseY: bottom + 0.5, minY: bottom, maxY: top, obb: { cx, cz, hx, hz, cs, sn } };
+  };
+  const fence = (r) => solid(r, Math.min(r.y0, r.y1) - 0.5, Math.max(r.y0, r.y1) + 1.05);
+  // (`inWinter`: there only while one can skate, or only while one can't)
+  group.userData.colliders = [...rail.map(fence), ...gates.map((r) => ({ ...fence(r), inWinter: false })), ...iceWalls.map((r) => ({ ...solid(r, r.y0, r.y1), inWinter: true }))];
   group.userData.stats = { segments: segs.length, walls, beaches, railings: rail.length };
   scene.add(group);
+  group.userData.update = (ready) => { if (group.userData.gates) group.userData.gates.visible = !winter.skating || !ready; };
   return group;
 }

@@ -17,7 +17,9 @@ import { applyI18n, setLang, lang, tr } from './i18n.js';
 import { placeOnTerrain, liftColliders, groundHeight } from './terrain.js';
 import { FRAME } from './ottawa-frame.js';
 import { simClock, PRESET_HOURS } from './sim-clock.js';
-import { SEASON_PRESETS, setSeason, initSeasonFromURL, seasonDay } from './seasons.js';
+import { SEASON_PRESETS, setSeason, initSeasonFromURL, seasonDay, updateWinter, winter } from './seasons.js';
+import { buildSkateway } from './skateway.js';
+import { CANAL_TRACK, along, onCanal } from './ice.js';
 import { laySnow } from './snow.js';
 import { buildStreetDetails } from './street-details.js';
 import { createTrafficSystem, createHighwayTraffic } from './traffic.js';
@@ -108,6 +110,10 @@ async function initApp() {
   const weather = createWeather({ scene, lighting: lightingSystem });
   const quays = buildQuays(scene);
   markInit('quays');
+  initSeasonFromURL();
+  updateWinter();
+  const skateway = buildSkateway(scene);
+  markInit('skateway');
   const boroughs = buildBoroughs(scene, { sidewalks: cityGrid.sidewalks });
   markInit('boroughs');
   const { colliders: landmarkColliders } = buildLandmarks(scene);
@@ -115,7 +121,7 @@ async function initApp() {
   // The buildings, extruded from their OpenStreetMap footprints to their surveyed heights
   const cityBlocks = buildCityBlocks(scene, { bag: false, groundAt: groundHeight });
   markInit('blocks');
-  const allColliders = liftColliders([...landmarkColliders, ...cityBlocks.colliders, ...boroughs.colliders, ...(cityGrid.colliders || []), ...(quays.userData.colliders || [])]);
+  const allColliders = liftColliders([...landmarkColliders, ...cityBlocks.colliders, ...boroughs.colliders, ...(cityGrid.colliders || []), ...(quays.userData.colliders || []), ...skateway.colliders]);
 
   const streetDetails = buildStreetDetails(scene);
   markInit('streetDetails');
@@ -351,6 +357,7 @@ async function initApp() {
     helicopter: [[['W', 'S'], ['Pitch', 'Tangage']], [['A', 'D'], ['Yaw', 'Lacet']], [['Space', 'E'], ['Ascend', 'Monter']], [['Q', 'C'], ['Descend', 'Descendre']], [['Shift'], ['Boost', 'Turbo']]]
   };
   // The player's vehicles and the follow cameras, in both languages
+  const SKATING_START = 330; // m along the canal's ice: past the Mackenzie King Bridge, towards the Château Laurier
   const MODE_LABELS = { person: ['Pedestrian', 'Piéton'], car: ['Ottawa Taxi', 'Taxi d’Ottawa'], cyclist: ['Ottawa Cyclist', 'Cycliste d’Ottawa'], cargobike: ['Cargo bike', 'Vélo-cargo'], helicopter: ['Sightseeing Helicopter', 'Hélicoptère de tourisme'] };
   const CAMERA_LABELS = { chase: 'Poursuite', action: 'Action, plan bas', pov: 'Vue subjective', drone: 'Réalisation aérienne', fixed: 'Caméra de test' };
 
@@ -482,11 +489,13 @@ async function initApp() {
   function selectSeason(id) {
     setSeason(id);
     if (weather.state.current) selectWeather(weather.state.id); // (its temperature)
+    else updateWinter();
+    const ashore = controllerManager.leaveIce();
+    if (ashore && controllerManager.activeMode === 'person') teleportTo(ashore.x, ashore.z, Math.atan2(ashore.ux, ashore.uz));
     seasonButtons.forEach((b) => b.classList.toggle('active', b.dataset.season === id));
     const label = document.getElementById('season-label');
     if (label) label.textContent = SEASON_PRESETS[id] ? tr(SEASON_PRESETS[id].en, SEASON_PRESETS[id].label) : tr('Season', 'Saison');
   }
-  initSeasonFromURL();
 
   // Weather (js/weather.js): a fair sky unless the menu or ?meteo= picks another
   const weatherButtons = document.querySelectorAll('[data-weather]');
@@ -606,6 +615,15 @@ async function initApp() {
 
   const openMapBtn = document.getElementById('btn-open-map');
   if (openMapBtn) openMapBtn.addEventListener('click', () => mapSystem.toggleFullMap(true));
+
+  // Skating on the canal: on foot, on the ice, in winter if it isn't the season yet
+  function goSkating() {
+    if (!winter.skating) selectSeason('hiver');
+    selectMode('person');
+    const p = along(CANAL_TRACK, SKATING_START, {});
+    teleportTo(p.x + p.dz * 3, p.z - p.dx * 3, Math.atan2(-p.dx, -p.dz));
+  }
+  document.getElementById('btn-skate')?.addEventListener('click', () => { goSkating(); closePopovers(); });
 
   if (hudToggleBtn) {
     hudToggleBtn.addEventListener('click', () => {
@@ -805,6 +823,10 @@ async function initApp() {
     if (perf.run('highway')) highwayTraffic.update(dt, cameraSystem.camera, controllerManager.getActiveEntity(), controllerManager.activeMode);
     if (perf.run('weather')) weather.update(dt, cameraSystem.camera);
     if (perf.run('cycling')) cycling.update(dt, cameraSystem.camera);
+    if (perf.run('skateway')) {
+      skateway.update(dt, cameraSystem.camera, controllerManager.entities.person.skating ? controllerManager.entities.person.position : null, warmedUp);
+      quays.userData.update(warmedUp);
+    }
     perf.run('misc');
     if (!document.hidden && now >= nextPlayerSave) {
       savePlayerState();
@@ -868,6 +890,7 @@ async function initApp() {
           camera(id) { selectCamera(id, true); },
           time(id) { selectTime(id); },
           season(id) { selectSeason(id); },
+          skate() { goSkating(); }, skateway,
           weather(id) { return selectWeather(id); },
           day(d) { seasonDay.value = d; },
           clock: simClock,
@@ -904,13 +927,16 @@ async function initApp() {
         elFps.className = currentFps >= 50 ? 'fps-ok' : currentFps >= 30 ? 'fps-warn' : 'fps-bad';
       }
       if (elClock) elClock.textContent = simClock.label();
+      if (elMode && mode === 'person') elMode.textContent = activeEnt.skating ? tr('Skater', 'En patins') : tr(...MODE_LABELS.person);
       if (elSpeed) elSpeed.textContent = String(kmh);
       if (elSpeedMeter) elSpeedMeter.style.transform = `scaleX(${Math.min(1, kmh / (topSpeedKmh[mode] || 80))})`;
       document.body.classList.toggle('is-boosting', controllerManager.keys.boost && kmh > 0);
       if (elAltitude) elAltitude.textContent = altitudeM.toLocaleString(tr('en-CA', 'fr-CA'));
       // The street corner of the player on the follow cameras, of the camera itself on the scenic ones
       const where = cameraSystem.getActivePreset().category === 'follow' ? activeEnt.position : cameraSystem.currentPos;
-      renderLocation(locationAt(where.x, where.z));
+      renderLocation(where === activeEnt.position && activeEnt.skating
+        ? { place: onCanal(where.x, where.z) ? tr('Rideau Canal Skateway', 'Patinoire du canal Rideau') : tr('Outdoor rink', 'Patinoire extérieure') }
+        : locationAt(where.x, where.z));
     }
     if (warmedUp) dynamicResolution.update(rawDt * 1000, now);
     perf.endFrame();

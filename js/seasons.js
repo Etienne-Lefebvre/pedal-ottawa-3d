@@ -32,8 +32,8 @@ export function setSeason(id) {
   return seasonDay.value;
 }
 
-/** Winter on screen: how much of the ground is white, how far the water is frozen, whether the canal is swept for skating */
-export const snowCover = uniform(0), iceCover = uniform(0), skatewaySwept = uniform(0);
+/** Winter on screen: how much of the ground is white, how far the water is frozen; whether one can skate on the canal */
+export const snowCover = uniform(0), iceCover = uniform(0);
 export const winter = { skating: false };
 /** Follow the day of the year; `snowing`: the snow lies as it falls, in any season */
 export function updateWinter(snowing = false) {
@@ -41,7 +41,6 @@ export function updateWinter(snowing = false) {
   snowCover.value = Math.max(snowOn(day), snowing ? 0.8 : 0);
   iceCover.value = iceOn(day);
   winter.skating = skatewayOpenOn(day);
-  skatewaySwept.value = winter.skating ? 1 : 0;
 }
 
 export function initSeasonFromURL() {

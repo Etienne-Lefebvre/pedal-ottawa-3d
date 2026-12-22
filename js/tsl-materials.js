@@ -62,7 +62,7 @@ import {
   CITY_DATA,
   waterAt
 } from './city-config.js';
-import { iceCover, seasonDay, skatewaySwept } from './seasons.js';
+import { iceCover, seasonDay } from './seasons.js';
 
 // js/tsl-materials.js
 // Photorealistic TSL (Three.js Shading Language) procedural shaders for Three.js r186 WebGPURenderer
@@ -2593,9 +2593,6 @@ function getGenevaReflectionBanks() {
  *   through the same wave normals & Fresnel, blurred by the unresolved slopes into the familiar vertical light streaks.
  * - Park lakes, the Reservoir & fountains (well above the harbour) get finer, calmer ripples and a greener, duller body.
  */
-// (where the swept ice starts: east of the bridges at the head of the locks, and above the river)
-const SKATEWAY_START = { x: -108, y: 15 };
-
 function createWaterMaterial() {
   const mat = new THREE.MeshStandardNodeMaterial({
     metalness: 0.0,
@@ -2649,28 +2646,11 @@ function createWaterMaterial() {
     return vec4(slope, variance, crest.mul(4.0));
   })();
 
-  // Winter (js/seasons.js): the water freezes in patches, then lies under snow; the ice of the skateway (the canal
-  // above the locks) is swept: pale and grey, with clearer, darker patches, drifts of frost and the marks of the skates
+  // Winter (js/seasons.js): the water freezes in patches, then lies under snow (the swept ice: js/skateway.js)
   const frozen = Fn(() => {
     const n = noise2D(positionWorld.xz.mul(0.09)).mul(0.7).add(noise2D(positionWorld.xz.mul(0.6)).mul(0.3)).mul(0.8);
     return smoothstep(n, n.add(0.2), iceCover);
   })();
-  const swept = skatewaySwept.mul(step(SKATEWAY_START.x, positionWorld.x)).mul(step(SKATEWAY_START.y, positionWorld.y));
-  const rink = Fn(() => {
-    const p = positionWorld.xz;
-    const pixel = length(fwidth(p));
-    const clear = smoothstep(0.42, 0.72, noise2D(p.mul(0.045)).mul(0.6).add(noise2D(p.mul(0.27)).mul(0.4)));
-    const frost = smoothstep(0.5, 0.85, noise2D(p.mul(0.9)).mul(0.6).add(noise2D(p.mul(4.3)).mul(0.4)));
-    const marks = float(0.0).toVar();
-    for (const [angle, across, along, salt] of [[0.45, 17.0, 0.35, 3.1], [0.95, 23.0, 0.5, 9.7], [1.5, 13.0, 0.3, 21.3], [2.4, 19.0, 0.6, 33.9]]) {
-      const c = Math.cos(angle), s = Math.sin(angle);
-      const bent = noise2D(p.mul(0.11).add(salt)).mul(5.0); // (skaters go in curves)
-      const q = vec2(p.x.mul(c).sub(p.y.mul(s)).add(bent).mul(across), p.x.mul(s).add(p.y.mul(c)).mul(along));
-      marks.assign(max(marks, smoothstep(0.86, 0.97, noise2D(q))));
-    }
-    return vec3(clear, frost, marks.mul(smoothstep(0.07, 0.015, pixel)));
-  })();
-
   const slope = waves.xy.mul(frozen.oneMinus());
   const variance = waves.z;
   // Fountain rims & other non-horizontal faces keep their own normal
@@ -2681,13 +2661,13 @@ function createWaterMaterial() {
   // GGX alpha ≈ RMS slope of the unresolved waves (Beckmann m), roughness = sqrt(alpha); murkier ponds a touch duller
   mat.roughnessNode = mix(
     clamp(pow(variance, 0.25).add(pond.mul(0.05)), 0.08, 0.65),
-    mix(float(0.92), mix(float(0.5), float(0.28), rink.x).add(rink.y.mul(0.3)).add(rink.z.mul(0.25)), swept),
+    float(0.92),
     frozen
   );
 
   const viewDir = normalize(cameraPosition.sub(positionWorld));
   const fresnel = pow(float(1.0).sub(clamp(dot(waterNormal, viewDir), 0.0, 1.0)), 5.0).mul(0.98).add(0.02);
-  mat.metalnessNode = clamp(fresnel.mul(1.6), 0.0, 0.9).mul(mix(float(1.0), swept.mul(0.45).mul(rink.y.oneMinus()), frozen));
+  mat.metalnessNode = clamp(fresnel.mul(1.6), 0.0, 0.9).mul(frozen.oneMinus());
 
   // Sediment-laden estuary: deep blue-green grey ↔ silty olive grey; thin sunlit crests transmit a greener tint
   mat.colorNode = Fn(() => {
@@ -2697,8 +2677,7 @@ function createWaterMaterial() {
     const crestTint = smoothstep(0.6, 2.4, waves.w).mul(0.35).add(1.0);
     const drifts = noise2D(positionWorld.xz.mul(0.13)).mul(0.6).add(noise2D(positionWorld.xz.mul(0.5)).mul(0.4));
     const snow = mix(color(0xe9eef4), color(0xc6d0d9), drifts.mul(0.8));
-    const ice = mix(mix(color(0xb4c2cb), color(0x71858f), rink.x.mul(0.8)), color(0xe4eaef), max(rink.y.mul(0.5), rink.z.mul(0.55)));
-    return mix(mix(body, lake, pond).mul(crestTint), mix(snow, ice, swept), frozen);
+    return mix(mix(body, lake, pond).mul(crestTint), snow, frozen);
   })();
 
   // Night: nearby facades and quay lamps, reflected along the same wave

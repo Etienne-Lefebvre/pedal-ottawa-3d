@@ -23,6 +23,8 @@ import {
   createLoftedHelicopterMaterial
 } from './actor-models.js';
 import { PersonCrowd, PersonRig } from './pedestrians.js';
+import { STAIRS, onIce, winterGround } from './ice.js';
+import { winter } from './seasons.js';
 import { HEADLIGHTS, createVehicleHeadlight, placeVehicleHeadlight } from './vehicle-lights.js';
 import { bryantParkLawn } from './landmarks.js';
 
@@ -546,6 +548,16 @@ class ThirdPersonControllerManager {
 
   getActiveEntity() {
     return this.entities[this.activeMode];
+  }
+
+  /** The skateway closed under the one on foot: up the nearest stairs. Returns where to, null if nobody was on the ice */
+  leaveIce() {
+    const p = this.entities.person, { x, z, y } = p.position;
+    if (winter.skating || !waterAt(x, z) || y > surfaceHeight(x, z) + 4) return null;
+    const s = STAIRS.reduce((a, b) => (Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a));
+    p.position.set(s.x, surfaceHeight(s.x, s.z) + SIDEWALK_TOP, s.z);
+    p.skating = p.rig.onSkates = false;
+    return s;
   }
 
   /**
@@ -1651,6 +1663,8 @@ class ThirdPersonControllerManager {
   // The water, unless a bridge deck carries whoever is up on it (at about height `y`; there is no going under it)
   isUnbridgedWater(x, z, y) {
     if (typeof waterAt !== 'function' || !waterAt(x, z)) return false;
+    // on foot, the skateway's ice and its stairs carry (js/ice.js)
+    if (this.activeMode === 'person') { const ice = winterGround(x, z, y); if (ice === ice) return false; }
     // a jetty or a pier standing in the water's polygon (raised terrain: js/terrain.js) is dry ground
     if (groundHeight(x, z) > waterSurfaceHeight(x, z) + 0.3) return false;
     const deck = deckHeight(x, z, y);
@@ -1660,6 +1674,7 @@ class ThirdPersonControllerManager {
   // Height of what stands at (x, z): Geneva's terrain or a bridge deck (whichever is nearest `nearY`, the entity's current
   // height, so that streets under the Hardbrücke stay under it), on the sidewalk or on the roadway laid over it.
   getGroundHeight(x, z, mode = 'person', nearY) {
+    if (mode === 'person') { const ice = winterGround(x, z, nearY); if (ice === ice) return ice; }
     return surfaceHeight(x, z, nearY) + (this.isPointOnSidewalk(x, z) ? SIDEWALK_TOP : ROAD_TOP);
   }
 
@@ -1694,6 +1709,7 @@ class ThirdPersonControllerManager {
         for (const c of list) {
           if (c._seen === stamp) continue;
           c._seen = stamp;
+          if (c.inWinter !== undefined && c.inWinter !== winter.skating) continue;
           out.push(c);
         }
       }
@@ -1807,7 +1823,8 @@ class ThirdPersonControllerManager {
   poseCharacters(dt) {
     const p = this.entities.person;
     const air = p.position.y - this.getGroundHeight(p.position.x, p.position.z, 'person', p.position.y);
-    p.rig.update(dt, p.position.x, p.position.z, p.heading, personGround, this, air > 0.02 ? air : 0);
+    if (p.skating) p.rig.skate(dt, p.position.x, p.position.z, p.heading, Math.abs(p.speed), p.position.y, p.effort);
+    else p.rig.update(dt, p.position.x, p.position.z, p.heading, personGround, this, air > 0.02 ? air : 0);
     p.crowd.begin();
     p.crowd.add(p.rig, 0);
     p.crowd.end();
@@ -1895,8 +1912,11 @@ class ThirdPersonControllerManager {
 
   updatePerson(dt) {
     const p = this.entities.person;
-    const maxSpeed = 8.2;
-    const turnRate = 2.6;
+    // On the ice, on skates: faster, but slow to gather speed and to lose it
+    const ice = onIce(p.position.x, p.position.z, p.position.y) || (!!p.skating && p.verticalVel > 0);
+    if (ice !== !!p.skating) { p.skating = ice; p.rig.onSkates = ice; }
+    const maxSpeed = ice ? 10.5 : 8.2;
+    const turnRate = ice ? 2.0 : 2.6;
 
     let targetSpeed = 0;
     if (this.keys.forward) targetSpeed = maxSpeed * this.keys.forward;
@@ -1906,7 +1926,9 @@ class ThirdPersonControllerManager {
     if (this.keys.right) p.heading -= turnRate * dt * this.keys.right;
 
     const accelerating = Math.abs(targetSpeed) > Math.abs(p.speed) && p.speed * targetSpeed >= 0;
-    const acceleration = accelerating ? 5.5 * Math.abs(targetSpeed) / maxSpeed : 12;
+    const acceleration = ice ? (accelerating ? 2.8 * Math.abs(targetSpeed) / maxSpeed : targetSpeed ? 7 : 0.9)
+      : accelerating ? 5.5 * Math.abs(targetSpeed) / maxSpeed : 12;
+    p.effort = targetSpeed > 0 ? 1 : 0;
     p.speed += Math.max(-acceleration * dt, Math.min(acceleration * dt, targetSpeed - p.speed));
 
     p.position.x += Math.sin(p.heading) * p.speed * dt;

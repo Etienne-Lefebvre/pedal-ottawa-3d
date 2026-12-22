@@ -207,6 +207,29 @@ for (const mode of ['Person', 'Car', 'Cyclist', 'CargoBike', 'Helicopter']) {
   });
 }
 
+test('on the ice, the one on foot puts on skates, glides on when the key is let go, and takes them off ashore', () => {
+  const ice = flatTerrainImports['./ice.js'], ashore = ice.onIce;
+  ice.onIce = (x, z) => z < 40;
+  try {
+    const { controller } = keyboardHarness();
+    const p = { position: { x: 0, y: 0, z: 0 }, heading: 0, speed: 0, verticalVel: 0, rig: {} };
+    controller.entities = { person: p };
+    controller.getGroundHeight = () => 0;
+    controller.resolveHorizontalCollision = () => {};
+    controller.keys.forward = 1;
+    for (let i = 0; i < 60; i++) controller.updatePerson(1 / 60);
+    assert.equal(p.rig.onSkates, true);
+    assert.ok(p.speed > 2 && p.speed < 4, 'slow to gather speed');
+    controller.keys.forward = 0;
+    for (let i = 0; i < 60; i++) controller.updatePerson(1 / 60);
+    assert.ok(p.speed > 1.5, 'glides on');
+    p.position.z = 50;
+    for (let i = 0; i < 60; i++) controller.updatePerson(1 / 60);
+    assert.equal(p.rig.onSkates, false);
+    assert.equal(p.speed, 0, 'stops on foot');
+  } finally { ice.onIce = ashore; }
+});
+
 test('cargo bike wheels spin for their own radii and steering moves the fork, bars and rider grip target together', () => {
   const { controller } = keyboardHarness();
   const makeBike = (type, frontWheelRadius, rearWheelRadius, steer = false) => ({
