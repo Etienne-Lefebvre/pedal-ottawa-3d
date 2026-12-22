@@ -58,8 +58,9 @@ function glassMaterial() {
   const pane = hash(floor(cell));
   m.colorNode = mix(base.mul(pane.mul(0.35).add(0.8)), vec3(0.1, 0.1, 0.095), bar);
   m.roughnessNode = mix(float(0.08), float(0.5), bar);
-  const warm = vec3(1, 0.78, 0.5).mul(pane.mul(0.5).add(0.6));
-  m.emissiveNode = warm.mul(d.w).mul(bar.oneMinus()).mul(night().mul(1.1).add(cityUniforms.uInteriorGlow.mul(0.12)));
+  const room = mx_noise_float(positionWorld.mul(vec3(0.12, 0.3, 0.12))).mul(0.6).add(0.75); // (some rooms brighter than others)
+  const warm = vec3(1, 0.6, 0.27).mul(pane.mul(0.35).add(0.65)).mul(room);
+  m.emissiveNode = warm.mul(d.w).mul(bar.oneMinus()).mul(night().mul(0.38).add(cityUniforms.uInteriorGlow.mul(0.08)));
   return m;
 }
 
@@ -126,9 +127,9 @@ function windowMaterial(clock) {
   m.colorNode = mix(inside, trim.mul(edge.oneMinus()), frame);
   m.roughnessNode = mix(mix(float(0.14), float(0.85), max(bars, LOUVRE.add(DOOR).add(BLIND).add(CLOCK).min(1))), float(0.9), frame);
 
-  const lit = step(seed, 0.52), warm = mix(vec3(1, 0.72, 0.4), vec3(1, 0.86, 0.62), seed);
+  const lit = step(seed, 0.52), warm = mix(vec3(1, 0.62, 0.3), vec3(1, 0.76, 0.48), seed.mul(1.9).min(1));
   const open = frame.oneMinus().mul(bars.oneMinus());
-  m.emissiveNode = warm.mul(plainGlass.mul(lit).add(SHOP)).mul(open).mul(reveal).mul(night().mul(0.85).add(cityUniforms.uInteriorGlow.mul(0.05)))
+  m.emissiveNode = warm.mul(plainGlass.mul(lit).add(SHOP)).mul(open).mul(reveal).mul(night().mul(0.6).add(cityUniforms.uInteriorGlow.mul(0.05)))
     .add(dial.mul(CLOCK).mul(open).mul(night()).mul(0.9))
     .add(trim.mul(vec3(1, 0.86, 0.62)).mul(frame).mul(night()).mul(0.12));
   return m;
