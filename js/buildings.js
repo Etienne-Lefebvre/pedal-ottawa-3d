@@ -45,8 +45,11 @@ import {
 } from './tsl-materials.js';
 import { GEO } from './city-geodata.js';
 import { fdrViaduct, pavedPlazaRects, parkTreeSites, sidewalkBlocks } from './city-grid.js';
-import { genevaPoints, genevaBounds, genevaPolygonGeometry, nearestGenevaRoad, genevaSpatialGroups, genevaGeometryGroups } from './ottawa-geometry.js';
-import { LANDMARK_EXCLUSIONS, LANDMARK_SOURCE_EXCLUSIONS } from './landmarks.js';
+import { genevaPoints, genevaBounds, genevaPolygonGeometry, nearestGenevaRoad, genevaSpatialGroups, genevaGeometryGroups, CITY_RENDER_CELL } from './ottawa-geometry.js';
+import { LANDMARK_EXCLUSIONS, LANDMARK_SOURCE_EXCLUSIONS, partMesh } from './landmarks.js';
+import { LandmarkModel } from './landmark-kit.js';
+import { createLandmarkMaterials } from './landmark-materials.js';
+import { besideTowers, buildChurch, churchLook, isChurch } from './churches.js';
 import { GLASS, wallsOf } from './wall-colours.js';
 import { standBuilding, spaceSigns } from './terrain-grid.js';
 import { isFlat, mainHeight, piecesOf, roofAt } from './building-shapes.js';
@@ -2022,6 +2025,15 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
       geometry.setAttribute('roofColour', new THREE.BufferAttribute(c, 3));
       return geometry;
     };
+    // Churches are models of their own (js/churches.js), one per part of the city and in world coordinates
+    const churches = new Map();
+    const churchModel = (x, z) => {
+      const cell = `${Math.floor(x / CITY_RENDER_CELL)}/${Math.floor(z / CITY_RENDER_CELL)}`;
+      if (!churches.has(cell)) churches.set(cell, new LandmarkModel('Churches', { ox: 0, oz: 0, ux: 1, uz: 0 }));
+      return churches.get(cell);
+    };
+    // (what slopes is mostly shingled in Ottawa: greys and browns, picked at random)
+    const SHINGLES = ['#4b4845', '#5b5048', '#40454a', '#695b50', '#56595b', '#4d4238'];
     const EAVES = 0.4, WALL = 0.44; // metres: how far sloping roofs reach out, how thick the walls are
     const signedArea = pts => pts.reduce((sum, a, i) => {
       const b = pts[(i + 1) % pts.length]; return sum + a.x * b.z - b.x * a.z;
@@ -2053,7 +2065,8 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
         cornices: [], waterTowers: [], hvacUnits: [], fireEscapes: [], awnings: [], scaffoldSheds: [], yards: [],
         footprints: [{ x0: bounds.minX, x1: bounds.maxX, z0: bounds.minZ, z1: bounds.maxZ, h: height, tone, pts: poly, holes }],
         sourceHeight: source.h, sourceHeightKind: source.heightSource };
-      const parts = bag ? null : source.parts;
+      const church = !bag && isChurch(source) ? churchLook(source) : null;
+      const parts = bag ? null : church ? besideTowers(source.parts || [{ r: source.ring, p: [[height, 0, 0]] }], church) : source.parts;
       const outline = [];
       for (const [ringIndex, ring] of [poly, ...holes].entries()) {
         const direction = Math.sign(signedArea(ring)) || 1;
@@ -2077,7 +2090,7 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
       const walls = pieces.filter(w => w.from < 0.5), upper = pieces.filter(w => w.from >= 0.5);
       if (!walls.length) { walls.push(...upper.splice(0)); if (!walls.length) continue; }
       // The mapped shops, each on the nearest wall, or on one towards a street that is hardly farther
-      const shops = source.shops || [];
+      const shops = church ? [] : source.shops || [];
       for (let i = 0; i < shops.length; i += 3) {
         const x = shops[i], z = shops[i + 1];
         let wall = null, best = Infinity;
@@ -2104,7 +2117,7 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
         if (far < best) { best = far; front = w; }
       }
       // One wall from `bottom` up to its roof: a box as high as its lower end, and wedges under the slopes
-      const raise = ({ part: index, a, dx, dz, length, x, z, nx, nz, top }, bottom, face) => {
+      const raise = church ? () => ({}) : ({ part: index, a, dx, dz, length, x, z, nx, nz, top }, bottom, face) => {
         const part = parts?.[index], ry = -Math.atan2(dz, dx), blank = WALL_KINDS.blankStone;
         const bucket = part?.g ? 5 : matIndex, tint = part?.g ? null : part?.w ? new THREE.Color(part.w) : facadeColour;
         const box = (t0, t1, y0, y1, kind, into = buckets, turn = 0) => into[bucket].push({ x: x + dx * ((t0 + t1) / 2 - 0.5), y: (y0 + y1) / 2, z: z + dz * ((t0 + t1) / 2 - 0.5), w: length * (t1 - t0) + (into === buckets ? 0.06 : 0), h: y1 - y0, d: WALL,
@@ -2124,6 +2137,7 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
         const part = parts[wall.part], from = lift + wall.from, rise = Math.max(...wall.top.map(([, y]) => y)) - wall.from;
         // (rows of windows go on where those of the ground floor's walls would be; no windows in the huts on a roof)
         const row = part.y >= wall.from - 0.01 ? from : stand.floor + Math.floor((from - stand.floor) / stand.storey) * stand.storey;
+        if (church) { wall.plain = part.n; continue; }
         const { ry, low } = raise(wall, row, part.n || shed || (wall.from > 10 && rise < 6) ? WALL_KINDS.blankStone : wall.court ? WALL_KINDS.rear : WALL_KINDS.plain);
         if (!modern && !part.n && !part.g && isFlat(part) && rise > 3 && wall.length > 1.5) detail.cornices.push({ x: wall.x, z: wall.z, y: low, w: wall.length + 0.2, h: 0.44, d: 0.85, ry });
       }
@@ -2139,7 +2153,7 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
         const bottom = Math.min(ground + base, lift + Math.min(...wall.top.map(([, y]) => y)) - 0.3), high = lift + Math.min(...wall.top.map(([, y]) => y));
         if (!bag) raise(wall, bottom, face);
         // Where the ground falls away below the ground floor: the foundation, down into it
-        if (!bag && base < 0.5 && lowest < bottom - 0.02) {
+        if (!bag && !church && base < 0.5 && lowest < bottom - 0.02) {
           const foot = lowest - 0.3;
           buckets[modern ? 2 : matIndex].push({ x, y: (foot + bottom) / 2, z, w: length + 0.12, h: bottom - foot, d: thickness + 0.1,
             ry, tone, facadeColour, faces: [WALL_KINDS.blankStone, WALL_KINDS.blankStone, WALL_KINDS.blankStone, WALL_KINDS.blankStone] });
@@ -2150,7 +2164,7 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
           colliders.push({ minX: x - ex, maxX: x + ex, minZ: z - ez, maxZ: z + ez, baseY: lowest, minY: lowest + base, maxY: parts ? lift + Math.max(...wall.top.map(([, y]) => y)) : stand.top,
             obb: { cx: x, cz: z, hx, hz, cs, sn } });
         }
-        if (!bag && !modern && high - bottom > 6.5 && length > 1.5 && !part?.n && !part?.g && (!part || isFlat(part))) {
+        if (!bag && !church && !modern && high - bottom > 6.5 && length > 1.5 && !part?.n && !part?.g && (!part || isFlat(part))) {
           detail.cornices.push({ x, z, y: high, w: length + 0.2, h: 0.44, d: 0.85, ry });
           if (high - bottom > 12.5) detail.cornices.push({ x, z, y: bottom + stand.storey + 0.3, w: length + 0.12, h: 0.22, d: 0.62, ry });
         }
@@ -2168,9 +2182,17 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
             nx, nz, ry: Math.atan2(nx, nz) + Math.PI / 2 });
         });
       }
-      for (const part of parts || []) {
+      if (church) {
+        walls.forEach((w, i) => { const { lowest, mean } = stand.walls[i]; w.ground = lowest; w.floor = mean > stand.floor || mean < stand.floor - 1.5 ? mean : stand.floor; w.plain = parts[w.part].n; });
+        const model = churchModel(cx, cz), solid = model.colliders.length;
+        buildChurch(model, church, pieces, { lift, floor: stand.floor });
+        colliders.push(...model.colliders.slice(solid));
+      }
+      for (let part of parts || []) {
         const roof = partRoof(part, lift, source.modelled ? 0 : EAVES);
         if (!roof) continue;
+        if (!part.t && church) part = { ...part, t: church.roof };
+        else if (!part.t && !source.modelled && !isFlat(part) && source.roofMaterial !== 'copper') part = { ...part, t: SHINGLES[Math.floor(tone * 97) % SHINGLES.length] };
         const kind = part.t === 'glass' ? GLAZED : part.t === 'copper' || (!part.t && source.roofMaterial === 'copper') ? COPPER : part.t ? COLOURED : Math.floor(tone * 3);
         roofBuckets[kind].push(kind === COLOURED ? coloured(roof, part.t) : roof);
       }
@@ -2214,6 +2236,8 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
         pieces.forEach(g => g.dispose());
       }
     }
+    const churchMaterials = churches.size ? createLandmarkMaterials() : null;
+    for (const model of churches.values()) for (const [kind, part] of model.parts) group.add(partMesh(part, churchMaterials[kind], `Churches ${kind}`));
     // (at their heights in the world already, not above a flat street: terrain.js leaves them alone)
     group.userData = { city: 'Ottawa', buildings: built, originalFacadeShaders: true, originalDetailStreaming: true, terrain: 'absolute' };
   }

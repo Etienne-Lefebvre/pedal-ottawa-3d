@@ -14,7 +14,7 @@ export const LANDMARK_TREE_SITES = [];
 export const LANDMARK_SOURCE_EXCLUSIONS = new Set(LANDMARK_MODELS.flatMap((l) => l.buildings));
 export const LANDMARK_EXCLUSIONS = [];
 
-function partMesh(part, material, name) {
+export function partMesh(part, material, name) {
   const g = new THREE.BufferGeometry();
   for (const [key, size] of [['position', 3], ['normal', 3], ['uv', 2], ['aColor', 3], ['aData', 4]]) g.setAttribute(key, new THREE.Float32BufferAttribute(part[key], size));
   g.computeBoundingSphere(); g.computeBoundingBox();

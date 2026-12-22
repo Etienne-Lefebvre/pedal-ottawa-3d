@@ -189,9 +189,12 @@ export function wallsBetween(parts) {
         const s0 = at[k], s1 = at[k + 1], mid = (s0 + s1) / 2, point = (s, out_) => [a[0] + ux * s + uz * out_, a[1] + uz * s - ux * out_];
         const [ox, oz] = point(mid, OUT), [ix, iz] = point(mid, -OUT), mine = roofAt(part, ix, iz);
         let from = base, hidden = false;
+        // (two slopes of one roof meet here: no wall between them)
+        const along = [s0 + 0.05, mid, s1 - 0.05], covers = (o) => o.base <= base + 0.5 && insidePart(o, ox, oz) && along.every((s) => roofAt(o.part, ...point(s, OUT)) > roofAt(part, ...point(s, 0)) - 0.35) && along.every((s) => roofAt(o.part, ...point(s, 0)) > roofAt(part, ...point(s, 0)) - 0.08);
+        if (others.some(covers)) continue;
         for (const o of others) {
           if (o.base <= base + 0.5 && insidePart(o, ix, iz)) { const y = roofAt(o.part, ix, iz); if (y > mine + 0.02 || (Math.abs(y - mine) <= 0.02 && all.indexOf(o) < index)) { hidden = true; break; } }
-          if (o.base <= from + 0.5 && insidePart(o, ox, oz)) from = Math.max(from, Math.min(...[s0 + 0.05, mid, s1 - 0.05].map((s) => roofAt(o.part, ...point(s, OUT)))));
+          if (o.base <= from + 0.5 && insidePart(o, ox, oz)) from = Math.max(from, Math.min(...along.map((s) => roofAt(o.part, ...point(s, OUT)))));
         }
         if (hidden) continue;
         const p = point(s0, 0), q = point(s1, 0), top = wallTop(part, ...p, ...q);

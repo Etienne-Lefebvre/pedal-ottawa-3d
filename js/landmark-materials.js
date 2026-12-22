@@ -154,11 +154,14 @@ function flagMaterial() {
   return m;
 }
 
+let shared = null;
+/** The materials, made once: the landmarks (landmarks.js) and the churches (buildings.js) share them */
 export function createLandmarkMaterials() {
+  if (shared) return shared;
   const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23' }).formatToParts(new Date());
   const get = (type) => Number(parts.find((p) => p.type === type)?.value || 0);
   const clock = uniform(get('hour') * 3600 + get('minute') * 60 + get('second'));
   const all = { stone: stoneMaterial(), copper: copperMaterial(), plain: plainMaterial(), glass: glassMaterial(), window: windowMaterial(clock), flag: flagMaterial() };
   for (const [name, m] of Object.entries(all)) m.name = `landmark.${name}`;
-  return all;
+  return (shared = all);
 }
