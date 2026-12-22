@@ -33,12 +33,13 @@ import { cityUniforms } from './tsl-materials.js';
 // Live PMREMGenerator IBL Cubemap, Three.js r186 SunLight (2-Cascade CSM),
 // and Occlusion-Aware Urban Canyon Global Illumination for Three.js r186 WebGPURenderer
 
+// (sunDir: x = east, y = up, z = south. The sun and the moon of the northern hemisphere stand in the south)
 const TIME_PRESETS = {
   golden: {
     id: 'golden',
     name: 'Golden Hour · 17:45',
     // Crisp Manhattan canyon sun slicing across avenues & intersections so buildings, cars, trees & pedestrians cast sharp shadows
-    sunDir: new THREE.Vector3(-0.44, 0.58, -0.68).normalize(),
+    sunDir: new THREE.Vector3(-0.44, 0.58, 0.68).normalize(),
     sunColor: 0xffca92,
     sunIntensity: 5.8,
     hemiSky: 0x9abbe6,
@@ -64,7 +65,7 @@ const TIME_PRESETS = {
   midday: {
     id: 'midday',
     name: 'Sunny Midday · 13:30',
-    sunDir: new THREE.Vector3(-0.34, 0.82, -0.46).normalize(),
+    sunDir: new THREE.Vector3(-0.34, 0.82, 0.46).normalize(),
     sunColor: 0xfff5e8,
     sunIntensity: 6.6,
     hemiSky: 0xaad2ff,
@@ -90,7 +91,7 @@ const TIME_PRESETS = {
   twilight: {
     id: 'twilight',
     name: 'Blue Hour · 19:15',
-    sunDir: new THREE.Vector3(-0.52, 0.36, -0.77).normalize(),
+    sunDir: new THREE.Vector3(-0.52, 0.36, 0.77).normalize(),
     sunColor: 0xff9466,
     sunIntensity: 3.1,
     hemiSky: 0x4c6ca8,
@@ -116,7 +117,7 @@ const TIME_PRESETS = {
   midnight: {
     id: 'midnight',
     name: 'Manhattan Night · 23:00',
-    sunDir: new THREE.Vector3(0.42, 0.68, -0.60).normalize(),
+    sunDir: new THREE.Vector3(0.42, 0.68, 0.60).normalize(),
     sunColor: 0x8cb0e8,
     sunIntensity: 1.45,
     hemiSky: 0x263a62,
