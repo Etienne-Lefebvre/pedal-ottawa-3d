@@ -17,6 +17,7 @@ import { phenoClass } from '../js/phenology.js';
 import { ROADWAY } from '../js/roadway.js';
 import { toWorld, flat, geomPts, inFrame, ringArea, bbox, bboxInFrame, rdp, simplifyWay, closed, cleanRing, polygons, clipToFrame, cutAtFrame } from './osm-geometry.mjs';
 import { measureWidths } from './street-widths.mjs';
+import { roadBeside, joinPath, deckReach } from './bridge-decks.mjs';
 import { layBikeLanes, carLanes, streetClipper } from './bike-lanes.mjs';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -132,7 +133,7 @@ function noteLevel(e, pts, kept, record, bridge, tunnel) {
   const minor = MINOR.test(e.tags.highway || '');
   if (bridge) {
     const index = new Map(pts.map((p, i) => [p, i]));
-    deckWays.push({ record, nodes: e.nodes, pts, kept: kept.map((p) => index.get(p)), minor, sidewalk: e.tags.footway === 'sidewalk' });
+    deckWays.push({ record, nodes: e.nodes, pts, kept: kept.map((p) => index.get(p)), minor });
   } else if (!tunnel) for (const id of e.nodes) (minor ? minorGroundNodes : groundNodes).add(id);
 }
 const crossrides = [], crosswalks = [];
@@ -159,7 +160,7 @@ const measuredWidth = new Map();
   if (fs.existsSync(SIDEWALKS)) {
     const rings = JSON.parse(fs.readFileSync(SIDEWALKS, 'utf8')).sidewalks.map((r) => r.map(([E, N]) => { const p = utmToWorld(E, N); return [p.x, p.z]; }));
     const streets = elements.filter((e) => e.type === 'way' && DRIVABLE.has(e.tags?.highway) && !(e.tags.tunnel && e.tags.tunnel !== 'no') && !((num(e.tags.layer) ?? 0) < 0))
-      .map((e) => ({ id: e.id, name: e.tags.name || '', pts: e.pts, kind: e.tags.highway, lanes: num(e.tags.lanes) ?? LANES[e.tags.highway.replace(/_link$/, '')] ?? 1, oneway: /^(yes|1|-1)$/.test(e.tags.oneway || '') }));
+      .map((e) => ({ id: e.id, name: e.tags.name || '', pts: e.pts, kind: e.tags.highway, lanes: num(e.tags.lanes) ?? LANES[e.tags.highway.replace(/_link$/, '')] ?? 1, oneway: /^(yes|1|-1)$/.test(e.tags.oneway || ''), bridge: !!e.tags.bridge && !/^(no|culvert)$/.test(e.tags.bridge) }));
     const n = measureWidths(streets, rings);
     for (const s of streets) if (s.width) measuredWidth.set(s.id, s.width);
     log(`street widths: ${n.measured} ways measured between sidewalks, ${n.usual} with the usual width of their kind, ${n.unknown} by lanes`);
@@ -404,7 +405,8 @@ const terrainPatches = []; // bridgeheads where the terrain must rise to the sur
     if ((junction || loose) && !(cuts.has(id) && Number.isFinite(surveyed[id]))) {
       anchored.add(id);
       const g = ground(id), survey = surveyed[id] - FRAME.H0;
-      if (survey - g > 0.4 && survey - g < 4) {
+      // (a path's sample more than 4 m up may be a tree; a road's is the lowest of a 6 m square)
+      if (survey - g > 0.4 && survey - g < (majorDeck.has(id) ? 9 : 4)) {
         h.set(id, survey);
         if (onLand) terrainPatches.push({ x: r1(pos.get(id)[0]), z: r1(pos.get(id)[1]), h: r2(survey), r: 15 });
       } else h.set(id, g);
@@ -447,46 +449,71 @@ const terrainPatches = []; // bridgeheads where the terrain must rise to the sur
     }
   }
   solve();
-  // Sidewalks mapped as bridge ways of their own (footway=sidewalk) carry on the deck of the carriageway they run along.
-  // Where they meet the sidewalk on the ground on top of a retaining wall, which the 2 m survey smears into a slope,
-  // they are anchored far below it (the Lindenhofstrasse's eastern sidewalk: 3.7 m at its end, against a deck at
-  // 10.6 m, a wall across the Uraniastrasse under it): their nodes take the carriageway's deck, where the surface model
-  // agrees (a sidewalk beside a deck on another level, under a viaduct, keeps its own).
-  const carriageways = [];
-  for (const way of deckWays) if (!way.minor) for (let i = 1; i < way.nodes.length; i++) carriageways.push([way.nodes[i - 1], way.nodes[i]]);
   const deckAt = (id) => Math.max(h.get(id), ground(id));
-  const carriagewayDeck = ([x, z], ux, uz) => {
-    let best = Infinity, y = NaN;
-    for (const [a, b] of carriageways) {
-      const [ax, az] = pos.get(a), [bx, bz] = pos.get(b), dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz);
-      if (L < 1 || Math.abs(ux * dz - uz * dx) > 0.26 * L) continue;
-      const t = ((x - ax) * dx + (z - az) * dz) / (L * L);
-      if (t < -0.2 || t > 1.2) continue;
-      const tc = Math.max(0, Math.min(1, t)), d = Math.hypot(ax + tc * dx - x, az + tc * dz - z);
-      if (d < 12 && d < best) { best = d; y = deckAt(a) + tc * (deckAt(b) - deckAt(a)); }
-    }
-    return y;
+  const setHeights = (way) => { way.record.ys = way.kept.map((i) => r2(deckAt(way.nodes[i]))); }; // (never below the terrain)
+  // Sidewalks and bike paths beside a carriageway, on the same bridge, lie on its deck (tools/bridge-decks.mjs). Not the
+  // ones the survey sees well below it: those pass under it, or beside it on a bridge of their own
+  for (const way of deckWays) if (!way.minor) setHeights(way);
+  const decks = deckWays.filter((way) => !way.minor && way.record.width).map((way) => way.record);
+  const besideNode = (way, i) => {
+    const j = i ? i - 1 : 1, [x, z] = way.pts[i], dx = x - way.pts[j][0], dz = z - way.pts[j][1], L = Math.hypot(dx, dz) || 1;
+    return roadBeside(x, z, dx / L, dz / L, way.record.width, decks);
   };
-  let sidewalks = 0;
-  for (const way of deckWays) {
-    if (!way.sidewalk) continue;
-    let lifted = false;
+  const paths = deckWays.filter((way) => way.minor && way.nodes.length > 1 && way.record.width && way.record.kind !== 'steps');
+  const joinedPaths = [];
+  for (const way of paths) {
+    const found = way.nodes.map((id, i) => besideNode(way, i));
+    const below = way.nodes.map((id, i) => (found[i] && Number.isFinite(surveyed[id]) ? found[i].y - (surveyed[id] - FRAME.H0) : NaN)).filter(Number.isFinite).sort((p, q) => p - q);
+    if (!found.some(Boolean) || below[below.length >> 1] > 1.5) continue;
+    joinedPaths.push(way);
     way.nodes.forEach((id, i) => {
-      const j = i ? i - 1 : 1, [x, z] = way.pts[i], dx = x - way.pts[j][0], dz = z - way.pts[j][1], L = Math.hypot(dx, dz) || 1;
-      const y = carriagewayDeck(way.pts[i], dx / L, dz / L);
-      if (!(y - deckAt(id) > 1) || !(Math.abs(surveyed[id] - FRAME.H0 - y) < 1)) return;
-      // The ends of the sidewalk lie on the smeared wall top: the ground rises to meet them over a few metres
-      if ((i === 0 || i === way.nodes.length - 1) && anchored.has(id)) terrainPatches.push({ x: r1(x), z: r1(z), h: r2(y), r: 6 });
-      h.set(id, y);
-      lifted = true;
+      if (!found[i] || majorDeck.has(id)) return;
+      h.set(id, Math.max(found[i].y, ground(id)));
+      anchored.add(id);
+      const p = terrainPatches.findIndex((q) => q.x === r1(pos.get(id)[0]) && q.z === r1(pos.get(id)[1]));
+      if (p >= 0) terrainPatches.splice(p, 1);
     });
-    if (lifted) sidewalks++;
   }
-  const smooth = h;
-  for (const way of deckWays) {
-    // Decks never dip below the terrain they cross; heights in the world frame (above FRAME.H0)
-    way.record.ys = way.kept.map((i) => r2(Math.max(smooth.get(way.nodes[i]), gridHeight(TERRAIN, way.pts[i][0], way.pts[i][1]))));
-  }
+  solve();
+  for (const way of deckWays) setHeights(way);
+  const joined = joinedPaths.flatMap((way) => joinPath(way.record, decks, (x, z) => gridHeight(TERRAIN, x, z)));
+  for (const road of decks) { const reach = deckReach(road, joined); if (reach) road.deck = reach; }
+  // The ground rises to a bridge's end across the whole width of the deck
+  for (const way of deckWays) [0, way.nodes.length - 1].forEach((i) => {
+    const id = way.nodes[i], [x, z] = way.pts[i], j = i ? i - 1 : 1, L = Math.hypot(x - way.pts[j][0], z - way.pts[j][1]) || 1;
+    const patch = terrainPatches.find((q) => q.x === r1(x) && q.z === r1(z)), beside = joinedPaths.includes(way);
+    const dx = Math.round(1000 * (x - way.pts[j][0]) / L) / 1000, dz = Math.round(1000 * (z - way.pts[j][1]) / L) / 1000;
+    if (patch) patch.h = r2(deckAt(id)); // (its sample may have been rejected since)
+    if (!way.minor && patch && way.record.width) {
+      const reach = way.record.deck?.[i ? way.record.deck.length - 1 : 0];
+      Object.assign(patch, { dx, dz, half: r1(reach ? Math.max(...reach) : way.record.width / 2 + 1) });
+    }
+    if (!(beside || (patch && !way.minor)) || inWater(pos.get(id)) || deckWays.some((other) => other !== way && other.nodes.includes(id))) return;
+    if (beside && deckAt(id) - ground(id) > 0.3) {
+      const own = patch || {};
+      if (!patch) terrainPatches.push(own);
+      Object.assign(own, { x: r1(x), z: r1(z), h: r2(deckAt(id)), r: 15, dx, dz, half: r1(way.record.width / 2 + 0.6) });
+    }
+    // and along the street or sidewalk that goes on from there, down to the ground it meets 24 m on: the bare-ground model
+    // starts to dip well before the bridge
+    for (const r of roads) {
+      if (r.bridge || r.tunnel || MINOR.test(r.kind) !== !!way.minor || (r.nodeIds[0] !== id && r.nodeIds[r.nodeIds.length - 1] !== id)) continue;
+      const line = r.nodeIds[0] === id ? r.pts : r.pts.reduce((out, v, k) => (k % 2 ? out : [v, r.pts[k + 1], ...out]), []);
+      const at = [];
+      let s0 = 0;
+      for (let k = 2; k < line.length && s0 < 24; k += 2) {
+        const [ax, az, bx, bz] = line.slice(k - 2, k + 2), l = Math.hypot(bx - ax, bz - az) || 1e-6;
+        for (let s = (Math.floor(s0 / 6) + 1) * 6; s <= Math.min(24, s0 + l); s += 6) at.push([s, ax + (bx - ax) * (s - s0) / l, az + (bz - az) * (s - s0) / l, (bx - ax) / l, (bz - az) / l]);
+        s0 += l;
+      }
+      if (!at.length) continue;
+      const [end, ex, ez] = at[at.length - 1], foot = gridHeight(TERRAIN, ex, ez);
+      for (const [s, px, pz, ux, uz] of at) {
+        const want = deckAt(id) + (foot - deckAt(id)) * s / end;
+        if (want - gridHeight(TERRAIN, px, pz) > 0.3) terrainPatches.push({ x: r1(px), z: r1(pz), h: r2(want), r: 9, dx: Math.round(ux * 1000) / 1000, dz: Math.round(uz * 1000) / 1000, half: r1(r.width / 2 + (way.minor ? 0.6 : 3)) });
+      }
+    }
+  });
   {
     const spans = [];
     for (const way of deckWays) for (let i = 1; i < way.pts.length; i++) spans.push({ a: way.pts[i - 1], b: way.pts[i], ya: deckAt(way.nodes[i - 1]), yb: deckAt(way.nodes[i]) });
@@ -518,7 +545,7 @@ const terrainPatches = []; // bridgeheads where the terrain must rise to the sur
       }
     }
   }
-  log(`bridge decks: ${deckWays.length} ways, ${adj.size} nodes (${measured - rejected} surveyed, ${rejected} rejected samples, ${canopy} under trees), ${unseen} footbridges the survey does not show, ${terrainPatches.length} bridgeheads raised, ${sidewalks} sidewalks onto their carriageway's deck`);
+  log(`bridge decks: ${deckWays.length} ways, ${adj.size} nodes (${measured - rejected} surveyed, ${rejected} rejected samples, ${canopy} under trees), ${unseen} footbridges the survey does not show, ${terrainPatches.length} spots raised at their ends, ${joinedPaths.length} sidewalks and paths on their carriageway's deck`);
 }
 
 // --- Quarters (Quartiere, OSM admin_level 10) -----------------------------------------------------------------------------

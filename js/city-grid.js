@@ -67,7 +67,7 @@ import {
 import { GEO } from './city-geodata.js';
 import { LANDMARK_EXCLUSIONS, LANDMARK_TREE_SITES } from './landmarks.js';
 import { genevaPoints, genevaBounds, genevaPolygonGeometry, genevaStrip, genevaRoadSegments, genevaGeometryGroups } from './ottawa-geometry.js';
-import { buildTerrainMeshes, carveDepths, drapeOverlay, displaceGeometry, groundHeight, waterSurfaceHeight, deckHeight, deckHalfWidth, pierClear, inWater, TERRAIN } from './terrain.js';
+import { buildTerrainMeshes, carveDepths, drapeOverlay, displaceGeometry, groundHeight, waterSurfaceHeight, deckHeight, deckReach, pierClear, inWater, TERRAIN } from './terrain.js';
 import { gridHeight } from './terrain-grid.js';
 import { ROADWAY } from './roadway.js';
 
@@ -389,6 +389,18 @@ function buildGenevaCityGrid(scene) {
     }
     return intervals;
   };
+  // How far a bridge way's deck reaches to its left and right at a point p on its centreline
+  const reachAt = (s, p) => {
+    const { pts } = s.road, n = pts.length / 2;
+    for (let i = 0; i + 1 < n; i++) {
+      const ax = pts[i * 2], az = pts[i * 2 + 1], dx = pts[i * 2 + 2] - ax, dz = pts[i * 2 + 3] - az, L2 = dx * dx + dz * dz || 1e-9;
+      const t = ((p.x - ax) * dx + (p.z - az) * dz) / L2;
+      if (t < -0.001 || t > 1.001 || Math.abs((p.x - ax) * dz - (p.z - az) * dx) > 0.05 * Math.sqrt(L2)) continue;
+      const a = deckReach(s.road, i), b = deckReach(s.road, i + 1);
+      return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    }
+    return deckReach(s.road, 0);
+  };
   let clippedPedestrianPieces = 0, clippedSidewalkPieces = 0, curbRuns = 0;
   const streetSiteKeys = new Set();
   const bridgeSlabs = [];
@@ -426,8 +438,12 @@ function buildGenevaCityGrid(scene) {
     // Sidewalks: the ground between the streets is the terrain itself, in the sidewalk material, except on bridges
     if (curbedKinds.has(s.road.kind) && deckContext) {
       const neighbors = nearbyCarriageways(s.a, s.b, width / 2 + 2.8);
+      const [from, to] = [s.a, s.b].map((p) => reachAt(s, p));
       for (const side of [-1, 1]) {
-        const shoulder = stripPoints(s, 1.4, side * (width / 2 + 1.4));
+        // (up to the path joined to the deck there, if any)
+        const inner = side * width / 2, [oa, ob] = [from, to].map((reach) => side * (s.road.deck ? Math.max(width / 2 + 0.05, reach[side < 0 ? 0 : 1]) : width / 2 + 2.8));
+        const at = (p, o) => ({ x: p.x - s.uz * o, z: p.z + s.ux * o });
+        const shoulder = side < 0 ? [at(s.a, oa), at(s.b, ob), at(s.b, inner), at(s.a, inner)] : [at(s.a, inner), at(s.b, inner), at(s.b, ob), at(s.a, oa)];
         for (const piece of outsideRoads(shoulder, neighbors, s)) {
           collect(genevaPolygonGeometry(piece, [], 0.025), sidewalkMat);
           clippedSidewalkPieces++;
@@ -520,7 +536,6 @@ function buildGenevaCityGrid(scene) {
   }
   const PARAPET = 0.3, PARAPET_STEP = 1.5;
   for (const s of bridgeSlabs) {
-    const half = deckHalfWidth(s.road);
     const nx = -s.uz, nz = s.ux;
     // (its own deck, where decks overlap: the one at about its own height)
     const ownY = s.road.ys ? s.road.ys.reduce((a, y) => a + y, 0) / s.road.ys.length : undefined;
@@ -530,11 +545,13 @@ function buildGenevaCityGrid(scene) {
       const t0 = k / pieces, t1 = (k + 1) / pieces;
       const a = { x: s.a.x + (s.b.x - s.a.x) * t0, z: s.a.z + (s.b.z - s.a.z) * t0 }, b = { x: s.a.x + (s.b.x - s.a.x) * t1, z: s.a.z + (s.b.z - s.a.z) * t1 };
       const ya = deckAt(a.x, a.z), yb = deckAt(b.x, b.z);
+      const [la, ra] = reachAt(s, a), [lb, rb] = reachAt(s, b), left = (la + lb) / 2, right = (ra + rb) / 2, middle = (right - left) / 2;
       // (the piece over the bank too: the railing then runs on to the quay's corner)
       if (Math.max(ya - groundHeight(a.x, a.z), yb - groundHeight(b.x, b.z)) < 0.8) continue;
       const len = Math.hypot(b.x - a.x, b.z - a.z);
       // A box along [u0, u1] of the piece (fractions), `w` across at `offset`, from `bottom` to `top` around the deck
-      const box = (w, top, bottom, offset, u0 = 0, u1 = 1, material = curbMat) => {
+      // (`slab`: across the whole deck, whose edges may run at an angle to it)
+      const box = (w, top, bottom, offset, u0 = 0, u1 = 1, material = curbMat, slab = false) => {
         const l = len * (u1 - u0), cx = a.x + (b.x - a.x) * (u0 + u1) / 2 + nx * offset, cz = a.z + (b.z - a.z) * (u0 + u1) / 2 + nz * offset;
         const g = new THREE.BoxGeometry(l + 0.04, 1, w);
         g.rotateY(-Math.atan2(b.z - a.z, b.x - a.x));
@@ -543,20 +560,25 @@ function buildGenevaCityGrid(scene) {
         for (let v = 0; v < p.count; v++) {
           const t = Math.max(0, Math.min(1, ((p.getX(v) - a.x) * (b.x - a.x) + (p.getZ(v) - a.z) * (b.z - a.z)) / (len * len)));
           const deck = ya + (yb - ya) * t;
+          if (slab) {
+            const o = (p.getX(v) - cx) * nx + (p.getZ(v) - cz) * nz > 0 ? ra + (rb - ra) * t : -la - (lb - la) * t;
+            const e = (p.getX(v) - cx) * s.ux + (p.getZ(v) - cz) * s.uz;
+            p.setX(v, cx + s.ux * e + nx * o); p.setZ(v, cz + s.uz * e + nz * o);
+          }
           p.setY(v, deck + (p.getY(v) > 0.5 ? top : bottom));
         }
         g.computeVertexNormals();
         collect(g, material, { world: true });
         return { cx, cz, l };
       };
-      box(half * 2, -0.02, -1.15, 0);
+      box(1, -0.02, -1.15, 0, 0, 1, curbMat, true);
       // Parapets: along the stretches where no other deck continues the bridge beyond this one's edge, and no path or
       // street on the ground comes onto it there
-      const joined = (x, z, deck) => Math.abs(groundHeight(x, z) - deck) < 1.2 &&
+      const joined = (x, z, deck) => (s.road.beside && Math.abs(groundHeight(x, z) - deck) < 0.5) || Math.abs(groundHeight(x, z) - deck) < 1.2 &&
         nearestRoads(x, z, 12).some((q) => !q.road.bridge && q.road !== s.road && q.dist < q.road.w / 2 + 1);
       const steps = Math.max(1, Math.round(len / PARAPET_STEP));
       for (const side of [-1, 1]) {
-        const offset = side * (half - PARAPET / 2);
+        const half = side < 0 ? left : right, offset = side * (half - PARAPET / 2);
         const edge = (i) => {
           const t = (i + 0.5) / steps, x = a.x + (b.x - a.x) * t + nx * side * (half + 0.5), z = a.z + (b.z - a.z) * t + nz * side * (half + 0.5);
           const other = deckHeight(x, z, ya + (yb - ya) * t);
@@ -580,10 +602,10 @@ function buildGenevaCityGrid(scene) {
       }
       // A pier every ~24 m along spans that clear 3 m, off the streets passing underneath
       const mid = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }, under = groundHeight(mid.x, mid.z), top = (ya + yb) / 2 - 1.15;
-      if (top - under > 3 && Math.floor(s.len * t0 / 24) !== Math.floor(s.len * t1 / 24) && pierClear(mid.x, mid.z, s.ux, s.uz, half)) {
-        const pier = new THREE.BoxGeometry(1.2, top - under + 0.5, half * 1.2);
+      if (top - under > 3 && Math.floor(s.len * t0 / 24) !== Math.floor(s.len * t1 / 24) && pierClear(mid.x + nx * middle, mid.z + nz * middle, s.ux, s.uz, (left + right) / 2)) {
+        const pier = new THREE.BoxGeometry(1.2, top - under + 0.5, (left + right) * 0.6);
         pier.rotateY(-Math.atan2(b.z - a.z, b.x - a.x));
-        pier.translate(mid.x, under - 0.5 + (top - under + 0.5) / 2, mid.z);
+        pier.translate(mid.x + nx * middle, under - 0.5 + (top - under + 0.5) / 2, mid.z + nz * middle);
         collect(pier, curbMat, { world: true });
         bridgePiers++;
       }

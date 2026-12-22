@@ -9,7 +9,8 @@ const plausible = (w, lanes) => w >= Math.max(5, lanes * 2.7) && w <= lanes * 3.
 /**
  * Sets `width` on every street of `ways` ({ id, name, pts: [[x, z], ...], kind, lanes, oneway }) and returns how many were
  * measured and how many took a usual one: that of the same street's measured pieces with as many lanes, else the typical
- * width of their kind and lanes. `rings`: sidewalk outlines [[x, z], ...].
+ * width of their kind and lanes. A `bridge` first takes the width of the streets it joins: the outlines near it are often
+ * those of the paths under it. `rings`: sidewalk outlines [[x, z], ...].
  */
 export function measureWidths(ways, rings) {
   const grid = new Map();
@@ -44,6 +45,17 @@ export function measureWidths(ways, rings) {
   const length = (w) => w.pts.reduce((L, p, i) => (i ? L + Math.hypot(p[0] - w.pts[i - 1][0], p[1] - w.pts[i - 1][1]) : 0), 0);
   let measured = 0, usual = 0;
   const open = [];
+  const ends = new Map(), end = (p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`; // a way's end point -> the ways ending there
+  for (const w of ways) for (const p of [w.pts[0], w.pts[w.pts.length - 1]]) ends.set(end(p), [...(ends.get(end(p)) || []), w]);
+  // The mean width of the measured streets at both ends of a chain of bridge pieces with as many lanes
+  const joinedWidth = (bridge) => {
+    const chain = new Set([bridge]), found = new Set();
+    for (const w of chain) for (const p of [w.pts[0], w.pts[w.pts.length - 1]]) for (const o of ends.get(end(p))) {
+      if (o.lanes !== w.lanes || o.oneway !== w.oneway) continue;
+      if (o.bridge) chain.add(o); else if (o.width) found.add(o);
+    }
+    return found.size ? [...found].reduce((sum, w) => sum + w.width, 0) / found.size : NaN;
+  };
   for (const w of ways) {
     const both = [], one = [];
     for (let i = 1; i < w.pts.length; i++) {
@@ -59,17 +71,22 @@ export function measureWidths(ways, rings) {
       }
     }
     const width = both.length >= 3 ? median(both) : one.length >= 3 ? median(one) : NaN;
-    if (!plausible(width, w.lanes)) { open.push(w); continue; }
+    if (!plausible(width, w.lanes) || w.bridge) { open.push(w); w.seen = plausible(width, w.lanes) ? width : NaN; continue; }
     w.width = width; measured++;
     if (!typical.has(key(w))) typical.set(key(w), []);
     typical.get(key(w)).push(width);
     if (w.name) own.set(ownKey(w), [...(own.get(ownKey(w)) || []), [width, length(w)]]);
   }
+  const joins = new Map(open.filter((w) => w.bridge).map((w) => [w, joinedWidth(w)]));
   for (const w of open) {
+    const { seen } = w;
+    delete w.seen;
+    if (joins.get(w)) { w.width = joins.get(w); usual++; continue; }
+    if (seen) { w.width = seen; measured++; continue; }
     const same = w.name && own.get(ownKey(w));
     if (same) { w.width = same.reduce((a, [m, L]) => a + m * L, 0) / same.reduce((a, [, L]) => a + L, 0); usual++; continue; }
     const like = typical.get(key(w));
     if (like && like.length >= 3) { w.width = median(like.slice()); usual++; }
   }
-  return { measured, usual, unknown: open.length - usual };
+  return { measured, usual, unknown: ways.length - measured - usual };
 }

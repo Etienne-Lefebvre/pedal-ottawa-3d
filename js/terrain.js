@@ -56,12 +56,16 @@ export const inWater = (x, z) => WATER.some((w) => x >= w.minX && x <= w.maxX &&
     const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1e-9)));
     return Math.hypot(ax + t * dx - x, az + t * dz - z) < half + cell;
   });
-  for (const { x, z, h, r } of CITY_DATA.terrainPatches || []) {
-    for (let j = Math.max(0, Math.ceil((z - r - minZ) / cell)); j <= Math.min(rows - 1, Math.floor((z + r - minZ) / cell)); j++) {
-      for (let i = Math.max(0, Math.ceil((x - r - minX) / cell)); i <= Math.min(cols - 1, Math.floor((x + r - minX) / cell)); i++) {
-        const nx = minX + i * cell, nz = minZ + j * cell, d = Math.hypot(nx - x, nz - z);
-        if (d > r || inWater(nx, nz) || passes(nx, nz)) continue;
-        const t = 1 - d / r, w = t * t * (3 - 2 * t), k = j * cols + i;
+  // (`half`: a deck's end, that far to both sides of the direction dx, dz, and fading out over SIDE m beyond)
+  const SIDE = 6;
+  for (const { x, z, h, r, dx = 0, dz = 0, half = 0 } of CITY_DATA.terrainPatches || []) {
+    const reach = Math.max(r, half + SIDE);
+    for (let j = Math.max(0, Math.ceil((z - reach - minZ) / cell)); j <= Math.min(rows - 1, Math.floor((z + reach - minZ) / cell)); j++) {
+      for (let i = Math.max(0, Math.ceil((x - reach - minX) / cell)); i <= Math.min(cols - 1, Math.floor((x + reach - minX) / cell)); i++) {
+        const nx = minX + i * cell, nz = minZ + j * cell, ex = nx - x, ez = nz - z;
+        const d = half ? Math.hypot((ex * dx + ez * dz) / r, Math.max(0, Math.abs(ex * dz - ez * dx) - half) / SIDE) : Math.hypot(ex, ez) / r;
+        if (d > 1 || inWater(nx, nz) || passes(nx, nz)) continue;
+        const t = 1 - d, w = t * t * (3 - 2 * t), k = j * cols + i;
         heights[k] = Math.max(heights[k], heights[k] + (h - heights[k]) * w);
       }
     }
@@ -93,14 +97,17 @@ const DECK_CELL = 32;
 /** Half width of a bridge's deck: the carriageway plus the sidewalks city-grid.js lays along it (width / 2 + 2.8 m), a
  *  path, or a track bed. The deck slab and its parapets are drawn to this edge. */
 export const deckHalfWidth = (r) => (r.width ? r.width / 2 + (/^(footway|path|steps|cycleway|pedestrian)$/.test(r.kind) ? 0.6 : 3.2) : 3);
+/** How far the deck reaches to the left and right of a bridge way at its point `i`: to the paths joined to it on the same
+ *  bridge (road.deck, tools/bridge-decks.mjs), else its half width */
+export const deckReach = (r, i) => r.deck?.[i] || [deckHalfWidth(r), deckHalfWidth(r)];
 const deckCells = new Map();
 let deckSegments = 0;
 for (const list of [CITY_DATA.roads, CITY_DATA.railways]) {
   for (const r of list) {
     if (!r.bridge || r.tunnel || !r.ys) continue;
-    const half = deckHalfWidth(r);
     for (let i = 0; i + 1 < r.ys.length; i++) {
-      const s = { ax: r.pts[i * 2], az: r.pts[i * 2 + 1], bx: r.pts[i * 2 + 2], bz: r.pts[i * 2 + 3], ya: r.ys[i], yb: r.ys[i + 1], half, road: r };
+      const [la, ra] = deckReach(r, i), [lb, rb] = deckReach(r, i + 1), half = Math.max(la, ra, lb, rb);
+      const s = { la, ra, lb, rb, ax: r.pts[i * 2], az: r.pts[i * 2 + 1], bx: r.pts[i * 2 + 2], bz: r.pts[i * 2 + 3], ya: r.ys[i], yb: r.ys[i + 1], half, road: r };
       const ix0 = Math.floor((Math.min(s.ax, s.bx) - half) / DECK_CELL), ix1 = Math.floor((Math.max(s.ax, s.bx) + half) / DECK_CELL);
       const iz0 = Math.floor((Math.min(s.az, s.bz) - half) / DECK_CELL), iz1 = Math.floor((Math.max(s.az, s.bz) + half) / DECK_CELL);
       for (let ix = ix0; ix <= ix1; ix++) for (let iz = iz0; iz <= iz1; iz++) {
@@ -109,6 +116,24 @@ for (const list of [CITY_DATA.roads, CITY_DATA.railways]) {
         deckCells.get(k).push(s);
       }
       deckSegments++;
+    }
+  }
+}
+
+// The ground never comes up through a deck: raised to the end of one bridge, it may lie above the one beside it
+{
+  const { cols, rows, cell, minX, minZ, heights } = TERRAIN;
+  for (const [k, list] of deckCells) {
+    const x0 = Math.floor(k / 65536 + 0.5) * DECK_CELL, z0 = (k - Math.floor(k / 65536 + 0.5) * 65536) * DECK_CELL;
+    for (let j = Math.max(0, Math.ceil((z0 - minZ) / cell)); j < rows && minZ + j * cell < z0 + DECK_CELL; j++) {
+      for (let i = Math.max(0, Math.ceil((x0 - minX) / cell)); i < cols && minX + i * cell < x0 + DECK_CELL; i++) {
+        const x = minX + i * cell, z = minZ + j * cell;
+        for (const s of list) {
+          const dx = s.bx - s.ax, dz = s.bz - s.az, t = ((x - s.ax) * dx + (z - s.az) * dz) / (dx * dx + dz * dz || 1e-9);
+          if (t < 0 || t > 1 || Math.hypot(s.ax + t * dx - x, s.az + t * dz - z) > s.half + 1) continue;
+          heights[j * cols + i] = Math.min(heights[j * cols + i], s.ya + t * (s.yb - s.ya));
+        }
+      }
     }
   }
 }
@@ -125,6 +150,8 @@ export function deckHeight(x, z, nearY) {
     const t = Math.max(0, Math.min(1, ((x - s.ax) * dx + (z - s.az) * dz) / L2));
     const d = Math.hypot(s.ax + t * dx - x, s.az + t * dz - z);
     if (d > s.half) continue;
+    const right = (z - s.az) * dx - (x - s.ax) * dz > 0;
+    if (d > (right ? s.ra + t * (s.rb - s.ra) : s.la + t * (s.lb - s.la))) continue;
     const y = s.ya + t * (s.yb - s.ya);
     // (score: metres off in height count far more than metres off the centreline)
     const score = (nearY === undefined || !Number.isFinite(nearY) ? -y : Math.abs(y - nearY)) * 100 + d;
