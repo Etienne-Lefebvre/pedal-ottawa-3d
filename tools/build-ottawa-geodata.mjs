@@ -4,6 +4,7 @@
 //   tools/data/cache/osm_geneva.json        OpenStreetMap, query tools/data/q_ottawa.overpassql (tools/overpass.sh)
 //   tools/data/cache/osm_shops.json         OpenStreetMap's shops, query tools/data/q_shops.overpassql
 //   tools/data/cache/osm_winter.json        what it maps for the winter only, query tools/data/q_winter.overpassql
+//   tools/data/cache/osm_parts.json         the buildings modelled in 3D there, query tools/data/q_parts.overpassql
 //   tools/data/cache/ottawa_roofs.f32        heights above the ground, HRDEM 1 m survey (tools/fetch-ottawa-roofs.py)
 //   tools/data/cache/ottawa_heights.json    City of Ottawa building heights (tools/fetch-ottawa-heights.py)
 //   tools/data/cache/geneva_trees.json      optional tree inventory; OSM's trees otherwise
@@ -20,6 +21,7 @@ import { toWorld, flat, geomPts, inFrame, ringArea, bbox, bboxInFrame, rdp, simp
 import { measureWidths } from './street-widths.mjs';
 import { placeSignals } from './traffic-signals.mjs';
 import { placeStreetSigns } from './street-signs.mjs';
+import { shapeBuildings } from './shape-buildings.mjs';
 import { roadBeside, joinPath, deckReach } from './bridge-decks.mjs';
 import { GATE_WALK, LOCKS, fromLocks, gateDeck, gateOf } from '../js/ottawa-locks.js';
 import { layBikeLanes, carLanes, streetClipper } from './bike-lanes.mjs';
@@ -121,6 +123,13 @@ for (const e of osm.elements) {
   for (const b of buildings) tally[b.heightSource] = (tally[b.heightSource] || 0) + 1;
   log(`building heights, of ${buildings.length}: ${tally.hrdem || 0} from the federal survey, ${tally.ottawa_lod1 || 0} from the City, ${tally.height || 0} from OSM heights, ${tally['building:levels'] || 0} estimated from OSM storeys, ${tally.default || 0} without data (default by size)`);
   log(`  survey: ${bare} footprints on bare ground (built since, or gone), ${capped} capped to the City's highest point (trees)`);
+}
+
+// --- Real shapes: gables, wings, towers and domes instead of one flat block ------------------------------------------------
+{
+  // (the landmarks somebody built by hand: js/landmark-models.js)
+  const models = fs.readFileSync(path.join(DIR, '..', 'js', 'landmark-models.js'), 'utf8');
+  await shapeBuildings(buildings, { plain: new Set(models.match(/\b[wr]\d{6,}\b/g)), log });
 }
 
 // --- Shops, for the shop fronts -------------------------------------------------------------------------------------------
