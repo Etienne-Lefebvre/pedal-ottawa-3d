@@ -18,7 +18,7 @@ import { ROADWAY } from '../js/roadway.js';
 import { toWorld, flat, geomPts, inFrame, ringArea, bbox, bboxInFrame, rdp, simplifyWay, closed, cleanRing, polygons, clipToFrame, cutAtFrame } from './osm-geometry.mjs';
 import { measureWidths } from './street-widths.mjs';
 import { roadBeside, joinPath, deckReach } from './bridge-decks.mjs';
-import { LOCKS, fromLocks, gateDeck, gateOf } from '../js/ottawa-locks.js';
+import { GATE_WALK, LOCKS, fromLocks, gateDeck, gateOf } from '../js/ottawa-locks.js';
 import { layBikeLanes, carLanes, streetClipper } from './bike-lanes.mjs';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -134,7 +134,7 @@ function noteLevel(e, pts, kept, record, bridge, tunnel) {
   const minor = MINOR.test(e.tags.highway || '');
   // The walkways across the Ottawa Locks lie on the gates, just above the walls (js/ottawa-locks.js)
   const gate = bridge && minor ? gateOf(record.pts) : -1;
-  if (gate >= 0) { record.gate = gate; record.ys = kept.map(() => r2(gateDeck(gate))); return; }
+  if (gate >= 0) { record.gate = gate; record.width = GATE_WALK; record.ys = kept.map(() => r2(gateDeck(gate))); return; }
   if (bridge) {
     const index = new Map(pts.map((p, i) => [p, i]));
     deckWays.push({ record, nodes: e.nodes, pts, kept: kept.map((p) => index.get(p)), minor });

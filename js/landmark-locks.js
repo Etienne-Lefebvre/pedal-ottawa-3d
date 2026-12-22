@@ -1,5 +1,5 @@
 import { LandmarkModel } from './landmark-kit.js';
-import { LOCKS, copingAt, gateDeck } from './ottawa-locks.js';
+import { GATE_WALK, LOCKS, copingAt, gateDeck } from './ottawa-locks.js';
 
 // The gates of the Ottawa Locks, with the walkways on top of them, the stairs down the banks and the winches.
 //
@@ -10,7 +10,7 @@ import { LOCKS, copingAt, gateDeck } from './ottawa-locks.js';
 const OAK = { kind: 'plain', color: [0.085, 0.062, 0.042], data: [0.85, 0, 0, 0] };
 const PLANK = { kind: 'plain', color: [0.17, 0.14, 0.105], data: [0.9, 0, 0, 0] };
 const IRON = { kind: 'plain', color: [0.022, 0.024, 0.024], data: [0.5, 0.5, 0, 0] };
-const WALK = 0.8; // half the width of a walkway
+const WALK = GATE_WALK / 2;
 
 export function buildLocks() {
   const m = new LandmarkModel('Ottawa Locks', LOCKS.frame);
@@ -41,15 +41,17 @@ export function buildLocks() {
         for (let i = 0; i <= n; i++) { const [x, z] = at(from + ((length - from) * i) / n, out); m.box(x, z, 0.03, 0.03, deck, deck + 1.05, { rot, ...IRON }); }
         const p = at(from, out), q = at(length, out);
         for (const h of [0.55, 1.05]) m.beam([p[0], deck + h, p[1]], [q[0], deck + h, q[1]], 0.05, 0.05, IRON);
-        m.solidWall(...m.world(...p), ...m.world(...q), deck - 0.2, deck + 1.05, 0.04);
+        // (solid from the rail outwards, thick enough that nobody ends up on the wrong side of it)
+        const edge = out + Math.sign(out) * 0.21, start = Math.sign(out) * Math.abs(edge) * Math.abs(ux) / Math.abs(uz);
+        m.solidWall(...m.world(...at(start, edge)), ...m.world(...at(length, edge)), deck - 0.2, deck + 1.05, 0.2);
       }
       // the winch that opens the leaf, on the wall just above the gate
-      const wx = tip - 1.4, wz = side * (LOCKS.half + 1.5), y = copingAt(wx);
-      m.box(wx, wz, 0.42, 0.3, y, y + 0.18, { ...PLANK });
-      for (const d of [-0.32, 0.32]) m.box(wx + d, wz, 0.05, 0.24, y + 0.15, y + 0.95, { ...IRON });
+      const wx = tip - 1.4, wz = side * (LOCKS.half + 0.75), y = copingAt(wx); // (on the coping, off the path behind it)
+      m.box(wx, wz, 0.42, 0.28, y, y + 0.18, { ...PLANK });
+      for (const d of [-0.32, 0.32]) m.box(wx + d, wz, 0.05, 0.22, y + 0.15, y + 0.95, { ...IRON });
       m.beam([wx - 0.36, y + 0.72, wz], [wx + 0.36, y + 0.72, wz], 0.24, 0.24, IRON);
       m.beam([wx + 0.4, y + 0.72, wz], [wx + 0.4, y + 1.1, wz + side * 0.2], 0.05, 0.05, IRON);
-      m.solidWall(...m.world(wx - 0.4, wz), ...m.world(wx + 0.4, wz), y - 0.2, y + 0.95, 0.25);
+      m.solidWall(...m.world(wx - 0.4, wz), ...m.world(wx + 0.4, wz), y - 0.2, y + 0.95, 0.2);
     }
   });
 
@@ -66,7 +68,7 @@ export function buildLocks() {
     const from = LOCKS.gates[k][1], to = LOCKS.gates[k + 1][0];
     for (const t of [0.36, 0.64]) for (const side of [1, -1]) {
       const s = from + (to - from) * t, y = copingAt(s);
-      m.lathe(s, side * (LOCKS.half + 1.3), [[0.17, y], [0.14, y + 0.42], [0.21, y + 0.46], [0.21, y + 0.56], [0, y + 0.62]], 8, IRON);
+      m.lathe(s, side * (LOCKS.half + 0.8), [[0.17, y], [0.14, y + 0.42], [0.21, y + 0.46], [0.21, y + 0.56], [0, y + 0.62]], 8, IRON);
     }
   }
   return m;

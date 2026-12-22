@@ -105,5 +105,7 @@ export function gateOf(pts) {
   if (p.some(([, q]) => Math.abs(q) > 9) || Math.min(...p.map((a) => a[1])) > -4 || Math.max(...p.map((a) => a[1])) < 4) return -1;
   return LOCKS.gates.findIndex(([tip, hinge]) => p.every(([s]) => s > tip - 1.5 && s < hinge + 1.5));
 }
+/** The width of the walkways on the gates, metres */
+export const GATE_WALK = 1.6;
 /** The height of the planks on top of a gate */
 export const gateDeck = (k) => copingAt(LOCKS.gates[k][0]) + 0.3;
