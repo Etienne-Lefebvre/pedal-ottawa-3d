@@ -42,7 +42,7 @@ const TIME_PRESETS = {
     sunDir: new THREE.Vector3(-0.44, 0.58, 0.68).normalize(),
     sunColor: 0xffca92,
     sunIntensity: 5.8,
-    hemiSky: 0x9abbe6,
+    hemiSky: 0xb3c6e2,
     hemiGround: 0xc88a62, // Warm terracotta / limestone upward canyon bounce
     hemiIntensity: 1.48,
     skyTop: 0x2c568c,
@@ -68,7 +68,7 @@ const TIME_PRESETS = {
     sunDir: new THREE.Vector3(-0.34, 0.82, 0.46).normalize(),
     sunColor: 0xfff5e8,
     sunIntensity: 6.6,
-    hemiSky: 0xaad2ff,
+    hemiSky: 0xcddaec, // (nearly neutral: the sky's own blue already comes with the environment map)
     hemiGround: 0xb89678, // Warm sunlit masonry & pavement bounce
     hemiIntensity: 1.58,
     skyTop: 0x225ea8,
