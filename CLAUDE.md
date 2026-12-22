@@ -70,7 +70,7 @@ npm run data:geo                                                                
 
 ## Rules
 
-- Make small commits with clear messages. The GitHub repo is `Etienne-Lefebvre/slop-ottawa`, public since 22 December 2026, so every push is visible to anyone. Don't push or change its visibility until the user says so. Commits use the user's GitHub no-reply address (set in this repo's Git config); set it again after a fresh clone. The GitHub Pages workflow only runs when started by hand, so a push doesn't update the site: `gh workflow run pages.yml --ref main` does, once the user says so.
+- Make small commits with clear messages. The GitHub repo is `Etienne-Lefebvre/slop-ottawa`, public since 22 December 2026, so every push is visible to anyone. Don't push or change its visibility until the user says so. Commits use the user's GitHub no-reply address (set in this repo's Git config); set it again after a fresh clone. The GitHub Pages workflow only runs when started by hand, so a push doesn't update the site: `gh workflow run pages.yml --ref main` does, once the user says so. It puts each version in its own folder (`tools/assemble-site.mjs`), so that browsers can't mix old and new files. When the page can't start, the script in `index.html` (`window.startup`) says so.
 - Keep the `LICENSE` file, and credit Slop Geneva, Slop Zürich and Slop New York in the README.
 - Don't invent data. If something is missing or a download fails, tell the user.
 - You can't judge how the 3D looks from the code. Ask the user to check it.
