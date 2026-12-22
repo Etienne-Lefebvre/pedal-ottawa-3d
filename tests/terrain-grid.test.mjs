@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { gridHeight, gridNormal, subdivideTriangles, cutAtFolds, composeCuts, fillCuts, lowerBeside, gradeAlong } from '../js/terrain-grid.js';
+import { gridHeight, gridNormal, subdivideTriangles, cutAtFolds, composeCuts, fillCuts, lowerBeside, gradeAlong, standBuilding } from '../js/terrain-grid.js';
 
 // A small rough grid: 9 x 7 nodes, 4 m cells, pseudo-random heights with a quay-like step
 const cols = 9, rows = 7, cell = 4;
@@ -142,4 +142,19 @@ test('lowerBeside takes a platform\'s smear off the ground around it, and leaves
   assert.equal(at(5, 10), 0, 'just outside'); assert.equal(at(6, 10), 0, 'just inside');
   assert.equal(at(10, 10), 5, 'the middle'); assert.equal(at(1, 1), 0);
   for (const x of [21.9, 20, 17]) assert.equal(gridHeight(flat, x, 40), 0);
+});
+
+test('a building on a slope keeps its roof and storeys level, and reaches the lowest ground', () => {
+  // 40 x 20 m, on ground falling 1 m in 10 to the east, its street front on the high side (west)
+  const p = [[0, 0], [40, 0], [40, 20], [0, 20]].map(([x, z]) => ({ x, z })), groundAt = (x) => 30 - x / 10;
+  const walls = p.map((a, i) => ({ a, b: p[(i + 1) % 4], street: i === 3 }));
+  const s = standBuilding(walls, { height: 14, storey: 3.5, groundAt });
+  assert.ok(Math.abs(s.top - 42) < 1e-6, 'its height above the average ground');
+  assert.ok(Math.abs(s.storey * s.storeys - 12) < 1e-6, 'whole storeys from the street to the roof');
+  assert.ok(Math.abs(s.walls[3].bottom - 30) < 1e-6, 'the street front starts at the street');
+  assert.ok(Math.abs(s.walls[1].bottom - (30 - s.storey)) < 1e-6, 'a storey lower at the back');
+  s.walls.forEach((w, i) => assert.ok(Math.abs(w.lowest - Math.min(groundAt(walls[i].a.x), groundAt(walls[i].b.x))) < 1e-6));
+  // the mapped storeys count where they fit the height
+  assert.equal(standBuilding(walls, { height: 14, storey: 3.5, levels: 4, groundAt: () => 0 }).storeys, 4);
+  assert.equal(standBuilding(walls, { height: 40, storey: 3.5, levels: 1, groundAt: () => 0 }).storeys, 11);
 });

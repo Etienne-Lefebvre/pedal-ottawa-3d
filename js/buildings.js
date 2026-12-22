@@ -46,6 +46,7 @@ import { GEO } from './city-geodata.js';
 import { fdrViaduct, pavedPlazaRects, parkTreeSites, sidewalkBlocks } from './city-grid.js';
 import { genevaPoints, genevaBounds, genevaPolygonGeometry, nearestGenevaRoad, genevaSpatialGroups, genevaGeometryGroups } from './ottawa-geometry.js';
 import { LANDMARK_EXCLUSIONS, LANDMARK_SOURCE_EXCLUSIONS } from './landmarks.js';
+import { standBuilding } from './terrain-grid.js';
 
 // js/buildings.js
 // Generates dense, architecturally varied Manhattan city blocks across the entire island
@@ -259,7 +260,7 @@ function carve(r, holes, axis = 'x') {
 }
 
 // `bag`: 3D BAG meshes already supply the facades and roofs, so only colliders and street-level details are built here.
-function buildCityBlocks(scene, { bag = false } = {}) {
+function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
   const group = new THREE.Group();
   group.name = CITY_DATA ? 'GenevaCityBlocks' : 'ManhattanCityBlocks';
   const colliders = [];
@@ -2037,6 +2038,7 @@ function buildCityBlocks(scene, { bag = false } = {}) {
         cornices: [], waterTowers: [], hvacUnits: [], fireEscapes: [], awnings: [], scaffoldSheds: [], yards: [],
         footprints: [{ x0: bounds.minX, x1: bounds.maxX, z0: bounds.minZ, z1: bounds.maxZ, h: height, tone, pts: poly, holes }],
         sourceHeight: source.h, sourceHeightKind: source.heightSource };
+      const walls = [];
       for (const [ringIndex, ring] of [poly, ...holes].entries()) {
         const direction = Math.sign(signedArea(ring)) || 1;
         for (let i = 0; i < ring.length; i++) {
@@ -2044,40 +2046,66 @@ function buildCityBlocks(scene, { bag = false } = {}) {
           const dx = b.x - a.x, dz = b.z - a.z, length = Math.hypot(dx, dz);
           if (length < 0.3) continue;
           const x = (a.x + b.x) / 2, z = (a.z + b.z) / 2;
-          const ry = -Math.atan2(dz, dx), thickness = 0.44;
           // The footprint's clockwise exterior is to the right of its edge;
           // courtyard normals point into the hole instead.
           const normalSign = ringIndex ? -direction : direction;
           const nx = dz / length * normalSign, nz = -dx / length * normalSign;
-          const road = !updated && ringIndex === 0 && length > 6 && base < 0.5 ? nearestGenevaRoad(x + nx * 3, z + nz * 3, 35) : null;
-          const shop = !updated && road && road.distance < road.width / 2 + 13 && !['church', 'cathedral', 'school', 'university', 'civic'].includes(source.kind);
-          const face = ringIndex ? WALL_KINDS.rear : shop ? WALL_KINDS.shop : WALL_KINDS.entry;
-          if (!bag) buckets[matIndex].push({ x, y: base + (eave - base) / 2 + 0.02, z, w: length + 0.06, h: eave - base, d: thickness,
-            ry, tone, facadeColour, facadeLevels: source.facadeLevels, faces: [WALL_KINDS.blankStone, WALL_KINDS.blankStone, face, face] });
-          if (base < 1) {
-            const hx = length / 2, hz = thickness / 2, cs = Math.cos(ry), sn = Math.sin(ry);
-            const ex = Math.abs(cs) * hx + Math.abs(sn) * hz, ez = Math.abs(sn) * hx + Math.abs(cs) * hz;
-            colliders.push({ minX: x - ex, maxX: x + ex, minZ: z - ez, maxZ: z + ez, maxY: height,
-              obb: { cx: x, cz: z, hx, hz, cs, sn } });
-          }
-          if (!bag && !modern && height > 7 && length > 1.5) {
-            detail.cornices.push({ x, z, y: eave, w: length + 0.2, h: 0.44, d: 0.85, ry });
-            if (height > 13) detail.cornices.push({ x, z, y: 4.4, w: length + 0.12, h: 0.22, d: 0.62, ry });
-          }
-          // (none in the photomesh test areas: the real shop fronts are in the mesh; none in front of the
-          // swissBUILDINGS3D buildings (`bag`), whose facades are not where OSM's footprints put them)
-          if (shop && length > 9 && rand() < 0.48 && !bag) {
-            const count = Math.min(3, Math.floor(length / 8));
-            for (let j = 0; j < count; j++) {
-              const t = (j + 0.5) / count;
-              // The upstream awning is long along local Z, unlike facade boxes.
-              detail.awnings.push({ x: a.x + dx * t + nx * 0.8, z: a.z + dz * t + nz * 0.8, y: 3.8,
-                w: 1.65, d: Math.min(6.4, length / count - 1.0), dir: -1, colorIdx: Math.floor(rand() * 5), ry: Math.atan2(nx, nz) + Math.PI / 2 });
-            }
+          const near = ringIndex === 0 && length > 2.5 && base < 0.5 ? nearestGenevaRoad(x + nx * 3, z + nz * 3, 35) : null;
+          const road = near && (near.x - x) * nx + (near.z - z) * nz > near.distance * 0.5 ? near : null; // (in front, not behind)
+          walls.push({ a, b, dx, dz, length, x, z, nx, nz, road, street: !!road, court: ringIndex > 0 });
+        }
+      }
+      if (!walls.length) continue;
+      // Sheds and garages: too low for a row of windows
+      const shed = height < 3.2 || ['garage', 'garages', 'shed'].includes(source.kind);
+      const stand = standBuilding(walls, { height, storey: storeys[matIndex], levels: source.levels, groundAt });
+      const lift = stand.top - height; // (from heights above the building's average ground to the world's)
+      // One front door, towards the nearest street, and one more in every long street front
+      let front = null, best = Infinity;
+      for (const w of walls) {
+        const far = w.court ? Infinity : (w.road ? w.road.distance : 100) - Math.min(w.length, 12);
+        if (far < best) { best = far; front = w; }
+      }
+      for (const [wallIndex, { a, dx, dz, length, x, z, nx, nz, road, court }] of walls.entries()) {
+        const { bottom: ground, lowest } = stand.walls[wallIndex];
+        const ry = -Math.atan2(dz, dx), thickness = 0.44;
+        const shop = !updated && !shed && road && length > 6 && road.distance < road.width / 2 + 13 && !['church', 'cathedral', 'school', 'university', 'civic'].includes(source.kind);
+        const door = walls[wallIndex] === front || road && length > 20;
+        const face = shed ? WALL_KINDS.blankStone : court ? WALL_KINDS.rear : shop ? WALL_KINDS.shop : door ? WALL_KINDS.entry : WALL_KINDS.plain;
+        const bottom = ground + base, high = lift + eave;
+        if (!bag) buckets[matIndex].push({ x, y: (bottom + high) / 2, z, w: length + 0.06, h: high - bottom, d: thickness,
+          ry, tone, facadeColour, storey: stand.storey, faces: [WALL_KINDS.blankStone, WALL_KINDS.blankStone, face, face] });
+        // Where the ground falls away below the ground floor: the foundation, down into it
+        if (!bag && base < 0.5 && lowest < bottom - 0.02) {
+          const foot = lowest - 0.3;
+          buckets[modern ? 2 : matIndex].push({ x, y: (foot + bottom) / 2, z, w: length + 0.12, h: bottom - foot, d: thickness + 0.1,
+            ry, tone, facadeColour, faces: [WALL_KINDS.blankStone, WALL_KINDS.blankStone, WALL_KINDS.blankStone, WALL_KINDS.blankStone] });
+        }
+        if (base < 1) {
+          const hx = length / 2, hz = thickness / 2, cs = Math.cos(ry), sn = Math.sin(ry);
+          const ex = Math.abs(cs) * hx + Math.abs(sn) * hz, ez = Math.abs(sn) * hx + Math.abs(cs) * hz;
+          colliders.push({ minX: x - ex, maxX: x + ex, minZ: z - ez, maxZ: z + ez, baseY: lowest, minY: lowest + base, maxY: stand.top,
+            obb: { cx: x, cz: z, hx, hz, cs, sn } });
+        }
+        if (!bag && !modern && height > 7 && length > 1.5) {
+          detail.cornices.push({ x, z, y: high, w: length + 0.2, h: 0.44, d: 0.85, ry });
+          if (height > 13) detail.cornices.push({ x, z, y: bottom + stand.storey + 0.3, w: length + 0.12, h: 0.22, d: 0.62, ry });
+        }
+        // (none in the photomesh test areas: the real shop fronts are in the mesh; none in front of the
+        // swissBUILDINGS3D buildings (`bag`), whose facades are not where OSM's footprints put them)
+        if (shop && length > 9 && rand() < 0.48 && !bag) {
+          const count = Math.min(3, Math.floor(length / 8));
+          for (let j = 0; j < count; j++) {
+            const t = (j + 0.5) / count, y = bottom + Math.min(3.8, stand.storey);
+            const px = a.x + dx * t + nx * 0.8, pz = a.z + dz * t + nz * 0.8;
+            if (y - groundAt(px, pz) < 2.7) continue; // (the street has risen above the shop's floor)
+            // The upstream awning is long along local Z, unlike facade boxes.
+            detail.awnings.push({ x: px, z: pz, y,
+              w: 1.65, d: Math.min(6.4, length / count - 1.0), dir: -1, colorIdx: Math.floor(rand() * 5), ry: Math.atan2(nx, nz) + Math.PI / 2 });
           }
         }
       }
-      let roof = bag ? null : genevaPolygonGeometry(poly, holes, eave + 0.035);
+      let roof = bag ? null : genevaPolygonGeometry(poly, holes, lift + eave + 0.035);
       if (pitched && !bag) {
         // Hipped/gabled roof on a mapped quadrilateral, preserving every eave
         // corner; no guessed Manhattan towers or rooftop water tanks.
@@ -2087,9 +2115,9 @@ function buildCityBlocks(scene, { bag = false } = {}) {
         const inset = source.roofShape === 'gabled' ? 0 : 0.18;
         const left = { x: (p[0].x + p[3].x) / 2, z: (p[0].z + p[3].z) / 2 };
         const right = { x: (p[1].x + p[2].x) / 2, z: (p[1].z + p[2].z) / 2 };
-        const v = p.map(q => [q.x, eave + 0.03, q.z]);
-        v.push([left.x + (right.x - left.x) * inset, height + 0.03, left.z + (right.z - left.z) * inset]);
-        v.push([right.x + (left.x - right.x) * inset, height + 0.03, right.z + (left.z - right.z) * inset]);
+        const v = p.map(q => [q.x, lift + eave + 0.03, q.z]);
+        v.push([left.x + (right.x - left.x) * inset, lift + height + 0.03, left.z + (right.z - left.z) * inset]);
+        v.push([right.x + (left.x - right.x) * inset, lift + height + 0.03, right.z + (left.z - right.z) * inset]);
         const indices = [0, 4, 5, 0, 5, 1, 3, 2, 5, 3, 5, 4, 0, 3, 4, 1, 5, 2];
         const positions = [], uvs = [];
         for (const index of indices) { positions.push(...v[index]); uvs.push(v[index][0], v[index][2]); }
@@ -2099,7 +2127,7 @@ function buildCityBlocks(scene, { bag = false } = {}) {
       }
       if (roof) roofBuckets[source.roofMaterial === 'copper' ? 3 : Math.floor(tone * 3)].push(roof);
       if (!bag && !pitched && !holes.length && !source.part && height > 12 && rand() < 0.34) {
-        detail.hvacUnits.push({ x: cx, z: cz, y: height, w: 2.2, h: 0.85, d: 3.0, ry: 0 });
+        detail.hvacUnits.push({ x: cx, z: cz, y: lift + height, w: 2.2, h: 0.85, d: 3.0, ry: 0 });
       }
       quadtree.insert(detail); allBlocks.push(detail); built++;
     }
@@ -2117,7 +2145,8 @@ function buildCityBlocks(scene, { bag = false } = {}) {
         pieces.forEach(g => g.dispose());
       }
     }
-    group.userData = { city: 'Ottawa', buildings: built, originalFacadeShaders: true, originalDetailStreaming: true };
+    // (at their heights in the world already, not above a flat street: terrain.js leaves them alone)
+    group.userData = { city: 'Ottawa', buildings: built, originalFacadeShaders: true, originalDetailStreaming: true, terrain: 'absolute' };
   }
   for (const b of CITY_DATA ? [] : BLOCKS) {
     if (b.park > 0.6 || b.median) continue;
@@ -2479,6 +2508,7 @@ function buildCityBlocks(scene, { bag = false } = {}) {
   // 7. Ground-floor storefront clustered SpotLights (awnings/fascia signs)
   const storeLightGroup = new THREE.Group();
   storeLightGroup.name = 'StoreClusteredLights';
+  storeLightGroup.userData.terrain = 'absolute';
   scene.add(storeLightGroup);
 
   const storeThemeColors = [
@@ -2607,7 +2637,7 @@ function buildCityBlocks(scene, { bag = false } = {}) {
 
         const themeIdx = awningCount % signInsts.length;
         if (signCounts[themeIdx] < MAX_SIGNS_PER_THEME) {
-          dummy.position.set(a.x, 4.68, a.z);
+          dummy.position.set(a.x, a.y + 0.88, a.z);
           dummy.scale.set(0.28, 0.86, a.d * 0.92);
           dummy.updateMatrix();
           signInsts[themeIdx].setMatrixAt(signCounts[themeIdx]++, dummy.matrix);
@@ -2691,7 +2721,8 @@ function buildCityBlocks(scene, { bag = false } = {}) {
       const a = item.a;
       const dx = a.x - camX;
       const dz = a.z - camZ;
-      const d2 = dx * dx + dz * dz + camY * camY;
+      const dy = a.y - 3.8 - camY;
+      const d2 = dx * dx + dz * dz + dy * dy;
       if (d2 > STORE_MAX_DIST * STORE_MAX_DIST) continue;
       const d = Math.sqrt(d2);
       const forwardDot = dx * fwdX + dz * fwdZ;
@@ -2715,8 +2746,8 @@ function buildCityBlocks(scene, { bag = false } = {}) {
         const sideDir = a.sideDir || 1;
         const outX = Math.cos(ry) * sideDir;
         const outZ = -Math.sin(ry) * sideDir;
-        spot.position.set(a.x + outX * 0.45, 4.35, a.z + outZ * 0.45);
-        spot.target.position.set(a.x + outX * 1.85, 0.0, a.z + outZ * 1.85);
+        spot.position.set(a.x + outX * 0.45, a.y + 0.55, a.z + outZ * 0.45);
+        spot.target.position.set(a.x + outX * 1.85, a.y - 3.8, a.z + outZ * 1.85);
         spot.target.updateMatrixWorld();
         spot.color.copy(storeThemeColors[themeIdx % storeThemeColors.length]);
         spot.intensity = spotIntensity * fade;

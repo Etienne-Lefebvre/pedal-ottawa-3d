@@ -303,3 +303,34 @@ export function cutAtFolds(positions, grid, tolerance = 0.015) {
   }
   return { positions: new Float32Array(pos), weights: new Float32Array(wts), sources: new Uint32Array(src) };
 }
+
+/** How a building stands on uneven ground. Its roof is level, `height` above the average ground along its walls (the
+ * survey measures heights above the ground), and so are its storeys, counted from the ground at the walls marked
+ * `street` (at all of them when none is). A wall starts a whole number of storeys higher or lower where the ground
+ * asks for it, so the window rows of all walls line up. `walls`: [{ a, b, street }] with points { x, z }; `storey`:
+ * the usual storey height; `levels`: the mapped number of storeys, used where it gives a believable height.
+ * Returns { top, storey, storeys, walls: [{ bottom, lowest }] }, `lowest` being the lowest ground along the wall. */
+export function standBuilding(walls, { height, storey, levels = 0, groundAt }) {
+  let sum = 0, length = 0, streetSum = 0, streetLength = 0;
+  const ground = walls.map(({ a, b, street }) => {
+    const l = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(1, Math.ceil(l / 2));
+    let lowest = Infinity, mean = 0;
+    for (let i = 0; i <= n; i++) {
+      const h = groundAt(a.x + ((b.x - a.x) * i) / n, a.z + ((b.z - a.z) * i) / n);
+      lowest = Math.min(lowest, h);
+      mean += h / (n + 1);
+    }
+    sum += mean * l; length += l;
+    if (street) { streetSum += mean * l; streetLength += l; }
+    return { lowest, mean };
+  });
+  const average = sum / length, top = average + height;
+  const floor = Math.min(streetLength ? streetSum / streetLength : average, average + height * 0.4);
+  const full = top - floor;
+  const mapped = levels > 0 && full / levels >= 2.5 && full / levels <= 5;
+  const storeys = mapped ? Math.round(levels) || 1 : Math.max(1, Math.round(full / storey)), rise = full / storeys;
+  return {
+    top, storey: rise, storeys,
+    walls: ground.map(({ lowest, mean }) => ({ lowest, bottom: floor + rise * Math.min(storeys - 1, Math.round((mean - floor) / rise)) }))
+  };
+}

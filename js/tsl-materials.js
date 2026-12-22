@@ -371,18 +371,19 @@ const evaluateApartmentInterior = Fn(([uCoord, vCoord, winUV, cellId, winWNode, 
  * entrance door; rear: yard, court & air-shaft walls, plain common brick with windows on every floor; lotLine:
  * windowless lot-line (party) wall, common brick or grey parging; blankStone: windowless wall in the facade's stone.
  */
-const WALL_KINDS = { shop: 0, entry: 1, rear: 2, lotLine: 3, blankStone: 4 };
+const WALL_KINDS = { shop: 0, entry: 1, plain: 2, rear: 3, lotLine: 4, blankStone: 5 };
 
 /**
  * Facade cell coordinates shared by the curtain-wall & pre-war materials: wall UV (u runs along whichever horizontal
- * axis the wall faces, v is world height), window cell id/UV, bay width, pixel footprint in cells (`fw`, for
+ * axis the wall faces, v is the height), window cell id/UV, bay width, pixel footprint in cells (`fw`, for
  * filtering) and roof/ground-floor masks.
  * World-space by default. With `boxLocal` the mesh must come from createFacadeBoxes: u then starts at each wall's
- * corner and every wall fits a whole number of bays, so no window straddles a corner. `cornerPier` (m, box-local only)
+ * corner and every wall fits a whole number of bays, so no window straddles a corner, and v at the box's bottom, so
+ * the ground floor is where the wall starts, on any terrain. `cornerPier` (m, box-local only)
  * keeps a solid band of wall at both ends of every wall (masonry corners): the bays fill the width between the piers
  * and `solid` is 1 inside the piers above the ground floor, where callers suppress windows, sills & AC units.
  * Box-local walls also read their treatment from the per-instance `faces` attribute (see WALL_KINDS / createFacadeBoxes):
- * `isGroundFloor` is 1 only on storefront ground floors, `door` marks the entrance bay of residential fronts, `back`
+ * `isGroundFloor` is 1 only on storefront ground floors, `door` marks the entrance bay of residential fronts (none on `plain` ones), `back`
  * the plain common-brick rear & lot-line walls (tinted by the building's `tone`) and `blank` the windowless ones
  * (folded into `solid`); `wallS`, `wallW`, `wallH`, `fromTop` & `boxSeed` place things on the wall (painted signs).
  * Plain JS (not Fn) so it inlines into each node graph exactly like hand-written code.
@@ -450,7 +451,7 @@ function facadeCell(windowWidth, floorHeight, boxLocal, cornerPier = 0) {
     uCoord = gridU.mul(bayWidth);
   }
 
-  const vCoord = positionWorld.y;
+  const vCoord = boxLocal ? positionGeometry.y.add(0.5).mul(attribute('box', 'vec4').y) : positionWorld.y;
   // Mapped floor height is computed once per instance, instead of dividing
   // building height by the storey count for every facade pixel.
   const mappedFloorHeight = boxLocal ? attribute('facadeAppearance', 'vec4').w : float(0.0);
@@ -483,7 +484,7 @@ function facadeCell(windowWidth, floorHeight, boxLocal, cornerPier = 0) {
   const solid = max(max(inPier.mul(float(1.0).sub(isGroundFloor)), blank), partial);
   return {
     isRoof, uCoord, vCoord, gridV, cellId, cellUV, fw, bayWidth, isGroundFloor, solid, floor0, back, blank, door, tone,
-    wallS, wallW, wallH, fromTop, boxSeed, partial, coping
+    wallS, wallW, wallH, fromTop, boxSeed, partial, coping, storey: effectiveFloorHeight
   };
 }
 
@@ -546,7 +547,7 @@ function createCurtainWallMaterial(opts = {}) {
     vec2(0.0),
     vec2(1.0)
   );
-  const aptRoom = evaluateApartmentInterior(uCoord, vCoord, winUV, cellId, bayWidth, uFloorHeight, uSeed, uWarmth, uLitProbability.mul(0.65), fw);
+  const aptRoom = evaluateApartmentInterior(uCoord, vCoord, winUV, cellId, bayWidth, facade.storey, uSeed, uWarmth, uLitProbability.mul(0.65), fw);
   const shopLit = step(0.24, hash2D(cellId.add(vec2(uSeed, 19.4))));
   const floorIdx = floor(gridV);
   const isMechFloor = float(1.0).sub(step(1.0, mod(floorIdx.add(uSeed), 16.0))).mul(step(4.0, floorIdx));
@@ -759,7 +760,7 @@ function createPreWarBuildingMaterial(opts = {}) {
     vec2(0.0),
     vec2(1.0)
   );
-  const aptRoom = evaluateApartmentInterior(uCoord, vCoord, winUV, cellId, bayWidth, uFloorHeight, uSeed, uWarmth, uLitProbability.mul(0.62), fw);
+  const aptRoom = evaluateApartmentInterior(uCoord, vCoord, winUV, cellId, bayWidth, facade.storey, uSeed, uWarmth, uLitProbability.mul(0.62), fw);
   const shopLit = step(0.24, hash2D(cellId.add(vec2(uSeed, 19.4))));
   const bulbCol = mix(cCoolWindow, cWarmWindow, step(float(1.0).sub(uWarmth), hash2D(cellId.add(vec2(uSeed.mul(1.9), 83.1)))));
   // Window AC units (~12% of upper-floor windows), none in the floor the band course covers
@@ -1075,8 +1076,8 @@ function createPreWarBuildingMaterial(opts = {}) {
 }
 
 /**
- * Instanced unit boxes for the facade materials' `boxLocal` mode, one per { x, y, z, w, h, d, faces?, tone?, ry? }
- * (y = centre; ry: turn about +y, for blocks laid out along a non-grid street), with the per-instance `box` attribute
+ * Instanced unit boxes for the facade materials' `boxLocal` mode, one per { x, y, z, w, h, d, faces?, tone?, ry?, storey? }
+ * (y = centre; storey: its storeys' height, the material's own when omitted; ry: turn about +y, for blocks laid out along a non-grid street), with the per-instance `box` attribute
  * (size + a spread seed carrying the building's tone in its fraction) that lays each wall out in whole window bays,
  * and `faces`: the WALL_KINDS of the box's -x, +x, -z & +z walls (storefront fronts all round when omitted).
  */
@@ -1101,7 +1102,7 @@ function createFacadeBoxes(material, boxes) {
     box.setXYZW(i, b.w, b.h, b.d, ((i * 29) % 1000) + 0.1 + 0.8 * (b.tone ?? 0.5));
     if (b.faces) faces.setXYZW(i, b.faces[0], b.faces[1], b.faces[2], b.faces[3]);
     const c = b.facadeColour;
-    appearance.setXYZW(i, c?.r ?? -1, c?.g ?? -1, c?.b ?? -1, b.facadeLevels > 0 ? b.h / b.facadeLevels : 0);
+    appearance.setXYZW(i, c?.r ?? -1, c?.g ?? -1, c?.b ?? -1, b.storey || 0);
   });
   return mesh;
 }

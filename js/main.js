@@ -12,7 +12,7 @@ import { createWeather, WEATHER_PRESETS } from './weather.js';
 import { buildQuays } from './quays.js';
 import { buildCycling } from './cycling.js';
 import { applyI18n, setLang, lang, tr } from './i18n.js';
-import { placeOnTerrain, liftColliders } from './terrain.js';
+import { placeOnTerrain, liftColliders, groundHeight } from './terrain.js';
 import { FRAME } from './ottawa-frame.js';
 import { simClock, PRESET_HOURS } from './sim-clock.js';
 import { SEASON_PRESETS, setSeason, initSeasonFromURL, seasonDay } from './seasons.js';
@@ -109,7 +109,7 @@ async function initApp() {
   const { colliders: landmarkColliders } = buildLandmarks(scene);
   markInit('landmarks');
   // The buildings, extruded from their OpenStreetMap footprints to their surveyed heights
-  const cityBlocks = buildCityBlocks(scene, { bag: false });
+  const cityBlocks = buildCityBlocks(scene, { bag: false, groundAt: groundHeight });
   markInit('blocks');
   const allColliders = liftColliders([...landmarkColliders, ...cityBlocks.colliders, ...boroughs.colliders, ...(cityGrid.colliders || []), ...(quays.userData.colliders || [])]);
 
