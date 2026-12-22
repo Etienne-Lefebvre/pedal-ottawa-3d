@@ -93,6 +93,9 @@ lowerBeside(TERRAIN, ARTS_CENTRE_PLATFORM.ring);
 // Streets and bike paths steeper than 15% are walls and stairs beside them, smeared by the 4 m grid
 gradeAlong(TERRAIN, CITY_DATA.roads.filter((r) => !r.bridge && !r.tunnel &&
   /^(cycleway|(trunk|primary|secondary|tertiary)(_link)?|residential|unclassified|living_street)$/.test(r.kind)).map((r) => ({ pts: r.pts, half: r.width / 2 })), { skip: inWater });
+// (then the walkways and driveways, away from the water: the quays take their height from the bank)
+const byWater = (x, z) => [[0, 0], [10, 0], [-10, 0], [0, 10], [0, -10], [7, 7], [-7, 7], [7, -7], [-7, -7]].some(([dx, dz]) => inWater(x + dx, z + dz));
+gradeAlong(TERRAIN, CITY_DATA.roads.filter((r) => !r.bridge && !r.tunnel && /^(pedestrian|service)$/.test(r.kind)).map((r) => ({ pts: r.pts, half: r.width / 2 })), { skip: byWater });
 // (on the quays' levelled banks, the quay's height: see SHORE below; set once the shores are known)
 let quayCells = null;
 // Beyond the city's terrain grid: the ground another module provides (js/canton-ground.js: the canton's 4 m tiles where
@@ -316,7 +319,7 @@ const jettyPaths = [];
     if (alongLocks(s, q, LOCKS.bank + 1)) {
       if (inDeep(x, z)) heights[k] = lockWaterBelow(s) - 1.5;
       else if (s < LOCKS.from) heights[k] = Math.max(bankAt(s, q), copingAt(s)) - 0.1;
-      else if (rim.has(k) || heights[k] < copingAt(s) + 1.2) heights[k] = Math.min(copingAt(s), copingAt(s + 5.7)) - 0.1; // (under the stairs' foot too)
+      else if (rim.has(k) || heights[k] < copingAt(s) + 1.2) heights[k] = Math.min(copingAt(s), Math.abs(q) < 10.5 ? copingAt(s + 5.7) : Infinity) - 0.1; // (under the stairs' foot too)
       continue;
     }
     const bank = bankAt(s, q);

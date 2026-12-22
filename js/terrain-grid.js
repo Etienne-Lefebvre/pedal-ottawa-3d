@@ -99,8 +99,8 @@ export function gradeAlong(grid, lines, { max = 0.15, skip = () => false, passes
 }
 
 // Takes the smear of a wall's far side out of `grid`, in place: around `ring` ([{ x, z }, …], the outline of a raised platform
-// that is drawn on its own), nodes less than `inside` m in and `outside` m out go down to the ground `reach` m out from the
-// nearest point of the wall. Never raises any. Returns how many moved.
+// that is drawn on its own), nodes less than `inside` m in and `outside` m out go down to where the ground `reach` m out from
+// the nearest point of the wall, and its slope over the next 4 m, lead back to. Never raises any. Returns how many moved.
 export function lowerBeside(grid, ring, { inside = 5.7, outside = 5, reach = 7 } = {}) {
   const { cols, rows, cell, minX, minZ, heights } = grid, before = { ...grid, heights: heights.slice() };
   const xs = ring.map((p) => p.x), zs = ring.map((p) => p.z);
@@ -116,7 +116,9 @@ export function lowerBeside(grid, ring, { inside = 5.7, outside = 5, reach = 7 }
         if (d >= near) return;
         let nx = dz / Math.sqrt(L2), nz = -dx / Math.sqrt(L2);
         if (contains(px + nx * 0.05, pz + nz * 0.05)) { nx = -nx; nz = -nz; }
-        near = d; h = gridHeight(before, px + nx * reach, pz + nz * reach);
+        near = d;
+        const from = gridHeight(before, px + nx * reach, pz + nz * reach), slope = (from - gridHeight(before, px + nx * (reach + 4), pz + nz * (reach + 4))) / 4;
+        h = from + Math.max(-0.1, Math.min(0.5, slope)) * (contains(x, z) ? reach : reach - d);
       });
       const k = j * cols + i;
       if (near < (contains(x, z) ? inside : outside) && h < heights[k]) { heights[k] = h; moved++; }
