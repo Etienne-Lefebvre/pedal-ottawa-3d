@@ -17,7 +17,7 @@ Written 21 December 2026. Put this file in the root of the repo; it also works a
 | Slop Geneva codebase | Ran unmodified on the project computer (21 December 2026) |
 | Ottawa data downloads | Automated and inspected (21 December 2026). Nothing to download by hand |
 | Street widths and bridge heights (section 5) | Built from the City's sidewalk outlines and the federal survey, and confirmed by the user in the browser (21 December 2026) |
-| Bike lanes and pathways (section 6) | Built (21 December 2026). Every bike path can be ridden end to end in an automated test. Waiting for the user's check in the browser |
+| Bike lanes and pathways (section 6) | Built (21 December 2026). Every bike path can be ridden end to end in an automated test, and confirmed by the user in the browser (21 December 2026) |
 
 ## 1. Base project: Slop Geneva
 
@@ -307,7 +307,7 @@ Each one can be a GitHub issue.
 1. **Done (21 December 2026). Geneva runs locally.** You can ride a bike in the unmodified project.
 2. **Done (21 December 2026). Ottawa's ground and streets load.** You start at Laurier and Elgin, street names are right, and there are no console errors.
 3. **Done (21 December 2026). The city is recognisable.** Building heights are right, the canal and river sit at different levels, and the drop behind Parliament Hill is there.
-4. **Built (21 December 2026), waiting for the user's check. Biking feels right.** Laurier's protected lanes have curbs and posts, and you can ride the canal pathways without getting stuck.
+4. **Done (21 December 2026). Biking feels right.** Laurier's protected lanes have curbs and posts, and you can ride the canal pathways without getting stuck.
 5. **Landmarks.** Centre Block and the Peace Tower, Château Laurier, the National Arts Centre, the canal locks. Model them yourself or use openly licensed models.
 6. **Ottawa character.** Red brick, OC Transpo buses, winter with a skateable canal, French and English.
 7. **Publish.** It is a static site, so GitHub Pages works.
