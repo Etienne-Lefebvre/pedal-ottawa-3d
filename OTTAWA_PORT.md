@@ -11,10 +11,10 @@ Written 21 December 2026. Put this file in the root of the repo; it also works a
 | Item | State |
 |---|---|
 | Ottawa coordinate frame (section 3) | Tested: within 0.1 mm of the pyproj library at 11 points |
-| Terrain converter (section 4) | Tested on synthetic data only |
-| Building height import (section 5) | Logic tested on a synthetic building only |
+| Terrain (section 4) | Built from the real 1 m data: 41.45 m to 89.34 m, no gaps |
+| Building heights (section 5) | Built: 4,026 of 4,084 buildings have a City height. These are heights to the highest point, see section 5 |
 | Slop Geneva codebase | Runs unmodified on the project computer (21 December 2026) |
-| Ottawa data downloads | Located, **not downloaded or inspected** |
+| Ottawa data downloads | Automated and inspected (21 December 2026). Nothing to download by hand |
 
 ## 1. Base project: Slop Geneva
 
@@ -109,7 +109,7 @@ export const FRAME = {
   name: 'Ottawa · Centre',
   E0: 445776, // Laurier Ave W at Elgin St
   N0: 5029957,
-  H0: 41, // PLACEHOLDER: set to the lowest height build-ottawa-terrain.mjs prints (the Ottawa River)
+  H0: 41.45, // the lowest ground in the frame (the Ottawa River), CGVD2013
   lv95: [444800, 5028900, 446800, 5031300], // [minE, minN, maxE, maxN]: 2.0 x 2.4 km
   terrainCell: 4
 };
@@ -151,59 +151,16 @@ Handy positions, taken from the City's collision data, so accurate to roughly th
 
 Source: Natural Resources Canada's free [HRDEM Mosaic](https://open.canada.ca/data/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b). Choose the **DTM** (bare ground), not the DSM, which includes buildings and trees. The [catalogue guide](https://nrcan.github.io/CanElevation/stac-dem-mosaics) explains access. Confirm it covers the whole area at 1 m or 2 m.
 
-Cut and reproject it. The extent is half a cell wider on each side so that pixel centres land exactly on the engine's grid:
+**Done with `rasterio` instead of `gdalwarp`.** The mosaic is a cloud-optimised file, so the script reads only our window from the web (about 20 seconds) and nothing is downloaded by hand:
 
 ```sh
-mkdir -p tools/data/cache
-gdalwarp -t_srs EPSG:32618 -te 444798 5028898 446802 5031302 -tr 4 4 \
-  -r average -ot Float32 -dstnodata -32767 -of ENVI \
-  YOUR_DTM.tif tools/data/cache/ottawa_dtm.img
+.venv/Scripts/python.exe -I tools/fetch-ottawa-terrain.py   # writes tools/data/cache/ottawa_dtm.f32
+node tools/build-ottawa-terrain.mjs                         # writes data/geneva-terrain.bin
 ```
 
-Save this as `tools/build-ottawa-terrain.mjs`:
+The first script averages the 1 m DTM onto the engine's 4 m grid. The second converts it to the engine's format (ZTR1) and prints the lowest and highest points. `FRAME.H0` is the lowest one.
 
-```js
-// Converts a raw Float32 grid from gdalwarp (-of ENVI) into the engine's terrain file (format ZTR1).
-// usage: node tools/build-ottawa-terrain.mjs tools/data/cache/ottawa_dtm.img
-import fs from 'node:fs';
-import { FRAME } from '../js/geneva-frame.js';
-
-const src = process.argv[2];
-const [minE, minN, maxE, maxN] = FRAME.lv95, cell = FRAME.terrainCell;
-const cols = (maxE - minE) / cell + 1, rows = (maxN - minN) / cell + 1;
-const raw = fs.readFileSync(src);
-if (raw.length !== cols * rows * 4) throw new Error(`expected ${cols} x ${rows} Float32 values, got ${raw.length / 4}`);
-
-const h = new Float32Array(cols * rows);
-let lo = Infinity, hi = -Infinity, holes = 0;
-for (let i = 0; i < h.length; i++) {
-  const v = raw.readFloatLE(i * 4);
-  if (!Number.isFinite(v) || v < -100 || v > 1000) { h[i] = NaN; holes++; continue; }
-  h[i] = v; lo = Math.min(lo, v); hi = Math.max(hi, v);
-}
-if (!Number.isFinite(lo)) throw new Error('no valid heights in this file');
-if (holes) console.warn(`${holes} empty cells filled with the lowest height; check them if they are not water`);
-
-const out = Buffer.alloc(24 + cols * rows * 2);
-out.write('ZTR1', 0, 'latin1');
-out.writeUInt16LE(cols, 4); out.writeUInt16LE(rows, 6);
-out.writeFloatLE(cell, 8);
-out.writeFloatLE(minE - FRAME.E0, 12);
-out.writeFloatLE(FRAME.N0 - maxN, 16);
-out.writeFloatLE(0.01, 20); // centimetres
-for (let i = 0; i < h.length; i++) out.writeInt16LE(Math.round(((Number.isNaN(h[i]) ? lo : h[i]) - FRAME.H0) * 100), 24 + i * 2);
-fs.mkdirSync('data', { recursive: true });
-fs.writeFileSync('data/geneva-terrain.bin', out);
-console.log(`${cols} x ${rows}, lowest ${lo.toFixed(2)} m, highest ${hi.toFixed(2)} m (FRAME.H0 is ${FRAME.H0})`);
-```
-
-```sh
-node tools/build-ottawa-terrain.mjs tools/data/cache/ottawa_dtm.img
-```
-
-Set `FRAME.H0` to the lowest height it prints, then run it again.
-
-**Check:** the highest and lowest points should differ by tens of metres. If the range is close to zero, the wrong file or area was used.
+**Result:** 501 x 601 points, no gaps, 41.45 m (Ottawa River) to 89.34 m (Parliament Hill). Laurier at Elgin is at 68 m. The canal's shore is at about 62 m, some 20 m above the river.
 
 ## 5. Streets and buildings
 
@@ -215,57 +172,35 @@ Point the two map queries at Ottawa, then download:
 mkdir -p tools/data/cache
 perl -pi -e 's/46\.19226,6\.12021,46\.23603,6\.17306/45.4114,-75.7058,45.4332,-75.6798/g' tools/data/q_geneva*.overpassql
 bash tools/overpass.sh tools/data/cache/osm_geneva.json tools/data/q_geneva.overpassql   # same as npm run data:osm
-echo '{"elements":[]}' > tools/data/cache/osm_geneva_areas.json
 ```
 
-The empty areas file skips neighbourhood names for now. The builder stops without it.
+There are no neighbourhood names for now. The builder now runs without the areas file.
 
 ### Building heights
 
-1. Download [3D Buildings LOD1](https://open.ottawa.ca/datasets/3c737857fb174e748b51669cde5e5906_0/explore) from Open Ottawa as GeoJSON (longitude/latitude).
-2. Save it as `tools/data/cache/ottawa_lod1.geojson`.
-3. Open it and find the height field. I couldn't see the field names, so `HEIGHT_FIELD` below is a guess.
-4. Check a building you know. If a 10-storey building shows 100 or more, the value is probably elevation above sea level, and you need to subtract the ground height.
+The first version of this plan was wrong about this file. The Open Ottawa GeoJSON of [3D Buildings LOD1](https://open.ottawa.ca/datasets/3c737857fb174e748b51669cde5e5906_0/explore) has **no buildings and no heights**. It is an index of neighbourhoods, each linking to an ESRI File Geodatabase of 3D shells. Seven of them touch our area, and this script downloads and samples them:
 
-In `tools/build-geneva-geodata.mjs`, find `const CELL = 40, grid = new Map();` in the building height section, and add this just above it:
-
-```js
-  // Building heights from the City of Ottawa's 3D Buildings LOD1
-  {
-    const HEIGHT_FIELD = 'HEIGHT'; // GUESS: use the real field name from the file
-    const file = path.join(CACHE, 'ottawa_lod1.geojson');
-    if (fs.existsSync(file)) for (const f of JSON.parse(fs.readFileSync(file, 'utf8')).features) {
-      const height = Number(f.properties?.[HEIGHT_FIELD]);
-      if (!(height > 0) || !f.geometry) continue;
-      const rings = f.geometry.type === 'MultiPolygon' ? f.geometry.coordinates.map((p) => p[0]) : [f.geometry.coordinates[0]];
-      for (const ring of rings) {
-        const n = ring.length - 1; // the last point repeats the first
-        let lon = 0, lat = 0;
-        for (let i = 0; i < n; i++) { lon += ring[i][0] / n; lat += ring[i][1] / n; }
-        const { x, z } = lonLatToWorld(lon, lat);
-        points.push({ x, z, h: height, src: 'ottawa_lod1' });
-      }
-    }
-  }
+```sh
+.venv/Scripts/python.exe -I tools/fetch-ottawa-heights.py   # writes tools/data/cache/ottawa_heights.json
 ```
 
-A few lines further down, change the tally to:
+- **Field:** `HGT_LIDAR`, metres above the ground. It equals `ELEV_TOP - ELEV_BOTTOM` for all 17,432 shapes. Coordinates are NAD83(CSRS) MTM zone 9 (EPSG:2951), and footprints line up with OpenStreetMap's within a metre.
+- **It is the height of the highest point,** spires, masts and penthouses included, not the typical roof. Compared with the federal surface model (HRDEM DSM minus DTM, 1 m), it is typically 0.2 m from the maximum inside each footprint, but more than 5 m above the median roof on 579 of 3,964 buildings and more than 15 m on 159.
+- Examples (City height / median roof from the surface model): West Block 91 / 22 m, East Block 49 / 19 m, First Baptist Church 48 / 16 m, Peace Tower 89 / 74 m, Place de Ville Tower C 112 / 103 m.
+- **City heights come before OpenStreetMap's.** Only 15 buildings have an OSM height and some are wrong: Centre Block is tagged 1 m.
+- A footprint made of several shells takes the height that covers the middle of its area.
 
-```js
-const tally = { swissbuildings3d: 0, regbl: 0, ottawa_lod1: 0 };
-```
-
-Buildings that already have a height in OpenStreetMap keep it.
+**Open decision:** use the median roof from the federal surface model instead, or keep the City's maximums.
 
 ### Build
 
-Replace the entries in that file's `LANDMARKS` list with Ottawa names exactly as they appear in OpenStreetMap, or empty the list for now. Then:
+The `LANDMARKS` list in that file is empty for now. Then:
 
 ```sh
 npm run data:geo
 ```
 
-**Check:** the log should count thousands of roads and buildings, and most heights should come from `ottawa_lod1`. If nearly all buildings are 14 m, the import didn't match.
+**Result** (OpenStreetMap as of 22 December 2026, 02:23 UTC): 4,456 roads and paths, 4,084 buildings (4,026 with a City height, 2 from OSM heights, 7 estimated from OSM storeys, 49 with no data and a default by size), 5,851 trees, 191 traffic signals.
 
 ### Trees (later)
 
