@@ -15,7 +15,7 @@ import { FRAME, WORLD_BOUNDS, lonLatToWorld, utmToWorld } from '../js/ottawa-fra
 import { parseTerrain, gridHeight } from '../js/terrain-grid.js';
 import { phenoClass } from '../js/phenology.js';
 import { ROADWAY } from '../js/roadway.js';
-import { toWorld, flat, geomPts, inFrame, ringArea, bbox, bboxInFrame, rdp, cleanRing, polygons, clipToFrame, cutAtFrame } from './osm-geometry.mjs';
+import { toWorld, flat, geomPts, inFrame, ringArea, bbox, bboxInFrame, rdp, simplifyWay, closed, cleanRing, polygons, clipToFrame, cutAtFrame } from './osm-geometry.mjs';
 import { measureWidths } from './street-widths.mjs';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -23,6 +23,8 @@ const OUT = process.argv[2] || path.join(DIR, '..', 'js', 'ottawa-geodata.js');
 const CACHE = path.join(DIR, 'data', 'cache');
 const readJson = (name) => JSON.parse(fs.readFileSync(path.join(CACHE, name), 'utf8'));
 const osm = readJson('osm_geneva.json');
+// Is (x, z) inside a flat ring [x, z, x, z, ...]?
+const inRing = (ring, x, z) => { let c = false; for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) { if ((ring[i + 1] > z) !== (ring[j + 1] > z) && x < ((ring[j] - ring[i]) * (z - ring[i + 1])) / (ring[j + 1] - ring[i + 1]) + ring[i]) c = !c; } return c; };
 const log = (...a) => console.log('[ottawa-geodata]', ...a);
 const terrainFile = fs.readFileSync(path.join(DIR, '..', 'data', 'ottawa-terrain.bin'));
 const TERRAIN = parseTerrain(terrainFile.buffer.slice(terrainFile.byteOffset, terrainFile.byteOffset + terrainFile.byteLength));
@@ -76,7 +78,6 @@ for (const e of osm.elements) {
   const raw = fs.readFileSync(path.join(CACHE, 'ottawa_roofs.f32'));
   if (raw.length !== W * H * 4) throw new Error(`ottawa_roofs.f32: expected ${W} x ${H} values`);
   const roofs = new Float32Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length));
-  const inRing = (ring, x, z) => { let c = false; for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) { if ((ring[i + 1] > z) !== (ring[j + 1] > z) && x < ((ring[j] - ring[i]) * (z - ring[i + 1])) / (ring[j + 1] - ring[i + 1]) + ring[i]) c = !c; } return c; };
   const flatArea = (ring) => Math.abs(ringArea(Array.from({ length: ring.length / 2 }, (_, i) => [ring[i * 2], ring[i * 2 + 1]])));
   const at = (sorted, share) => sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * share))];
   let bare = 0, capped = 0;
@@ -118,6 +119,10 @@ for (const e of osm.elements) {
 const WIDTH = { motorway: 14, trunk: 12, primary: 10, secondary: 8, tertiary: 7, residential: 6, unclassified: 6, living_street: 5, service: 3.5, pedestrian: 6, cycleway: 2.5, footway: 2, path: 1.5, steps: 2.5, track: 3 };
 const LANES = { motorway: 4, trunk: 4, primary: 2, secondary: 2, tertiary: 2, residential: 2, unclassified: 2, living_street: 1, service: 1 };
 const DRIVABLE = new Set(['motorway', 'motorway_link', 'trunk', 'trunk_link', 'primary', 'primary_link', 'secondary', 'secondary_link', 'tertiary', 'tertiary_link', 'residential', 'unclassified', 'living_street']);
+// Plazas mapped as an area, not as a line through them (also parks with a hard surface, such as Marion Dewar Plaza)
+const HARD = /^(paving_stones|concrete|asphalt|sett|paved)$/;
+const plazaWays = new Set(osm.elements.filter((e) => e.type === 'way' && /^(pedestrian|footway)$/.test(e.tags?.highway || '') && !e.tags.level &&
+  (e.tags.area === 'yes' || e.tags.place === 'square' || e.tags['area:highway']) && closed(geomPts(e.geometry || []))).map((e) => e.id));
 const RUES_BASSES_WIDTH = 18; // m, facade to facade (the footprints stand 8 to 12 m either side of the axis)
 const zoneWays = [];
 const RAIL = /^(rail|light_rail|tram|subway|funicular|narrow_gauge)$/;
@@ -181,7 +186,7 @@ for (const e of elements) {
     if (t.service === 'yard' || t.service === 'siding' || t.service === 'spur') {
       if (t.railway !== 'rail') continue;
     }
-    const kept = rdp(pts, 0.5);
+    const kept = simplifyWay(pts, 0.5);
     const record = { id: `w${e.id}`, pts: flat(kept), bridge, tunnel, layer, kind: t.railway, name: t.name || '' };
     railways.push(record);
     noteLevel(e, pts, kept, record, bridge, tunnel);
@@ -191,6 +196,7 @@ for (const e of elements) {
   // OSM maps crosswalks as footways across the carriageway: the engine paints its own (and would take them
   // for sidewalks in the middle of the street)
   if (t.footway === 'crossing' || t.cycleway === 'crossing' || t.path === 'crossing') continue;
+  if (plazaWays.has(Number(String(e.id).split('-')[0]))) continue; // drawn as an area, with the parks
   // The Rues-Basses (Marché, Croix-d'Or, Rive, Confédération) are a pedestrian zone the trams cross, mapped as a
   // residential street open to public transport (psv): walked from facade to facade, with no cars
   const zone = /\(Rues-Basses\)/.test(t.name || '');
@@ -200,7 +206,7 @@ for (const e of elements) {
   const width = zone ? RUES_BASSES_WIDTH : num(t.width) ?? measuredWidth.get(e.id) ?? Math.max(WIDTH[base] ?? 3, lanes * 3);
   const oneway = t.oneway === 'yes' || t.oneway === '-1' || t.oneway === '1' || t.junction === 'roundabout';
   // Geneva's tram streets: the tracks share the carriageway (OSM railway=tram ways run along them)
-  const kept = rdp(pts, 0.5);
+  const kept = simplifyWay(pts, 0.5);
   const record = { id: `w${e.id}`, pts: flat(kept), bridge, tunnel, layer, name: t.name || '', width: r1(width), lanes, oneway, reverse: t.oneway === '-1', kind, nodeIds: e.nodes || [] };
   // Cycle lanes along a street (OSM cycleway, cycleway:both|left|right): [left, right] of the way's drawing direction,
   // 'L' a lane (solid line), 'A' an advisory lane (dashed), 'B' a shared bus lane, 'T' a track beside it; lowercase:
@@ -282,7 +288,7 @@ const roadGraph = (() => {
   return { nodes, links, names };
 })();
 
-// --- Water, parks & woods ------------------------------------------------------------------------------------------------
+// --- Water, parks, woods & plazas ------------------------------------------------------------------------------------------------
 const water = [];
 const parks = [];
 for (const e of osm.elements) {
@@ -292,15 +298,21 @@ for (const e of osm.elements) {
   const isWood = /^(wood|scrub)$/.test(t.natural || '') || t.landuse === 'forest';
   const isPark = isWood || /^(park|garden|playground|pitch)$/.test(t.leisure || '') ||
     /^(grass|recreation_ground|cemetery|village_green|meadow)$/.test(t.landuse || '') || t.natural === 'grassland';
-  if (!isWater && !isPark) continue;
+  const paved = (e.type === 'way' && plazaWays.has(e.id)) || (isPark && HARD.test(t.surface || ''));
+  if (!isWater && !isPark && !paved) continue;
   if (t.location === 'underground' || t.tunnel === 'culvert') continue;
   for (const p of polygons(e)) {
     const ring = clipToFrame(cleanRing(p.ring, 0.6));
     if (ring.length < 3 || Math.abs(ringArea(ring)) < 20) continue;
     const holes = p.holes.map((h) => clipToFrame(cleanRing(h, 0.6))).filter((h) => h.length >= 3).map(flat);
     if (isWater) water.push({ id: `water${water.length}`, ring: flat(ring), holes, name: t.name || '', kind: t.water || t.waterway || 'water' });
-    else parks.push({ id: `${e.type[0]}${e.id}`, ring: flat(ring), holes, name: t.name || '', kind: isWood ? 'wood' : t.leisure || t.landuse || t.natural });
+    else parks.push({ id: `${e.type[0]}${e.id}`, ring: flat(ring), holes, name: t.name || '', kind: paved ? 'plaza' : isWood ? 'wood' : t.leisure || t.landuse || t.natural });
   }
+}
+
+// A lawn or playground inside a plaza is a hole in its paving
+for (const plaza of parks) if (plaza.kind === 'plaza') for (const p of parks) {
+  if (p.kind !== 'plaza' && p.ring.every((x, i) => i % 2 || inRing(plaza.ring, x, p.ring[i + 1]))) plaza.holes.push(p.ring);
 }
 
 const terrainPatches = []; // bridgeheads where the terrain must rise to the surveyed road ({ x, z, h, r })

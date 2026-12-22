@@ -40,6 +40,14 @@ export function rdp(pts, eps) {
   return pts.filter((_, i) => keep[i]);
 }
 export const closed = (r) => r.length > 3 && Math.hypot(r[0][0] - r[r.length - 1][0], r[0][1] - r[r.length - 1][1]) < 0.3;
+// A street or path, simplified. A loop is simplified in two halves: rdp measures from the line between the two ends, and
+// a loop's ends are the same point
+export function simplifyWay(pts, eps) {
+  if (!closed(pts)) return rdp(pts, eps);
+  let far = 0, best = -1;
+  pts.forEach((p, i) => { const d = Math.hypot(p[0] - pts[0][0], p[1] - pts[0][1]); if (d > best) { best = d; far = i; } });
+  return [...rdp(pts.slice(0, far + 1), eps), ...rdp(pts.slice(far), eps).slice(1)];
+}
 // Open ring (first point not repeated), simplified
 export const cleanRing = (r, eps = 0.4) => {
   const open = closed(r) ? r.slice(0, -1) : r;

@@ -241,7 +241,7 @@ function mapLayers() {
   for (const park of GEO.parks || []) for (const ring of park.rings || []) L.parkLand.polygon(ring,park.holes||[]);
   L.blocks = new TiledLayer();
   L.parkBlocks = new TiledLayer();
-  for (const b of BLOCKS) (b.park > 0.6 && !b.median ? L.parkBlocks : L.blocks).polygon(b.poly,b.holes||[]);
+  for (const b of BLOCKS) if (!b.plaza) (b.park > 0.6 && !b.median ? L.parkBlocks : L.blocks).polygon(b.poly,b.holes||[]);
 
   // Central Park: meadows, water bodies, the drives and the sunken transverse roads
   const cp = GEO.centralPark || {};
