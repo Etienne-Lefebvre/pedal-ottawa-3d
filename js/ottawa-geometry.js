@@ -75,7 +75,7 @@ export function genevaRoadSegments() {
       const s = { a, b, len, road, width: road.width || 6, ux: (b.x - a.x) / len, uz: (b.z - a.z) / len,
         pedestrian: PEDESTRIAN_WAYS.has(road.kind), bridge: !!road.bridge };
       segments.push(s);
-      if (s.pedestrian) continue;
+      if (s.pedestrian && road.kind !== 'pedestrian') continue;
       for (let x = Math.floor(Math.min(a.x, b.x) / 64); x <= Math.floor(Math.max(a.x, b.x) / 64); x++) {
         for (let z = Math.floor(Math.min(a.z, b.z) / 64); z <= Math.floor(Math.max(a.z, b.z) / 64); z++) {
           const key = `${x}/${z}`;
@@ -88,12 +88,14 @@ export function genevaRoadSegments() {
   return segments;
 }
 
-export function nearestGenevaRoad(x, z, reach = 40) {
+/** The nearest street with traffic; with `walking`, also the pedestrian streets, such as Sparks Street */
+export function nearestGenevaRoad(x, z, reach = 40, walking = false) {
   genevaRoadSegments();
   let best = null, bestD = reach * reach;
   for (let gx = Math.floor((x - reach) / 64); gx <= Math.floor((x + reach) / 64); gx++) {
     for (let gz = Math.floor((z - reach) / 64); gz <= Math.floor((z + reach) / 64); gz++) {
       for (const s of roadIndex.get(`${gx}/${gz}`) || []) {
+        if (s.pedestrian && !walking) continue;
         const t = Math.max(0, Math.min(s.len, (x - s.a.x) * s.ux + (z - s.a.z) * s.uz));
         const px = s.a.x + s.ux * t, pz = s.a.z + s.uz * t;
         const d2 = (px - x) ** 2 + (pz - z) ** 2;

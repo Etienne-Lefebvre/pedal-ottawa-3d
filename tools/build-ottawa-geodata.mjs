@@ -2,6 +2,7 @@
 // (the geneva-* names stay until Ottawa renders)
 // Sources:
 //   tools/data/cache/osm_geneva.json        OpenStreetMap, query tools/data/q_ottawa.overpassql (tools/overpass.sh)
+//   tools/data/cache/osm_shops.json         OpenStreetMap's shops, query tools/data/q_shops.overpassql
 //   tools/data/cache/ottawa_roofs.f32        heights above the ground, HRDEM 1 m survey (tools/fetch-ottawa-roofs.py)
 //   tools/data/cache/ottawa_heights.json    City of Ottawa building heights (tools/fetch-ottawa-heights.py)
 //   tools/data/cache/geneva_trees.json      optional tree inventory; OSM's trees otherwise
@@ -117,6 +118,41 @@ for (const e of osm.elements) {
   for (const b of buildings) tally[b.heightSource] = (tally[b.heightSource] || 0) + 1;
   log(`building heights, of ${buildings.length}: ${tally.hrdem || 0} from the federal survey, ${tally.ottawa_lod1 || 0} from the City, ${tally.height || 0} from OSM heights, ${tally['building:levels'] || 0} estimated from OSM storeys, ${tally.default || 0} without data (default by size)`);
   log(`  survey: ${bare} footprints on bare ground (built since, or gone), ${capped} capped to the City's highest point (trees)`);
+}
+
+// --- Shops, for the shop fronts -------------------------------------------------------------------------------------------
+// Each mapped shop, restaurant or bank with its building, as [x, z, kind, ...] (kind: an index into SHOP_KINDS): those
+// on the ground floor and at most SHOP_DEPTH m behind a wall, so not the ones deep inside a mall.
+const SHOP_KINDS = ['vacant', 'restaurant', 'cafe', 'pub', 'bakery', 'grocery', 'pharmacy', 'bank', 'hair', 'books', 'boutique', 'other'];
+const SHOP_DEPTH = 15, SHOP_NEAR = 6;
+{
+  const kindOf = ({ shop, amenity }) => /vacant/.test(shop) ? 'vacant' : /^(restaurant|fast_food|ice_cream)$/.test(amenity) ? 'restaurant' : amenity === 'cafe' || /^(coffee|tea)$/.test(shop) ? 'cafe'
+    : /^(bar|pub|nightclub)$/.test(amenity) ? 'pub' : amenity === 'pharmacy' || shop === 'chemist' ? 'pharmacy' : amenity === 'bank' ? 'bank'
+    : /^(bakery|pastry|confectionery|chocolate)$/.test(shop) ? 'bakery' : /^(supermarket|convenience|greengrocer|butcher|deli|cheese|seafood|spices|health_food|food|alcohol)$/.test(shop) ? 'grocery'
+    : /^(hairdresser|beauty|cosmetics|massage|perfumery)$/.test(shop) ? 'hair' : /^(books|newsagent|stationery|gift|toys|music|games|art)$/.test(shop) ? 'books'
+    : /^(clothes|shoes|bag|jewelry|fashion_accessories|boutique|leather|watches|tailor|second_hand|department_store)$/.test(shop) ? 'boutique' : 'other';
+  const wallDistance = (ring, x, z) => {
+    let best = Infinity;
+    for (let i = 0; i < ring.length; i += 2) {
+      const k = (i + 2) % ring.length, dx = ring[k] - ring[i], dz = ring[k + 1] - ring[i + 1];
+      const t = Math.max(0, Math.min(1, ((x - ring[i]) * dx + (z - ring[i + 1]) * dz) / (dx * dx + dz * dz || 1)));
+      best = Math.min(best, Math.hypot(ring[i] + dx * t - x, ring[i + 1] + dz * t - z));
+    }
+    return best;
+  };
+  let placed = 0, indoors = 0, away = 0;
+  const elements = readJson('osm_shops.json').elements;
+  for (const e of elements) {
+    const t = e.tags || {}, { x, z } = lonLatToWorld(e.lon ?? e.center.lon, e.lat ?? e.center.lat);
+    if (t.indoor === 'yes' || (t.level && !String(t.level).split(';').includes('0'))) { indoors++; continue; }
+    let home = buildings.find((b) => inRing(b.ring, x, z)), distance = home ? wallDistance(home.ring, x, z) : SHOP_NEAR;
+    if (!home) for (const b of buildings) { const d = wallDistance(b.ring, x, z); if (d < distance) { distance = d; home = b; } }
+    if (!home) { away++; continue; }
+    if (e.type === 'node' && distance > SHOP_DEPTH) { indoors++; continue; }
+    (home.shops ||= []).push(r1(x), r1(z), SHOP_KINDS.indexOf(kindOf(t)));
+    placed++;
+  }
+  log(`shops, of ${elements.length}: ${placed} in ${buildings.filter((b) => b.shops).length} buildings, ${indoors} inside or on another floor, ${away} away from any building`);
 }
 
 // --- Roads & railways ---------------------------------------------------------------------------------------------------
@@ -760,7 +796,7 @@ const data = {
       { name: 'City of Ottawa: 3D Buildings LOD1 (building heights where the survey has none)', license: 'Open Government Licence – City of Ottawa', url: 'https://open.ottawa.ca/datasets/3c737857fb174e748b51669cde5e5906_0' },
       { name: 'Natural Resources Canada: HRDEM Mosaic, 1 m (terrain, building heights)', license: 'Open Government Licence – Canada', url: 'https://open.canada.ca/data/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b' }
     ],
-    areas,
+    areas, shopKinds: SHOP_KINDS,
     counts: { buildings: buildings.length, roads: roads.length, water: water.length, parks: parks.length, railways: railways.length, trees: trees.length, signals: signals.length, fountains: fountains.length, tramStops: tramStops.length }
   },
   buildings, roads, water, parks, railways, trees, signals, fountains, tramStops, landmarks, crossrides, crossings, roadGraph, terrainPatches, underpasses, signalPoles, signalHeads

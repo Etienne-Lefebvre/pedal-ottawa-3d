@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { gridHeight, gridNormal, subdivideTriangles, cutAtFolds, composeCuts, fillCuts, lowerBeside, gradeAlong, standBuilding } from '../js/terrain-grid.js';
+import { gridHeight, gridNormal, subdivideTriangles, cutAtFolds, composeCuts, fillCuts, lowerBeside, gradeAlong, standBuilding, spaceSigns } from '../js/terrain-grid.js';
 
 // A small rough grid: 9 x 7 nodes, 4 m cells, pseudo-random heights with a quay-like step
 const cols = 9, rows = 7, cell = 4;
@@ -157,4 +157,18 @@ test('a building on a slope keeps its roof and storeys level, and reaches the lo
   // the mapped storeys count where they fit the height
   assert.equal(standBuilding(walls, { height: 14, storey: 3.5, levels: 4, groundAt: () => 0 }).storeys, 4);
   assert.equal(standBuilding(walls, { height: 40, storey: 3.5, levels: 1, groundAt: () => 0 }).storeys, 11);
+});
+
+test('shop signs along a wall stay on it and apart', () => {
+  assert.deepEqual(spaceSigns([], 20), { width: 0, at: [] });
+  assert.deepEqual(spaceSigns([1], 1.5), { width: 0, at: [] }, 'no room');
+  assert.deepEqual(spaceSigns([10], 20), { width: 5.2, at: [10] });
+  for (const [along, length] of [[[0, 0, 0], 12], [[12, 11.9, 3], 12], [[5, 5.1, 5.2, 30], 40], [Array(30).fill(4), 20]]) {
+    const { width, at } = spaceSigns(along, length);
+    assert.ok(at.length === along.length || at.length === Math.floor((length - 0.8) / 1.8));
+    at.forEach((s, i) => {
+      assert.ok(s - width / 2 > 0.39 && s + width / 2 < length - 0.39, 'on the wall');
+      if (i) assert.ok(s - at[i - 1] > width - 1e-9, 'apart');
+    });
+  }
 });

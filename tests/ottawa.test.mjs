@@ -159,3 +159,22 @@ test('buildings keep the materials OpenStreetMap gives them', () => {
   }
   assert.equal(CITY.buildings.filter((b) => 'material' in b && !b.material).length, 0);
 });
+
+test('the mapped shops belong to buildings beside them', () => {
+  const kinds = CITY.meta.shopKinds, shops = CITY.buildings.filter((b) => b.shops);
+  assert.ok(shops.length > 400, 'in some hundred buildings');
+  let far = 0, all = 0;
+  for (const b of shops) for (let i = 0; i < b.shops.length; i += 3) {
+    const [x, z, kind] = b.shops.slice(i, i + 3);
+    assert.ok(kinds[kind], 'a known kind');
+    let d = Infinity;
+    for (let k = 0; k < b.ring.length; k += 2) {
+      const n = (k + 2) % b.ring.length, dx = b.ring[n] - b.ring[k], dz = b.ring[n + 1] - b.ring[k + 1];
+      const t = Math.max(0, Math.min(1, ((x - b.ring[k]) * dx + (z - b.ring[k + 1]) * dz) / (dx * dx + dz * dz || 1)));
+      d = Math.min(d, Math.hypot(b.ring[k] + dx * t - x, b.ring[k + 1] + dz * t - z));
+    }
+    all++;
+    if (d > 15.2) far++;
+  }
+  assert.ok(far < all * 0.03, `${far} of ${all} far from a wall`); // (shops mapped as a whole building)
+});

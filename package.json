@@ -5,7 +5,7 @@
   "description": "A 3D bike ride through central Ottawa built with three.js, WebGPURenderer and TSL. Ported from Slop Geneva.",
   "license": "MIT",
   "scripts": {
-    "data:osm": "bash tools/overpass.sh tools/data/cache/osm_geneva.json tools/data/q_ottawa.overpassql",
+    "data:osm": "bash tools/overpass.sh tools/data/cache/osm_geneva.json tools/data/q_ottawa.overpassql && bash tools/overpass.sh tools/data/cache/osm_shops.json tools/data/q_shops.overpassql",
     "data:terrain": "node tools/build-ottawa-terrain.mjs",
     "data:geo": "node tools/build-ottawa-geodata.mjs",
     "serve": "python3 -m http.server 8766 --bind 127.0.0.1",

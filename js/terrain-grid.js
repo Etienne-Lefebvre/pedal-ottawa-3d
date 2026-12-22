@@ -304,6 +304,18 @@ export function cutAtFolds(positions, grid, tolerance = 0.015) {
   return { positions: new Float32Array(pos), weights: new Float32Array(wts), sources: new Uint32Array(src) };
 }
 
+/** Where the signs of the shops along a wall go: each at the wall's nearest point to its shop (`along`, metres from the
+ * wall's start), moved apart so that they don't overlap and stay on the wall. Returns { width, at: [metres, ...] } in
+ * the order of the shops along the wall; the last ones are left out where there is no room for all. */
+export function spaceSigns(along, length, { widest = 5.2, narrowest = 1.8, margin = 0.4 } = {}) {
+  const room = length - margin * 2, n = Math.min(along.length, Math.floor(room / narrowest));
+  if (n < 1) return { width: 0, at: [] };
+  const width = Math.min(widest, room / n), at = [...along].sort((p, q) => p - q).slice(0, n);
+  for (let i = 0; i < n; i++) at[i] = Math.max(at[i], margin + width * (i + 0.5), i ? at[i - 1] + width : 0);
+  for (let i = n - 1; i >= 0; i--) at[i] = Math.min(at[i], length - margin - width * (n - 1 - i + 0.5), i + 1 < n ? at[i + 1] - width : Infinity);
+  return { width, at };
+}
+
 /** How a building stands on uneven ground. Its roof is level, `height` above the average ground along its walls (the
  * survey measures heights above the ground), and so are its storeys, counted from the ground at the walls marked
  * `street` (at all of them when none is). A wall starts a whole number of storeys higher or lower where the ground
