@@ -698,7 +698,10 @@ function buildGenevaCityGrid(scene) {
     }
   }
   // The bare ground between the mapped surfaces (courtyards, track fields, verges): the orthophoto too
+  // The ground outside the mapped lawns, woods and plazas is paving; where it is too steep for that, grass
   const groundMat = fadeToOrtho(createSidewalkMaterial());
+  const steep = smoothstep(0.955, 0.925, normalWorldGeometry.y);
+  groundMat.colorNode = mix(groundMat.colorNode, createParkLawnMaterial(false).colorNode, steep);
   for (const mesh of buildTerrainMeshes(groundMat, { depths, carve: (x, z) => (waterAt(x, z) ? 2.5 : 0) })) {
     group.add(mesh);
   }
