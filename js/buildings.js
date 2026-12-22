@@ -46,6 +46,7 @@ import { GEO } from './city-geodata.js';
 import { fdrViaduct, pavedPlazaRects, parkTreeSites, sidewalkBlocks } from './city-grid.js';
 import { genevaPoints, genevaBounds, genevaPolygonGeometry, nearestGenevaRoad, genevaSpatialGroups, genevaGeometryGroups } from './ottawa-geometry.js';
 import { LANDMARK_EXCLUSIONS, LANDMARK_SOURCE_EXCLUSIONS } from './landmarks.js';
+import { GLASS, wallsOf } from './wall-colours.js';
 import { standBuilding, spaceSigns } from './terrain-grid.js';
 
 // js/buildings.js
@@ -328,8 +329,10 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
     }],
     // 1: Historic Warm Red/Terracotta Brick (Garment District / Chelsea / SoHo / Upper West Side)
     [createPreWarBuildingMaterial, {
-      stoneColor: CITY_DATA ? 0xc8b49b : 0xa45a45,
-      trimColor: CITY_DATA ? 0xe4dac5 : 0xcab9a0,
+      stoneColor: CITY_DATA ? 0x7c453a : 0xa45a45,
+      trimColor: CITY_DATA ? 0xbdb09b : 0xcab9a0,
+      course: CITY_DATA ? [0.22, 0.076, 0.005] : undefined, // bricks, three courses to 23 cm, not blocks
+      paintedFrames: CITY_DATA ? 1 : 0,
       windowGlassColor: 0x16222e,
       windowWidth: 2.4,
       floorHeight: 3.5,
@@ -339,8 +342,8 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
     }],
     // 2: Classic NYC Brownstone & Dark Masonry (Cross-street rowhouses, Village & Harlem)
     [createPreWarBuildingMaterial, {
-      stoneColor: CITY_DATA ? 0xb1b4a1 : 0x765443,
-      trimColor: CITY_DATA ? 0xd7d9c9 : 0x503a2e,
+      stoneColor: CITY_DATA ? 0xb0afa9 : 0x765443,
+      trimColor: CITY_DATA ? 0xd2d0c9 : 0x503a2e,
       windowGlassColor: 0x151e26,
       windowWidth: 2.2,
       floorHeight: 3.4,
@@ -2026,16 +2029,11 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
       const seed = (source.styleSeed || source.id).split('').reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) | 0, 701);
       rand = mulberry32(seed);
       const tone = rand();
-      const updated = source.accuracyArea === 'mitte' || source.accuracyArea === 'ringbahn';
-      const colourName = source.colour?.trim().toLowerCase();
       // (sandstone: East Block, West Block and their neighbours, in the stone of Centre Block, landmark-parliament.js)
-      const facadeColour = source.material === 'sandstone' ? new THREE.Color().setRGB(0.285, 0.242, 0.178)
-        : updated && colourName && (/^#[0-9a-f]{6}$/.test(colourName) || THREE.Color.NAMES[colourName] !== undefined) ? new THREE.Color(colourName) : null;
-      const warmMasonry = facadeColour && facadeColour.r > facadeColour.b * 1.4;
-      // (the mapped material, where there is one: Ottawa's sandstone and granite government buildings)
-      const masonry = { stone: 0, sandstone: 0, limestone: 0, brick: 1, wood: 1, granite: 2 }[source.material];
-      const modern = source.material === 'glass' || masonry === undefined && !warmMasonry && ['office', 'commercial', 'hotel', 'retail'].includes(source.kind) && (height > 30 || tone > 0.72);
-      const matIndex = modern ? 3 + Math.floor(rand() * 3) : masonry ?? Math.floor(rand() * 3);
+      const walls0 = wallsOf(source, height, Math.abs(signedArea(poly)), rand);
+      const facadeColour = source.material === 'sandstone' ? new THREE.Color().setRGB(0.285, 0.242, 0.178) : walls0.colour === null ? null : new THREE.Color(walls0.colour);
+      const modern = walls0.style === GLASS;
+      const matIndex = modern ? 3 + Math.floor(rand() * 3) : walls0.style;
       const detail = { id: source.id, name: source.name, cx, cz, ...bounds, district: districtAt(cx, cz), maxH: height,
         cornices: [], waterTowers: [], hvacUnits: [], fireEscapes: [], awnings: [], scaffoldSheds: [], yards: [],
         footprints: [{ x0: bounds.minX, x1: bounds.maxX, z0: bounds.minZ, z1: bounds.maxZ, h: height, tone, pts: poly, holes }],

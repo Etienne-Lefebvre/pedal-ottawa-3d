@@ -58,7 +58,7 @@ for (const e of osm.elements) {
       id: `${e.type[0]}${e.id}${i ? '_' + i : ''}`, ring: flat(ring), holes: p.holes.map((hh) => flat(cleanRing(hh))), h: r1(h),
       roofHeight: r1(num(t['roof:height']) ?? 0), roofShape: t['roof:shape'] || 'flat', levels: levels ?? 0,
       name: t.name || '', kind: t.building, heightSource: src,
-      ...(t['building:material'] && { material: t['building:material'] }), ...(t['roof:material'] && { roofMaterial: t['roof:material'] })
+      ...(t['building:material'] && { material: t['building:material'] }), ...(t['building:colour'] && { colour: t['building:colour'] }), ...(t['roof:material'] && { roofMaterial: t['roof:material'] })
     });
   }
 }
