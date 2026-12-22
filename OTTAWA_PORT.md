@@ -17,6 +17,7 @@ Written 21 December 2026. Put this file in the root of the repo; it also works a
 | Slop Geneva codebase | Ran unmodified on the project computer (21 December 2026) |
 | Ottawa data downloads | Automated and inspected (21 December 2026). Nothing to download by hand |
 | Street widths and bridge heights (section 5) | Built from the City's sidewalk outlines and the federal survey, and confirmed by the user in the browser (21 December 2026) |
+| Bike lanes and pathways (section 6) | Built (21 December 2026). Every bike path can be ridden end to end in an automated test. Waiting for the user's check in the browser |
 
 ## 1. Base project: Slop Geneva
 
@@ -217,7 +218,7 @@ npm run data:geo
 npm run data:geo
 ```
 
-- **Widths** are measured from curb to curb between the City's sidewalk outlines (Open Ottawa, "Sidewalks"). Of 790 street pieces, 527 are measured, 230 take the usual width of their kind and 33 keep the old default by lanes. Laurier is 14 to 15 m, Bank about 10.5 m, and Centretown side streets 8 to 9 m, not 6. OpenStreetMap's own `width` still wins where there is one.
+- **Widths** are measured from curb to curb between the City's sidewalk outlines (Open Ottawa, "Sidewalks"). Of 790 street pieces, 527 are measured, 235 take a usual width (that of the same street's measured blocks if there are any, else of their kind) and 28 keep the old default by lanes. Laurier is 14 to 15 m, Bank about 10.5 m, and Centretown side streets 8 to 9 m, not 6. OpenStreetMap's own `width` still wins where there is one.
 - **Bridge decks** come from the federal 1 m surface model. Buses, trucks and trusses stand on the decks, so each point takes the lower quartile around it. The Laurier Avenue Bridge is at 73.5 m, about 11 m above the canal. The survey is older than three footbridges, including the Pìdàban Footbridge: they run straight from one end to the other.
 - **The edge:** streets, paths and railways are cut where they leave the map. Before, 366 of them went on for up to 4.6 km over nothing.
 - **Plazas and loops:** the original build lost every way that ends where it starts. 24 looped paths and lanes are back, and 40 plazas are now drawn as paved areas, including Marion Dewar Plaza, which was grass.
@@ -245,7 +246,18 @@ OpenStreetMap's trees are used automatically. The City's [tree inventory](https:
 - The seven scenic cameras are gone. Key 8 now selects the aerial camera, and 9 and 0 do nothing.
 - Saved-data keys start with `slopottawa`, and the debugging object is `window.__slopottawa`.
 
-Still to do from the table: white lane markings in `js/cycling.js` and the review of `js/street-details.js`. Street widths and the edge of the map were done in milestone 3 (section 5).
+Still to do from the table: the review of `js/street-details.js`. Street widths and the edge of the map were done in milestone 3 (section 5), lane markings in milestone 4 (below).
+
+### Bike lanes and pathways (milestone 4)
+
+- **Protected lanes.** OpenStreetMap draws Laurier's lanes, O'Connor's and others as separate paths. `tools/bike-lanes.mjs` finds the ones that run inside a street's curbs (4.0 km), and `js/cycling.js` stands a concrete curb and white posts beside 3.4 km of them, open at side streets, driveways and crosswalks. **Assumption:** OpenStreetMap doesn't say what separates a lane from the traffic, so all of them get the same curb and posts. The curbs aren't solid: you can ride over them.
+- **Traffic** keeps to the room that is left. Before, cars drove inside the tracks, mostly on O'Connor. A few metres of overlap remain at 11 corners and block ends.
+- **Lane markings.** Bike lane lines, bicycles and diamonds are white. Centre lines between opposite directions stay yellow, as they are in Ottawa, so `YELLOW` was not simply changed to white. Pathways get a dashed yellow centre line only where OpenStreetMap maps one.
+- **Street markings were hidden.** Slop Geneva's code puts them 5 cm under the asphalt of streets drawn from OpenStreetMap. Now they show, crosswalks follow OpenStreetMap's mapped markings (611 pieces), and stop lines only appear at traffic signals.
+- **Pathways.** Riding all 175 bike paths (21.8 km) with the real bike physics found 12 places to get stuck and 14 jumps of up to 1 m. The causes were bridge ramps filling the underpasses, railings without gaps, lumpy ground beside walls and an invisible wall 8 to 30 m inside the map. None are left.
+- **Surfaces.** Paths mapped as asphalt look like asphalt, and streets no longer have wedge-shaped gaps on the outside of bends.
+
+Known gaps: 23 short stretches are steeper than 12 %. The worst (42 %) is beside Albert Street at the west edge, where the 4 m terrain is lumpy. Shared-lane markings (a bicycle and arrows in a car lane) aren't drawn. No code was copied from Slop Toronto.
 
 Start with `js/main.js`. These calls build things Ottawa doesn't have. Remove each one, its import, and its later uses, mostly in the update loop near line 900 and in `createDataPanel`:
 
@@ -261,7 +273,7 @@ Then edit:
 |---|---|
 | `js/city-config.js` | `spawnPoint` to `utmToWorld(445776, 5029957)`, start street to the exact OpenStreetMap name, `CITY_LANDMARKS` to the places in section 3, and the code just after `defaultSpawn` that refers to Geneva landmarks |
 | `js/weather.js` | Live feed is a Geneva station. Use a fixed preset first, then Environment Canada |
-| `js/cycling.js` | `YELLOW` to white for Ottawa lane markings |
+| `js/cycling.js` | White lines and symbols for bike lanes. Centre lines stay yellow |
 | `js/street-details.js` | The file with the most Geneva references (114 lines). Review signs, furniture and flags |
 | `index.html` | Title, menus, credits |
 | `js/*.js` | Change saved-data keys starting `slopgeneva` |
@@ -294,7 +306,7 @@ Each one can be a GitHub issue.
 1. **Done (21 December 2026). Geneva runs locally.** You can ride a bike in the unmodified project.
 2. **Done (21 December 2026). Ottawa's ground and streets load.** You start at Laurier and Elgin, street names are right, and there are no console errors.
 3. **Done (21 December 2026). The city is recognisable.** Building heights are right, the canal and river sit at different levels, and the drop behind Parliament Hill is there.
-4. **Biking feels right.** Laurier's protected lanes have curbs and posts, and you can ride the canal pathways without getting stuck.
+4. **Built (21 December 2026), waiting for the user's check. Biking feels right.** Laurier's protected lanes have curbs and posts, and you can ride the canal pathways without getting stuck.
 5. **Landmarks.** Centre Block and the Peace Tower, Château Laurier, the National Arts Centre, the canal locks. Model them yourself or use openly licensed models.
 6. **Ottawa character.** Red brick, OC Transpo buses, winter with a skateable canal, French and English.
 7. **Publish.** It is a static site, so GitHub Pages works.
@@ -305,7 +317,7 @@ Decide after milestone 4 whether to enlarge the area.
 
 - **The canal locks:** on the 4 m grid they step down to the river like a staircase, with rough walls. Good enough from a distance. Real lock gates need hand-made geometry (milestone 5).
 - **Bridges over the canal:** no longer estimated. They use the federal survey (section 5).
-- **Separated bike lanes:** OpenStreetMap may map one as its own path or as a tag on the street. The second kind may not be drawn as a separated lane.
+- **Separated bike lanes:** the ones mapped as their own path get a curb and posts. The ones that are only a tag on the street are drawn as painted lanes.
 - **Gatineau:** I didn't find open building heights, so this slice stays on the Ottawa side.
 
 ## 8. Data credits

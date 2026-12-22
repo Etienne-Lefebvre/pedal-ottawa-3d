@@ -14,10 +14,14 @@ cities in [Slop Cities](https://github.com/zz85/slop-cities).
 
 ## State of the project
 
-Working: terrain, streets, bridges, buildings, parks, water, trees, traffic signals, traffic, pedestrians and the street map.
+Working: terrain, streets, bridges, buildings, parks, water, trees, protected bike lanes, the canal pathways, traffic
+signals, traffic, pedestrians and the street map.
 
-Not done yet: landmarks (Parliament and the others are plain blocks at the right height), Ottawa's bike lanes,
-OC Transpo buses, live weather, and anything beyond the edge of the map.
+Not done yet: landmarks (Parliament and the others are plain blocks at the right height), OC Transpo buses,
+live weather, and anything beyond the edge of the map.
+
+OpenStreetMap doesn't say what separates each bike lane from traffic, so every lane inside a street's curbs gets the same
+concrete curb and white posts.
 
 ## Run it
 
