@@ -7,6 +7,7 @@ import { gridHeight, parseTerrain } from '../js/terrain-grid.js';
 
 const file = fs.readFileSync(new URL('../data/geneva-terrain.bin', import.meta.url));
 const terrain = parseTerrain(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength));
+const SURVEYED = new Set(['hrdem', 'ottawa_lod1']);
 const metres = (h) => h + FRAME.H0;
 
 test('the frame matches UTM 18N (reference values from pyproj)', () => {
@@ -47,8 +48,11 @@ test('the canal lies well above the river', () => {
 });
 
 test('nearly every building has a surveyed height', () => {
-  const surveyed = CITY.buildings.filter((b) => b.heightSource === 'ottawa_lod1').length;
+  const surveyed = CITY.buildings.filter((b) => SURVEYED.has(b.heightSource)).length;
   assert.ok(CITY.buildings.length > 3000 && surveyed / CITY.buildings.length > 0.95);
+  // typical roofs, not spires: Parliament's West Block stays well below the Peace Tower
+  const height = (name) => CITY.buildings.find((b) => b.name === name).h;
+  assert.ok(height('West Block') < 40 && height('Peace Tower') > 70);
   assert.ok(CITY.buildings.every((b) => b.h > 0 && b.h < 130));
-  assert.ok(CITY.buildings.every((b) => b.heightSource !== 'ottawa_lod1' || b.h >= 2.5));
+  assert.ok(CITY.buildings.every((b) => !SURVEYED.has(b.heightSource) || b.h >= 2.5));
 });

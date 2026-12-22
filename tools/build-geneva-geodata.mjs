@@ -2,6 +2,7 @@
 // (the geneva-* names stay until Ottawa renders)
 // Sources:
 //   tools/data/cache/osm_geneva.json        OpenStreetMap, query tools/data/q_geneva.overpassql (tools/overpass.sh)
+//   tools/data/cache/ottawa_roofs.f32        heights above the ground, HRDEM 1 m survey (tools/fetch-ottawa-roofs.py)
 //   tools/data/cache/ottawa_heights.json    City of Ottawa building heights (tools/fetch-ottawa-heights.py)
 //   tools/data/cache/geneva_trees.json      optional tree inventory; OSM's trees otherwise
 // Frame: js/geneva-frame.js (UTM 18N offset: x = east, z = south, metres). Terrain heights live in
@@ -53,14 +54,16 @@ for (const e of osm.elements) {
   }
 }
 
-// --- Real heights: the City of Ottawa's 3D Buildings LOD1 (tools/fetch-ottawa-heights.py) --------------------------------
-// The City's shells are sampled every `step` metres. A footprint takes the height covering the middle of its area (the
-// median sample), so that a thin tower on a wide podium doesn't lift the whole building. The survey comes before
-// OSM's height tags: some of those are wrong (Centre Block is tagged 1 m). These are heights to each shell's highest
-// point, spires and masts included.
+// --- Real heights ---------------------------------------------------------------------------------------------------------
+// 1. The federal 1 m survey (tools/fetch-ottawa-roofs.py): the height ROOF of the roof lies below. A typical roof rather
+//    than the tip of a spire, and still the tower where one stands on a podium.
+// 2. The City of Ottawa's 3D Buildings LOD1 (tools/fetch-ottawa-heights.py) where the survey has nothing, or bare ground
+//    (built since). It records each shell's highest point, spires and masts included: the median over the footprint.
+//    It also caps the survey, which sees the trees over a low roof.
+// 3. OSM's tags last: some are wrong (Centre Block is tagged 1 m).
 {
+  const ROOF = 0.7, MIN_COVER = 0.3, BARE = 2; // share of the roof, share of the footprint with data, metres
   const { step, points } = readJson('ottawa_heights.json');
-  const MIN_COVER = 0.3; // share of the footprint the survey must cover
   const CELL = 40, grid = new Map();
   for (let i = 0; i < points.length; i += 3) {
     const { x, z } = lv95ToWorld(points[i], points[i + 1]);
@@ -68,24 +71,46 @@ for (const e of osm.elements) {
     if (!grid.has(k)) grid.set(k, []);
     grid.get(k).push([x, z, points[i + 2]]);
   }
-  const inside = (ring, x, z) => { let c = false; for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) { if ((ring[i + 1] > z) !== (ring[j + 1] > z) && x < ((ring[j] - ring[i]) * (z - ring[i + 1])) / (ring[j + 1] - ring[i + 1]) + ring[i]) c = !c; } return c; };
+  const [X0, Z0, X1, Z1] = WORLD_BOUNDS, W = X1 - X0, H = Z1 - Z0;
+  const raw = fs.readFileSync(path.join(CACHE, 'ottawa_roofs.f32'));
+  if (raw.length !== W * H * 4) throw new Error(`ottawa_roofs.f32: expected ${W} x ${H} values`);
+  const roofs = new Float32Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length));
+  const inRing = (ring, x, z) => { let c = false; for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) { if ((ring[i + 1] > z) !== (ring[j + 1] > z) && x < ((ring[j] - ring[i]) * (z - ring[i + 1])) / (ring[j + 1] - ring[i + 1]) + ring[i]) c = !c; } return c; };
   const flatArea = (ring) => Math.abs(ringArea(Array.from({ length: ring.length / 2 }, (_, i) => [ring[i * 2], ring[i * 2 + 1]])));
+  const at = (sorted, share) => sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * share))];
+  let bare = 0, capped = 0;
   for (const b of buildings) {
+    const inside = (x, z) => inRing(b.ring, x, z) && !b.holes.some((hole) => inRing(hole, x, z));
+    const area = flatArea(b.ring) - b.holes.reduce((a, hole) => a + flatArea(hole), 0);
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
     for (let i = 0; i < b.ring.length; i += 2) { x0 = Math.min(x0, b.ring[i]); x1 = Math.max(x1, b.ring[i]); z0 = Math.min(z0, b.ring[i + 1]); z1 = Math.max(z1, b.ring[i + 1]); }
+    // the survey: the footprint's square metres, those along the walls left out when enough remain
+    const all = [], core = [];
+    for (let j = Math.max(0, Math.floor(z0 - Z0)); j < Math.min(H, z1 - Z0); j++) for (let i = Math.max(0, Math.floor(x0 - X0)); i < Math.min(W, x1 - X0); i++) {
+      const h = roofs[j * W + i], x = X0 + i + 0.5, z = Z0 + j + 0.5;
+      if (!Number.isFinite(h) || !inside(x, z)) continue;
+      all.push(h);
+      if (inside(x - 1, z) && inside(x + 1, z) && inside(x, z - 1) && inside(x, z + 1)) core.push(h);
+    }
+    const seen = (core.length >= 6 ? core : all).sort((p, q) => p - q);
+    let roof = all.length >= Math.max(3, MIN_COVER * area) ? at(seen, ROOF) : null;
+    // the City's shells
     const found = [];
     for (let i = Math.floor(x0 / CELL); i <= Math.floor(x1 / CELL); i++) for (let j = Math.floor(z0 / CELL); j <= Math.floor(z1 / CELL); j++) {
-      for (const [x, z, h] of grid.get(`${i},${j}`) || []) if (inside(b.ring, x, z) && !b.holes.some((hole) => inside(hole, x, z))) found.push(h);
+      for (const [x, z, h] of grid.get(`${i},${j}`) || []) if (inside(x, z)) found.push(h);
     }
-    const area = flatArea(b.ring) - b.holes.reduce((a, hole) => a + flatArea(hole), 0);
-    if (!found.length || found.length * step * step < MIN_COVER * area) continue;
     found.sort((p, q) => p - q);
-    b.h = r1(Math.max(2.5, found[found.length >> 1]));
-    b.heightSource = 'ottawa_lod1';
+    const city = found.length && found.length * step * step >= MIN_COVER * area ? at(found, 0.5) : null;
+    if (roof != null && roof < BARE) { bare++; roof = null; }
+    if (roof != null && city != null && roof > found[found.length - 1]) { capped++; roof = found[found.length - 1]; }
+    if (roof == null && city == null) continue;
+    b.h = r1(Math.max(2.5, roof ?? city));
+    b.heightSource = roof != null ? 'hrdem' : 'ottawa_lod1';
   }
   const tally = {};
   for (const b of buildings) tally[b.heightSource] = (tally[b.heightSource] || 0) + 1;
-  log(`building heights: ${tally.ottawa_lod1 || 0} of ${buildings.length} from the City of Ottawa, ${tally.height || 0} from OSM heights, ${tally['building:levels'] || 0} estimated from OSM storeys, ${tally.default || 0} without data (default by size)`);
+  log(`building heights, of ${buildings.length}: ${tally.hrdem || 0} from the federal survey, ${tally.ottawa_lod1 || 0} from the City, ${tally.height || 0} from OSM heights, ${tally['building:levels'] || 0} estimated from OSM storeys, ${tally.default || 0} without data (default by size)`);
+  log(`  survey: ${bare} footprints on bare ground (built since, or gone), ${capped} capped to the City's highest point (trees)`);
 }
 
 // --- Roads & railways ---------------------------------------------------------------------------------------------------
@@ -581,8 +606,8 @@ const data = {
     origin: { E: FRAME.E0, N: FRAME.N0, H: FRAME.H0 },
     sources: [
       { name: 'OpenStreetMap contributors', license: 'ODbL 1.0', attribution: '© OpenStreetMap contributors' },
-      { name: 'City of Ottawa: 3D Buildings LOD1 (building heights)', license: 'Open Government Licence – City of Ottawa', url: 'https://open.ottawa.ca/datasets/3c737857fb174e748b51669cde5e5906_0' },
-      { name: 'Natural Resources Canada: HRDEM Mosaic, 1 m DTM (terrain, data/geneva-terrain.bin)', license: 'Open Government Licence – Canada', url: 'https://open.canada.ca/data/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b' }
+      { name: 'City of Ottawa: 3D Buildings LOD1 (building heights where the survey has none)', license: 'Open Government Licence – City of Ottawa', url: 'https://open.ottawa.ca/datasets/3c737857fb174e748b51669cde5e5906_0' },
+      { name: 'Natural Resources Canada: HRDEM Mosaic, 1 m (terrain, building heights)', license: 'Open Government Licence – Canada', url: 'https://open.canada.ca/data/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b' }
     ],
     areas,
     counts: { buildings: buildings.length, roads: roads.length, water: water.length, parks: parks.length, railways: railways.length, trees: trees.length, signals: signals.length, fountains: fountains.length, tramStops: tramStops.length }
