@@ -382,6 +382,14 @@ function buildGenevaCityGrid(scene) {
     }
     return fragments;
   };
+  // A path along the Ottawa Locks, less the stairs in it (js/landmark-locks.js)
+  const besideStairs = (piece) => LOCKS.stairs.reduce((rest, { from, to }) => rest.flatMap((p) => {
+    const at = p.map((c) => toLocks(c.x, c.z)), s = at.map((a) => a[0]);
+    if (Math.max(...s) < from || Math.min(...s) > to || Math.abs(at.reduce((sum, a) => sum + a[1], 0) / at.length) > 12.7) return [p];
+    // (a half-plane along the flight: its direction, and how far along it a point s metres down lies)
+    const o = fromLocks(0, 0), e = fromLocks(1, 0), ux = e[0] - o[0], uz = e[1] - o[1], c = o[0] * ux + o[1] * uz;
+    return [clipPolygonHalfPlane(p, -ux, -uz, -(c + from)), clipPolygonHalfPlane(p, ux, uz, c + to)].filter((q) => q.length > 2);
+  }), [piece]);
   // Clip a curb's centreline out of every other carriageway. Unlike a fixed
   // inset per OSM segment, this opens actual junctions and preserves continuous
   // curb runs along simple bends and arbitrarily split street centre lines.
@@ -450,7 +458,7 @@ function buildGenevaCityGrid(scene) {
     if (!isCarriageway(s)) {
       const half = Math.max(0.75, width * 0.5);
       const pieces = outsideRoads(stripPoints(s, half), nearbyCarriageways(s.a, s.b, half), s);
-      for (const piece of pieces) {
+      for (const piece of alongLocks(...toLocks(s.a.x, s.a.z), 14) ? pieces.flatMap(besideStairs) : pieces) {
         const geometry = genevaPolygonGeometry(piece, [], s.road.asphalt ? 0.065 : 0.055);
         setPavingStyle(geometry, s.road.asphalt ? 3 : 2);
         collect(geometry, pavingMat);
@@ -738,7 +746,15 @@ function buildGenevaCityGrid(scene) {
   // The ground outside the mapped lawns, woods and plazas is paving; where it is too steep for that, grass
   const groundMat = fadeToOrtho(createSidewalkMaterial());
   const steep = smoothstep(0.955, 0.925, normalWorldGeometry.y);
-  groundMat.colorNode = mix(groundMat.colorNode, createParkLawnMaterial(false).colorNode, steep);
+  // (and the bank between the Ottawa Locks and Major's Hill Park, which isn't mapped as anything: grass too)
+  const [lx, lz] = fromLocks(0, 0), [dx, dz] = fromLocks(1, 0).map((v, k) => v - [lx, lz][k]), flight = positionWorld.xz.sub(vec2(lx, lz));
+  const down = flight.dot(vec2(dx, dz)), across = flight.dot(vec2(-dz, dx));
+  const bank = step(5, across).mul(step(LOCKS.from, down)).mul(step(down, 330)).mul(step(across, mix(float(14), clamp(down.sub(87).mul(0.5).add(36), 0, 80), step(87, down))));
+  const grassy = max(steep, bank), turf = createParkLawnMaterial(false);
+  groundMat.colorNode = mix(groundMat.colorNode, turf.colorNode, grassy);
+  groundMat.normalNode = mix(groundMat.normalNode, turf.normalNode, grassy).normalize();
+  groundMat.roughnessNode = mix(groundMat.roughnessNode, float(turf.roughness), grassy);
+  groundMat.metalnessNode = groundMat.metalnessNode.mul(grassy.oneMinus());
   for (const mesh of buildTerrainMeshes(groundMat, { depths, carve: (x, z) => (waterAt(x, z) ? 2.5 : 0) })) {
     group.add(mesh);
   }

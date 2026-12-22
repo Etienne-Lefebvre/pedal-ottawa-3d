@@ -20,8 +20,15 @@ export const LOCKS = {
   // The water above the first gate, between each two, and below the last. (At the survey the river stood as high as the
   // two lowest locks.)
   water: [21.3, 17.1, 14.2, 11.15, 8.15, 5.1, 2, 0.1, 0.1, 0.1],
-  // Stairs down the banks: [from, to]; the walls' top steps down with them
-  stairs: [[3.7, 10.1], [44.8, 48.2], [85.8, 89], [126.6, 130], [211, 222]],
+  // Stairs down the banks: [from, to], the walls' top steps down with them; and across: [middle, half width] of the
+  // western and the eastern flight, as the steps are mapped
+  stairs: [
+    { from: 3.7, to: 10.1, across: [[-8.55, 0.75], [7.6, 1.45]] },
+    { from: 44.8, to: 48.2, across: [[-8.65, 1], [7.55, 1.45]] },
+    { from: 85.8, to: 89, across: [[-8.15, 1], [7.6, 1.45]] },
+    { from: 126.6, to: 130, across: [[-7.5, 1], [7.9, 1.5]] },
+    { from: 211, to: 222, across: [[-10.45, 1], [11.9, 1]] }
+  ],
   // The top of the walls: [s, height], level or sloping evenly in between
   coping: [[-121, 23.9], [-74, 23.9], [-60, 22.9], [3.7, 22.9], [10.1, 19.4], [44.8, 19.4], [48.2, 16.4], [85.8, 16.4], [89, 13.4], [126.6, 13.4], [130, 10.35], [211, 10.15], [222, 5.3], [310, 5.3]],
   half: 5.6, // half the width of a chamber at the gates

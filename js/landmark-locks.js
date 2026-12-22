@@ -56,9 +56,9 @@ export function buildLocks() {
   });
 
   // The stairs beside the locks, where the walls step down
-  for (const [from, to] of LOCKS.stairs) {
+  for (const { from, to, across } of LOCKS.stairs) {
     const n = Math.max(3, Math.round((copingAt(from) - copingAt(to)) / 0.18)), run = (to - from) / n;
-    for (const [q, half] of [[7.2, 1.15], [-8.6, 1.15]]) for (let i = 0; i < n; i++) {
+    for (const [q, half] of across) for (let i = 0; i < n; i++) {
       const s = from + run * i, y = copingAt(s) + 0.05;
       m.box(s + run / 2, q, run / 2, half, y - 0.35, y, { color: m.style.trim });
     }
