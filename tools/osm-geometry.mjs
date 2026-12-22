@@ -83,6 +83,40 @@ export function clipToFrame(ring, margin = 20) {
   return clipRing(ring, [MIN_X - margin, MIN_Z - margin, MAX_X + margin, MAX_Z + margin]);
 }
 
+/**
+ * A way cut where it leaves the frame: its pieces inside, as elements of their own with `pts` in world metres. A cut end
+ * becomes a node, noted in `cuts`: id -> { a, b, t }, at t between the nodes a and b.
+ */
+export function cutAtFrame(e, cuts) {
+  const pts = geomPts(e.geometry), nodes = e.nodes?.length === pts.length ? e.nodes : null;
+  if (pts.every(([x, z]) => inFrame(x, z))) return [{ ...e, pts }];
+  const pieces = [];
+  let piece = null;
+  const end = () => { if (piece && piece.pts.length > 1) pieces.push(piece); piece = null; };
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, az] = pts[i - 1], dx = pts[i][0] - ax, dz = pts[i][1] - az;
+    let t0 = 0, t1 = 1;
+    for (const [d, lo, hi] of [[dx, MIN_X - ax, MAX_X - ax], [dz, MIN_Z - az, MAX_Z - az]]) {
+      if (Math.abs(d) < 1e-9) { if (lo > 0 || hi < 0) t1 = -1; continue; }
+      t0 = Math.max(t0, Math.min(lo / d, hi / d)); t1 = Math.min(t1, Math.max(lo / d, hi / d));
+    }
+    if (t1 - t0 < 1e-6) { end(); continue; }
+    const cut = (t) => {
+      const id = `cut${e.id}-${i}-${t === t0 ? 0 : 1}`;
+      if (nodes) cuts.set(id, { a: nodes[i - 1], b: nodes[i], t });
+      piece.pts.push([ax + dx * t, az + dz * t]); piece.nodes.push(id);
+    };
+    if (t0 > 0) end();
+    if (!piece) {
+      piece = { pts: [], nodes: [] };
+      if (t0 > 0) cut(t0); else { piece.pts.push(pts[i - 1]); piece.nodes.push(nodes?.[i - 1]); }
+    }
+    if (t1 < 1) { cut(t1); end(); } else { piece.pts.push(pts[i]); piece.nodes.push(nodes?.[i]); }
+  }
+  end();
+  return pieces.map((p, k) => ({ ...e, id: k ? `${e.id}-${k}` : e.id, pts: p.pts, geometry: p.pts, nodes: nodes ? p.nodes : undefined }));
+}
+
 // The four half-planes of an axis-aligned box [minX, minZ, maxX, maxZ] (a, b, c for a·x + b·z + c >= 0)
 export const boxEdges = (box) => [[1, 0, -box[0]], [-1, 0, box[2]], [0, 1, -box[1]], [0, -1, box[3]]];
 

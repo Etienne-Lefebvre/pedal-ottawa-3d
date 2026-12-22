@@ -15,7 +15,8 @@ import { FRAME, WORLD_BOUNDS, lonLatToWorld, utmToWorld } from '../js/ottawa-fra
 import { parseTerrain, gridHeight } from '../js/terrain-grid.js';
 import { phenoClass } from '../js/phenology.js';
 import { ROADWAY } from '../js/roadway.js';
-import { toWorld, flat, geomPts, inFrame, ringArea, bbox, bboxInFrame, rdp, cleanRing, polygons, clipToFrame } from './osm-geometry.mjs';
+import { toWorld, flat, geomPts, inFrame, ringArea, bbox, bboxInFrame, rdp, cleanRing, polygons, clipToFrame, cutAtFrame } from './osm-geometry.mjs';
+import { measureWidths } from './street-widths.mjs';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const OUT = process.argv[2] || path.join(DIR, '..', 'js', 'ottawa-geodata.js');
@@ -140,7 +141,23 @@ const signals = [];
 const fountains = [];
 const tramStops = [];
 let trees = [];
-for (const e of osm.elements) {
+// Ways end at the edge of the map: there is no ground beyond it
+const cuts = new Map(); // the nodes made where a way is cut: id -> { a, b, t } between two nodes of the way
+const elements = osm.elements.flatMap((e) => (e.type === 'way' && e.geometry && (e.tags?.highway || e.tags?.railway) ? cutAtFrame(e, cuts) : [e]));
+// Streets as wide as the City's sidewalks leave them; the others (and all of them without that file) by kind and lanes
+const measuredWidth = new Map();
+{
+  const SIDEWALKS = path.join(CACHE, 'ottawa_sidewalks.json');
+  if (fs.existsSync(SIDEWALKS)) {
+    const rings = JSON.parse(fs.readFileSync(SIDEWALKS, 'utf8')).sidewalks.map((r) => r.map(([E, N]) => { const p = utmToWorld(E, N); return [p.x, p.z]; }));
+    const streets = elements.filter((e) => e.type === 'way' && DRIVABLE.has(e.tags?.highway) && !(e.tags.tunnel && e.tags.tunnel !== 'no') && !((num(e.tags.layer) ?? 0) < 0))
+      .map((e) => ({ id: e.id, pts: e.pts, kind: e.tags.highway, lanes: num(e.tags.lanes) ?? LANES[e.tags.highway.replace(/_link$/, '')] ?? 1, oneway: /^(yes|1|-1)$/.test(e.tags.oneway || '') }));
+    const n = measureWidths(streets, rings);
+    for (const s of streets) if (s.width) measuredWidth.set(s.id, s.width);
+    log(`street widths: ${n.measured} ways measured between sidewalks, ${n.usual} with the usual width of their kind, ${n.unknown} by lanes`);
+  }
+}
+for (const e of elements) {
   const t = e.tags || {};
   if (e.type === 'node') {
     const [x, z] = toWorld(e.lon, e.lat);
@@ -152,8 +169,8 @@ for (const e of osm.elements) {
     continue;
   }
   if (e.type !== 'way' || !e.geometry) continue;
-  const pts = geomPts(e.geometry);
-  if (!bboxInFrame(bbox(pts), 50)) continue;
+  const pts = e.pts ?? geomPts(e.geometry);
+  if (!bboxInFrame(bbox(pts))) continue;
   const bridge = !!t.bridge && t.bridge !== 'no' && t.bridge !== 'culvert';
   // Below ground counts as a tunnel: the engine has no underground, and the terrain tool fills the open cuts leading
   // there (the Bahnhofquai underpass, the ramps to the HB's underground stations)
@@ -180,7 +197,7 @@ for (const e of osm.elements) {
   const kind = zone ? 'pedestrian' : t.highway.replace(/_link$/, '') in WIDTH ? t.highway : 'service';
   const base = kind.replace(/_link$/, '');
   const lanes = num(t.lanes) ?? LANES[base] ?? 1;
-  const width = zone ? RUES_BASSES_WIDTH : num(t.width) ?? Math.max(WIDTH[base] ?? 3, lanes * 3);
+  const width = zone ? RUES_BASSES_WIDTH : num(t.width) ?? measuredWidth.get(e.id) ?? Math.max(WIDTH[base] ?? 3, lanes * 3);
   const oneway = t.oneway === 'yes' || t.oneway === '-1' || t.oneway === '1' || t.junction === 'roundabout';
   // Geneva's tram streets: the tracks share the carriageway (OSM railway=tram ways run along them)
   const kept = rdp(pts, 0.5);
@@ -290,11 +307,12 @@ const terrainPatches = []; // bridgeheads where the terrain must rise to the sur
 // --- Bridge decks ---------------------------------------------------------------------------------------------------------
 // The terrain model is bare earth: under a bridge it holds the river or the tracks below. Nodes shared with a way at
 // ground level are anchored to the terrain; the spans take the surface model sampled at their nodes
-// (tools/fetch-bridge-decks.mjs, swissSURFACE3D); nodes without a (credible) sample are solved on the graph of bridge
+// (tools/fetch-ottawa-decks.py, HRDEM); nodes without a (credible) sample are solved on the graph of bridge
 // ways, interpolated harmonically (inverse-length weights), i.e. linearly along each chain.
 {
   const DECKS = path.join(CACHE, 'bridge_decks.json');
   const surveyed = fs.existsSync(DECKS) ? JSON.parse(fs.readFileSync(DECKS, 'utf8')).decks : {};
+  for (const [id, { a, b, t }] of cuts) if (Number.isFinite(surveyed[a]) && Number.isFinite(surveyed[b])) surveyed[id] = surveyed[a] + (surveyed[b] - surveyed[a]) * t;
   const pos = new Map(), adj = new Map(), majorDeck = new Set();
   // Under a tree the surface model reads the crown, not the deck (the Schanzengrabenpromenade, a boardwalk along the
   // canal, measured 11-19 m up): samples more than 3 m up within a municipal tree's crown are ignored.
@@ -323,6 +341,18 @@ const terrainPatches = []; // bridgeheads where the terrain must rise to the sur
   const ground = (id) => gridHeight(TERRAIN, pos.get(id)[0], pos.get(id)[1]);
   const pip = (ring, x, z) => { let inside = false; for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) { if ((ring[i + 1] > z) !== (ring[j + 1] > z) && x < ((ring[j] - ring[i]) * (z - ring[i + 1])) / (ring[j + 1] - ring[i + 1]) + ring[i]) inside = !inside; } return inside; };
   const inWater = ([x, z]) => water.some((w) => pip(w.ring, x, z) && !w.holes.some((h) => pip(h, x, z)));
+  // A footbridge the survey saw only the ground of (3 m or more under the line between its ends) was built since: it runs
+  // straight between them
+  let unseen = 0;
+  for (const way of deckWays) {
+    if (!way.minor || way.nodes.length < 3) continue;
+    const at = [0];
+    for (let i = 1; i < way.pts.length; i++) at.push(at[i - 1] + Math.hypot(way.pts[i][0] - way.pts[i - 1][0], way.pts[i][1] - way.pts[i - 1][1]));
+    const a = ground(way.nodes[0]), b = ground(way.nodes[way.nodes.length - 1]), end = at[at.length - 1] || 1;
+    if (!way.nodes.some((id, i) => surveyed[id] - FRAME.H0 < a + (b - a) * at[i] / end - 3)) continue;
+    for (const id of way.nodes) if (!majorDeck.has(id)) delete surveyed[id];
+    unseen++;
+  }
   const h = new Map(), anchored = new Set();
   let measured = 0, canopy = 0;
   for (const [id] of adj) if (Number.isFinite(surveyed[id]) && surveyed[id] - FRAME.H0 - ground(id) > 3 && underCrown(pos.get(id))) { delete surveyed[id]; canopy++; }
@@ -334,7 +364,8 @@ const terrainPatches = []; // bridgeheads where the terrain must rise to the sur
     const loose = new Set(edges.map(([b]) => b)).size < 2;
     const onLand = !inWater(pos.get(id));
     const junction = onLand && (groundNodes.has(id) || (!majorDeck.has(id) && minorGroundNodes.has(id)));
-    if (junction || loose) {
+    // (a bridge cut at the edge of the map carries on there at its surveyed height)
+    if ((junction || loose) && !(cuts.has(id) && Number.isFinite(surveyed[id]))) {
       anchored.add(id);
       const g = ground(id), survey = surveyed[id] - FRAME.H0;
       if (survey - g > 0.4 && survey - g < 4) {
@@ -420,7 +451,7 @@ const terrainPatches = []; // bridgeheads where the terrain must rise to the sur
     // Decks never dip below the terrain they cross; heights in the world frame (above FRAME.H0)
     way.record.ys = way.kept.map((i) => r2(Math.max(smooth.get(way.nodes[i]), gridHeight(TERRAIN, way.pts[i][0], way.pts[i][1]))));
   }
-  log(`bridge decks: ${deckWays.length} ways, ${adj.size} nodes (${measured - rejected} surveyed, ${rejected} rejected samples, ${canopy} under trees), ${terrainPatches.length} bridgeheads raised, ${sidewalks} sidewalks onto their carriageway's deck`);
+  log(`bridge decks: ${deckWays.length} ways, ${adj.size} nodes (${measured - rejected} surveyed, ${rejected} rejected samples, ${canopy} under trees), ${unseen} footbridges the survey does not show, ${terrainPatches.length} bridgeheads raised, ${sidewalks} sidewalks onto their carriageway's deck`);
 }
 
 // --- Quarters (Quartiere, OSM admin_level 10) -----------------------------------------------------------------------------

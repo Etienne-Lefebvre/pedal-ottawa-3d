@@ -1,0 +1,69 @@
+// tools/street-widths.mjs — curb-to-curb street widths measured between the City of Ottawa's sidewalk outlines
+// (tools/data/cache/ottawa_sidewalks.json, from tools/fetch-ottawa-sidewalks.py), for tools/build-ottawa-geodata.mjs.
+const CELL = 16, REACH = 22; // m: index cells, and the furthest curb looked for from the centreline
+const median = (a) => a.sort((p, q) => p - q)[a.length >> 1];
+
+/** A width this street could have: its lanes at 2.7 m or more, up to 3.5 m each with parking or bike lanes beside them */
+const plausible = (w, lanes) => w >= Math.max(5, lanes * 2.7) && w <= lanes * 3.5 + 6.5;
+
+/**
+ * Sets `width` on every street of `ways` ({ id, pts: [[x, z], ...], kind, lanes, oneway }) and returns how many were
+ * measured and how many took the typical measured width of their kind and lanes. `rings`: sidewalk outlines [[x, z], ...].
+ */
+export function measureWidths(ways, rings) {
+  const grid = new Map();
+  const add = (seg) => {
+    for (let i = Math.floor(Math.min(seg[0], seg[2]) / CELL); i <= Math.floor(Math.max(seg[0], seg[2]) / CELL); i++) {
+      for (let j = Math.floor(Math.min(seg[1], seg[3]) / CELL); j <= Math.floor(Math.max(seg[1], seg[3]) / CELL); j++) {
+        const k = `${i},${j}`;
+        if (!grid.has(k)) grid.set(k, []);
+        grid.get(k).push(seg);
+      }
+    }
+  };
+  for (const r of rings) for (let i = 1; i < r.length; i++) add([...r[i - 1], ...r[i], null]);
+  for (const w of ways) for (let i = 1; i < w.pts.length; i++) add([...w.pts[i - 1], ...w.pts[i], w.id]);
+  // The first thing to one side of the centreline: a curb (its distance), or another street, i.e. a median (null)
+  const curb = (x, z, dx, dz, id) => {
+    let best = REACH, hit = null;
+    for (let t = 0; t <= REACH; t += CELL / 2) {
+      const ci = Math.floor((x + dx * t) / CELL), cj = Math.floor((z + dz * t) / CELL);
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const s of grid.get(`${ci + a},${cj + b}`) || []) {
+        if (s[4] === id) continue;
+        const ex = s[2] - s[0], ez = s[3] - s[1], d = dx * ez - dz * ex;
+        if (Math.abs(d) < 1e-9) continue;
+        const u = ((s[0] - x) * ez - (s[1] - z) * ex) / d, v = ((s[0] - x) * dz - (s[1] - z) * dx) / d;
+        if (u > 0.3 && u < best && v >= 0 && v <= 1) { best = u; hit = s; }
+      }
+    }
+    return { curb: hit && hit[4] === null ? best : null, street: !!hit && hit[4] !== null };
+  };
+  const typical = new Map(), key = (w) => `${w.kind.replace(/_link$/, '')} ${w.lanes}`;
+  let measured = 0, usual = 0;
+  const open = [];
+  for (const w of ways) {
+    const both = [], one = [];
+    for (let i = 1; i < w.pts.length; i++) {
+      const [ax, az] = w.pts[i - 1], L = Math.hypot(w.pts[i][0] - ax, w.pts[i][1] - az);
+      if (L < 1) continue;
+      const ux = (w.pts[i][0] - ax) / L, uz = (w.pts[i][1] - az) / L;
+      for (let s = 2; s < L; s += 4) {
+        const l = curb(ax + ux * s, az + uz * s, uz, -ux, w.id), r = curb(ax + ux * s, az + uz * s, -uz, ux, w.id);
+        if (l.curb && r.curb) both.push(l.curb + r.curb);
+        // one carriageway of a divided street: twice the distance from its centreline to its own curb
+        else if (w.oneway && l.curb && r.street) one.push(2 * l.curb);
+        else if (w.oneway && r.curb && l.street) one.push(2 * r.curb);
+      }
+    }
+    const width = both.length >= 3 ? median(both) : one.length >= 3 ? median(one) : NaN;
+    if (!plausible(width, w.lanes)) { open.push(w); continue; }
+    w.width = width; measured++;
+    if (!typical.has(key(w))) typical.set(key(w), []);
+    typical.get(key(w)).push(width);
+  }
+  for (const w of open) {
+    const like = typical.get(key(w));
+    if (like && like.length >= 3) { w.width = median(like.slice()); usual++; }
+  }
+  return { measured, usual, unknown: open.length - usual };
+}
