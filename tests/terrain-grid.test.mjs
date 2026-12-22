@@ -86,3 +86,18 @@ test('gradeAlong evens out a hump in a path and leaves gentle and distant ground
     if (Math.abs(z - 40) > 12 || Math.abs(x - 80) > 40) assert.ok(Math.abs(g.heights[k] - before[k]) < 1e-6, `moved at ${x}, ${z}`);
   }
 });
+
+test('a layer is split further where the ground bends, and the splitting ends', () => {
+  const step = (x) => (x > 3 ? 1 : 0), bends = (ax, az, bx, bz) => (bx - ax) ** 2 + (bz - az) ** 2 >= 1 && Math.abs(step((ax + bx) / 2) - (step(ax) + step(bx)) / 2) > 0.1;
+  // (the second triangle is flat: its three corners lie on one line)
+  const tris = new Float32Array([0, 0, 0, 0, 0, 8, 8, 0, 0, 0, 0, 0, 4, 0, 4, 8, 0, 8]);
+  const { positions } = subdivideTriangles(tris, 20, bends);
+  let area = 0;
+  for (let t = 0; t < positions.length; t += 9) {
+    const [ax, , az, bx, , bz, cx, , cz] = positions.slice(t, t + 9);
+    area += Math.abs((bx - ax) * (cz - az) - (bz - az) * (cx - ax)) / 2;
+    for (const [px, pz, qx, qz] of [[ax, az, bx, bz], [bx, bz, cx, cz], [cx, cz, ax, az]]) assert.ok(!bends(px, pz, qx, qz), 'no long edge crosses the step');
+  }
+  assert.ok(Math.abs(area - 32) < 1e-3, 'the same area');
+  assert.ok(positions.length / 9 > 4 && positions.length / 9 < 600);
+});

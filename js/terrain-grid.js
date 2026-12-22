@@ -168,8 +168,9 @@ export function fillCuts(grid, corridors, { skip = () => false, depth = 0.8, rin
 // can follow the terrain closely once each vertex is lifted onto it. `positions` is a flat [x, y, z, ...] triangle
 // list; returns { positions, weights, sources }: the new triangle list (y interpolated), and for every new vertex the
 // barycentric weights (3 per vertex) on the vertices of its source triangle (`sources`: source triangle index per new
-// vertex), so that any other attribute can be carried over.
-export function subdivideTriangles(positions, maxEdge) {
+// vertex), so that any other attribute can be carried over. `bends(ax, az, bx, bz)`: whether a triangle
+// with this shorter edge must be split too (where the ground is not level enough for it); false for the shortest ones.
+export function subdivideTriangles(positions, maxEdge, bends = null) {
   const max2 = maxEdge * maxEdge;
   const outPos = [], outW = [], outSrc = [];
   const stack = [];
@@ -179,8 +180,9 @@ export function subdivideTriangles(positions, maxEdge) {
     while (stack.length) {
       const [a, b, c] = stack.pop();
       const ab = (a[0] - b[0]) ** 2 + (a[2] - b[2]) ** 2, bc = (b[0] - c[0]) ** 2 + (b[2] - c[2]) ** 2, ca = (c[0] - a[0]) ** 2 + (c[2] - a[2]) ** 2;
-      const longest = Math.max(ab, bc, ca);
-      if (longest > max2) {
+      const longest = Math.max(ab, bc, ca), bent = (p, q) => bends(p[0], p[2], q[0], q[2]);
+      // (always at the longest edge, whichever is bent: splitting shorter ones first might never end)
+      if (longest > max2 || (bends && (bent(a, b) || bent(b, c) || bent(c, a)))) {
         // Bisect the longest edge, keeping the winding
         const mid = (p, q) => p.map((x, i) => (x + q[i]) / 2);
         if (longest === ab) { const m = mid(a, b); stack.push([a, m, c], [m, b, c]); }

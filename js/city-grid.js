@@ -243,7 +243,9 @@ function buildGenevaCityGrid(scene) {
     for (const p of ring) { const h = waterSurfaceHeight(p.x, p.z); lo = Math.min(lo, h); hi = Math.max(hi, h); }
     collect(hi - lo < 0.4 ? genevaPolygonGeometry(ring, holes, lo + 0.04)
       : drapeOverlay(genevaPolygonGeometry(ring, holes, 0), { surface: 'water', maxEdge: 12, lift: 0.04 }), waterMat, { world: true });
-    // Quay walls: from below the water line up to the bank, every <= 4 m so that both ends follow the terrain
+    // (the river's and the canal's walls: js/quays.js)
+    if (!/^(pond|basin|reservoir|fountain)$/.test(feature.kind || '')) continue;
+    // A pond's edge: from below the water line up to the bank, every <= 4 m so that both ends follow the terrain
     for (const edge of [ring, ...holes]) for (let i = 0; i < edge.length; i++) {
       const a = edge[i], b = edge[(i + 1) % edge.length];
       const len = Math.hypot(b.x - a.x, b.z - a.z);

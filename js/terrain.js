@@ -45,7 +45,21 @@ const WATER = CITY_DATA.water.map((w) => {
   for (let i = 0; i < w.ring.length; i += 2) { minX = Math.min(minX, w.ring[i]); maxX = Math.max(maxX, w.ring[i]); minZ = Math.min(minZ, w.ring[i + 1]); maxZ = Math.max(maxZ, w.ring[i + 1]); }
   return { ring: w.ring, holes: w.holes || [], minX, maxX, minZ, maxZ };
 });
-export const inWater = (x, z) => WATER.some((w) => x >= w.minX && x <= w.maxX && z >= w.minZ && z <= w.maxZ && pip(w.ring, x, z) && !w.holes.some((h) => pip(h, x, z)));
+const inOutlines = (x, z) => WATER.some((w) => x >= w.minX && x <= w.maxX && z >= w.minZ && z <= w.maxZ && pip(w.ring, x, z) && !w.holes.some((h) => pip(h, x, z)));
+// (asked a great many times: in 4 m squares no shore runs through, the answer is the same everywhere and kept)
+const WCELL = 4, shoreIn = new Set(), waterCells = new Map();
+for (const w of WATER) for (const ring of [w.ring, ...w.holes]) for (let i = 0; i < ring.length; i += 2) {
+  const ax = ring[i], az = ring[i + 1], bx = ring[(i + 2) % ring.length], bz = ring[(i + 3) % ring.length], n = Math.ceil(Math.hypot(bx - ax, bz - az)) || 1;
+  // (every metre along the edge, with the squares half a metre around)
+  for (let k = 0; k <= n; k++) for (const dx of [-0.6, 0.6]) for (const dz of [-0.6, 0.6]) shoreIn.add(Math.floor((ax + (bx - ax) * k / n + dx) / WCELL) * 65536 + Math.floor((az + (bz - az) * k / n + dz) / WCELL));
+}
+export const inWater = (x, z) => {
+  const key = Math.floor(x / WCELL) * 65536 + Math.floor(z / WCELL);
+  if (shoreIn.has(key)) return inOutlines(x, z);
+  let wet = waterCells.get(key);
+  if (wet === undefined) waterCells.set(key, wet = inOutlines(x, z));
+  return wet;
+};
 
 // Bridgeheads: the survey lowers the ground under bridges towards the river, bridgeheads included. The data tool lists
 // where the surveyed road is higher (CITY_DATA.terrainPatches); the ground rises smoothly to meet it there (never
@@ -358,24 +372,68 @@ export function buildTerrainMeshes(material, { chunk = 64, carve = null, depths 
       const len = Math.hypot(n.x, n.y, n.z);
       normals[v] = n.x / len; normals[v + 1] = n.y / len; normals[v + 2] = n.z / len;
     }
-    const index = new Uint32Array((nc - 1) * (nr - 1) * 6);
+    let index = new Uint32Array((nc - 1) * (nr - 1) * 6);
     let k = 0;
     for (let r = 0; r < nr - 1; r++) for (let c = 0; c < nc - 1; c++) {
       const a = r * nc + c;
+      if (shoreCells.has((j0 + r) * cols + i0 + c)) continue;
       index[k++] = a; index[k++] = a + nc + 1; index[k++] = a + 1;
       index[k++] = a; index[k++] = a + nc; index[k++] = a + nc + 1;
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+    if (k < index.length) index = index.slice(0, k);
     g.setIndex(new THREE.BufferAttribute(index, 1));
     g.computeBoundingSphere(); g.computeBoundingBox();
     const mesh = new THREE.Mesh(g, material);
     mesh.receiveShadow = true;
     mesh.name = `terrain ${i0}/${j0}`;
     meshes.push(mesh);
+    const edge = shoreGround(i0, j0, i0 + nc - 1, j0 + nr - 1, depths);
+    if (edge) { const m = new THREE.Mesh(edge, material); m.receiveShadow = true; m.name = `${mesh.name} shore`; meshes.push(m); }
   }
   return meshes;
+}
+
+// The grid cells a quay wall runs through: on the 4 m grid the ground would slope from the bank to the water's bed in front
+// of the wall. They are drawn in 1 m squares cut along the shore instead, and only on land. (From SHORE, below.)
+function shoreGround(i0, j0, i1, j1, depths) {
+  const { cols, cell, minX, minZ } = TERRAIN, N = 4, step = cell / N, pos = [], nor = [];
+  const between = (a, b) => { // where the shore crosses from a on land to b in the water
+    let lo = 0, hi = 1;
+    for (let k = 0; k < 6; k++) { const m = (lo + hi) / 2; if (inWater(a[0] + (b[0] - a[0]) * m, a[1] + (b[1] - a[1]) * m)) hi = m; else lo = m; }
+    return [a[0] + (b[0] - a[0]) * lo, a[1] + (b[1] - a[1]) * lo];
+  };
+  for (const key of shoreCells) {
+    const i = key % cols, j = (key - i) / cols;
+    if (i < i0 || i >= i1 || j < j0 || j >= j1) continue;
+    const x0 = minX + i * cell, z0 = minZ + j * cell;
+    const d = (u, v) => (depths ? (depths[key] * (1 - u) + depths[key + 1] * u) * (1 - v) + (depths[key + cols] * (1 - u) + depths[key + cols + 1] * u) * v : 0);
+    const at = ([x, z]) => new THREE.Vector3(x, groundHeight(x, z) - 0.1 - d((x - x0) / cell, (z - z0) / cell), z);
+    const wet = [];
+    for (let b = 0; b <= N; b++) for (let a = 0; a <= N; a++) wet.push(inWater(x0 + a * step, z0 + b * step));
+    for (let b = 0; b < N; b++) for (let a = 0; a < N; a++) {
+      const corners = [[a, b], [a, b + 1], [a + 1, b + 1], [a + 1, b]].map(([u, v]) => ({ p: [x0 + u * step, z0 + v * step], wet: wet[v * (N + 1) + u] }));
+      const ring = [];
+      corners.forEach((c, k) => {
+        const n = corners[(k + 1) % 4];
+        if (!c.wet) ring.push(c.p);
+        if (c.wet !== n.wet) ring.push(c.wet ? between(n.p, c.p) : between(c.p, n.p));
+      });
+      const v = ring.map(at);
+      for (let k = 1; k + 1 < v.length; k++) {
+        const n = v[k].clone().sub(v[0]).cross(v[k + 1].clone().sub(v[0])).normalize();
+        for (const p of [v[0], v[k], v[k + 1]]) { pos.push(p.x, p.y, p.z); nor.push(n.x, n.y, n.z); }
+      }
+    }
+  }
+  if (!pos.length) return null;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.computeBoundingSphere(); g.computeBoundingBox();
+  return g;
 }
 
 // --- Laying flat engine geometry onto the surface -------------------------------------------------------------------------
@@ -393,6 +451,40 @@ function interpolateAttribute(attr, weights, sources) {
   return new THREE.BufferAttribute(out, size, attr.normalized);
 }
 
+// Whether a point of a ground layer hangs over the water in front of a quay wall
+const overWater = (x, z) => { if (!inWater(x, z)) return false; const top = overWall(x, z); return top === top; };
+/** Cuts what hangs over the water in front of the quay walls off a layer's triangles (as subdivideTriangles returns them) */
+function cutAtWalls({ positions, weights, sources }) {
+  const wet = new Uint8Array(positions.length / 3);
+  let any = false;
+  for (let v = 0; v < wet.length; v++) if (nearQuay(positions[v * 3], positions[v * 3 + 2]) && overWater(positions[v * 3], positions[v * 3 + 2])) { wet[v] = 1; any = true; }
+  if (!any) return { positions, weights, sources };
+  const pos = [], wts = [], src = [];
+  const read = (v) => [positions[v * 3], positions[v * 3 + 1], positions[v * 3 + 2], weights[v * 3], weights[v * 3 + 1], weights[v * 3 + 2]];
+  const shore = (dry, wet) => { // the last point on land from one to the other
+    let lo = 0, hi = 1;
+    for (let k = 0; k < 6; k++) { const m = (lo + hi) / 2; if (inWater(dry[0] + (wet[0] - dry[0]) * m, dry[2] + (wet[2] - dry[2]) * m)) hi = m; else lo = m; }
+    return dry.map((a, i) => a + (wet[i] - a) * lo);
+  };
+  for (let t = 0; t < wet.length; t += 3) {
+    const ring = [];
+    for (let k = 0; k < 3; k++) {
+      const a = t + k, b = t + ((k + 1) % 3);
+      if (!wet[a]) ring.push(read(a));
+      if (wet[a] !== wet[b]) ring.push(wet[a] ? shore(read(b), read(a)) : shore(read(a), read(b)));
+    }
+    for (let k = 1; k + 1 < ring.length; k++) for (const p of [ring[0], ring[k], ring[k + 1]]) { pos.push(p[0], p[1], p[2]); wts.push(p[3], p[4], p[5]); src.push(sources[t]); }
+  }
+  return { positions: new Float32Array(pos), weights: new Float32Array(wts), sources: new Uint32Array(src) };
+}
+
+// An edge of a ground layer that would cut across the step from a quay's level bank to the ground behind it
+function bendsAtQuay(ax, az, bx, bz) {
+  if ((bx - ax) ** 2 + (bz - az) ** 2 < 2 || !(nearQuay(ax, az) || nearQuay(bx, bz))) return false;
+  if (overWater(ax, az) !== overWater(bx, bz)) return true;
+  return Math.abs(groundHeight((ax + bx) / 2, (az + bz) / 2) - (groundHeight(ax, az) + groundHeight(bx, bz)) / 2) > 0.12;
+}
+
 /**
  * A flat ground layer (built at a small y offset over a flat world) laid on the terrain: subdivided until no edge is
  * longer than `maxEdge` (the city's streets are smooth at that scale), every vertex lifted onto the surface plus `lift`
@@ -403,13 +495,15 @@ function interpolateAttribute(attr, weights, sources) {
 export function drapeOverlay(geometry, { deck = false, surface = 'ground', maxEdge = 8, lift = 0.05, sink = null } = {}) {
   const heightAt = deck ? (x, z) => surfaceHeight(x, z) : surface === 'water' ? waterSurfaceHeight : groundHeight;
   const g = geometry.index ? geometry.toNonIndexed() : geometry;
-  const { positions, weights, sources } = subdivideTriangles(g.attributes.position.array, maxEdge);
+  const onGround = !deck && surface === 'ground', split = subdivideTriangles(g.attributes.position.array, maxEdge, onGround ? bendsAtQuay : null);
+  const { positions, weights, sources } = onGround ? cutAtWalls(split) : split;
   const normals = new Float32Array(positions.length);
   const n = { x: 0, y: 1, z: 0 };
   for (let v = 0; v < positions.length; v += 3) {
     const x = positions[v], z = positions[v + 2];
     positions[v + 1] += heightAt(x, z) + lift - (sink ? sink(x, z) : 0);
-    groundNormal(x, z, n);
+    // (the quays' banks are level, whatever the terrain model does there)
+    if (onGround && nearQuay(x, z) && quayHeight(x, z) > -Infinity) { n.x = n.z = 0; n.y = 1; } else groundNormal(x, z, n);
     normals[v] = n.x; normals[v + 1] = n.y; normals[v + 2] = n.z;
   }
   const out = new THREE.BufferGeometry();
@@ -526,7 +620,9 @@ export function liftColliders(colliders) {
 // paving and railing); its bank is level at the quay's height (smoothed along the shore) for BAND metres inland, over the
 // terrain model's last sloping cell, and groundHeight follows it there (the player, the people and the trees stand on it).
 export const QUAY = { STEP: 1.5, BAND: 4, WALL: 0.7, RAILING: 1.4 };
+const OVERHANG = 2.5; // (how far a path or lawn mapped over the water's edge is kept level with the bank: overWall)
 const QCELL = 8;
+const nearQuay = (x, z) => quayCells !== null && (quayCells.has(Math.floor(x / QCELL) * 100003 + Math.floor(z / QCELL)));
 function quayHeight(x, z) {
   const list = quayCells.get(Math.floor(x / QCELL) * 100003 + Math.floor(z / QCELL));
   if (!list) return -Infinity;
@@ -542,6 +638,17 @@ function quayHeight(x, z) {
     if (h > best) best = h;
   }
   return best;
+}
+/** The top of the quay wall a point in the water lies in front of, up to OVERHANG away; NaN elsewhere */
+function overWall(x, z) {
+  let near = OVERHANG, top = NaN;
+  for (const s of quayCells?.get(Math.floor(x / QCELL) * 100003 + Math.floor(z / QCELL)) || []) {
+    if (s.jetty) continue;
+    const t = Math.max(0, Math.min(1, ((x - s.x0) * s.ux + (z - s.z0) * s.uz) / s.L));
+    const d = Math.hypot(x - s.x0 - s.ux * s.L * t, z - s.z0 - s.uz * s.L * t);
+    if (d < near) { near = d; top = s.top0 + (s.top1 - s.top0) * t; }
+  }
+  return top;
 }
 export const SHORE = (() => {
   const [minX, minZ, maxX, maxZ] = WORLD_BOUNDS;
@@ -626,8 +733,8 @@ export const SHORE = (() => {
     if (!s.wall || s.underDeck) continue;
     const band = s.band ?? QUAY.BAND;
     const xs = [s.x0, s.x1, s.x0 + s.nx * band, s.x1 + s.nx * band], zs = [s.z0, s.z1, s.z0 + s.nz * band, s.z1 + s.nz * band];
-    for (let i = Math.floor((Math.min(...xs) - 0.2) / QCELL); i <= Math.floor((Math.max(...xs) + 0.2) / QCELL); i++) {
-      for (let j = Math.floor((Math.min(...zs) - 0.2) / QCELL); j <= Math.floor((Math.max(...zs) + 0.2) / QCELL); j++) {
+    for (let i = Math.floor((Math.min(...xs) - OVERHANG) / QCELL); i <= Math.floor((Math.max(...xs) + OVERHANG) / QCELL); i++) {
+      for (let j = Math.floor((Math.min(...zs) - OVERHANG) / QCELL); j <= Math.floor((Math.max(...zs) + OVERHANG) / QCELL); j++) {
         const k = i * 100003 + j;
         if (!cells.has(k)) cells.set(k, []);
         cells.get(k).push(s);
@@ -636,4 +743,17 @@ export const SHORE = (() => {
   }
   quayCells = cells;
   return segs;
+})();
+// The terrain grid's cells along the walls (shoreGround draws their ground), except where a beach lies in the same cell
+const shoreCells = (() => {
+  const { cols, rows, cell, minX, minZ } = TERRAIN, walls = new Set(), beaches = new Set();
+  for (const s of SHORE) {
+    if (s.jetty) continue;
+    for (let t = 0; t <= 8; t++) {
+      const i = Math.floor((s.x0 + ((s.x1 - s.x0) * t) / 8 - minX) / cell), j = Math.floor((s.z0 + ((s.z1 - s.z0) * t) / 8 - minZ) / cell);
+      if (i >= 0 && j >= 0 && i < cols - 1 && j < rows - 1) (s.wall ? walls : beaches).add(j * cols + i);
+    }
+  }
+  for (const k of beaches) walls.delete(k);
+  return walls;
 })();

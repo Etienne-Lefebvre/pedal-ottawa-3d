@@ -10,7 +10,7 @@ import { QUAY, SHORE } from './terrain.js';
 //  - everywhere: a line of foam lapping at the foot of the wall or the beach.
 
 // Dressed limestone in courses, wet and darker near the waterline, algae at it (uv: x along the wall, y above water)
-function wallMaterial() {
+function wallMaterial(limestone) {
   const m = new THREE.MeshStandardNodeMaterial({ roughness: 0.85, metalness: 0, side: THREE.DoubleSide });
   const p = attribute('aQuay', 'vec2');
   const along = p.x, above = p.y;
@@ -18,7 +18,7 @@ function wallMaterial() {
   const blockU = fract(along.div(1.15).add(course.mul(0.5)));
   const joint = step(fract(above.div(0.48)), 0.04).max(step(blockU, 0.025));
   const tone = mx_noise_float(vec2(floor(along.div(1.15).add(course.mul(0.5))), course).mul(3.1)).mul(0.08).add(0.92);
-  const stone = vec3(0.62, 0.59, 0.53).mul(tone).mul(mx_noise_float(positionWorld.mul(2.2)).mul(0.06).add(0.97));
+  const stone = limestone.mul(tone).mul(mx_noise_float(positionWorld.mul(2.2)).mul(0.06).add(0.97));
   const wet = smoothstep(0.55, 0.0, above);
   const algae = smoothstep(0.18, -0.05, above).mul(smoothstep(-0.9, -0.2, above));
   let col = mix(stone, stone.mul(0.45), wet);
@@ -28,10 +28,10 @@ function wallMaterial() {
   return m;
 }
 
-function copingMaterial() {
+function copingMaterial(limestone) {
   const m = new THREE.MeshStandardNodeMaterial({ roughness: 0.7, metalness: 0, side: THREE.DoubleSide });
   const joint = step(fract(attribute('aQuay', 'vec2').x.div(1.6)), 0.02);
-  const stone = vec3(0.56, 0.54, 0.5).mul(mx_noise_float(positionWorld.mul(1.7)).mul(0.07).add(0.96));
+  const stone = limestone.mul(mx_noise_float(positionWorld.mul(1.7)).mul(0.07).add(0.96));
   m.colorNode = mix(stone, stone.mul(0.65), joint);
   return m;
 }
@@ -125,8 +125,8 @@ export function buildQuays(scene) {
     group.add(m);
     return m;
   };
-  mesh(wall, wallMaterial());
-  mesh(coping, copingMaterial());
+  mesh(wall, wallMaterial(vec3(0.3, 0.29, 0.265)));
+  mesh(coping, copingMaterial(vec3(0.36, 0.35, 0.325)));
   mesh(bank, bankMaterial(), false);
   const foamMesh = mesh(foam, foamMaterial(), false);
   if (foamMesh) { foamMesh.renderOrder = 1; foamMesh.receiveShadow = false; }
