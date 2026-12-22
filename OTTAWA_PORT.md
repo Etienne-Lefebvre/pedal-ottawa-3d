@@ -218,13 +218,13 @@ npm run data:geo
 npm run data:geo
 ```
 
-- **Widths** are measured from curb to curb between the City's sidewalk outlines (Open Ottawa, "Sidewalks"). Of 790 street pieces, 527 are measured, 235 take a usual width (that of the same street's measured blocks if there are any, else of their kind) and 28 keep the old default by lanes. Laurier is 14 to 15 m, Bank about 10.5 m, and Centretown side streets 8 to 9 m, not 6. OpenStreetMap's own `width` still wins where there is one.
-- **Bridge decks** come from the federal 1 m surface model. Buses, trucks and trusses stand on the decks, so each point takes the lower quartile around it. The Laurier Avenue Bridge is at 73.5 m, about 11 m above the canal. The survey is older than three footbridges, including the Pìdàban Footbridge: they run straight from one end to the other.
+- **Widths** are measured from curb to curb between the City's sidewalk outlines (Open Ottawa, "Sidewalks"). Of 790 street pieces, 524 are measured, 238 take a usual width (that of the same street's measured blocks if there are any, else of their kind; a bridge takes that of the streets it joins) and 28 keep the old default by lanes. Laurier is 14 to 15 m, Bank about 10.5 m, and Centretown side streets 8 to 9 m, not 6. OpenStreetMap's own `width` still wins where there is one.
+- **Bridge decks** come from the federal 1 m surface model. Buses, trucks and trusses stand on the decks, so each point takes the lower quartile around it. The Laurier Avenue Bridge is at 73.5 m, about 11 m above the canal. The survey is older than three footbridges, including the Pìdàban Footbridge: they run straight from one end to the other. OpenStreetMap often draws a bridge's sidewalks as separate paths: `tools/bridge-decks.mjs` lays them on the road's deck and joins them into one slab (added in milestone 4, below).
 - **The edge:** streets, paths and railways are cut where they leave the map. Before, 366 of them went on for up to 4.6 km over nothing.
 - **Plazas and loops:** the original build lost every way that ends where it starts. 24 looped paths and lanes are back, and 40 plazas are now drawn as paved areas, including Marion Dewar Plaza, which was grass.
 - **Lawns:** Geneva hid the join between grass and bare ground under an aerial photo. Without it, the ground came through the grass on slopes, so `js/city-grid.js` now sinks the ground under lawns, and lawns under anything paved.
 
-Known gaps: a narrow lawn along the edge of Marion Dewar Plaza is paved over, and a few short footway pieces are steeper than they should be where they meet a bridge.
+Known gaps: a narrow lawn along the edge of Marion Dewar Plaza is paved over.
 
 ### Trees (later)
 
@@ -255,9 +255,10 @@ Still to do from the table: the review of `js/street-details.js`. Street widths 
 - **Lane markings.** Bike lane lines, bicycles and diamonds are white. Centre lines between opposite directions stay yellow, as they are in Ottawa, so `YELLOW` was not simply changed to white. Pathways get a dashed yellow centre line only where OpenStreetMap maps one.
 - **Street markings were hidden.** Slop Geneva's code puts them 5 cm under the asphalt of streets drawn from OpenStreetMap. Now they show, crosswalks follow OpenStreetMap's mapped markings (611 pieces), and stop lines only appear at traffic signals.
 - **Pathways.** Riding all 175 bike paths (21.8 km) with the real bike physics found 12 places to get stuck and 14 jumps of up to 1 m. The causes were bridge ramps filling the underpasses, railings without gaps, lumpy ground beside walls and an invisible wall 8 to 30 m inside the map. None are left.
+- **One deck per bridge.** The user saw that the Laurier Avenue Bridge split in two: its south sidewalk sloped down 6 m on a ramp of its own. The build had thrown away surveyed heights more than 4 m above the ground, and at a bridge's end the 4 m ground model sags well below the street. Now 17 sidewalks and bike paths on 6 bridges (Laurier, Plaza and Elgin, Mackenzie King, Pretoria, Alexandra) lie level with their road, with railings only along the outside. The ground at bridge ends rises across the full width, and never comes up through a deck. The same fault had put six pieces of the Queensway 4 to 5 m too low.
 - **Surfaces.** Paths mapped as asphalt look like asphalt, and streets no longer have wedge-shaped gaps on the outside of bends.
 
-Known gaps: 23 short stretches are steeper than 12 %. The worst (42 %) is beside Albert Street at the west edge, where the 4 m terrain is lumpy. Shared-lane markings (a bicycle and arrows in a car lane) aren't drawn. No code was copied from Slop Toronto.
+Known gaps: the walkways on the canal locks don't meet the ground at their ends (up to 2.5 m off, milestone 5). 23 short stretches are steeper than 12 %. The worst (42 %) is beside Albert Street at the west edge, where the 4 m terrain is lumpy. Shared-lane markings (a bicycle and arrows in a car lane) aren't drawn. No code was copied from Slop Toronto.
 
 Start with `js/main.js`. These calls build things Ottawa doesn't have. Remove each one, its import, and its later uses, mostly in the update loop near line 900 and in `createDataPanel`:
 
