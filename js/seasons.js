@@ -1,4 +1,5 @@
 import { uniform } from 'three/tsl';
+import { iceOn, skatewayOpenOn, snowOn } from './winter.js';
 
 // Seasons: the trees of the cantonal inventory (SITG) follow their genus through the year: leafing out in spring,
 // turning in autumn (maples orange & red, limes and birches yellow, planes tan, chestnuts browning early, oaks and
@@ -29,6 +30,18 @@ export function setSeason(id) {
   const p = SEASON_PRESETS[id];
   seasonDay.value = p && p.day != null ? p.day : dayOfYear(new Date());
   return seasonDay.value;
+}
+
+/** Winter on screen: how much of the ground is white, how far the water is frozen, whether the canal is swept for skating */
+export const snowCover = uniform(0), iceCover = uniform(0), skatewaySwept = uniform(0);
+export const winter = { skating: false };
+/** Follow the day of the year; `snowing`: the snow lies as it falls, in any season */
+export function updateWinter(snowing = false) {
+  const day = seasonDay.value;
+  snowCover.value = Math.max(snowOn(day), snowing ? 0.8 : 0);
+  iceCover.value = iceOn(day);
+  winter.skating = skatewayOpenOn(day);
+  skatewaySwept.value = winter.skating ? 1 : 0;
 }
 
 export function initSeasonFromURL() {

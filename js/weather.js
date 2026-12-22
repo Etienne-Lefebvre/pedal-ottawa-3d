@@ -2,17 +2,20 @@ import * as THREE from 'three/webgpu';
 import { Fn, float, fract, hash, instanceIndex, length, mix, smoothstep, time, uniform, vec2, vec3 } from 'three/tsl';
 import { cityUniforms, transparentEffectMRT } from './tsl-materials.js';
 import { tr } from './i18n.js';
+import { seasonDay, updateWinter } from './seasons.js';
+import { temperatureOn } from './winter.js';
 
 // The weather: a chosen sky (no live station yet). It sets the clouds, the haze and the fog over the light of the hour
 // (lighting.js setWeather), wet roads, rain or snow around the camera and the wind in the trees.
 
+// (the temperature is the season's: js/winter.js temperatureOn)
 // wind: m/s, dir: where it blows from (degrees, 0 north, 90 east), rain: mm per 10 min, sun: sunshine minutes per 10
 export const WEATHER_PRESETS = {
-  beau: { label: 'Beau temps', sub: 'soleil, petit vent du sud-ouest', temp: 14, wind: 2, gust: 4, dir: 225, rain: 0, sun: 10, fog: 0 },
-  bise: { label: 'Vent froid', sub: 'ciel clair, vent froid du nord-est', temp: 4, wind: 9, gust: 17, dir: 45, rain: 0, sun: 10, fog: 0 },
-  pluie: { label: 'Pluie', sub: 'ciel couvert, averses', temp: 9, wind: 4, gust: 9, dir: 225, rain: 1.2, sun: 0, fog: 0 },
-  brouillard: { label: 'Brouillard', sub: 'ciel bas, air calme', temp: 3, wind: 0.5, gust: 1, dir: 45, rain: 0, sun: 0, fog: 1 },
-  neige: { label: 'Neige', sub: 'flocons, gel', temp: -1, wind: 2, gust: 5, dir: 0, rain: 0.6, sun: 0, fog: 0.2 }
+  beau: { label: 'Beau temps', sub: 'soleil, petit vent du sud-ouest', wind: 2, gust: 4, dir: 225, rain: 0, sun: 10, fog: 0 },
+  bise: { label: 'Vent froid', sub: 'ciel clair, vent froid du nord-est', wind: 9, gust: 17, dir: 45, rain: 0, sun: 10, fog: 0 },
+  pluie: { label: 'Pluie', sub: 'ciel couvert, averses', wind: 4, gust: 9, dir: 225, rain: 1.2, sun: 0, fog: 0 },
+  brouillard: { label: 'Brouillard', sub: 'ciel bas, air calme', wind: 0.5, gust: 1, dir: 45, rain: 0, sun: 0, fog: 1 },
+  neige: { label: 'Neige', sub: 'flocons, gel', wind: 2, gust: 5, dir: 0, rain: 0.6, sun: 0, fog: 0.2 }
 };
 
 // --- Rain & snow: streaks / flakes in a box that follows the camera, wrapping around it ------------------------------------
@@ -61,7 +64,8 @@ export function createWeather({ scene, lighting }) {
     state.current = w;
     const overcast = w.fog ? 1 : Math.max(0, Math.min(1, w.rain > 0.05 ? 1 : 1 - (w.sun ?? 10) / 10 * (w.radiation == null || w.radiation > 60 ? 1 : 0.4)));
     const fog = w.fog ?? (w.humidity > 96 && w.wind < 1.5 && !(w.sun > 0) ? 0.8 : 0);
-    const wet = w.rain > 0.05 ? Math.min(1, 0.55 + w.rain * 0.5) : overcast > 0.9 && w.humidity > 92 ? 0.45 : 0;
+    const snowing = w.rain > 0.02 && w.temp <= 0.8;
+    const wet = snowing ? 0.3 : w.rain > 0.05 ? Math.min(1, 0.55 + w.rain * 0.5) : overcast > 0.9 && w.humidity > 92 ? 0.45 : 0;
     lighting.setWeather({ overcast, fog, wet });
     // wind: blowing towards (x east, z south)
     const a = (w.dir * Math.PI) / 180;
@@ -70,19 +74,21 @@ export function createWeather({ scene, lighting }) {
     cityUniforms.uWindZ.value = tz;
     const along = tx * 0.86 + tz * 0.51; // the trees' sway axis (tsl-materials.js TREE_WIND)
     cityUniforms.uWindStrength.value = Math.min(2.6, 0.25 + w.wind / 5 + Math.max(0, w.gust - w.wind) / 15) * (along < -0.2 ? -1 : 1);
-    const snowing = w.rain > 0.02 && w.temp <= 0.8;
     precipitation.uSnow.value = snowing ? 1 : 0;
     precipitation.uAmount.value = Math.min(1, w.rain > 0.02 ? 0.25 + w.rain * 0.6 : 0);
     precipitation.mesh.visible = precipitation.uAmount.value > 0;
+    updateWinter(snowing);
   }
 
   function set(id) {
     state.id = WEATHER_PRESETS[id] ? id : 'beau';
-    apply(WEATHER_PRESETS[state.id]);
+    state.day = seasonDay.value;
+    apply({ ...WEATHER_PRESETS[state.id], temp: temperatureOn(state.id, state.day) });
     return Promise.resolve(state.current);
   }
 
   function update(dt, camera) {
+    if (state.current && state.day !== seasonDay.value) set(state.id); // (another season: another temperature)
     if (precipitation.mesh.visible) precipitation.uCamera.value.copy(camera.position);
   }
 

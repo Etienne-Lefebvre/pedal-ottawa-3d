@@ -18,6 +18,7 @@ import { placeOnTerrain, liftColliders, groundHeight } from './terrain.js';
 import { FRAME } from './ottawa-frame.js';
 import { simClock, PRESET_HOURS } from './sim-clock.js';
 import { SEASON_PRESETS, setSeason, initSeasonFromURL, seasonDay } from './seasons.js';
+import { laySnow } from './snow.js';
 import { buildStreetDetails } from './street-details.js';
 import { createTrafficSystem, createHighwayTraffic } from './traffic.js';
 import { buildRoadPaint } from './road-paint.js';
@@ -119,7 +120,11 @@ async function initApp() {
   const streetDetails = buildStreetDetails(scene);
   markInit('streetDetails');
   const terrainStats = { rigid: 0, instances: 0, draped: 0, displaced: 0 };
-  for (const root of scene.children.filter((o) => !flatWorld.has(o))) placeOnTerrain(root, terrainStats);
+  let snowy = 0;
+  for (const root of scene.children.filter((o) => !flatWorld.has(o))) {
+    placeOnTerrain(root, terrainStats);
+    snowy += laySnow(root);
+  }
   markInit('terrain');
   // Buildings turned along non-grid streets have oriented colliders whose world bounds reach past their lots: they stay
   // inside the property line anyway, so the road network (lanes & sidewalks) doesn't need them.
@@ -154,7 +159,11 @@ async function initApp() {
   const highwayTraffic = createHighwayTraffic(scene, cityGrid.highwayLanes);
   const beforePaint = new Set(scene.children);
   buildRoadPaint(scene, trafficSystem.network);
-  for (const root of scene.children.filter((o) => !beforePaint.has(o))) placeOnTerrain(root, terrainStats);
+  for (const root of scene.children.filter((o) => !beforePaint.has(o))) {
+    placeOnTerrain(root, terrainStats);
+    snowy += laySnow(root);
+  }
+  console.info(`[snow] on ${snowy} materials`);
   console.info('[terrain] laid on the relief:', JSON.stringify(terrainStats));
   markInit('roadPaint');
 
@@ -472,6 +481,7 @@ async function initApp() {
   const seasonButtons = document.querySelectorAll('[data-season]');
   function selectSeason(id) {
     setSeason(id);
+    if (weather.state.current) selectWeather(weather.state.id); // (its temperature)
     seasonButtons.forEach((b) => b.classList.toggle('active', b.dataset.season === id));
     const label = document.getElementById('season-label');
     if (label) label.textContent = SEASON_PRESETS[id] ? tr(SEASON_PRESETS[id].en, SEASON_PRESETS[id].label) : tr('Season', 'Saison');

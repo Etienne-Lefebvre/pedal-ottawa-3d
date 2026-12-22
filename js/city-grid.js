@@ -748,6 +748,7 @@ function buildGenevaCityGrid(scene) {
   // The bare ground between the mapped surfaces (courtyards, track fields, verges): the orthophoto too
   // The ground outside the mapped lawns, woods and plazas is paving; where it is too steep for that, grass
   const groundMat = fadeToOrtho(createSidewalkMaterial());
+  groundMat.userData.snow = 'full'; // (nobody clears it)
   const steep = smoothstep(0.984, 0.966, normalWorldGeometry.y);
   // (and the bank between the Ottawa Locks and Major's Hill Park, which isn't mapped as anything: grass too)
   const [lx, lz] = fromLocks(0, 0), [dx, dz] = fromLocks(1, 0).map((v, k) => v - [lx, lz][k]), flight = positionWorld.xz.sub(vec2(lx, lz));

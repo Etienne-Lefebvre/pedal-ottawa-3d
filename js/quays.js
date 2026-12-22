@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { attribute, float, floor, fract, mix, mx_noise_float, normalWorld, positionWorld, smoothstep, step, time, uv, vec2, vec3 } from 'three/tsl';
+import { iceCover } from './seasons.js';
 import { QUAY, SHORE } from './terrain.js';
 
 // Where the city meets the Léman and the Rhône: along every shore of the lake and the rivers (the water polygons'
@@ -53,7 +54,7 @@ function foamMaterial() {
   const streaks = mx_noise_float(vec2(p.x.mul(1.4).add(time.mul(0.2)), p.y.mul(9))).mul(0.5).add(0.5);
   const edge = smoothstep(1, 0.05, p.y).mul(smoothstep(0, 0.06, p.y));
   m.colorNode = vec3(0.86, 0.9, 0.92);
-  m.opacityNode = edge.mul(smoothstep(0.42, 0.75, lap.mul(0.6).add(streaks.mul(0.4)))).mul(0.55);
+  m.opacityNode = edge.mul(smoothstep(0.42, 0.75, lap.mul(0.6).add(streaks.mul(0.4)))).mul(0.55).mul(iceCover.oneMinus());
   return m;
 }
 
