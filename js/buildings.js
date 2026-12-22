@@ -2028,7 +2028,9 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
       const tone = rand();
       const updated = source.accuracyArea === 'mitte' || source.accuracyArea === 'ringbahn';
       const colourName = source.colour?.trim().toLowerCase();
-      const facadeColour = updated && colourName && (/^#[0-9a-f]{6}$/.test(colourName) || THREE.Color.NAMES[colourName] !== undefined) ? new THREE.Color(colourName) : null;
+      // (sandstone: East Block, West Block and their neighbours, in the stone of Centre Block, landmark-parliament.js)
+      const facadeColour = source.material === 'sandstone' ? new THREE.Color().setRGB(0.285, 0.242, 0.178)
+        : updated && colourName && (/^#[0-9a-f]{6}$/.test(colourName) || THREE.Color.NAMES[colourName] !== undefined) ? new THREE.Color(colourName) : null;
       const warmMasonry = facadeColour && facadeColour.r > facadeColour.b * 1.4;
       // (the mapped material, where there is one: Ottawa's sandstone and granite government buildings)
       const masonry = { stone: 0, sandstone: 0, limestone: 0, brick: 1, wood: 1, granite: 2 }[source.material];
