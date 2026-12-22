@@ -84,6 +84,8 @@ export async function shapeBuildings(buildings, { plain = new Set(), log = () =>
       const filled = open.length > own.length * 0.06 && open.length > 20 && rest > 2.5;
       if (filled) shapes.unshift({ r: b.ring, ...(b.holes.length && { h: b.holes }), p: [[r2(rest), 0, 0]] });
       b.parts = shapes; b.modelled = 1; tally.mapped++;
+      // (the National Gallery's granite halls are lit from above)
+      if (b.id === 'w39036376') for (const s of shapes) if (!s.g) s.n = 1;
       // (what most of its walls are made of, where only the parts say so)
       const stuff = {};
       for (const p of parts) { const s = p.tags['building:material'] || p.tags.material; if (s && s !== 'glass') stuff[s] = (stuff[s] || 0) + Math.abs(signedArea(p.ring)); }
