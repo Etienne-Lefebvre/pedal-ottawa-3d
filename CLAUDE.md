@@ -5,7 +5,7 @@ A 3D bike ride through central Ottawa in the browser, ported from [Slop Geneva](
 
 ## Current scope
 
-Milestones 1 to 7 are done, which completes the plan: Geneva ran unmodified, then Ottawa's terrain, streets and buildings loaded and you can ride from Laurier and Elgin. Milestone 3 added real street widths, bridge heights, a clean map edge and plazas. Milestone 4 added protected bike lanes, lane markings, rideable pathways and level bridge decks. Milestone 5 added the landmarks: Centre Block, Château Laurier, National Arts Centre and Ottawa Locks. Milestone 6 added red brick, OC Transpo buses, winter with a skateable canal, and English and French. Milestone 7 published the ride at https://etienne-lefebvre.github.io/slop-ottawa/ (22 December 2026). The user decided not to enlarge the map. Nothing else is planned: ask the user before starting anything new.
+Milestones 1 to 7 are done, which completes the plan: Geneva ran unmodified, then Ottawa's terrain, streets and buildings loaded and you can ride from Laurier and Elgin. Milestone 3 added real street widths, bridge heights, a clean map edge and plazas. Milestone 4 added protected bike lanes, lane markings, rideable pathways and level bridge decks. Milestone 5 added the landmarks: Centre Block, Château Laurier, National Arts Centre and Ottawa Locks. Milestone 6 added red brick, OC Transpo buses, winter with a skateable canal, and English and French. Milestone 7 published the ride at https://etienne-lefebvre.github.io/slop-ottawa/ (22 December 2026). The user decided not to enlarge the map. After that, at the user's request, buildings got their real shape and churches their towers (22 December 2026; not yet confirmed, pushed or published). Nothing else is planned: ask the user before starting anything new.
 
 Checkpoints, all confirmed by the user:
 
@@ -26,7 +26,7 @@ Run these in Git Bash, not PowerShell or cmd. From those, `bash` is Windows' WSL
 ```sh
 npm run serve    # http://127.0.0.1:8766/ (static files, no build step, no npm install needed)
 npm test         # node --test
-bash tools/overpass.sh tools/data/cache/osm_geneva.json tools/data/q_ottawa.overpassql   # data:osm runs this, then the shops (q_shops) and the winter features (q_winter)
+bash tools/overpass.sh tools/data/cache/osm_geneva.json tools/data/q_ottawa.overpassql   # data:osm runs this, then the shops (q_shops), the winter features (q_winter) and the 3D parts (q_parts)
 
 # Data, in this order. Everything downloads by itself into tools/data/cache/ (not in Git)
 python -m venv .venv && .venv/Scripts/python.exe -m pip install -r tools/requirements.txt   # once
@@ -57,6 +57,7 @@ npm run data:geo                                                                
 
 - `js/landmark-*.js` are the models, listed in `js/landmark-models.js`. `js/landmark-kit.js` has the drawing tools. `js/ottawa-locks.js` describes the locks for the data build, the ground, the water and the gates.
 - Heights inside a model are world heights. A group with `userData.terrain = 'absolute'` isn't lifted onto the terrain. The plain buildings are such a group too.
+- Other buildings: `parts` in the data (format in `js/building-shapes.js`), found by `tools/shape-buildings.mjs` and drawn by `js/buildings.js` and `js/building-roofs.js`. Churches: `js/churches.js`, a table by OpenStreetMap id. Their towers are measured, their windows assumed.
 - Every module sits flat in `js/` and is preloaded in `index.html`. `tests/boot.test.cjs` checks the count (71).
 
 ## Languages and winter

@@ -12,7 +12,8 @@ Written 21 December 2026. Put this file in the root of the repo; it also works a
 |---|---|
 | Ottawa coordinate frame (section 3) | Tested: within 0.1 mm of the pyproj library at 11 points |
 | Terrain (section 4) | Built from the real 1 m data: 41.45 m to 89.34 m, no gaps |
-| Building heights (section 5) | Built: 4,069 of 4,082 buildings have a surveyed height, mostly from the federal 1 m survey |
+| Building heights (section 5) | Built: 4,061 of 4,083 buildings have a surveyed height, mostly from the federal 1 m survey |
+| Building shapes and churches (section 6) | Built (22 December 2026): real roofs, wings and towers for 2,418 buildings, and 24 churches. Not yet confirmed by the user |
 | Geneva features removed (section 6) | Done. Loads and rides with no console errors in Chrome, and confirmed by the user in the browser (21 December 2026) |
 | Slop Geneva codebase | Ran unmodified on the project computer (21 December 2026) |
 | Ottawa data downloads | Automated and inspected (21 December 2026). Nothing to download by hand |
@@ -192,7 +193,7 @@ The first version of this plan was wrong about this file. The Open Ottawa GeoJSO
 - **OpenStreetMap's heights come last.** Only 15 buildings have an OSM height and some are wrong: Centre Block is tagged 1 m.
 - A footprint made of several shells takes the height that covers the middle of its area.
 
-**Decision (21 December 2026): use the federal survey.** Each building takes the height that 70% of its footprint stays under, from the 1 m surface model minus the bare-ground model. That is close to its main roof, without spires and masts. The City's height is the fallback, and the cap: 345 buildings were lowered to it.
+**Decision (21 December 2026): use the federal survey.** Each building takes the height that 70% of its footprint stays under, from the 1 m surface model minus the bare-ground model. That is close to its main roof, without spires and masts. The City's height is the fallback, and the cap: 324 buildings are lowered to it, because the survey sees the trees over them. (Until 22 December 2026 it also cut off 21 buildings that had grown since the City's survey, such as Claridge Loop.)
 
 ```sh
 .venv/Scripts/python.exe -I tools/fetch-ottawa-roofs.py     # writes tools/data/cache/ottawa_roofs.f32
@@ -208,7 +209,7 @@ The `LANDMARKS` list in that file names the modelled landmarks (milestone 5). Th
 npm run data:geo
 ```
 
-**Result** (OpenStreetMap as of 22 December 2026, 02:23 UTC): 4,319 roads and paths, 40 plazas, 4,082 buildings (3,993 from the federal survey, 76 from the City, 1 from an OSM height, 1 estimated from OSM storeys, 11 with no data and a default by size), 5,851 trees, 191 traffic signals.
+**Result** (OpenStreetMap as of 22 December 2026, 02:23 UTC): 4,319 roads and paths, 40 plazas, 4,083 buildings (3,986 from the federal survey, 75 from the City, 3 from an OSM height, 8 estimated from OSM storeys, 11 with no data and a default by size), 5,851 trees, 191 traffic signals.
 
 ### Street widths, bridges and the edge of the map (milestone 3)
 
@@ -286,7 +287,7 @@ Changes to the whole city, each in its own commit, found while checking the land
 
 Known gaps:
 
-- East Block, West Block and the War Memorial are not modelled. The two blocks are plain buildings with stone walls and flat copper roofs.
+- East Block, West Block and the War Memorial have their real shape (see "Building shapes and churches"), but plain walls and no statues.
 - The central walk up to the Peace Tower isn't mapped in OpenStreetMap, so it isn't drawn.
 - The ground under the Plaza Bridge can't be surveyed from the air. It is interpolated between its two ends.
 - The bank between the locks and Major's Hill Park isn't mapped. It is drawn as grass.
@@ -302,6 +303,28 @@ Known gaps:
 - **Fixed on the way.** The two changing huts used to stand in the canal all year as 14 m high blocks.
 
 Known gap: snow depth follows the season. The snowy weather whitens the ground at once in any season, but nothing piles up.
+
+### Building shapes and churches (after milestone 7)
+
+The user found many buildings inaccurate and most churches missing. The churches were there, but as flat blocks with office windows. Every building was one flat roof at one height.
+
+A building is now a set of parts (`js/building-shapes.js`): an outline, a base height, and a roof made of flat faces. `tools/shape-buildings.mjs` finds them, in this order:
+
+1. **Modelled in OpenStreetMap** (`tools/data/q_parts.overpassql`): 12 buildings, among them East and West Block, the Confederation and Justice buildings, the Supreme Court, Notre-Dame, the National Gallery, the Museum of Nature and the War Memorial. Most of their heights were estimates, up to 25 % off, so they are scaled to the federal survey.
+2. **Read from the survey** (`tools/fit-roofs.mjs`): 2,401 buildings, with gables, hipped roofs, wings, setbacks and towers. The mean error of a roof fell from 1.13 m to 0.52 m. Another 1,525 really are close to one flat roof.
+3. **Newer than the surveys:** 14 buildings, such as Claridge Royale and Alma, are far lower there than their mapped storeys. They take their mapped height, or 3.2 m a storey. The towers in the survey have 3.24 m.
+
+**Churches** (`js/churches.js`): 24, with 14 towers measured one by one in the survey, and Notre-Dame's two from OpenStreetMap. The tips of the spires are the City's highest points.
+
+- **Assumptions:** windows, doors, buttresses and crosses, the colours of roofs without a tag, and the shingles on sloping roofs. The National Gallery's granite walls have no windows.
+- **Church walls:** described in OpenStreetMap or a source for 8 churches: First Baptist, Knox, Dominion-Chalmers, St. Brigid's, St. Alban's, St. John the Evangelist, St-Marc and Notre-Dame. The rest are a guess from their style and age.
+- **Sources:** [Knox](https://www.doorsopenontario.on.ca/ottawa/knox-presbyterian-church), [St. Alban's](https://historicplaces.ca/en/rep-reg/place-lieu.aspx?id=10422), [St. Brigid's](https://www.historicplaces.ca/en/rep-reg/place-lieu.aspx?id=8906), [St. John the Evangelist](https://www.doorsopenontario.on.ca/ottawa/st-john-the-evangelist-anglican), [St. Patrick's](https://heritageottawa.org/en/node/2809), [St. Paul's-Eastern](https://en.wikipedia.org/wiki/St._Paul%27s-Eastern_United_Church), [St. Joseph's](https://en.wikipedia.org/wiki/St._Joseph_(Ottawa)), [St. Theresa's](https://en.wikipedia.org/wiki/St._Theresa%27s_Catholic_Church_(Ottawa)), [St. Barnabas](https://musiqueorguequebec.ca/orgues/canada/ottawasbac.html), [First Church of Christ, Scientist](https://en.wikipedia.org/wiki/First_Church_of_Christ,_Scientist_(Ottawa)), [Sacré-Coeur](https://home.imagesandyhill.org/2020/10/mighty-neighbourhood-fires/), [St. Andrew's](https://www.standrewsottawa.ca/who-we-are/the-building).
+
+Known gaps:
+
+- Ordinary buildings still share a few kinds of walls: brick, stone or glass, with the same windows. Nothing we have says what a façade looks like.
+- Buildings that OpenStreetMap has dropped are left out, though the older surveys still show them: 110 O'Connor, 84 Slater and 126 York, for example.
+- The tower at 180 Metcalfe has no height or storeys in any source, so it is drawn at the default 14 m.
 
 Start with `js/main.js`. These calls build things Ottawa doesn't have. Remove each one, its import, and its later uses, mostly in the update loop near line 900 and in `createDataPanel`:
 

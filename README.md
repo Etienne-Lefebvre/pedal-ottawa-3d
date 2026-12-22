@@ -18,11 +18,12 @@ cities in [Slop Cities](https://github.com/zz85/slop-cities).
 
 Working: terrain, streets, bridges, buildings, shop fronts, parks, water, trees, protected bike lanes, the canal
 pathways, traffic lights, traffic, pedestrians and the street map. Centre Block and the Peace Tower, the Château Laurier,
-the National Arts Centre and the Ottawa Locks are modelled in detail. OC Transpo's buses run their real lines on one day's
+the National Arts Centre and the Ottawa Locks are modelled in detail. Churches have their real towers and spires, and
+some 2,400 buildings their surveyed gables, wings and setbacks instead of one flat roof. OC Transpo's buses run their real lines on one day's
 timetable. In winter, snow covers the city, the water freezes and the Rideau Canal Skateway opens.
 
-Not done yet: other landmarks such as East Block, West Block and the War Memorial, live weather, and anything beyond the
-edge of the map.
+Not done yet: live weather, and anything beyond the edge of the map. East Block, West Block, the Supreme Court, the National
+Gallery and the War Memorial have their real shape, but plain walls and no statues or ornaments.
 
 The outlines and heights of the landmarks come from the data below. Their windows, ornaments and ironwork are modelled
 from general knowledge and simplified. Traffic lights are at the mapped junctions, but their poles stand where Ontario
@@ -30,6 +31,10 @@ usually puts them.
 
 OpenStreetMap doesn't say what separates each bike lane from traffic, so every lane inside a street's curbs gets the same
 concrete curb and white posts.
+
+The shapes of buildings and church towers are data. Their windows, doors, buttresses and crosses are not, and neither are
+the roof colours unless OpenStreetMap has them. Church walls are the stone or brick we could find described for 8 of the 24
+churches, and a guess for the rest.
 
 Some other things are assumptions too. Four in five small old buildings are red brick unless OpenStreetMap gives their
 colour or material. Street name signs stand at the usual corners. Snow and ice come and go on typical dates, and the
@@ -52,13 +57,14 @@ There is no build step. You need Python 3 for the local server, and a browser wi
 | Streets and their French names, building footprints, shops, parks, water, trees, signals, the skateway and its stairs | OpenStreetMap, 22 December 2026 (UTC) |
 | Terrain | Natural Resources Canada, HRDEM Mosaic, 1 m bare-ground model averaged to 4 m |
 | Building and landmark heights | HRDEM Mosaic (surface minus ground), or the City of Ottawa's 3D Buildings LOD1 where that has no answer |
+| Roof shapes, wings and towers | OpenStreetMap's 3D parts for 12 buildings, corrected with HRDEM. Measured in HRDEM for 2,401 more |
 | Street widths | Measured between the City of Ottawa's sidewalk outlines |
 | Bridge heights | HRDEM Mosaic, 1 m surface model |
 | Bus lines, trips and stops | OC Transpo's timetable (GTFS) for Wednesday 13 January 2027 |
 | Usual temperatures | Environment and Climate Change Canada's 1991–2020 normals for the airport, as listed on [Wikipedia](https://en.wikipedia.org/wiki/Ottawa#Climate) |
 
-Of the 4,082 buildings, 4,069 have a surveyed height. One uses OpenStreetMap's height, one is estimated from its storeys
-and 11 have a default.
+Of the 4,083 buildings, 4,061 have a surveyed height. Three use OpenStreetMap's height, eight are estimated from their
+storeys, mostly towers newer than the surveys, and 11 have a default.
 
 The generated files are in the repository. To rebuild them, see the commands in [CLAUDE.md](CLAUDE.md). The plan is in
 [OTTAWA_PORT.md](OTTAWA_PORT.md).
