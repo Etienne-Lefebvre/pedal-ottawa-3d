@@ -59,7 +59,7 @@ function harness({ coarse = true, mode = 'person' } = {}) {
     setTouchInput(action, value) { input[action] = value; },
     clearTouchInput() { for (const action of Object.keys(input)) input[action] = 0; }
   };
-  const { TouchControls } = loadModule(source, { globals: { window, document } });
+  const { TouchControls } = loadModule(source, { globals: { window, document }, imports: { './i18n.js': { tr: (en) => en } } });
   const controls = new TouchControls(controller);
   return { controls, window, document, media, root, stick, knob, buttons, labels, input };
 }

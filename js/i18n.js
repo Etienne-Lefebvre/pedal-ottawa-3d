@@ -1,6 +1,6 @@
 // English by default, French on demand (the EN / FR toolbar button, remembered; or ?lang=fr). The page's own text is
 // English with its French in data-fr (data-fr-title, data-fr-aria for the tooltips and labels); the scripts' text
-// goes through tr(en, fr). Switching is live: listeners of 'langchange' redraw what they wrote.
+// goes through tr(en, fr). Longer passages exist twice, in data-lang="en" and data-lang="fr" blocks. Switching is live: listeners of 'langchange' redraw what they wrote.
 
 let current = 'en';
 try { if (localStorage.getItem('slopottawa.lang') === 'fr') current = 'fr'; } catch { /* private window */ }
@@ -19,6 +19,7 @@ export function applyI18n(root = document) {
     if (el.dataset.en === undefined) el.dataset.en = el.textContent;
     el.textContent = current === 'fr' ? el.dataset.fr : el.dataset.en;
   }
+  for (const el of root.querySelectorAll('[data-lang]')) el.hidden = el.dataset.lang !== current;
   for (const el of root.querySelectorAll('[data-fr-title]')) {
     if (el.dataset.enTitle === undefined) el.dataset.enTitle = el.title;
     el.title = current === 'fr' ? el.dataset.frTitle : el.dataset.enTitle;

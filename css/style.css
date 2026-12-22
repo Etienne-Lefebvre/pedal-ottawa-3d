@@ -20,7 +20,7 @@
   /* Accents */
   --taxi: #ffc21a;
   --taxi-ink: #17140a;
-  --sign-green: #0b6a46;
+  --sign-blue: #004b8d;
   --highway: #c08a3e;
   --ok: #5ee08f;
   --warn: #ffc857;
@@ -774,33 +774,26 @@ body.hud-minimized .icon-show {
   animation: rise-in 0.4s var(--ease-out) both;
 }
 
-.location-near {
-  font-size: 11px;
-  font-weight: 650;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.85);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
-}
-
-/* Green blade, white inset border, Highway Gothic lettering: the sign on every Manhattan corner */
+/* Ottawa's street name sign: white on blue, the street type in both languages, smaller than the name */
 .street-sign {
   max-width: 210px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  padding: 9px 13px 7px;
+  padding: 7px 12px 5px;
   font-family: var(--font-sign);
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: 0.01em;
   color: #ffffff;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 55%), var(--sign-green);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 55%), var(--sign-blue);
   border-radius: 6px;
-  outline: 1.5px solid rgba(255, 255, 255, 0.92);
-  outline-offset: -4px;
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35), 0 10px 22px -10px rgba(0, 0, 0, 0.75);
+}
+
+.street-sign small {
+  font-size: 0.68em;
 }
 
 .radar {

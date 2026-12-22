@@ -3,7 +3,9 @@ import { pass, mrt, output, normalView, positionView, metalness, roughness, vec2
 import { ssr } from 'three/addons/tsl/display/SSRNode.js';
 import { createPostProcessing } from './post-processing.js';
 import { ClusteredLighting } from 'three/addons/lighting/ClusteredLighting.js';
-import { getLocationLabel, isTypingInField, ROADS, CITY_LANDMARKS, TELEPORT_LOCATIONS, ISLAND_BOUNDS } from './city-config.js';
+import { getLocationLabel, locationAt, placeName, isTypingInField, TELEPORT_LOCATIONS, ISLAND_BOUNDS } from './city-config.js';
+import { CITY_DATA } from './ottawa-geodata.js';
+import { signParts } from './street-names.js';
 import { buildCityGrid } from './city-grid.js';
 import { buildBoroughs } from './boroughs.js';
 import { buildLandmarks } from './landmarks.js';
@@ -50,7 +52,7 @@ async function initApp() {
   };
 
   if (loadingStatus) {
-    loadingStatus.textContent = 'Getting the city ready…';
+    loadingStatus.textContent = tr('Getting the city ready…', 'Préparation de la ville…');
   }
 
   // 1. Initialize Three.js WebGPURenderer with 32-bit float reversedDepthBuffer
@@ -93,7 +95,7 @@ async function initApp() {
   markInit('lighting');
 
   if (loadingStatus) {
-    loadingStatus.textContent = 'Opening the streets…';
+    loadingStatus.textContent = tr('Opening the streets…', 'Ouverture des rues…');
   }
 
   // 3. Build Ottawa's ground, landmarks, blocks, street details & traffic. The engine builds them for a flat world: the
@@ -145,6 +147,8 @@ async function initApp() {
     if (seasonLabel) seasonLabel.textContent = active && SEASON_PRESETS[active] ? tr(SEASON_PRESETS[active].en, SEASON_PRESETS[active].label) : tr('Season', 'Saison');
     const wl = document.getElementById('weather-label');
     if (wl) wl.textContent = weather.summary();
+    updateSoundButton();
+    touchControls.setMode(mode);
   });
   const highwayTraffic = createHighwayTraffic(scene, cityGrid.highwayLanes);
   const beforePaint = new Set(scene.children);
@@ -192,8 +196,8 @@ async function initApp() {
     if (!soundButton) return;
     soundButton.disabled = !audioSystem.supported;
     soundButton.setAttribute('aria-pressed', String(audioSystem.enabled));
-    soundButton.setAttribute('aria-label', audioSystem.enabled ? 'Mute sound' : 'Enable sound');
-    soundButton.title = audioSystem.supported ? `${audioSystem.enabled ? 'Mute' : 'Enable'} sound [N]` : 'Web Audio is unavailable';
+    soundButton.setAttribute('aria-label', audioSystem.enabled ? tr('Mute sound', 'Couper le son') : tr('Enable sound', 'Activer le son'));
+    soundButton.title = audioSystem.supported ? `${audioSystem.enabled ? tr('Mute sound', 'Couper le son') : tr('Enable sound', 'Activer le son')} [N]` : tr('Web Audio is unavailable', 'Web Audio n’est pas disponible');
     soundButton.querySelector('use').setAttribute('href', audioSystem.enabled ? '#i-sound' : '#i-sound-off');
   }
   soundButton?.addEventListener('click', () => audioSystem.setEnabled(!audioSystem.enabled));
@@ -519,49 +523,29 @@ async function initApp() {
     if (btn && e.detail > 0) btn.blur();
   });
 
-  // Where you are: the place's name over its street corner, drawn as a pair of NYC street-name signs
-  const roadNames = new Set(ROADS.map((r) => r.name));
-  const placeNames = new Set(CITY_LANDMARKS.map((l) => l.name));
+  // Where you are: the landmark's name, or the corner's street name signs, bilingual as in Ottawa (js/street-names.js)
   let locationText = '';
-  function renderLocation(label) {
-    if (!elLocation || label === locationText) return;
-    locationText = label;
-    let place = '';
-    let streets = label;
-    const split = label.indexOf(' · ');
-    if (split >= 0) {
-      place = label.slice(0, split);
-      streets = label.slice(split + 3);
-    } else if (placeNames.has(label) || (!label.includes(' & ') && !roadNames.has(label))) {
-      place = label;
-      streets = '';
-    }
-    const nodes = [];
-    if (place) {
-      const el = document.createElement('div');
-      el.className = 'location-place';
-      el.textContent = place;
-      nodes.push(el);
-    }
-    if (streets) {
-      const row = document.createElement('div');
-      row.className = 'location-signs';
-      if (streets.startsWith('near ')) {
-        streets = streets.slice(5);
-        const near = document.createElement('span');
-        near.className = 'location-near';
-        near.textContent = 'near';
-        row.appendChild(near);
+  function renderLocation({ place, streets = [] }) {
+    const text = `${lang()}|${place || streets.join(' & ')}`;
+    if (!elLocation || text === locationText) return;
+    locationText = text;
+    const row = document.createElement('div');
+    row.className = place ? 'location-place' : 'location-signs';
+    if (place) row.textContent = placeName(place);
+    for (const street of streets) {
+      const { before, name, after } = signParts(street, CITY_DATA.meta.french[street]);
+      const sign = document.createElement('span');
+      sign.className = 'street-sign';
+      // (a name the sign can't join, such as ByWard Market Square: in the chosen language)
+      for (const [part, small] of before || after ? [[before, 1], [name], [after, 1]] : [[placeName(street)]]) {
+        if (!part) continue;
+        const el = document.createElement(small ? 'small' : 'span');
+        el.textContent = part;
+        sign.append(el, ' ');
       }
-      for (const name of streets.split(' & ')) {
-        const sign = document.createElement('span');
-        sign.className = 'street-sign';
-        sign.textContent = name;
-        row.appendChild(sign);
-      }
-      nodes.push(row);
+      row.appendChild(sign);
     }
-    elLocation.replaceChildren(...nodes);
+    elLocation.replaceChildren(row);
   }
 
   function teleportTo(x, z, heading = Math.PI) {
@@ -617,8 +601,8 @@ async function initApp() {
       document.body.classList.toggle('hud-minimized');
       const isMin = document.body.classList.contains('hud-minimized');
       hudToggleBtn.setAttribute('aria-pressed', String(isMin));
-      hudToggleBtn.setAttribute('aria-label', isMin ? 'Show HUD' : 'Hide HUD');
-      hudToggleBtn.title = isMin ? 'Show the HUD [H]' : 'Clean view: hide the HUD [H]';
+      hudToggleBtn.setAttribute('aria-label', isMin ? tr('Show HUD', 'Afficher l’interface') : tr('Hide HUD', 'Masquer l’interface'));
+      hudToggleBtn.title = isMin ? tr('Show the HUD [H]', 'Afficher l’interface [H]') : tr('Clean view: hide the HUD [H]', 'Vue dégagée : masquer l’interface [H]');
       if (isMin) closePopovers();
     });
   }
@@ -687,7 +671,7 @@ async function initApp() {
   // The loading screen stays up while the shaders compile (precompileShaders() & the warm-up frame, see the loop) and
   // until the first frame is on screen
   if (loadingStatus) {
-    loadingStatus.textContent = 'Bringing Ottawa to life…';
+    loadingStatus.textContent = tr('Bringing Ottawa to life…', 'Ottawa prend vie…');
   }
 
   // 6b. Shader pre-compilation behind the loading screen. compileAsync() builds the node graphs in slices and has the GPU
@@ -757,7 +741,7 @@ async function initApp() {
         for (const object of job) await compile(object);
         done++;
         if (loadingStatus) {
-          const message = done < jobs.length * 0.75 ? 'Bringing Ottawa to life…' : 'Your ride is almost ready…';
+          const message = done < jobs.length * 0.75 ? tr('Bringing Ottawa to life…', 'Ottawa prend vie…') : 'Your ride is almost ready…';
           if (loadingStatus.textContent !== message) loadingStatus.textContent = message;
         }
         setLoadingProgress(done / jobs.length);
@@ -912,10 +896,10 @@ async function initApp() {
       if (elSpeed) elSpeed.textContent = String(kmh);
       if (elSpeedMeter) elSpeedMeter.style.transform = `scaleX(${Math.min(1, kmh / (topSpeedKmh[mode] || 80))})`;
       document.body.classList.toggle('is-boosting', controllerManager.keys.boost && kmh > 0);
-      if (elAltitude) elAltitude.textContent = altitudeM.toLocaleString('de-DE');
+      if (elAltitude) elAltitude.textContent = altitudeM.toLocaleString(tr('en-CA', 'fr-CA'));
       // The street corner of the player on the follow cameras, of the camera itself on the scenic ones
       const where = cameraSystem.getActivePreset().category === 'follow' ? activeEnt.position : cameraSystem.currentPos;
-      renderLocation(getLocationLabel(where.x, where.z));
+      renderLocation(locationAt(where.x, where.z));
     }
     if (warmedUp) dynamicResolution.update(rawDt * 1000, now);
     perf.endFrame();
@@ -925,7 +909,7 @@ async function initApp() {
 initApp().catch((error) => {
   console.error(error);
   const status = document.getElementById('loading-status');
-  if (status) status.textContent = 'Ottawa couldn’t open this time. Please try again.';
+  if (status) status.textContent = tr('Ottawa couldn’t open this time. Please try again.', 'Ottawa n’a pas pu s’ouvrir. Veuillez réessayer.');
   document.getElementById('loading-overlay')?.classList.add('has-error');
   const retry = document.getElementById('loading-retry');
   if (retry) {

@@ -1,4 +1,5 @@
 import { GEO } from './city-geodata.js';
+import { tr } from './i18n.js';
 import {
   ROADS,
   BLOCKS,
@@ -25,6 +26,7 @@ import {
   EAST_RIVER_BRIDGES,
   OUTER_BRIDGES,
   getLocationLabel,
+  placeName,
   isTypingInField,
   waterAt,
   blockAt,
@@ -84,16 +86,13 @@ const MODELLED_LANDMARKS = (CITY_LANDMARKS || []).map(l => l.name);
 
 // Waterway and park labels in the world frame (js/ottawa-frame.js); the quarters come from the mapped boundaries below.
 const AREA_LABELS = [
- ['OTTAWA RIVER',-800,-900,1],['RIDEAU CANAL',866,554,1]
+ ['OTTAWA RIVER',-800,-900,1,'RIVIÈRE DES OUTAOUAIS'],['RIDEAU CANAL',866,554,1,'CANAL RIDEAU']
 ];
 // New neighbourhood labels follow their actual clipped district geometry.
 for (const area of GEO.geneva?.meta.areas || []) {
   if (!area.labelPoint || area.areaKm2 < 0.15 || ['mitte','kreuzberg','friedrichshain','charlottenburg','tiergarten'].includes(area.id)) continue;
   AREA_LABELS.push([area.name.toLocaleUpperCase('en-CA'), ...area.labelPoint, 0]);
 }
-
-// Shorter map names for a few real street names
-const LABEL_ALIAS = {};
 
 // ---------------------------------------------------------------------------------------------------------------------
 // World-space vector layers: built once into Path2D objects (world metres) and drawn through a canvas transform
@@ -328,9 +327,10 @@ function footprintLayers(all) {
 // Street name labels: anchors every ~260 m along each straight run of a real centreline (fixed in the world, so labels
 // never slide while the map pans), with the direction of the street there (never upside down: vertical names read
 // upwards)
+const plain = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/’/g, "'").toLowerCase(); // ("chateau" finds the Château)
 const ROAD_LABELS = [];
 for (const r of ROADS) {
-  const text = LABEL_ALIAS[r.name] || r.name;
+  const text = r.name;
   if (!text || /^Unnamed/.test(text)) continue;
   const anchors = [];
   const pts = r.pts;
@@ -363,8 +363,7 @@ for (const r of ROADS) {
   if (!anchors.length) continue;
   ROAD_LABELS.push({
     text,
-    lower: text.toLowerCase(),
-    raw: r.name.toLowerCase(),
+    find: plain(`${r.name} ${GEO.geneva?.meta.french?.[r.name] || ''}`), // (searched in both languages)
     road: r,
     major: r.highway || r.w >= 15,
     highway: r.highway,
@@ -373,6 +372,7 @@ for (const r of ROADS) {
   });
 }
 const ROAD_NAME_COUNT = new Set(ROAD_LABELS.map((l) => l.text)).size;
+const translateLabels = () => { for (const l of ROAD_LABELS) l.text = placeName(l.road.name); };
 
 /** A map viewport: centre (cx, cz) in world metres, s pixels per metre, w x h CSS pixels on a canvas of pixel ratio dpr */
 class MapView {
@@ -514,8 +514,6 @@ class CityMapSystem {
     this.miniStreetText = '';
     this.miniScale = RADAR_SCALE;
     this.miniCache = null; // { canvas, cx, cz, s, version }: the radar's ground layers, twice the radar's size
-    const elCounts = document.getElementById('fullmap-counts');
-    if (elCounts) elCounts.textContent = `${ROAD_NAME_COUNT} streets · ${BLOCKS.length.toLocaleString('en-US')} blocks`;
     const ringLegend = document.getElementById('ringbahn-legend');
     if (ringLegend) ringLegend.hidden = !GEO.geneva?.meta.ringbahn;
 
@@ -533,7 +531,6 @@ class CityMapSystem {
     this.elHoverInfo = document.getElementById('fullmap-hover-info');
     this.elPlayerInfo = document.getElementById('fullmap-player-info');
     this.elSearchInput = document.getElementById('fullmap-search');
-    if (this.elSearchInput) this.elSearchInput.placeholder = `Search ${ROAD_NAME_COUNT} streets & landmarks…`;
 
     this.isFullMapOpen = false;
     // Full map viewport state (world metres; zoom in CSS pixels per metre)
@@ -563,6 +560,19 @@ class CityMapSystem {
     }
 
     this.initEvents();
+    this.translate();
+    window.addEventListener('langchange', () => this.translate());
+  }
+
+  /** Everything the map writes, in the chosen language */
+  translate() {
+    translateLabels();
+    if (this.elSearchInput) this.elSearchInput.placeholder = tr(`Search ${ROAD_NAME_COUNT} streets & landmarks…`, `Chercher parmi ${ROAD_NAME_COUNT} rues et lieux…`);
+    const counts = document.getElementById('fullmap-counts');
+    if (counts) counts.textContent = tr(`${ROAD_NAME_COUNT} streets · ${BLOCKS.length.toLocaleString('en-CA')} blocks`, `${ROAD_NAME_COUNT} rues · ${BLOCKS.length.toLocaleString('fr-CA')} îlots`);
+    this.miniCache = null;
+    this.fullStaticKey = '';
+    this.renderFullMap();
   }
 
   initEvents() {
@@ -663,7 +673,7 @@ class CityMapSystem {
           const wPos = this.screenToWorld(mx, my, rect.width, rect.height);
           this.hoverWorld = wPos;
           if (this.elHoverInfo) {
-            this.elHoverInfo.textContent = `${getLocationLabel(wPos.x, wPos.z)} · Click to teleport here`;
+            this.elHoverInfo.textContent = `${getLocationLabel(wPos.x, wPos.z)} · ${tr('Click to teleport here', 'Cliquer pour s’y rendre')}`;
           }
         }
       });
@@ -723,13 +733,12 @@ class CityMapSystem {
    * matching landmark)
    */
   search(text) {
-    const q = String(text || '').trim().toLowerCase();
+    const q = plain(String(text || '').trim());
     this.searchHighlight = q;
     this.searchPath = null;
     if (q.length > 0) {
-      const plain = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); // ("chateau" finds the Château)
-      const lmMatch = CITY_LANDMARKS.find((l) => plain(l.name).includes(plain(q)) || plain(l.short).includes(plain(q)));
-      const roads = ROAD_LABELS.filter((l) => l.lower.includes(q) || l.raw.includes(q));
+      const lmMatch = CITY_LANDMARKS.find((l) => plain(`${l.name} ${l.short} ${l.fr}`).includes(q));
+      const roads = ROAD_LABELS.filter((l) => l.find.includes(q));
       if (roads.length) {
         this.searchPath = new Path2D();
         const b = { minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity };
@@ -999,7 +1008,7 @@ class CityMapSystem {
     const cands = [];
     for (const l of ROAD_LABELS) {
       if (l.maxX < minX || l.minX > maxX || l.maxZ < minZ || l.minZ > maxZ) continue;
-      const hit = q.length > 0 && (l.lower.includes(q) || l.raw.includes(q));
+      const hit = q.length > 0 && l.find.includes(q);
       if (majorOnly && !l.major && !hit) continue;
       const width = this.textWidth(ctx, l.text);
       const need = (width + 14) / s;
@@ -1208,7 +1217,7 @@ class CityMapSystem {
 
     const ent = this.controllerManager.getActiveEntity();
     if (this.elPlayerInfo) {
-      const text = `You are at ${getLocationLabel(ent.position.x, ent.position.z)}`;
+      const text = `${tr('You are at', 'Vous êtes ici :')} ${getLocationLabel(ent.position.x, ent.position.z)}`;
       if (text !== this.playerInfoText) {
         this.playerInfoText = text;
         this.elPlayerInfo.textContent = text;
@@ -1290,7 +1299,7 @@ class CityMapSystem {
       const lx = toX(lm.x);
       const ly = toY(lm.z);
       if (Math.abs(lx) > w * 0.48 || Math.abs(ly) > h * 0.48) continue;
-      const labelW = this.textWidth(ctx, lm.short) + 6;
+      const labelW = this.textWidth(ctx, tr(lm.short, lm.shortFr)) + 6;
       const box = [lx + 6, ly - 8, lx + 8 + labelW, ly + 7];
       const showLabel = !overlaps(placed, box);
       placed.push([lx - 6, ly - 6, lx + 6, ly + 6]);
@@ -1302,7 +1311,8 @@ class CityMapSystem {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     const tracking = 'letterSpacing' in ctx;
-    for (const [label, x, z, kind] of AREA_LABELS) {
+    for (const [english, x, z, kind, french] of AREA_LABELS) {
+      const label = tr(english, french);
       if (kind === 0 && s > (GEO.irregular ? 0.16 : 0.07)) continue;
       if (kind === 2 && (s < 0.035 || s > 1.2)) continue;
       const dx = toX(x);
@@ -1354,9 +1364,9 @@ class CityMapSystem {
       if (showLabel) {
         ctx.lineWidth = 3;
         ctx.strokeStyle = MAP.halo;
-        ctx.strokeText(lm.short, lx + 9, ly + 4);
+        ctx.strokeText(tr(lm.short, lm.shortFr), lx + 9, ly + 4);
         ctx.fillStyle = '#ffffff';
-        ctx.fillText(lm.short, lx + 9, ly + 4);
+        ctx.fillText(tr(lm.short, lm.shortFr), lx + 9, ly + 4);
       }
     }
 

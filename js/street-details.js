@@ -22,6 +22,7 @@ import { pavedPlazaRects, centralParkClearings, parkTreeSites, sidewalkBlocks, p
 import { bryantParkLawn } from './landmarks.js';
 import { nearestGenevaRoad } from './ottawa-geometry.js';
 import { STREETLIGHTS } from './streetlights.js';
+import { buildStreetSigns } from './street-signs.js';
 import { surfaceHeight } from './terrain.js';
 
 // js/street-details.js
@@ -38,13 +39,13 @@ function createStreetSignBladeTexture(label) {
   c.width = 256;
   c.height = 64;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = CITY_DATA ? '#eeeeeb' : '#0d6b3f';
+  ctx.fillStyle = '#0d6b3f';
   ctx.fillRect(0, 0, 256, 64);
-  ctx.strokeStyle = CITY_DATA ? '#242829' : '#ffffff';
+  ctx.strokeStyle = '#ffffff';
   ctx.lineWidth = 5;
   ctx.strokeRect(4, 4, 248, 56);
-  ctx.fillStyle = CITY_DATA ? '#242829' : '#ffffff';
-  ctx.font = `${CITY_DATA ? 600 : 800} ${label.length > 22 ? 19 : label.length > 16 ? 23 : 30}px Inter, Arial, sans-serif`;
+  ctx.fillStyle = '#ffffff';
+  ctx.font = `800 ${label.length > 22 ? 19 : label.length > 16 ? 23 : 30}px Inter, Arial, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(label, 128, 34);
@@ -217,7 +218,7 @@ function buildStreetDetails(scene) {
   const pedGlobeGlow = new THREE.MeshBasicNodeMaterial();
   pedGlobeGlow.colorNode = mix(color(0xd4d2c8), color(0xffe4b0).mul(1.95), smoothstep(0.4, 1.1, cityUniforms.uInteriorGlow));
   const streetBladeMat = new THREE.MeshStandardNodeMaterial({
-    map: createStreetSignBladeTexture(CITY_DATA ? 'GENÈVE · VIEILLE-VILLE' : '5TH AVE · 42 ST'),
+    map: createStreetSignBladeTexture('5TH AVE · 42 ST'),
     roughness: 0.32
   });
 
@@ -692,11 +693,7 @@ function buildStreetDetails(scene) {
   overheadGroup.name = 'GenevaOverheadLines';
   overheadGroup.userData.terrain = 'absolute';
 
-  const genevaSignMatrices = new Map();
   if (CITY_DATA) {
-    const expansionStreetSigns = new Set(['Schlesische Straße', 'Skalitzer Straße', 'Kreuzbergstraße', 'Kottbusser Damm',
-      'Oranienstraße', 'Bergmannstraße', 'Karl-Marx-Allee', 'Frankfurter Allee', 'Warschauer Straße', 'Boxhagener Straße',
-      'Spandauer Damm', 'Otto-Suhr-Allee', 'Bismarckstraße', 'Kantstraße', 'Tauentzienstraße', 'Kurfürstendamm', 'Straße des 17. Juni']);
     const setMatrix = (list, x, y, z, sx, sy, sz, yaw = 0) => {
       dummy.position.set(x, y, z); dummy.rotation.set(0, yaw, 0); dummy.scale.set(sx, sy, sz);
       dummy.updateMatrix(); list.push(dummy.matrix.clone());
@@ -706,25 +703,16 @@ function buildStreetDetails(scene) {
       if (waterAt(s.x, s.z) && !s.road.bridge) continue;
       const block = blockAt(s.x, s.z);
       if (block && !block.sidewalk && !block.id?.toString().startsWith('sidewalk') && block.source && !block.park) continue;
-      const sign = s.name && i % 4 === 0 && (genevaSignMatrices.has(s.name) || genevaSignMatrices.size < 70 || expansionStreetSigns.has(s.name));
-      if (STREETLIGHTS) {
-        // (Geneva's own lamps below): only the street name sign, on a post of its own
-        if (!sign) continue;
-        setMatrix(poleMatrices, s.x, 1.8, s.z, 0.05, 3.6, 0.05);
-      } else {
-        setMatrix(poleMatrices, s.x, 4.1, s.z, 0.11, 8.2, 0.11);
-        const yaw = Math.atan2(-s.nz, s.nx);
-        setMatrix(armMatrices, s.x + s.nx * 1.1, 8.08, s.z + s.nz * 1.1, 2.2, 0.085, 0.085, yaw);
-        setMatrix(lampHeadMatrices, s.x + s.nx * 2.1, 8.1, s.z + s.nz * 2.1, 1, 1, 1, yaw);
-        cobraLampSites.push({ x: s.x + s.nx * 2.1, y: 8.04, z: s.z + s.nz * 2.1, tx: s.x + s.nx * 3.5, tz: s.z + s.nz * 3.5 });
-      }
+      if (STREETLIGHTS) continue; // (surveyed lamps instead, below)
+      setMatrix(poleMatrices, s.x, 4.1, s.z, 0.11, 8.2, 0.11);
+      const yaw = Math.atan2(-s.nz, s.nx);
+      setMatrix(armMatrices, s.x + s.nx * 1.1, 8.08, s.z + s.nz * 1.1, 2.2, 0.085, 0.085, yaw);
+      setMatrix(lampHeadMatrices, s.x + s.nx * 2.1, 8.1, s.z + s.nz * 2.1, 1, 1, 1, yaw);
+      cobraLampSites.push({ x: s.x + s.nx * 2.1, y: 8.04, z: s.z + s.nz * 2.1, tx: s.x + s.nx * 3.5, tz: s.z + s.nz * 3.5 });
       addPole(s.x, s.z, 0.11);
-      if (sign) {
-        if (!genevaSignMatrices.has(s.name)) genevaSignMatrices.set(s.name, []);
-        setMatrix(genevaSignMatrices.get(s.name), s.x, 3.25, s.z, 1.8, 0.33, 0.055, -Math.atan2(s.uz, s.ux));
-      }
     }
     if (STREETLIGHTS) buildGenevaLighting();
+    buildStreetSigns(group, addPole);
     const sitgPoles = CITY_DATA.signalPoles || [], sitgHeads = CITY_DATA.signalHeads || [];
     // The traffic lights (tools/traffic-signals.mjs): each pole where it stands, its arm over the
     // carriageway, and its heads around it facing the traffic (or the crossing) they control. Heads facing
@@ -852,10 +840,6 @@ function buildStreetDetails(scene) {
   addMatrixArrayInstanced(lampLensGeo, lampBulbGlow, lampHeadMatrices, false);
   addMatrixArrayInstanced(pedLampPostGeo, poleMetalMat, pedPostMatrices);
   addMatrixArrayInstanced(pedGlobeGeo, pedGlobeGlow, pedPostMatrices, false);
-  for (const [name, matrices] of genevaSignMatrices) {
-    const mat = new THREE.MeshStandardNodeMaterial({ map: createStreetSignBladeTexture(name), roughness: 0.6 });
-    addMatrixArrayInstanced(unitBox, mat, matrices);
-  }
 
   // =========================================================================
   // 2B. VOLUMETRIC GOLDEN-HOUR CANYON SUN SHAFTS (GOD RAYS)

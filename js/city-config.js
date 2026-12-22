@@ -1,4 +1,5 @@
 import { GEO } from './city-geodata.js';
+import { lang } from './i18n.js';
 import { lonLatToWorld, utmToWorld } from './ottawa-frame.js';
 
 // Ottawa's spatial adapter for mrdoob/slop-newyork's engine, after Slop Geneva (emmanpi/slop-geneva), Slop Zürich
@@ -200,23 +201,23 @@ defaultSpawn.x-=Math.sin(defaultSpawn.heading)*20;defaultSpawn.z-=Math.cos(defau
 defaultSpawn.x-=Math.cos(defaultSpawn.heading)*1.8;defaultSpawn.z+=Math.sin(defaultSpawn.heading)*1.8;defaultSpawn.name='Laurier and Elgin';
 // Legacy material code samples ordered district bands through streetZ; keep distinct thresholds.
 const streetZ=(n=37)=>defaultSpawn.z+(37-Number(n))*25;
-// Teleport destinations: [id, name, short label, UTM 18N east, north, district (none mapped), street to arrive on,
+// Teleport destinations: [id, name, short label, French name, short French label, UTM 18N east, north, district (none mapped), street to arrive on,
 // landmark to face (LANDMARK_SITES, from the map build) or none, at a street corner]
 const CITY_LANDMARKS=[
- ['laurierelgin','Laurier and Elgin','Laurier / Elgin',445776,5029957,'','Elgin Street',null],
- ['centreblock','Centre Block','Centre Block',445267,5030381,'','Wellington Street','Centre Block'],
- ['locks','Ottawa Locks','Locks',445545,5030399,'','Canal Lane','Ottawa Locks'],
- ['chateau','Château Laurier','Château Laurier',445586,5030342,'','Wellington Street','Château Laurier'],
- ['nac','National Arts Centre','Arts Centre',445656,5030187,'','Elgin Street','National Arts Centre'],
- ['elginwellington','Elgin and Wellington','Elgin / Wellington',445498,5030290,'','Elgin Street',null],
- ['bankwellington','Bank and Wellington','Bank / Wellington',445087,5030049,'','Wellington Street',null],
- ['rideausussex','Rideau and Sussex','Rideau / Sussex',445758,5030452,'','Rideau Street',null],
- ['lauriernicholas','Laurier and Nicholas','Laurier / Nicholas',446205,5030198,'','Laurier Avenue East',null],
- ['elginsomerset','Elgin and Somerset','Elgin / Somerset',445985,5029602,'','Elgin Street',null],
- ['elginargyle','Elgin and Argyle','Elgin / Argyle',446304,5029069,'','Elgin Street',null],
-].map(([id,name,short,E,N,district,road,landmark])=>{
+ ['laurierelgin','Laurier and Elgin','Laurier / Elgin','Laurier et Elgin','Laurier / Elgin',445776,5029957,'','Elgin Street',null],
+ ['centreblock','Centre Block','Centre Block','Édifice du Centre','Édifice du Centre',445267,5030381,'','Wellington Street','Centre Block'],
+ ['locks','Ottawa Locks','Locks','Écluses d’Ottawa','Écluses',445545,5030399,'','Canal Lane','Ottawa Locks'],
+ ['chateau','Château Laurier','Château Laurier','Château Laurier','Château Laurier',445586,5030342,'','Wellington Street','Château Laurier'],
+ ['nac','National Arts Centre','Arts Centre','Centre national des Arts','Centre des Arts',445656,5030187,'','Elgin Street','National Arts Centre'],
+ ['elginwellington','Elgin and Wellington','Elgin / Wellington','Elgin et Wellington','Elgin / Wellington',445498,5030290,'','Elgin Street',null],
+ ['bankwellington','Bank and Wellington','Bank / Wellington','Bank et Wellington','Bank / Wellington',445087,5030049,'','Wellington Street',null],
+ ['rideausussex','Rideau and Sussex','Rideau / Sussex','Rideau et Sussex','Rideau / Sussex',445758,5030452,'','Rideau Street',null],
+ ['lauriernicholas','Laurier and Nicholas','Laurier / Nicholas','Laurier et Nicholas','Laurier / Nicholas',446205,5030198,'','Laurier Avenue East',null],
+ ['elginsomerset','Elgin and Somerset','Elgin / Somerset','Elgin et Somerset','Elgin / Somerset',445985,5029602,'','Elgin Street',null],
+ ['elginargyle','Elgin and Argyle','Elgin / Argyle','Elgin et Argyle','Elgin / Argyle',446304,5029069,'','Elgin Street',null],
+].map(([id,name,short,fr,shortFr,E,N,district,road,landmark])=>{
  const site=landmark&&LANDMARK_SITES[landmark];
- return {id,name,short,...(site?{x:site.x,z:site.z}:utmToWorld(E,N)),district,road,E,N,landmark};
+ return {id,name,short,fr,shortFr,...(site?{x:site.x,z:site.z}:utmToWorld(E,N)),district,road,E,N,landmark};
 });
 const TELEPORT_LOCATIONS={};
 for(const lm of CITY_LANDMARKS){
@@ -236,21 +237,30 @@ function outlineDistance(ring,x,z){
  }
  return inside?0:d;
 }
-function getLocationLabel(x,z){
- if(x<minX||x>maxX||z<minZ||z>maxZ)return 'Ottawa';
+/** Where (x, z) is: { place } (a landmark, the water, or Ottawa) or { streets: [one or two names] } */
+function locationAt(x,z){
+ if(x<minX||x>maxX||z<minZ||z>maxZ)return {place:'Ottawa'};
  // The landmark whose outline is nearest, up to 45 m away; 25 m on a street, and none on a street's bridge (the Plaza
  // Bridge spans the canal just above the locks)
  const street=nearestRoads(x,z,20).find(q=>DRIVABLE.has(q.road.kind)&&q.dist<q.road.w/2)?.road;
  let close=street?(street.bridge?0:25):45,landmark='';
  for(const lm of CITY_LANDMARKS)if(lm.landmark){const d=outlineDistance(LANDMARK_SITES[lm.landmark]?.ring||[],x,z);if(d<close){close=d;landmark=lm.name;}}
- if(landmark)return landmark;
+ if(landmark)return {place:landmark};
  const nearby=nearestRoads(x,z,100).filter(q=>q.road.raw);
- if(nearby.length>1&&nearby[1].dist<22)return `${nearby[0].road.name} & ${nearby[1].road.name}`;
- if(nearby.length)return nearby[0].road.name;
+ if(nearby.length>1&&nearby[1].dist<22)return {streets:[nearby[0].road.name,nearby[1].road.name]};
+ if(nearby.length)return {streets:[nearby[0].road.name]};
  const inRings=(w)=>pointInPoly(w.poly,x,z)&&!w.inner.some(h=>pointInPoly(h,x,z));
- if(waterAt(x,z))return WATER_POLYGONS.find(w=>w.name&&inRings(w))?.name||'Ottawa';
- return GENEVA_AREAS.find(a=>a.id===districtAt(x,z))?.name||'Ottawa';
+ if(waterAt(x,z))return {place:WATER_POLYGONS.find(w=>w.name&&inRings(w))?.name||'Ottawa'};
+ return {place:GENEVA_AREAS.find(a=>a.id===districtAt(x,z))?.name||'Ottawa'};
 }
+/** The same as text, in the chosen language */
+function getLocationLabel(x,z){
+ const {place,streets}=locationAt(x,z);
+ return place?placeName(place):streets.map(placeName).join(lang()==='fr'?' et ':' & ');
+}
+// A street's, a landmark's or a water's name in the chosen language (js/i18n.js); the French ones come from OpenStreetMap
+const FRENCH_NAMES={...CITY_DATA.meta.french,...Object.fromEntries(CITY_LANDMARKS.map(lm=>[lm.name,lm.fr]))};
+const placeName=(name)=>lang()==='fr'&&FRENCH_NAMES[name]||name;
 // Keyboard shortcuts are ignored while typing into a form field (e.g. the map's street search box)
 function isTypingInField(e) {
   return e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT');
@@ -327,6 +337,8 @@ export {
   nearestRoads,
   getBlockBounds,
   getLocationLabel,
+  locationAt,
+  placeName,
   fromOldFrame,
   isTypingInField,
   signalPhase,

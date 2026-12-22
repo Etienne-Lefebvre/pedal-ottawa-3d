@@ -18,6 +18,7 @@ import { phenoClass } from '../js/phenology.js';
 import { toWorld, flat, geomPts, inFrame, ringArea, bbox, bboxInFrame, rdp, simplifyWay, closed, cleanRing, polygons, clipToFrame, cutAtFrame } from './osm-geometry.mjs';
 import { measureWidths } from './street-widths.mjs';
 import { placeSignals } from './traffic-signals.mjs';
+import { placeStreetSigns } from './street-signs.mjs';
 import { roadBeside, joinPath, deckReach } from './bridge-decks.mjs';
 import { GATE_WALK, LOCKS, fromLocks, gateDeck, gateOf } from '../js/ottawa-locks.js';
 import { layBikeLanes, carLanes, streetClipper } from './bike-lanes.mjs';
@@ -207,6 +208,14 @@ const measuredWidth = new Map();
     log(`street widths: ${n.measured} ways measured between sidewalks, ${n.usual} with the usual width of their kind, ${n.unknown} by lanes`);
   }
 }
+// Names: the English one, and the French one beside it (meta.french) where OpenStreetMap has both. A few are both at once
+// ("Ottawa River / Rivière des Outaouais").
+const french = {};
+const nameOf = (t) => {
+  const name = t['name:en'] || (t['name:fr'] && t.name?.endsWith(` / ${t['name:fr']}`) ? t.name.slice(0, -t['name:fr'].length - 3) : t.name) || '';
+  if (name && t['name:fr'] && t['name:fr'] !== name) french[name] ??= t['name:fr'];
+  return name;
+};
 for (const e of elements) {
   const t = e.tags || {};
   if (e.type === 'node') {
@@ -238,6 +247,7 @@ for (const e of elements) {
     continue;
   }
   if (!t.highway || /^(proposed|construction|platform|bus_stop|corridor|elevator|raceway|bridleway)$/.test(t.highway)) continue;
+  const name = nameOf(t);
   // OSM maps crosswalks as footways across the carriageway: the engine paints its own (and would take them
   // for sidewalks in the middle of the street)
   if (t.footway === 'crossing' || t.cycleway === 'crossing' || t.path === 'crossing') {
@@ -258,7 +268,7 @@ for (const e of elements) {
   const oneway = t.oneway === 'yes' || t.oneway === '-1' || t.oneway === '1' || t.junction === 'roundabout';
   // Geneva's tram streets: the tracks share the carriageway (OSM railway=tram ways run along them)
   const kept = simplifyWay(pts, 0.5);
-  const record = { id: `w${e.id}`, pts: flat(kept), bridge, tunnel, layer, name: t.name || '', width: r1(width), lanes, oneway, reverse: t.oneway === '-1', kind, nodeIds: e.nodes || [] };
+  const record = { id: `w${e.id}`, pts: flat(kept), bridge, tunnel, layer, name, width: r1(width), lanes, oneway, reverse: t.oneway === '-1', kind, nodeIds: e.nodes || [] };
   if (/^(footway|path|cycleway)$/.test(kind) && t.surface === 'asphalt') record.asphalt = 1;
   if (kind === 'cycleway' && centred(t)) record.centre = 1; // a centre line between the two directions
   // Cycle lanes along a street (OSM cycleway, cycleway:both|left|right): [left, right] of the way's drawing direction,
@@ -281,7 +291,7 @@ for (const e of elements) {
   roads.push(record);
   noteLevel(e, pts, kept, record, bridge, tunnel);
   if (DRIVABLE.has(kind) && !tunnel && t.access !== 'no' && t.motor_vehicle !== 'no' && e.nodes && e.nodes.length === e.geometry.length) {
-    drivable.push({ name: t.name || '', width: r1(width), lanes, dir: !oneway ? 0 : t.oneway === '-1' ? -1 : 1, nodes: e.nodes, pts, bridge, record });
+    drivable.push({ name, width: r1(width), lanes, dir: !oneway ? 0 : t.oneway === '-1' ? -1 : 1, nodes: e.nodes, pts, bridge, record });
   }
 }
 
@@ -370,9 +380,16 @@ for (const e of osm.elements) {
     const ring = clipToFrame(cleanRing(p.ring, 0.6));
     if (ring.length < 3 || Math.abs(ringArea(ring)) < 20) continue;
     const holes = p.holes.map((h) => clipToFrame(cleanRing(h, 0.6))).filter((h) => h.length >= 3).map(flat);
-    if (isWater) water.push({ id: `water${water.length}`, ring: flat(ring), holes, name: t.name || '', kind: t.water || t.waterway || 'water' });
-    else parks.push({ id: `${e.type[0]}${e.id}`, ring: flat(ring), holes, name: t.name || '', kind: paved ? 'plaza' : isWood ? 'wood' : t.leisure || t.landuse || t.natural });
+    if (isWater) water.push({ id: `water${water.length}`, ring: flat(ring), holes, name: nameOf(t), kind: t.water || t.waterway || 'water' });
+    else parks.push({ id: `${e.type[0]}${e.id}`, ring: flat(ring), holes, name: nameOf(t), kind: paved ? 'plaza' : isWood ? 'wood' : t.leisure || t.landuse || t.natural });
   }
+}
+
+// A river's area often has no name of its own: the name of the line along it
+for (const w of water) if (!w.name && w.kind === 'river') for (const e of osm.elements) {
+  if (e.type !== 'way' || e.tags?.waterway !== 'river' || !e.tags.name || !geomPts(e.geometry).some(([x, z]) => inRing(w.ring, x, z))) continue;
+  w.name = nameOf(e.tags);
+  break;
 }
 
 // A lawn or playground inside a plaza is a hole in its paving
@@ -654,7 +671,8 @@ if (fs.existsSync(TREES)) {
 // --- Traffic lights: poles on the corners of the junctions OpenStreetMap marks (tools/traffic-signals.mjs) -----------------
 // signalPoles: [x, z, arm x, arm z] per pole (the arm reaching over the lanes, else 0, 0);
 // signalHeads: [pole index, facing (radians, the yaw of a +z face), kind] with kind 0 vehicle, 1 pedestrian.
-const signalPoles = [], signalHeads = [];
+// streetSigns: [x, z, 1 on a traffic light's pole, name index (roadGraph.names), yaw, name index, yaw] (tools/street-signs.mjs)
+const signalPoles = [], signalHeads = [], streetSigns = [];
 {
   const width = new Map(roads.map((r) => [r.id, r.width]));
   const ways = elements.filter((e) => e.type === 'way' && DRIVABLE.has(e.tags?.highway) && width.has(`w${e.id}`)).map((e) => ({
@@ -674,6 +692,10 @@ const signalPoles = [], signalHeads = [];
     signalPoles.push(r2(p.x), r2(p.z), r2(p.arm[0]), r2(p.arm[1]));
     signalHeads.push(i, r2(p.yaw), 0, i, r2(p.yaw), 1);
   });
+  const named = new Map(drivable.map((w) => [w.record.id, w])), index = new Map(roadGraph.names.map((n, i) => [n, i]));
+  const corners = placeStreetSigns({ ways: [...named.values()].filter((w) => !/^(motorway|trunk)|_link$/.test(w.record.kind)), poles: poles.map((p) => [p.x, p.z]), onRoad });
+  for (const s of corners) streetSigns.push([r2(s.x), r2(s.z), s.pole ? 1 : 0, ...s.blades.flatMap((b) => [index.get(b.name), r2(b.yaw)])]);
+  log(`street name signs: ${corners.length}, ${corners.filter((s) => s.pole).length} on traffic light poles`);
   log(`traffic lights: ${poles.length} poles at ${junctions} junctions (${mapped.length} mapped lights), ${left} approaches without room for one`);
 }
 
@@ -690,10 +712,10 @@ const data = {
       { name: 'City of Ottawa: 3D Buildings LOD1 (building heights where the survey has none)', license: 'Open Government Licence – City of Ottawa', url: 'https://open.ottawa.ca/datasets/3c737857fb174e748b51669cde5e5906_0' },
       { name: 'Natural Resources Canada: HRDEM Mosaic, 1 m (terrain, building heights)', license: 'Open Government Licence – Canada', url: 'https://open.canada.ca/data/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b' }
     ],
-    areas, shopKinds: SHOP_KINDS,
+    areas, shopKinds: SHOP_KINDS, french,
     counts: { buildings: buildings.length, roads: roads.length, water: water.length, parks: parks.length, railways: railways.length, trees: trees.length, signals: signals.length, fountains: fountains.length, tramStops: tramStops.length }
   },
-  buildings, roads, water, parks, railways, trees, signals, fountains, tramStops, landmarks, crossrides, crossings, roadGraph, terrainPatches, underpasses, signalPoles, signalHeads
+  buildings, roads, water, parks, railways, trees, signals, fountains, tramStops, landmarks, crossrides, crossings, roadGraph, terrainPatches, underpasses, signalPoles, signalHeads, streetSigns
 };
 fs.writeFileSync(OUT, `// js/ottawa-geodata.js — GENERATED by tools/build-ottawa-geodata.mjs, do not edit by hand.\n// Central Ottawa in the UTM 18N world frame of js/ottawa-frame.js. © OpenStreetMap contributors (ODbL), City of Ottawa, Natural Resources Canada.\nexport const CITY_DATA = ${JSON.stringify(data)};\n`);
 log(`wrote ${OUT} (${(fs.statSync(OUT).size / 1048576).toFixed(1)} MB)`, JSON.stringify(data.meta.counts));

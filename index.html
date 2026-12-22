@@ -75,6 +75,8 @@
   <link rel="modulepreload" href="./js/quays.js" />
   <link rel="modulepreload" href="./js/cycling.js" />
   <link rel="modulepreload" href="./js/i18n.js" />
+  <link rel="modulepreload" href="./js/street-names.js" />
+  <link rel="modulepreload" href="./js/street-signs.js" />
   <link rel="modulepreload" href="./js/perf.js" />
   <link rel="modulepreload" href="./js/dynamic-resolution.js" />
   <link rel="modulepreload" href="./js/main.js" />
@@ -126,7 +128,7 @@
       <span class="mta-bullet loader-bullet">O</span>
       <div class="loader-title">Slop Ottawa</div>
       <div class="loader-track is-indeterminate" aria-hidden="true"><span id="loading-progress" class="loader-fill"></span></div>
-      <div id="loading-status">Initializing WebGPURenderer &amp; TSL Shaders...</div>
+      <div id="loading-status" data-fr="Démarrage…">Starting…</div>
     </div>
   </div>
 
@@ -211,34 +213,35 @@
   <!-- Teleport Destinations (native popover: light-dismiss & Esc) -->
   <div id="teleport-popover" class="popover" popover data-side="below" data-anchor="hud-toolbar" aria-label="Teleport the active player">
     <div class="pop-title" data-fr="Aller à">Teleport to</div>
-    <button id="tp-laurierelgin" class="pop-item tp-btn" data-teleport="laurierelgin" type="button"><span class="pop-name">Laurier and Elgin</span><span class="pop-sub">Start</span></button>
-    <button id="tp-centreblock" class="pop-item tp-btn" data-teleport="centreblock" type="button"><span class="pop-name">Centre Block</span><span class="pop-sub">Parliament Hill and the Peace Tower</span></button>
-    <button id="tp-locks" class="pop-item tp-btn" data-teleport="locks" type="button"><span class="pop-name">Ottawa Locks</span><span class="pop-sub">Canal Lane, down to the river</span></button>
-    <button id="tp-chateau" class="pop-item tp-btn" data-teleport="chateau" type="button"><span class="pop-name">Château Laurier</span><span class="pop-sub">From the Plaza Bridge</span></button>
-    <button id="tp-nac" class="pop-item tp-btn" data-teleport="nac" type="button"><span class="pop-name">National Arts Centre</span><span class="pop-sub">On Elgin Street</span></button>
-    <button id="tp-elginwellington" class="pop-item tp-btn" data-teleport="elginwellington" type="button"><span class="pop-name">Elgin and Wellington</span><span class="pop-sub">Near Parliament Hill</span></button>
-    <button id="tp-bankwellington" class="pop-item tp-btn" data-teleport="bankwellington" type="button"><span class="pop-name">Bank and Wellington</span><span class="pop-sub">West end of Parliament Hill</span></button>
-    <button id="tp-rideausussex" class="pop-item tp-btn" data-teleport="rideausussex" type="button"><span class="pop-name">Rideau and Sussex</span><span class="pop-sub">East of the canal</span></button>
-    <button id="tp-lauriernicholas" class="pop-item tp-btn" data-teleport="lauriernicholas" type="button"><span class="pop-name">Laurier and Nicholas</span><span class="pop-sub">East of the canal</span></button>
-    <button id="tp-elginsomerset" class="pop-item tp-btn" data-teleport="elginsomerset" type="button"><span class="pop-name">Elgin and Somerset</span><span class="pop-sub">Centretown</span></button>
-    <button id="tp-elginargyle" class="pop-item tp-btn" data-teleport="elginargyle" type="button"><span class="pop-name">Elgin and Argyle</span><span class="pop-sub">South end of Elgin</span></button>
+    <button id="tp-laurierelgin" class="pop-item tp-btn" data-teleport="laurierelgin" type="button"><span class="pop-name" data-fr="Laurier et Elgin">Laurier and Elgin</span><span class="pop-sub" data-fr="Départ">Start</span></button>
+    <button id="tp-centreblock" class="pop-item tp-btn" data-teleport="centreblock" type="button"><span class="pop-name" data-fr="Édifice du Centre">Centre Block</span><span class="pop-sub" data-fr="Colline du Parlement et tour de la Paix">Parliament Hill and the Peace Tower</span></button>
+    <button id="tp-locks" class="pop-item tp-btn" data-teleport="locks" type="button"><span class="pop-name" data-fr="Écluses d’Ottawa">Ottawa Locks</span><span class="pop-sub" data-fr="Ruelle Canal, jusqu’à la rivière">Canal Lane, down to the river</span></button>
+    <button id="tp-chateau" class="pop-item tp-btn" data-teleport="chateau" type="button"><span class="pop-name">Château Laurier</span><span class="pop-sub" data-fr="Depuis le pont Plaza">From the Plaza Bridge</span></button>
+    <button id="tp-nac" class="pop-item tp-btn" data-teleport="nac" type="button"><span class="pop-name" data-fr="Centre national des Arts">National Arts Centre</span><span class="pop-sub" data-fr="Rue Elgin">On Elgin Street</span></button>
+    <button id="tp-elginwellington" class="pop-item tp-btn" data-teleport="elginwellington" type="button"><span class="pop-name" data-fr="Elgin et Wellington">Elgin and Wellington</span><span class="pop-sub" data-fr="Près de la Colline du Parlement">Near Parliament Hill</span></button>
+    <button id="tp-bankwellington" class="pop-item tp-btn" data-teleport="bankwellington" type="button"><span class="pop-name" data-fr="Bank et Wellington">Bank and Wellington</span><span class="pop-sub" data-fr="À l’ouest de la Colline du Parlement">West end of Parliament Hill</span></button>
+    <button id="tp-rideausussex" class="pop-item tp-btn" data-teleport="rideausussex" type="button"><span class="pop-name" data-fr="Rideau et Sussex">Rideau and Sussex</span><span class="pop-sub" data-fr="À l’est du canal">East of the canal</span></button>
+    <button id="tp-lauriernicholas" class="pop-item tp-btn" data-teleport="lauriernicholas" type="button"><span class="pop-name" data-fr="Laurier et Nicholas">Laurier and Nicholas</span><span class="pop-sub" data-fr="À l’est du canal">East of the canal</span></button>
+    <button id="tp-elginsomerset" class="pop-item tp-btn" data-teleport="elginsomerset" type="button"><span class="pop-name" data-fr="Elgin et Somerset">Elgin and Somerset</span><span class="pop-sub" data-fr="Centre-ville">Centretown</span></button>
+    <button id="tp-elginargyle" class="pop-item tp-btn" data-teleport="elginargyle" type="button"><span class="pop-name" data-fr="Elgin et Argyle">Elgin and Argyle</span><span class="pop-sub" data-fr="Bout sud de la rue Elgin">South end of Elgin</span></button>
   </div>
 
   <!-- Bottom edge: data attribution, always on screen (OSM attribution guidelines, open government licences) -->
   <div class="hud hud-attribution">
-    © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> · City of Ottawa · NRCan ·
-    <button id="btn-credits" class="attribution-btn" type="button">Data &amp; credits</button>
+    © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> · <span data-fr="Ville d’Ottawa · RNCan">City of Ottawa · NRCan</span> ·
+    <button id="btn-credits" class="attribution-btn" type="button" data-fr="Données et crédits">Data &amp; credits</button>
   </div>
 
   <dialog id="credits-dialog" class="credits-dialog" aria-labelledby="credits-title">
     <div class="credits-head">
-      <h2 id="credits-title">Data &amp; credits</h2>
-      <form method="dialog"><button class="credits-close" type="submit" aria-label="Close">×</button></form>
+      <h2 id="credits-title" data-fr="Données et crédits">Data &amp; credits</h2>
+      <form method="dialog"><button class="credits-close" type="submit" aria-label="Close" data-fr-aria="Fermer">×</button></form>
     </div>
+    <div data-lang="en">
     <p>Slop Ottawa is built from OpenStreetMap and open government data. It is an unofficial project, not affiliated with the City of Ottawa or the Government of Canada.</p>
     <ul class="credits-list">
       <li>
-        <b>OpenStreetMap</b>: streets, building footprints, parks, water, trees and traffic signals.<br>
+        <b>OpenStreetMap</b>: streets and their French names, building footprints, parks, water, trees and traffic signals.<br>
         <span class="credits-source">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>, Open Database License (ODbL)</span>
       </li>
       <li>
@@ -251,6 +254,25 @@
       </li>
     </ul>
     <p class="credits-source">Code under the MIT License, ported from emmanpi's <a href="https://github.com/emmanpi/slop-geneva" target="_blank" rel="noopener noreferrer">Slop Geneva</a>, after colorfield's <a href="https://github.com/colorfield/slop-zurich" target="_blank" rel="noopener noreferrer">Slop Zürich</a> and mrdoob's <a href="https://github.com/mrdoob/slop-newyork" target="_blank" rel="noopener noreferrer">Slop New York</a>. Built with <a href="https://threejs.org" target="_blank" rel="noopener noreferrer">three.js</a> (MIT).</p>
+    </div>
+    <div data-lang="fr" hidden>
+    <p>Slop Ottawa est construit à partir d’OpenStreetMap et de données ouvertes. C’est un projet non officiel, sans lien avec la Ville d’Ottawa ni avec le gouvernement du Canada.</p>
+    <ul class="credits-list">
+      <li>
+        <b>OpenStreetMap</b> : rues et leurs noms français, contours des bâtiments, parcs, eau, arbres et feux de circulation.<br>
+        <span class="credits-source">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">Les contributeurs d’OpenStreetMap</a>, Open Database License (ODbL)</span>
+      </li>
+      <li>
+        <b>Modèle altimétrique numérique haute résolution (mosaïque MANEHR)</b> : le relief, la hauteur des ponts et de la plupart des bâtiments.<br>
+        <span class="credits-source">Ressources naturelles Canada. Contient de l’information visée par la <a href="https://ouvert.canada.ca/fr/licence-du-gouvernement-ouvert-canada" target="_blank" rel="noopener noreferrer">Licence du gouvernement ouvert – Canada</a>.</span>
+      </li>
+      <li>
+        <b>Bâtiments 3D LOD1</b> : la hauteur des autres bâtiments. <b>Trottoirs</b> : la largeur des rues.<br>
+        <span class="credits-source">Ville d’Ottawa. Contient de l’information visée par la <a href="https://open.ottawa.ca/pages/open-data-licence" target="_blank" rel="noopener noreferrer">Licence du gouvernement ouvert – Ville d’Ottawa</a>.</span>
+      </li>
+    </ul>
+    <p class="credits-source">Code sous licence MIT, adapté de <a href="https://github.com/emmanpi/slop-geneva" target="_blank" rel="noopener noreferrer">Slop Geneva</a> d’emmanpi, d’après <a href="https://github.com/colorfield/slop-zurich" target="_blank" rel="noopener noreferrer">Slop Zürich</a> de colorfield et <a href="https://github.com/mrdoob/slop-newyork" target="_blank" rel="noopener noreferrer">Slop New York</a> de mrdoob. Construit avec <a href="https://threejs.org" target="_blank" rel="noopener noreferrer">three.js</a> (MIT).</p>
+    </div>
   </dialog>
 
   <!-- Bottom-Left: Street-Name Signs & Live GPS Radar Minimap -->
@@ -291,8 +313,8 @@
     <section id="hud-cluster" class="panel cluster" aria-label="Vehicle telemetry and camera">
       <div class="gauge">
         <div class="gauge-top">
-          <span id="hud-active-mode" class="gauge-label">Genève Cyclist</span>
-          <span class="gauge-alt"><span class="gauge-alt-label">Alt</span> <span id="hud-altitude">0</span> m ü. M.</span>
+          <span id="hud-active-mode" class="gauge-label" data-fr="Cycliste d’Ottawa">Ottawa Cyclist</span>
+          <span class="gauge-alt" title="Height above sea level" data-fr-title="Altitude au-dessus du niveau de la mer"><span class="gauge-alt-label">Alt</span> <span id="hud-altitude">0</span> m</span>
         </div>
         <div class="gauge-speed"><span id="hud-speed">0</span><span class="gauge-unit">km/h</span></div>
         <div class="gauge-meter" aria-hidden="true"><span id="hud-speed-meter"></span></div>
@@ -318,7 +340,7 @@
         <span class="touch-stick-axis" aria-hidden="true"></span>
         <span id="touch-stick-knob" aria-hidden="true"></span>
       </div>
-      <span class="touch-caption">Move &amp; steer</span>
+      <span class="touch-caption" data-fr="Avancer et tourner">Move &amp; steer</span>
     </div>
     <p class="touch-look-hint" data-fr="Glisser pour regarder · Pincer pour zoomer">Drag to look · Pinch to zoom</p>
     <div class="touch-actions" role="group" aria-label="Hold to perform an action">
@@ -357,7 +379,7 @@
       </div>
       <label class="panel fullmap-search-wrap">
         <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
-        <input id="fullmap-search" class="fullmap-search" type="text" placeholder="Search streets — Elgin, Laurier, Wellington…" aria-label="Search street or landmark" autocomplete="off" spellcheck="false" />
+        <input id="fullmap-search" class="fullmap-search" type="text" placeholder="Search streets — Elgin, Laurier, Wellington…" aria-label="Search street or landmark" data-fr-aria="Chercher une rue ou un lieu" autocomplete="off" spellcheck="false" />
       </label>
       <button id="close-fullmap-btn" class="panel tool-btn fullmap-close" type="button" title="Close map [M / Esc]" data-fr-title="Fermer le plan [M / Échap]">
         <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg><span class="tool-label" data-fr="Fermer">Close</span><kbd>Esc</kbd>
@@ -365,7 +387,7 @@
     </div>
 
     <div class="map-controls">
-      <div class="panel map-compass" title="Grid north">
+      <div class="panel map-compass" title="Grid north" data-fr-title="Nord du quadrillage">
         <svg viewBox="0 0 44 44" aria-hidden="true">
           <g id="map-compass-needle">
             <path d="M22 9.5 25.6 22h-7.2z" fill="#f05a4f"/>
@@ -375,27 +397,27 @@
         </svg>
       </div>
       <div class="panel map-zoom">
-        <button id="map-zoom-in" class="icon-btn" type="button" title="Zoom in" aria-label="Zoom in"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
-        <button id="map-zoom-out" class="icon-btn" type="button" title="Zoom out" aria-label="Zoom out"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg></button>
+        <button id="map-zoom-in" class="icon-btn" type="button" title="Zoom in" aria-label="Zoom in" data-fr-title="Agrandir" data-fr-aria="Agrandir"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
+        <button id="map-zoom-out" class="icon-btn" type="button" title="Zoom out" aria-label="Zoom out" data-fr-title="Réduire" data-fr-aria="Réduire"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg></button>
       </div>
       <div class="panel map-zoom">
-        <button id="map-center-player" class="icon-btn" type="button" title="Street view around you" aria-label="Center on player"><svg class="icon" aria-hidden="true"><use href="#i-locate"/></svg></button>
-        <button id="map-view-all" class="icon-btn" type="button" title="The whole map" aria-label="Fit the whole map"><svg class="icon" aria-hidden="true"><use href="#i-fit"/></svg></button>
+        <button id="map-center-player" class="icon-btn" type="button" title="Street view around you" aria-label="Center on player" data-fr-title="Les rues autour de vous" data-fr-aria="Centrer sur le joueur"><svg class="icon" aria-hidden="true"><use href="#i-locate"/></svg></button>
+        <button id="map-view-all" class="icon-btn" type="button" title="The whole map" aria-label="Fit the whole map" data-fr-title="Tout le plan" data-fr-aria="Tout le plan"><svg class="icon" aria-hidden="true"><use href="#i-fit"/></svg></button>
       </div>
     </div>
 
     <div class="fullmap-footer">
       <div class="panel fullmap-status">
-        <span id="fullmap-hover-info">Click anywhere to teleport &amp; set your GPS route · Drag to pan · Scroll to zoom</span>
+        <span id="fullmap-hover-info" data-fr="Cliquer pour s’y rendre et tracer l’itinéraire · Glisser pour déplacer · Molette pour zoomer">Click anywhere to teleport &amp; set your GPS route · Drag to pan · Scroll to zoom</span>
       </div>
     </div>
 
     <div class="panel fullmap-legend">
-      <span class="legend-item"><span class="legend-swatch player-swatch"></span>You</span>
-      <span class="legend-item"><span class="legend-swatch landmark-swatch"></span>Landmark</span>
-      <span class="legend-item"><span class="legend-swatch gps-swatch"></span>GPS route</span>
-      <span class="legend-item"><span class="legend-swatch bridge-swatch"></span>Bridge / Hwy</span>
-      <span class="legend-item legend-credits">© OpenStreetMap contributors · City of Ottawa · NRCan</span>
+      <span class="legend-item"><span class="legend-swatch player-swatch"></span><span data-fr="Vous">You</span></span>
+      <span class="legend-item"><span class="legend-swatch landmark-swatch"></span><span data-fr="Lieu">Landmark</span></span>
+      <span class="legend-item"><span class="legend-swatch gps-swatch"></span><span data-fr="Itinéraire">GPS route</span></span>
+      <span class="legend-item"><span class="legend-swatch bridge-swatch"></span><span data-fr="Pont / autoroute">Bridge / Hwy</span></span>
+      <span class="legend-item legend-credits" data-fr="© contributeurs d’OpenStreetMap · Ville d’Ottawa · RNCan">© OpenStreetMap contributors · City of Ottawa · NRCan</span>
       <span id="fullmap-counts" class="legend-counts"></span>
     </div>
   </section>
