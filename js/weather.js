@@ -1,44 +1,19 @@
 import * as THREE from 'three/webgpu';
 import { Fn, float, fract, hash, instanceIndex, length, mix, smoothstep, time, uniform, vec2, vec3 } from 'three/tsl';
 import { cityUniforms, transparentEffectMRT } from './tsl-materials.js';
-import { simClock } from './sim-clock.js';
 import { tr } from './i18n.js';
 
-// Geneva's weather: live from MeteoSwiss's automatic station at Genève-Cointrin (open data, 10-minute values, CORS
-// open), or a chosen sky. It sets the clouds, the haze and the fog over the light of the hour (lighting.js
-// setWeather), wet roads, rain or snow around the camera, the wind in the trees and on the Jet d'eau's plume, and
-// stops the Jet d'eau in a gale, a frost or out of its hours (10:00-22:30 here).
-
-const STATION_URL = 'https://data.geo.admin.ch/ch.meteoschweiz.ogd-smn/gve/ogd-smn_gve_t_now.csv';
+// The weather: a chosen sky (no live station yet). It sets the clouds, the haze and the fog over the light of the hour
+// (lighting.js setWeather), wet roads, rain or snow around the camera and the wind in the trees.
 
 // wind: m/s, dir: where it blows from (degrees, 0 north, 90 east), rain: mm per 10 min, sun: sunshine minutes per 10
 export const WEATHER_PRESETS = {
-  reel: { label: 'Météo réelle', sub: 'MeteoSwiss · Genève-Cointrin' },
   beau: { label: 'Beau temps', sub: 'soleil, petit vent du sud-ouest', temp: 14, wind: 2, gust: 4, dir: 225, rain: 0, sun: 10, fog: 0 },
-  bise: { label: 'Bise', sub: 'ciel clair, vent froid du nord-est', temp: 4, wind: 9, gust: 17, dir: 45, rain: 0, sun: 10, fog: 0 },
+  bise: { label: 'Vent froid', sub: 'ciel clair, vent froid du nord-est', temp: 4, wind: 9, gust: 17, dir: 45, rain: 0, sun: 10, fog: 0 },
   pluie: { label: 'Pluie', sub: 'ciel couvert, averses', temp: 9, wind: 4, gust: 9, dir: 225, rain: 1.2, sun: 0, fog: 0 },
-  brouillard: { label: 'Stratus', sub: 'le brouillard de novembre', temp: 3, wind: 0.5, gust: 1, dir: 45, rain: 0, sun: 0, fog: 1 },
+  brouillard: { label: 'Brouillard', sub: 'ciel bas, air calme', temp: 3, wind: 0.5, gust: 1, dir: 45, rain: 0, sun: 0, fog: 1 },
   neige: { label: 'Neige', sub: 'flocons, gel', temp: -1, wind: 2, gust: 5, dir: 0, rain: 0.6, sun: 0, fog: 0.2 }
 };
-
-async function fetchStation() {
-  const text = await (await fetch(STATION_URL)).text();
-  const lines = text.trim().split('\n');
-  const head = lines[0].split(';');
-  const num = (row, k) => { const v = parseFloat(row[head.indexOf(k)]); return Number.isFinite(v) ? v : null; };
-  // the latest complete row
-  for (let i = lines.length - 1; i > 0; i--) {
-    const row = lines[i].split(';');
-    const temp = num(row, 'tre200s0'), wind = num(row, 'fkl010z0');
-    if (temp == null || wind == null) continue;
-    return {
-      time: row[head.indexOf('reference_timestamp')], temp, wind, gust: num(row, 'fkl010z1') ?? wind * 1.6,
-      dir: num(row, 'dkl010z0') ?? 45, rain: num(row, 'rre150z0') ?? 0, sun: num(row, 'sre000z0') ?? 0,
-      radiation: num(row, 'gre000z0') ?? 0, humidity: num(row, 'ure200s0') ?? 70, snow: num(row, 'htoauts0') ?? 0
-    };
-  }
-  throw new Error('no complete row');
-}
 
 // --- Rain & snow: streaks / flakes in a box that follows the camera, wrapping around it ------------------------------------
 const DROPS = 9000, BOX = vec3(70, 36, 70);
@@ -77,11 +52,10 @@ function createPrecipitation() {
   return { mesh, uCamera, uAmount, uSnow };
 }
 
-export function createWeather({ scene, lighting, jet }) {
+export function createWeather({ scene, lighting }) {
   const precipitation = createPrecipitation();
   scene.add(precipitation.mesh);
-  const state = { id: 'reel', current: null, live: null, error: null };
-  let refresh = 0;
+  const state = { id: 'beau', current: null };
 
   function apply(w) {
     state.current = w;
@@ -96,55 +70,31 @@ export function createWeather({ scene, lighting, jet }) {
     cityUniforms.uWindZ.value = tz;
     const along = tx * 0.86 + tz * 0.51; // the trees' sway axis (tsl-materials.js TREE_WIND)
     cityUniforms.uWindStrength.value = Math.min(2.6, 0.25 + w.wind / 5 + Math.max(0, w.gust - w.wind) / 15) * (along < -0.2 ? -1 : 1);
-    jet?.setWind(tx, tz, w.wind);
     const snowing = w.rain > 0.02 && w.temp <= 0.8;
     precipitation.uSnow.value = snowing ? 1 : 0;
     precipitation.uAmount.value = Math.min(1, w.rain > 0.02 ? 0.25 + w.rain * 0.6 : 0);
     precipitation.mesh.visible = precipitation.uAmount.value > 0;
   }
 
-  async function loadLive() {
-    try {
-      state.live = await fetchStation();
-      state.error = null;
-    } catch (error) {
-      state.error = String(error);
-      console.warn('[weather] MeteoSwiss not reachable, staying with a fair sky:', error);
-      state.live = null;
-    }
-    if (state.id === 'reel') apply(state.live || WEATHER_PRESETS.beau);
-    return state.live;
-  }
-
   function set(id) {
-    state.id = WEATHER_PRESETS[id] ? id : 'reel';
-    if (state.id === 'reel') return loadLive();
+    state.id = WEATHER_PRESETS[id] ? id : 'beau';
     apply(WEATHER_PRESETS[state.id]);
     return Promise.resolve(state.current);
   }
 
-  function update(dt, camera, now = performance.now()) {
+  function update(dt, camera) {
     if (precipitation.mesh.visible) precipitation.uCamera.value.copy(camera.position);
-    // the live values refresh every 10 minutes
-    if (state.id === 'reel' && now > refresh) { refresh = now + 600000; if (state.live) loadLive(); }
-    // the Jet d'eau: 10:00-22:30, not in a gale (gusts over 50 km/h) nor a frost
-    const w = state.current;
-    if (jet && w) {
-      const h = simClock.seconds / 3600;
-      const on = h >= 10 && h < 22.5 && w.gust * 3.6 < 50 && w.temp > 0.5;
-      if (on !== jet.running) jet.setRunning(on);
-    }
   }
 
-  /** A short line for the toolbar: "9° · bise 24 km/h" */
+  /** A short line for the toolbar: "9° · NE 24 km/h" */
   function summary() {
     const w = state.current;
     if (!w) return tr('Weather', 'Météo');
     const dirs = ['N', 'NE', 'E', 'SE', 'S', tr('SW', 'SO'), tr('W', 'O'), tr('NW', 'NO')];
     const from = dirs[Math.round(((w.dir % 360) + 360) % 360 / 45) % 8];
     const kmh = Math.round(w.wind * 3.6);
-    const wind = from === 'NE' || from === 'N' && kmh > 12 ? `bise ${kmh} km/h` : kmh < 6 ? tr('calm', 'calme') : `${from} ${kmh} km/h`;
-    const sky = w.fog > 0.5 ? 'stratus' : w.rain > 0.02 ? (w.temp <= 0.8 ? tr('snow', 'neige') : tr('rain', 'pluie')) : '';
+    const wind = kmh < 6 ? tr('calm', 'calme') : `${from} ${kmh} km/h`;
+    const sky = w.fog > 0.5 ? tr('fog', 'brouillard') : w.rain > 0.02 ? (w.temp <= 0.8 ? tr('snow', 'neige') : tr('rain', 'pluie')) : '';
     return `${Math.round(w.temp)}° · ${sky ? `${sky} · ` : ''}${wind}`;
   }
 

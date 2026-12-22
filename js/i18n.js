@@ -3,7 +3,7 @@
 // goes through tr(en, fr). Switching is live: listeners of 'langchange' redraw what they wrote.
 
 let current = 'en';
-try { if (localStorage.getItem('slopgeneva.lang') === 'fr') current = 'fr'; } catch { /* private window */ }
+try { if (localStorage.getItem('slopottawa.lang') === 'fr') current = 'fr'; } catch { /* private window */ }
 if (typeof location !== 'undefined') {
   const q = new URLSearchParams(location.search).get('lang');
   if (q === 'fr' || q === 'en') current = q;
@@ -14,7 +14,7 @@ export const tr = (en, fr) => (current === 'fr' && fr != null ? fr : en);
 
 export function applyI18n(root = document) {
   document.documentElement.lang = current;
-  document.title = current === 'fr' ? 'Slop Genève' : 'Slop Geneva';
+  document.title = 'Slop Ottawa';
   for (const el of root.querySelectorAll('[data-fr]')) {
     if (el.dataset.en === undefined) el.dataset.en = el.textContent;
     el.textContent = current === 'fr' ? el.dataset.fr : el.dataset.en;
@@ -31,7 +31,7 @@ export function applyI18n(root = document) {
 
 export function setLang(l) {
   current = l === 'fr' ? 'fr' : 'en';
-  try { localStorage.setItem('slopgeneva.lang', current); } catch { /* private window */ }
+  try { localStorage.setItem('slopottawa.lang', current); } catch { /* private window */ }
   applyI18n();
   window.dispatchEvent(new CustomEvent('langchange', { detail: current }));
 }

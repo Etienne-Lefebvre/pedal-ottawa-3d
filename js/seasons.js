@@ -19,9 +19,7 @@ export const SEASON_PRESETS = {
   printemps: { en: 'Spring', label: 'Printemps', sub: 'fin avril', day: 115 },
   ete: { en: 'Summer', label: 'Été', sub: 'mi-juillet', day: 195 },
   automne: { en: 'Autumn', label: 'Automne', sub: 'fin octobre', day: 300 },
-  hiver: { en: 'Winter', label: 'Hiver', sub: 'mi-janvier', day: 15 },
-  // The evening of the fireworks over the Rade (js/fireworks.js): the date, the night and the hour
-  premieraout: { en: '1st of August', label: '1er Août', day: 212.5, hour: 22 + 5 / 60, event: true }
+  hiver: { en: 'Winter', label: 'Hiver', sub: 'mi-janvier', day: 15 }
 };
 
 /** The day of the year the trees show (0..365) */
