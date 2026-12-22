@@ -5,7 +5,7 @@ A 3D bike ride through central Ottawa in the browser, ported from [Slop Geneva](
 
 ## Current scope
 
-Milestones 1 to 7 are done, which completes the plan: Geneva ran unmodified, then Ottawa's terrain, streets and buildings loaded and you can ride from Laurier and Elgin. Milestone 3 added real street widths, bridge heights, a clean map edge and plazas. Milestone 4 added protected bike lanes, lane markings, rideable pathways and level bridge decks. Milestone 5 added the landmarks: Centre Block, Château Laurier, National Arts Centre and Ottawa Locks. Milestone 6 added red brick, OC Transpo buses, winter with a skateable canal, and English and French. Milestone 7 published the ride at https://etienne-lefebvre.github.io/slop-ottawa/ (22 December 2026). The user decided not to enlarge the map. After that, at the user's request, buildings got their real shape and churches their towers (22 December 2026; not yet confirmed, pushed or published). Nothing else is planned: ask the user before starting anything new.
+Milestones 1 to 7 are done, which completes the plan: Geneva ran unmodified, then Ottawa's terrain, streets and buildings loaded and you can ride from Laurier and Elgin. Milestone 3 added real street widths, bridge heights, a clean map edge and plazas. Milestone 4 added protected bike lanes, lane markings, rideable pathways and level bridge decks. Milestone 5 added the landmarks: Centre Block, Château Laurier, National Arts Centre and Ottawa Locks. Milestone 6 added red brick, OC Transpo buses, winter with a skateable canal, and English and French. Milestone 7 published the ride at https://etienne-lefebvre.github.io/slop-ottawa/ (22 December 2026). The user decided not to enlarge the map. After that, at the user's request, buildings got their real shape and churches their towers (22 December 2026). Nothing else is planned: ask the user before starting anything new.
 
 Checkpoints, all confirmed by the user:
 
@@ -18,6 +18,7 @@ Checkpoints, all confirmed by the user:
 7. [x] Milestone 5 tested by the user in the browser. (Confirmed 22 December 2026.)
 8. [x] Milestone 6 tested by the user in the browser. (Confirmed 22 December 2026.)
 9. [x] Milestone 7: the published site tested by the user. (Confirmed 22 December 2026.)
+10. [x] Building shapes and churches tested by the user in the browser. (Confirmed 22 December 2026.)
 
 ## Commands
 

@@ -13,7 +13,7 @@ Written 21 December 2026. Put this file in the root of the repo; it also works a
 | Ottawa coordinate frame (section 3) | Tested: within 0.1 mm of the pyproj library at 11 points |
 | Terrain (section 4) | Built from the real 1 m data: 41.45 m to 89.34 m, no gaps |
 | Building heights (section 5) | Built: 4,061 of 4,083 buildings have a surveyed height, mostly from the federal 1 m survey |
-| Building shapes and churches (section 6) | Built (22 December 2026): real roofs, wings and towers for 2,418 buildings, and 24 churches. Not yet confirmed by the user |
+| Building shapes and churches (section 6) | Built (22 December 2026): real roofs, wings and towers for 2,418 buildings, and 24 churches. Confirmed by the user in the browser (22 December 2026) |
 | Geneva features removed (section 6) | Done. Loads and rides with no console errors in Chrome, and confirmed by the user in the browser (21 December 2026) |
 | Slop Geneva codebase | Ran unmodified on the project computer (21 December 2026) |
 | Ottawa data downloads | Automated and inspected (21 December 2026). Nothing to download by hand |
