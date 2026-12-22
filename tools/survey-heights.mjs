@@ -46,7 +46,27 @@ export function readHighest() {
   };
 }
 
-/** fitRoofs for every { ring, holes, pitched, fine, blind } (flat rings; blind: lists of [x, z]), in order */
+/**
+ * How high a building can be at most: the City's highest point, where the federal survey shows trees above it, and no limit
+ * where that shows a newer roof. Roofs are smooth and tree crowns aren't, and none here is over 28 m tall. at: readSurvey,
+ * highest: readHighest.
+ */
+export function roofLimit({ ring, holes = [], kind = '' }, at, highest) {
+  const city = highest(ring);
+  if (!city) return Infinity;
+  if (/^(garages?|shed|carport)$/.test(kind)) return city;
+  const rings = toRings(ring, holes), xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]);
+  let all = 0, over = 0, smooth = 0, tall = 0;
+  for (let x = Math.min(...xs) + 0.5; x < Math.max(...xs); x++) for (let z = Math.min(...zs) + 0.5; z < Math.max(...zs); z++) {
+    const h = at(x, z);
+    if (!Number.isFinite(h) || !inRings(rings, x, z)) continue;
+    all++;
+    if (h > city + 3) { over++; if (h > 28) tall++; if (Math.abs(at(x + 1, z) - h) < 0.6 && Math.abs(at(x, z + 1) - h) < 0.6) smooth++; }
+  }
+  return over > all * 0.25 && (smooth > over * 0.5 || tall > all * 0.25) ? Infinity : city;
+}
+
+/** fitRoofs for every { ring, holes, kind, pitched, fine, blind } (flat rings; blind: lists of [x, z]), in order */
 export async function fitAll(jobs) {
   const count = Math.max(1, Math.min(6, os.availableParallelism() - 2));
   const pieces = await Promise.all(Array.from({ length: count }, (_, part) => new Promise((resolve, reject) => {
@@ -61,6 +81,6 @@ if (!isMainThread && workerData?.fitRoofJobs) {
   parentPort.postMessage(workerData.fitRoofJobs.map((job) => {
     // (blind: outlines of towers known already, which the roofs around them shouldn't be stretched to)
     const ring = pairs(job.ring), blind = (job.blind || []).map((r) => toRings(r)), heightAt = blind.length ? (x, z) => (blind.some((r) => inRings(r, x, z)) ? NaN : at(x, z)) : at;
-    return fitRoofs({ ...job, ring, holes: job.holes.map(pairs), heightAt, cap: (!job.fine && highest(ring)) || Infinity }); // (for some churches the City's survey leaves out the tower)
+    return fitRoofs({ ...job, ring, holes: job.holes.map(pairs), heightAt, cap: job.fine ? Infinity : roofLimit({ ring, holes: job.holes.map(pairs), kind: job.kind }, at, highest) }); // (for some churches the City's survey leaves out the tower)
   }));
 }

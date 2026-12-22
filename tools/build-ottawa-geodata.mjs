@@ -22,6 +22,7 @@ import { measureWidths } from './street-widths.mjs';
 import { placeSignals } from './traffic-signals.mjs';
 import { placeStreetSigns } from './street-signs.mjs';
 import { shapeBuildings } from './shape-buildings.mjs';
+import { readHighest, readSurvey, roofLimit } from './survey-heights.mjs';
 import { roadBeside, joinPath, deckReach } from './bridge-decks.mjs';
 import { GATE_WALK, LOCKS, fromLocks, gateDeck, gateOf } from '../js/ottawa-locks.js';
 import { layBikeLanes, carLanes, streetClipper } from './bike-lanes.mjs';
@@ -62,9 +63,27 @@ for (const e of osm.elements) {
       id: `${e.type[0]}${e.id}${i ? '_' + i : ''}`, ring: flat(ring), holes: p.holes.map((hh) => flat(cleanRing(hh))), h: r1(h),
       roofHeight: r1(num(t['roof:height']) ?? 0), roofShape: t['roof:shape'] || 'flat', levels: levels ?? 0,
       name: t.name || '', kind: t.building, heightSource: src,
+      ...(src !== 'default' && { tagged: { h: r1(h), src } }),
       ...(t['building:material'] && { material: t['building:material'] }), ...(t['building:colour'] && { colour: t['building:colour'] }), ...(t['roof:material'] && { roofMaterial: t['roof:material'] })
     });
   }
+}
+
+// Buildings mapped only as 3D parts, without an outline around them
+{
+  const covered = ([x, z]) => buildings.some((b) => inRing(b.ring, x, z));
+  let alone = 0;
+  for (const e of readJson('osm_parts.json').elements) for (const [i, p] of polygons(e).entries()) {
+    const ring = cleanRing(p.ring), levels = num(e.tags['building:levels']), area = Math.abs(ringArea(ring)), box = bbox(ring), { x0, z0, x1, z1 } = box;
+    if (e.tags['building:part'] === 'roof' || ring.length < 3 || area < 100 || levels == null || !bboxInFrame(box)) continue;
+    const points = []; // (a dozen by a dozen over it)
+    for (let k = 0; k < 144; k++) { const x = x0 + ((k % 12 + 0.5) / 12) * (x1 - x0), z = z0 + ((Math.floor(k / 12) + 0.5) / 12) * (z1 - z0); if (inRing(flat(ring), x, z)) points.push([x, z]); }
+    if (points.filter(covered).length > points.length * 0.3) continue;
+    const h = r1(levels * 3.2 + 1);
+    buildings.push({ id: `${e.type[0]}${e.id}${i ? '_' + i : ''}`, ring: flat(ring), holes: p.holes.map((hh) => flat(cleanRing(hh))), h, roofHeight: 0, roofShape: 'flat', levels, name: '', kind: 'yes', heightSource: 'building:levels', tagged: { h, src: 'building:levels' } });
+    alone++;
+  }
+  log(`${alone} buildings from 3D parts without an outline`);
 }
 
 // --- Real heights ---------------------------------------------------------------------------------------------------------
@@ -72,7 +91,7 @@ for (const e of osm.elements) {
 //    than the tip of a spire, and still the tower where one stands on a podium.
 // 2. The City of Ottawa's 3D Buildings LOD1 (tools/fetch-ottawa-heights.py) where the survey has nothing, or bare ground
 //    (built since). It records each shell's highest point, spires and masts included: the median over the footprint.
-//    It also caps the survey, which sees the trees over a low roof.
+//    It also caps the survey, which sees the trees over a low roof (roofLimit in tools/survey-heights.mjs).
 // 3. OSM's tags last: some are wrong (Centre Block is tagged 1 m).
 {
   const ROOF = 0.7, MIN_COVER = 0.3, BARE = 2; // share of the roof, share of the footprint with data, metres
@@ -90,7 +109,8 @@ for (const e of osm.elements) {
   const roofs = new Float32Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length));
   const flatArea = (ring) => Math.abs(ringArea(Array.from({ length: ring.length / 2 }, (_, i) => [ring[i * 2], ring[i * 2 + 1]])));
   const at = (sorted, share) => sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * share))];
-  let bare = 0, capped = 0;
+  const survey = readSurvey(), highest = readHighest(), pairs = (list) => Array.from({ length: list.length / 2 }, (_, i) => [list[i * 2], list[i * 2 + 1]]);
+  let bare = 0, capped = 0, newer = 0;
   for (const b of buildings) {
     const inside = (x, z) => inRing(b.ring, x, z) && !b.holes.some((hole) => inRing(hole, x, z));
     const area = flatArea(b.ring) - b.holes.reduce((a, hole) => a + flatArea(hole), 0);
@@ -114,7 +134,10 @@ for (const e of osm.elements) {
     found.sort((p, q) => p - q);
     const city = found.length && found.length * step * step >= MIN_COVER * area ? at(found, 0.5) : null;
     if (roof != null && roof < BARE) { bare++; roof = null; }
-    if (roof != null && city != null && roof > found[found.length - 1]) { capped++; roof = found[found.length - 1]; }
+    if (roof != null && city != null && roof > found[found.length - 1]) {
+      if (roofLimit({ ring: pairs(b.ring), holes: b.holes.map(pairs), kind: b.kind }, survey.at, highest) === Infinity) newer++;
+      else { capped++; roof = found[found.length - 1]; }
+    }
     if (roof == null && city == null) continue;
     b.h = r1(Math.max(2.5, roof ?? city));
     b.heightSource = roof != null ? 'hrdem' : 'ottawa_lod1';
@@ -122,7 +145,7 @@ for (const e of osm.elements) {
   const tally = {};
   for (const b of buildings) tally[b.heightSource] = (tally[b.heightSource] || 0) + 1;
   log(`building heights, of ${buildings.length}: ${tally.hrdem || 0} from the federal survey, ${tally.ottawa_lod1 || 0} from the City, ${tally.height || 0} from OSM heights, ${tally['building:levels'] || 0} estimated from OSM storeys, ${tally.default || 0} without data (default by size)`);
-  log(`  survey: ${bare} footprints on bare ground (built since, or gone), ${capped} capped to the City's highest point (trees)`);
+  log(`  survey: ${bare} footprints on bare ground (built since, or gone), ${capped} capped to the City's highest point (trees), ${newer} higher than the City has them (built up since)`);
 }
 
 // --- Real shapes: gables, wings, towers and domes instead of one flat block ------------------------------------------------

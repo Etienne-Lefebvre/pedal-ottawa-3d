@@ -3,7 +3,7 @@
 //   1. where somebody has modelled the building in OpenStreetMap, those parts, with their heights checked against the
 //      federal survey: most were estimated, some 7 m off
 //   2. everywhere else, what the survey shows (tools/fit-roofs.mjs)
-//   3. where the survey is older than the building, its mapped storeys
+//   3. where the survey is older than the building, its mapped storeys or height
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -50,6 +50,9 @@ export function correctHeights(parts, at) {
   return scale;
 }
 
+/** Is a building that is `top` metres high in the survey too low for its mapped storeys? Then the survey is older. */
+export const outgrown = (levels, top) => levels >= 3 && top < levels * 1.7;
+
 /** Sets `parts` (and a better `h`) on the buildings; `plain`: the ids that aren't drawn from here (hand-built landmarks) */
 export async function shapeBuildings(buildings, { plain = new Set(), log = () => {} } = {}) {
   const { at } = readSurvey(), highest = readHighest();
@@ -70,7 +73,9 @@ export async function shapeBuildings(buildings, { plain = new Set(), log = () =>
     if (best) best.parts.push({ ring, holes, tags: e.tags }); else unused.push(e.id);
   }
 
-  const tally = { mapped: 0, storeys: 0, surveyed: 0, flat: 0, plain: 0 }, scales = [], toFit = [];
+  // (back to what OpenStreetMap says, as one block; its tagged height, or 3.2 m a storey: the survey's towers have 3.24)
+  const asTagged = (b) => { b.h = b.tagged.h; b.heightSource = b.tagged.src; tally.newer.push(`${b.name || b.id} ${b.h} m`); };
+  const tally = { newer: [], mapped: 0, storeys: 0, surveyed: 0, flat: 0, plain: 0 }, scales = [], toFit = [];
   for (const a of all) {
     const { b, rings, parts } = a;
     const own = samples(rings), tagged = parts.filter((p) => metres(p.tags.height) !== null);
@@ -105,18 +110,21 @@ export async function shapeBuildings(buildings, { plain = new Set(), log = () =>
       tally.storeys++;
       continue;
     }
-    if (low) { tally.plain++; continue; }
+    if (low) { if (b.tagged && outgrown(b.levels, b.h)) asTagged(b); else tally.plain++; continue; }
     toFit.push(a);
   }
-  const fits = await fitAll(toFit.map(({ b }) => ({ ring: b.ring, holes: b.holes, fine: WORSHIP.test(b.kind), blind: isChurch(b) ? churchLook(b).towers.map((t) => towerCorners(t, 1.7)) : [] })));
+  const fits = await fitAll(toFit.map(({ b }) => ({ ring: b.ring, holes: b.holes, kind: b.kind, fine: WORSHIP.test(b.kind), blind: isChurch(b) ? churchLook(b).towers.map((t) => towerCorners(t, 1.7)) : [] })));
   let pieces = 0;
-  toFit.forEach(({ b }, i) => {
-    const fit = fits[i];
+  toFit.forEach(({ b, rings }, i) => {
+    const fit = fits[i], points = fit?.parts.length ? samples(rings) : [];
+    if (points.length && b.tagged && outgrown(b.levels, Math.max(...fit.parts.flatMap((part) => { const r = toRings(pairs(part.r), (part.h || []).map(pairs)); return points.filter(([x, z]) => inRings(r, x, z)).map(([x, z]) => roofAt(part, x, z)); }), 0))) { asTagged(b); return; }
     if (!fit?.parts.length) { tally.plain++; return; }
     if (fit.parts.length === 1 && isFlat(fit.parts[0])) { b.h = r1(Math.max(2.5, fit.parts[0].p[0][0])); tally.flat++; return; }
     b.parts = fit.parts; pieces += fit.parts.length; tally.surveyed++;
   });
   log(`building shapes: ${tally.mapped} modelled in OSM, ${tally.surveyed} from the survey (${pieces} parts), ${tally.storeys} from mapped storeys (newer than the survey), ${tally.flat} with one flat roof, ${tally.plain} without a shape`);
+  if (tally.newer.length) log(`  ${tally.newer.length} much lower in the survey than their mapped storeys, so newer: ${tally.newer.join(', ')}`);
+  for (const b of buildings) delete b.tagged;
   for (const s of scales) log(`  ${s}`);
   if (unused.length) log(`  ${unused.length} mapped parts belong to no building drawn from here (${standing.size} are hand-built)`);
 }
