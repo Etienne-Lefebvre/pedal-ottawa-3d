@@ -342,7 +342,7 @@ export function standBuilding(walls, { height, storey, levels = 0, groundAt }) {
   const mapped = levels > 0 && full / levels >= 2.5 && full / levels <= 5;
   const storeys = mapped ? Math.round(levels) || 1 : Math.max(1, Math.round(full / storey)), rise = full / storeys;
   return {
-    top, storey: rise, storeys,
+    top, floor, storey: rise, storeys,
     walls: ground.map(({ lowest, mean }) => ({ lowest, bottom: floor + rise * Math.min(storeys - 1, Math.round((mean - floor) / rise)) }))
   };
 }

@@ -5,6 +5,7 @@ import {
   Fn,
   float,
   vec2,
+  attribute,
   color,
   uv,
   positionWorld,
@@ -48,6 +49,8 @@ import { genevaPoints, genevaBounds, genevaPolygonGeometry, nearestGenevaRoad, g
 import { LANDMARK_EXCLUSIONS, LANDMARK_SOURCE_EXCLUSIONS } from './landmarks.js';
 import { GLASS, wallsOf } from './wall-colours.js';
 import { standBuilding, spaceSigns } from './terrain-grid.js';
+import { isFlat, mainHeight, piecesOf, roofAt } from './building-shapes.js';
+import { partRoof, wedgeGeometry } from './building-roofs.js';
 
 // js/buildings.js
 // Generates dense, architecturally varied Manhattan city blocks across the entire island
@@ -390,6 +393,7 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
   const storeys = facades.map(([, opts]) => opts.floorHeight);
 
   const buckets = materials.map(() => []);
+  const wedges = materials.map(() => []); // the same, cut off slantwise under a sloping roof
   const broadwayBillboards = [];
 
   // Times Square's bowtie: the Broadway plaza strip (city-config.js GEO.plazas) and 7th Avenue's roadway between 47th
@@ -2002,12 +2006,23 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
     // Exact OSM rings drive the original facade shaders and detail-streaming
     // pools. Thin, oriented facade boxes preserve courtyard openings and the
     // angled street walls of Geneva without Manhattan's synthetic block layouts.
-    const roofBuckets = [[], [], [], []]; // (the last: copper, where it is mapped)
-    const roofMaterials = [0x655c51, 0x857369, 0x676b68, 0x8eb0a3].map(c => {
-      const m = new THREE.MeshStandardNodeMaterial({ color: c, roughness: 0.9 });
-      m.colorNode = color(c).mul(mx_noise_float(positionWorld.xz.mul(0.9)).mul(0.12).add(0.94));
+    // (after the three usual ones: copper, glass, and a colour of its own per roof, where they are mapped)
+    const COPPER = 3, GLAZED = 4, COLOURED = 5;
+    const roofBuckets = [[], [], [], [], [], []];
+    const roofMaterials = [0x655c51, 0x857369, 0x676b68, 0x8eb0a3, 0x3f5f74, null].map((c, i) => {
+      const m = new THREE.MeshStandardNodeMaterial(i === GLAZED ? { roughness: 0.16, metalness: 0.55 } : { roughness: 0.9 });
+      m.colorNode = (c === null ? attribute('roofColour', 'vec3') : color(c)).mul(mx_noise_float(positionWorld.xz.mul(0.9)).mul(0.12).add(0.94));
       return m;
     });
+    const paint = new THREE.Color();
+    const coloured = (geometry, hex) => {
+      paint.set(hex);
+      const c = new Float32Array(geometry.attributes.position.count * 3);
+      for (let i = 0; i < c.length; i += 3) { c[i] = paint.r; c[i + 1] = paint.g; c[i + 2] = paint.b; }
+      geometry.setAttribute('roofColour', new THREE.BufferAttribute(c, 3));
+      return geometry;
+    };
+    const EAVES = 0.4, WALL = 0.44; // metres: how far sloping roofs reach out, how thick the walls are
     const signedArea = pts => pts.reduce((sum, a, i) => {
       const b = pts[(i + 1) % pts.length]; return sum + a.x * b.z - b.x * a.z;
     }, 0) / 2;
@@ -2038,7 +2053,8 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
         cornices: [], waterTowers: [], hvacUnits: [], fireEscapes: [], awnings: [], scaffoldSheds: [], yards: [],
         footprints: [{ x0: bounds.minX, x1: bounds.maxX, z0: bounds.minZ, z1: bounds.maxZ, h: height, tone, pts: poly, holes }],
         sourceHeight: source.h, sourceHeightKind: source.heightSource };
-      const walls = [];
+      const parts = bag ? null : source.parts;
+      const outline = [];
       for (const [ringIndex, ring] of [poly, ...holes].entries()) {
         const direction = Math.sign(signedArea(ring)) || 1;
         for (let i = 0; i < ring.length; i++) {
@@ -2052,10 +2068,14 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
           const nx = dz / length * normalSign, nz = -dx / length * normalSign;
           const near = ringIndex === 0 && length > 2.5 && base < 0.5 ? nearestGenevaRoad(x + nx * 3, z + nz * 3, 35, true) : null;
           const road = near && (near.x - x) * nx + (near.z - z) * nz > near.distance * 0.5 ? near : null; // (in front, not behind)
-          walls.push({ a, b, dx, dz, length, x, z, nx, nz, road, street: !!road, court: ringIndex > 0, shops: [] });
+          outline.push({ a, b, dx, dz, length, x, z, nx, nz, road, street: !!road, court: ringIndex > 0, shops: [], from: base, top: [[0, eave], [1, eave]] });
         }
       }
-      if (!walls.length) continue;
+      if (!outline.length) continue;
+      // The walls that stand on the ground, and those that rise from the roof of a lower part of the building
+      const pieces = parts ? piecesOf(parts, outline) : outline;
+      const walls = pieces.filter(w => w.from < 0.5), upper = pieces.filter(w => w.from >= 0.5);
+      if (!walls.length) { walls.push(...upper.splice(0)); if (!walls.length) continue; }
       // The mapped shops, each on the nearest wall, or on one towards a street that is hardly farther
       const shops = source.shops || [];
       for (let i = 0; i < shops.length; i += 3) {
@@ -2072,25 +2092,52 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
         wall.street = true;
       }
       // Sheds and garages: too low for a row of windows
-      const shed = height < 3.2 || ['garage', 'garages', 'shed'].includes(source.kind);
-      const stand = standBuilding(walls, { height, storey: storeys[matIndex], levels: source.levels, groundAt });
-      const lift = stand.top - height; // (from heights above the building's average ground to the world's)
+      const wallHeight = parts ? mainHeight(parts) : height;
+      const shed = wallHeight < 3.2 || ['garage', 'garages', 'shed'].includes(source.kind);
+      const stand = standBuilding(walls, { height: wallHeight, storey: storeys[matIndex], levels: source.levels, groundAt });
+      const lift = stand.top - wallHeight; // (from heights above the building's average ground to the world's)
       // One front door, towards the nearest street, and one more in every long street front
       let front = null, best = Infinity;
       for (const w of walls) {
+        if (parts?.[w.part].n) continue;
         const far = w.court ? Infinity : (w.road ? w.road.distance : 100) - Math.min(w.length, 12);
         if (far < best) { best = far; front = w; }
       }
-      for (const [wallIndex, { a, dx, dz, length, x, z, nx, nz, road, court, shops: here }] of walls.entries()) {
+      // One wall from `bottom` up to its roof: a box as high as its lower end, and wedges under the slopes
+      const raise = ({ part: index, a, dx, dz, length, x, z, nx, nz, top }, bottom, face) => {
+        const part = parts?.[index], ry = -Math.atan2(dz, dx), blank = WALL_KINDS.blankStone;
+        const bucket = part?.g ? 5 : matIndex, tint = part?.g ? null : part?.w ? new THREE.Color(part.w) : facadeColour;
+        const box = (t0, t1, y0, y1, kind, into = buckets, turn = 0) => into[bucket].push({ x: x + dx * ((t0 + t1) / 2 - 0.5), y: (y0 + y1) / 2, z: z + dz * ((t0 + t1) / 2 - 0.5), w: length * (t1 - t0) + (into === buckets ? 0.06 : 0), h: y1 - y0, d: WALL,
+          ry: ry + turn, tone, facadeColour: tint, storey: stand.storey, faces: [blank, blank, kind, kind] });
+        const ends = top.map(([, y]) => lift + y), low = Math.min(...ends), pitched = part && !isFlat(part);
+        // (the outer face of a wall stands a little beyond its line, where the eaves are lower already)
+        const under = pitched ? Math.max(0, Math.min(0.4, lift + roofAt(part, x, z) - (lift + roofAt(part, x + nx * WALL / 2, z + nz * WALL / 2)))) : 0;
+        if (low - under - bottom > 0.05) box(0, 1, bottom, low - under, face);
+        for (let i = 0; i + 1 < top.length; i++) {
+          const [t0, t1] = [top[i][0], top[i + 1][0]], y0 = Math.max(ends[i], bottom), y1 = Math.max(ends[i + 1], bottom), from = Math.max(low, bottom), step = Math.min(y0, y1);
+          if (step - from > 0.05) box(t0, t1, from, step, blank);
+          if (Math.abs(y1 - y0) > 0.05) box(t0, t1, step, Math.max(y0, y1), blank, wedges, y1 > y0 ? 0 : Math.PI);
+        }
+        return { ry, low };
+      };
+      for (const wall of upper) {
+        const part = parts[wall.part], from = lift + wall.from, rise = Math.max(...wall.top.map(([, y]) => y)) - wall.from;
+        // (rows of windows go on where those of the ground floor's walls would be; no windows in the huts on a roof)
+        const row = part.y >= wall.from - 0.01 ? from : stand.floor + Math.floor((from - stand.floor) / stand.storey) * stand.storey;
+        const { ry, low } = raise(wall, row, part.n || shed || (wall.from > 10 && rise < 6) ? WALL_KINDS.blankStone : wall.court ? WALL_KINDS.rear : WALL_KINDS.plain);
+        if (!modern && !part.n && !part.g && isFlat(part) && rise > 3 && wall.length > 1.5) detail.cornices.push({ x: wall.x, z: wall.z, y: low, w: wall.length + 0.2, h: 0.44, d: 0.85, ry });
+      }
+      for (const [wallIndex, wall] of walls.entries()) {
+        const { a, dx, dz, length, x, z, nx, nz, road, court, shops: here } = wall, part = parts?.[wall.part];
         const { bottom: ground, lowest } = stand.walls[wallIndex];
-        const ry = -Math.atan2(dz, dx), thickness = 0.44;
+        const ry = -Math.atan2(dz, dx), thickness = WALL;
         // Shop windows where OpenStreetMap has a shop, and along the streets under glass towers and in shopping centres
-        const shop = !shed && (here.length > 0 || road && length > 6 && road.distance < road.width / 2 + 13 && (modern || source.kind === 'retail'));
+        const shop = !shed && !part?.n && (here.length > 0 || road && length > 6 && road.distance < road.width / 2 + 13 && (modern || source.kind === 'retail'));
         const door = walls[wallIndex] === front || road && length > 20;
-        const face = shed ? WALL_KINDS.blankStone : court ? WALL_KINDS.rear : shop ? WALL_KINDS.shop : door ? WALL_KINDS.entry : WALL_KINDS.plain;
-        const bottom = ground + base, high = lift + eave;
-        if (!bag) buckets[matIndex].push({ x, y: (bottom + high) / 2, z, w: length + 0.06, h: high - bottom, d: thickness,
-          ry, tone, facadeColour, storey: stand.storey, faces: [WALL_KINDS.blankStone, WALL_KINDS.blankStone, face, face] });
+        const face = shed || part?.n ? WALL_KINDS.blankStone : court ? WALL_KINDS.rear : shop ? WALL_KINDS.shop : door ? WALL_KINDS.entry : WALL_KINDS.plain;
+        // (a low part starts at its own ground, not at the floor of a high one)
+        const bottom = Math.min(ground + base, lift + Math.min(...wall.top.map(([, y]) => y)) - 0.3), high = lift + Math.min(...wall.top.map(([, y]) => y));
+        if (!bag) raise(wall, bottom, face);
         // Where the ground falls away below the ground floor: the foundation, down into it
         if (!bag && base < 0.5 && lowest < bottom - 0.02) {
           const foot = lowest - 0.3;
@@ -2100,12 +2147,12 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
         if (base < 1) {
           const hx = length / 2, hz = thickness / 2, cs = Math.cos(ry), sn = Math.sin(ry);
           const ex = Math.abs(cs) * hx + Math.abs(sn) * hz, ez = Math.abs(sn) * hx + Math.abs(cs) * hz;
-          colliders.push({ minX: x - ex, maxX: x + ex, minZ: z - ez, maxZ: z + ez, baseY: lowest, minY: lowest + base, maxY: stand.top,
+          colliders.push({ minX: x - ex, maxX: x + ex, minZ: z - ez, maxZ: z + ez, baseY: lowest, minY: lowest + base, maxY: parts ? lift + Math.max(...wall.top.map(([, y]) => y)) : stand.top,
             obb: { cx: x, cz: z, hx, hz, cs, sn } });
         }
-        if (!bag && !modern && height > 7 && length > 1.5) {
+        if (!bag && !modern && high - bottom > 6.5 && length > 1.5 && !part?.n && !part?.g && (!part || isFlat(part))) {
           detail.cornices.push({ x, z, y: high, w: length + 0.2, h: 0.44, d: 0.85, ry });
-          if (height > 13) detail.cornices.push({ x, z, y: bottom + stand.storey + 0.3, w: length + 0.12, h: 0.22, d: 0.62, ry });
+          if (high - bottom > 12.5) detail.cornices.push({ x, z, y: bottom + stand.storey + 0.3, w: length + 0.12, h: 0.22, d: 0.62, ry });
         }
         // A sign over every shop, and an awning over about half of them. None over the shops standing empty, nor where the
         // street has risen above the shop's floor.
@@ -2121,8 +2168,14 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
             nx, nz, ry: Math.atan2(nx, nz) + Math.PI / 2 });
         });
       }
-      let roof = bag ? null : genevaPolygonGeometry(poly, holes, lift + eave + 0.035);
-      if (pitched && !bag) {
+      for (const part of parts || []) {
+        const roof = partRoof(part, lift, source.modelled ? 0 : EAVES);
+        if (!roof) continue;
+        const kind = part.t === 'glass' ? GLAZED : part.t === 'copper' || (!part.t && source.roofMaterial === 'copper') ? COPPER : part.t ? COLOURED : Math.floor(tone * 3);
+        roofBuckets[kind].push(kind === COLOURED ? coloured(roof, part.t) : roof);
+      }
+      let roof = bag || parts ? null : genevaPolygonGeometry(poly, holes, lift + eave + 0.035);
+      if (pitched && roof) {
         // Hipped/gabled roof on a mapped quadrilateral, preserving every eave
         // corner; no guessed Manhattan towers or rooftop water tanks.
         const ordered = signedArea(poly) < 0 ? [...poly].reverse() : poly;
@@ -2142,7 +2195,7 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
         roof.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); roof.computeVertexNormals();
       }
       if (roof) roofBuckets[source.roofMaterial === 'copper' ? 3 : Math.floor(tone * 3)].push(roof);
-      if (!bag && !pitched && !holes.length && !source.part && height > 12 && rand() < 0.34) {
+      if (!bag && !parts && !pitched && !holes.length && !source.part && height > 12 && rand() < 0.34) {
         detail.hvacUnits.push({ x: cx, z: cz, y: lift + height, w: 2.2, h: 0.85, d: 3.0, ry: 0 });
       }
       quadtree.insert(detail); allBlocks.push(detail); built++;
@@ -2289,6 +2342,12 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
       inst.receiveShadow = true;
       if (firstMesh) inst.userData.sharesPipelineWith = firstMesh;
       else firstMesh = inst;
+      group.add(inst);
+    }
+    for (const cell of genevaSpatialGroups(wedges[matIdx])) {
+      const inst = createFacadeBoxes(materials[matIdx], cell, wedgeGeometry());
+      inst.castShadow = inst.receiveShadow = true;
+      inst.userData.sharesPipelineWith = firstMesh;
       group.add(inst);
     }
   });

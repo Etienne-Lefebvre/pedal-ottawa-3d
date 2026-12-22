@@ -1086,9 +1086,9 @@ function createPreWarBuildingMaterial(opts = {}) {
  * (y = centre; storey: its storeys' height, the material's own when omitted; ry: turn about +y, for blocks laid out along a non-grid street), with the per-instance `box` attribute
  * (size + a spread seed carrying the building's tone in its fraction) that lays each wall out in whole window bays,
  * and `faces`: the WALL_KINDS of the box's -x, +x, -z & +z walls (storefront fronts all round when omitted).
+ * `geometry`: another shape inside the unit box (js/building-roofs.js has the wedge under a sloping roof).
  */
-function createFacadeBoxes(material, boxes) {
-  const geometry = new THREE.BoxGeometry(1, 1, 1);
+function createFacadeBoxes(material, boxes, geometry = new THREE.BoxGeometry(1, 1, 1)) {
   const box = new THREE.InstancedBufferAttribute(new Float32Array(boxes.length * 4), 4);
   const faces = new THREE.InstancedBufferAttribute(new Float32Array(boxes.length * 4), 4);
   geometry.setAttribute('box', box);

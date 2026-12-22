@@ -152,3 +152,102 @@ export function wallTop(part, ax, az, bx, bz) {
   // (only the corners where the top really bends)
   return top.filter(([t, y], i) => { if (!i || i === top.length - 1) return true; const [t0, y0] = top[i - 1], [t1, y1] = top[i + 1]; return Math.abs(y0 + ((y1 - y0) * (t - t0)) / (t1 - t0) - y) > 0.02; });
 }
+
+const insidePart = (part, x, z) => {
+  if (x < part.box[0] || z < part.box[1] || x > part.box[2] || z > part.box[3]) return false;
+  let inside = false;
+  for (const r of part.rings) for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > z) !== (r[j][1] > z) && x < ((r[j][0] - r[i][0]) * (z - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) inside = !inside;
+  return inside;
+};
+
+/**
+ * The walls that show of a building's parts: [{ part (index), a: [x, z], b: [x, z], from, top: [[t, height], ...] }],
+ * the inside of the building on the left of a → b. Where a wall borders on a lower part it starts at that part's roof;
+ * where a higher one stands against it there is none.
+ */
+export function wallsBetween(parts) {
+  const NEAR = 0.35, OUT = 0.25, SHORT = 0.2;
+  const all = parts.map((part) => {
+    const rings = toRings(pairs(part.r), (part.h || []).map(pairs)), xs = rings[0].map((p) => p[0]), zs = rings[0].map((p) => p[1]);
+    return { part, rings, base: part.y || 0, box: [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)] };
+  });
+  const out = [];
+  all.forEach((own, index) => {
+    const { part, rings, base, box } = own, others = all.filter((o) => o !== own && o.box[0] < box[2] + 1 && o.box[2] > box[0] - 1 && o.box[1] < box[3] + 1 && o.box[3] > box[1] - 1);
+    for (const ring of rings) ring.forEach((a, i) => {
+      const b = ring[(i + 1) % ring.length], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz);
+      if (L < 0.05) return;
+      const ux = dx / L, uz = dz / L, cuts = [0, L]; // (outside: to the right, (uz, -ux))
+      for (const o of others) for (const r of o.rings) for (let k = 0, j = r.length - 1; k < r.length; j = k++) {
+        const s0 = (r[j][0] - a[0]) * ux + (r[j][1] - a[1]) * uz, s1 = (r[k][0] - a[0]) * ux + (r[k][1] - a[1]) * uz, d0 = (r[j][0] - a[0]) * uz - (r[j][1] - a[1]) * ux, d1 = (r[k][0] - a[0]) * uz - (r[k][1] - a[1]) * ux;
+        if (Math.abs(d1) < NEAR) cuts.push(s1);
+        if (d0 * d1 < 0 && Math.max(Math.abs(d0), Math.abs(d1)) > NEAR) cuts.push(s0 + ((s1 - s0) * d0) / (d0 - d1));
+      }
+      const at = cuts.filter((s) => s >= 0 && s <= L).sort((p, q) => p - q).filter((s, k, l) => !k || s - l[k - 1] > SHORT || s === L);
+      if (at.length > 1 && at[at.length - 1] - at[at.length - 2] <= SHORT) at.splice(-2, at.length > 2 ? 1 : 0);
+      for (let k = 0; k + 1 < at.length; k++) {
+        const s0 = at[k], s1 = at[k + 1], mid = (s0 + s1) / 2, point = (s, out_) => [a[0] + ux * s + uz * out_, a[1] + uz * s - ux * out_];
+        const [ox, oz] = point(mid, OUT), [ix, iz] = point(mid, -OUT), mine = roofAt(part, ix, iz);
+        let from = base, hidden = false;
+        for (const o of others) {
+          if (o.base <= base + 0.5 && insidePart(o, ix, iz)) { const y = roofAt(o.part, ix, iz); if (y > mine + 0.02 || (Math.abs(y - mine) <= 0.02 && all.indexOf(o) < index)) { hidden = true; break; } }
+          if (o.base <= from + 0.5 && insidePart(o, ox, oz)) from = Math.max(from, Math.min(...[s0 + 0.05, mid, s1 - 0.05].map((s) => roofAt(o.part, ...point(s, OUT)))));
+        }
+        if (hidden) continue;
+        const p = point(s0, 0), q = point(s1, 0), top = wallTop(part, ...p, ...q);
+        if (Math.max(...top.map(([, y]) => y)) > from + 0.05) out.push({ part: index, a: p, b: q, from, top });
+      }
+    });
+  });
+  // One wall instead of two pieces in line that start and end alike
+  for (let i = 0; i + 1 < out.length; i++) {
+    const p = out[i], q = out[i + 1], ends = [...p.top, ...q.top].map(([, y]) => y);
+    if (p.part !== q.part || Math.hypot(p.b[0] - q.a[0], p.b[1] - q.a[1]) > 0.01 || Math.abs(p.from - q.from) > 0.05 || Math.max(...ends) - Math.min(...ends) > 0.05) continue;
+    const dx = q.b[0] - p.a[0], dz = q.b[1] - p.a[1];
+    if (Math.abs((p.b[0] - p.a[0]) * dz - (p.b[1] - p.a[1]) * dx) > 0.02 * Math.hypot(dx, dz)) continue;
+    p.b = q.b; p.top = [p.top[0], [1, q.top[q.top.length - 1][1]]]; out.splice(i + 1, 1); i--;
+  }
+  return out;
+}
+
+/** A part whose outline is `by` metres wider all round, under the same roof: the overhang of its eaves */
+export function widen(part, by) {
+  const wider = (flat, sign) => {
+    const ring = pairs(flat), turn = Math.sign(signedArea(ring)) * sign;
+    return ring.flatMap(([x, z], i) => {
+      const [px, pz] = ring[(i + ring.length - 1) % ring.length], [qx, qz] = ring[(i + 1) % ring.length], n = Math.hypot(x - px, z - pz) || 1, m = Math.hypot(qx - x, qz - z) || 1;
+      const ax = ((z - pz) / n) * turn, az = (-(x - px) / n) * turn, bx = ((qz - z) / m) * turn, bz = (-(qx - x) / m) * turn, k = by / Math.max(0.5, 1 + ax * bx + az * bz);
+      return [x + (ax + bx) * k, z + (az + bz) * k];
+    });
+  };
+  const r = wider(part.r, 1), dx = r[0] - part.r[0], dz = r[1] - part.r[1];
+  return { ...part, r, ...(part.h && { h: part.h.map((h) => wider(h, -1)) }), p: part.p.map(([a, b, c]) => [a + b * dx + c * dz, b, c]) };
+}
+
+/**
+ * The walls of a building with parts, in the form js/buildings.js gives the walls of a plain one: each piece takes what is
+ * known of the outline's wall it lies on ({ road, court }), and says which part it belongs to and where it starts and ends.
+ */
+export function piecesOf(parts, walls) {
+  return wallsBetween(parts).map(({ part, a: [ax, az], b: [bx, bz], from, top }) => {
+    const dx = bx - ax, dz = bz - az, length = Math.hypot(dx, dz), x = (ax + bx) / 2, z = (az + bz) / 2, nx = dz / length, nz = -dx / length;
+    let on = null, best = 0.7;
+    if (from < 0.5) for (const w of walls) {
+      if (Math.abs(w.dx * dz - w.dz * dx) > 0.2 * w.length * length) continue;
+      const t = Math.max(0, Math.min(1, ((x - w.a.x) * w.dx + (z - w.a.z) * w.dz) / (w.length * w.length))), far = Math.hypot(w.a.x + w.dx * t - x, w.a.z + w.dz * t - z);
+      if (far < best) { best = far; on = w; }
+    }
+    return { a: { x: ax, z: az }, b: { x: bx, z: bz }, dx, dz, length, x, z, nx, nz, road: on?.road ?? null, street: !!on?.road, court: on?.court ?? from < 0.5, shops: [], part, from, top };
+  });
+}
+
+/** Height of the walls of a building's main part, the one with the most in it: its storeys are laid out by that */
+export function mainHeight(parts) {
+  let best = 0, most = 0;
+  for (const part of parts) {
+    if (part.y || part.n) continue;
+    const corners = pairs(part.r), low = Math.min(...corners.map(([x, z]) => roofAt(part, x, z))), size = Math.abs(signedArea(corners)) * low;
+    if (size > most) { most = size; best = low; }
+  }
+  return Math.max(2.5, best);
+}
