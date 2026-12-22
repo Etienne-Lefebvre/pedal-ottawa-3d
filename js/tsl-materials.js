@@ -2747,9 +2747,9 @@ function createParkLawnMaterial(isMeadow = false) {
     roughness: 0.86
   });
 
-  const cGrassDeep = color(isMeadow ? 0x2c5c28 : 0x224c20);
-  const cGrassMid = color(isMeadow ? 0x457d36 : 0x36682c);
-  const cGrassSun = color(0x6b9c3e);
+  const cGrassDeep = color(isMeadow ? 0x31542a : 0x284522);
+  const cGrassMid = color(isMeadow ? 0x4a6f38 : 0x3c5c2e);
+  const cGrassSun = color(0x6f8a42);
 
   mat.colorNode = Fn(() => {
     const wp = positionWorld.xz;
