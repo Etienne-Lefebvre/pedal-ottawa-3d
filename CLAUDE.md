@@ -36,7 +36,7 @@ npm run data:geo                                                                
 - If the app hangs on the loading screen with `ERR_CONNECTION_REFUSED` in the console, reload. The Python server queues only 5 connections and refuses more when the computer is busy.
 - `core.autocrlf` is off for this repo, because CRLF line endings break the bash scripts. Set it again after a fresh clone.
 
-- History starts at Slop Geneva commit `94f8819` without its Swiss data. `git diff 243a623` shows everything changed for Ottawa.
+- History starts at Slop Geneva commit `94f8819` without its Swiss data. `git diff 60d88f2` shows everything changed for Ottawa.
 
 ## Coordinates
 
@@ -47,7 +47,7 @@ npm run data:geo                                                                
 
 ## Rules
 
-- Make small commits with clear messages. Don't push or create a GitHub repo until the user says so. The GitHub Pages workflow only runs when started by hand.
+- Make small commits with clear messages. The GitHub repo is `Etienne-Lefebvre/slop-ottawa`, private. Don't push or change its visibility until the user says so. Commits use the user's GitHub no-reply address (set in this repo's Git config); set it again after a fresh clone. The GitHub Pages workflow only runs when started by hand.
 - Keep the `LICENSE` file, and credit Slop Geneva, Slop Zürich and Slop New York in the README.
 - Don't invent data. If something is missing or a download fails, tell the user.
 - You can't judge how the 3D looks from the code. Ask the user to check it.
