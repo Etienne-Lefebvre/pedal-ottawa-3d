@@ -354,7 +354,7 @@ Found by reading the code (21 December 2026), not in the first version of this p
 | `js/city-map.js`, `js/city-config.js` | Import `js/communes.js` (Swiss communes and aerial photo), so removing `loadCommunes` from `main.js` is not enough |
 | `js/roadway.js`, `js/streetlights.js` | Load surveyed Geneva files. They return `null` if the file is missing, but the browser still logs a 404 |
 | `js/terrain.js` | Stops the whole app if `data/ottawa-terrain.bin` is missing |
-| `index.html` | Preloads every module by name, so each deleted module needs its line removed. `tests/boot.test.cjs` checks the count (71) |
+| `index.html` | Preloads every module by name, so each deleted module needs its line removed. `tests/boot.test.cjs` checks the count (74) |
 | `js/photomesh.js` | Helpers used by `city-grid.js`, `buildings.js`, `cycling.js`, `quays.js` and `road-paint.js` |
 | `js/transit-data.js` | Loads the Geneva timetable for `bus-lines.js` (city buses) as well as the trams and boats |
 | `js/main.js` | Restores the last saved position from `slopgeneva-player-state`. Rename the key, or a browser that has run Geneva starts Ottawa in the wrong place |

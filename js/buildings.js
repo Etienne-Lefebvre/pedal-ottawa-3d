@@ -50,7 +50,9 @@ import { LANDMARK_EXCLUSIONS, LANDMARK_SOURCE_EXCLUSIONS, partMesh } from './lan
 import { LandmarkModel } from './landmark-kit.js';
 import { createLandmarkMaterials } from './landmark-materials.js';
 import { besideTowers, buildChurch, churchLook, isChurch } from './churches.js';
-import { GLASS, wallsOf } from './wall-colours.js';
+import { GLASS, HOMES, wallsOf } from './wall-colours.js';
+import { BARS, GLAZED, PANELS, balconyBays, balconyStoreys } from './balconies.js';
+import { createBalconies, createModernWallMaterial } from './modern-walls.js';
 import { standBuilding, spaceSigns } from './terrain-grid.js';
 import { isFlat, mainHeight, piecesOf, roofAt } from './building-shapes.js';
 import { partRoof, wedgeGeometry } from './building-roofs.js';
@@ -329,6 +331,7 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
       windowGlassColor: 0x1a2836,
       windowWidth: 2.6,
       floorHeight: 3.7,
+      acShare: CITY_DATA ? 0 : undefined, // (few windows in Ottawa have an air conditioner, and none in its stone buildings)
       litProbability: 0.54,
       warmth: 0.80,
       seed: 12.4
@@ -342,6 +345,7 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
       windowGlassColor: 0x16222e,
       windowWidth: 2.4,
       floorHeight: 3.5,
+      acShare: CITY_DATA ? 0.05 : undefined,
       litProbability: 0.56,
       warmth: 0.86,
       seed: 27.8
@@ -353,6 +357,7 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
       windowGlassColor: 0x151e26,
       windowWidth: 2.2,
       floorHeight: 3.4,
+      acShare: CITY_DATA ? 0 : undefined,
       litProbability: 0.60,
       warmth: 0.90,
       seed: 41.2
@@ -389,7 +394,18 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
       warmth: 0.48,
       reflectivity: 0.95,
       seed: 94.3
-    }]
+    }],
+    // The towers of Ottawa (js/modern-walls.js), in the order of js/wall-colours.js.
+    // 6: strips of windows between bands of concrete or brick
+    [createModernWallMaterial, { windowWidth: 3, floorHeight: 3.8, side: 0, sill: 0.36, head: 0.12, reveal: 0.12, panes: 2, litProbability: 0.6, warmth: 0.5, seed: 17.3 }],
+    // 7: a grid of precast panels, one deep window in each
+    [createModernWallMaterial, { windowWidth: 3, floorHeight: 3.8, side: 0.15, sill: 0.22, head: 0.13, reveal: 0.34, panes: 1, litProbability: 0.6, warmth: 0.5, seed: 33.9 }],
+    // 8: narrow piers from the ground to the roof, dark panels and windows between them
+    [createModernWallMaterial, { windowWidth: 1.7, floorHeight: 3.8, side: 0.2, sill: 0.34, head: 0.04, reveal: 0.14, spandrel: 1, rib: 0.05, litProbability: 0.6, warmth: 0.5, seed: 52.1 }],
+    // 9: apartment towers of the 1960s to the 1990s
+    [createModernWallMaterial, { windowWidth: 3.3, floorHeight: 2.9, side: 0.2, sill: 0.32, head: 0.14, reveal: 0.1, panes: 2, balconies: 1, litProbability: 0.6, warmth: 0.86, seed: 71.6 }],
+    // 10: and those of today, glass from slab to slab
+    [createModernWallMaterial, { windowWidth: 3, floorHeight: 3, side: 0.05, sill: 0.08, head: 0.12, reveal: 0.05, panes: 2, balconies: 1, glass: [0x24343f, 0x2a3336], litProbability: 0.6, warmth: 0.8, seed: 88.7 }]
   ];
   const materials = facades.map(([create, opts]) => create({ ...opts, boxLocal: true }));
   // Storey height of each facade: buildings are massed in whole storeys so every window row lines up across tiers
@@ -2038,6 +2054,15 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
     const signedArea = pts => pts.reduce((sum, a, i) => {
       const b = pts[(i + 1) % pts.length]; return sum + a.x * b.z - b.x * a.z;
     }, 0) / 2;
+    // Balconies: their slabs are concrete, and all railings of a building are alike (which kind is a guess)
+    const balconies = [], CONCRETE = new THREE.Color(0xa9a59c);
+    const railingsOf = ({ style, railing }, wall, tone) => {
+      const kind = (tone * 7.7) % 1, slab = CONCRETE.clone().lerp(wall ?? CONCRETE, 0.35);
+      if (railing === 'white') return { slab, look: BARS, railing: new THREE.Color(0xe8e6e0) };
+      if (style > HOMES ? kind < 0.75 : kind > 0.85) return { slab, look: GLAZED, railing: new THREE.Color(0x55686f) };
+      if (style === HOMES && kind < 0.35) return { slab, look: PANELS, railing: (wall ?? CONCRETE).clone().multiplyScalar(0.92) };
+      return { slab, look: BARS, railing: new THREE.Color((tone * 31.1) % 1 < 0.5 ? 0x2c2d2e : 0xc9c8c3) };
+    };
     let built = 0;
     for (const source of CITY_DATA.buildings || []) {
       if ((LANDMARK_SOURCE_EXCLUSIONS.has(source.id) || LANDMARK_SOURCE_EXCLUSIONS.has(source.osmId))) continue;
@@ -2056,11 +2081,12 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
       const seed = (source.styleSeed || source.id).split('').reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) | 0, 701);
       rand = mulberry32(seed);
       const tone = rand();
-      // (sandstone: East Block, West Block and their neighbours, in the stone of Centre Block, landmark-parliament.js)
       const walls0 = wallsOf(source, height, Math.abs(signedArea(poly)), rand);
-      const facadeColour = source.material === 'sandstone' ? new THREE.Color().setRGB(0.285, 0.242, 0.178) : walls0.colour === null ? null : new THREE.Color(walls0.colour);
-      const modern = walls0.style === GLASS;
-      const matIndex = modern ? 3 + Math.floor(rand() * 3) : walls0.style;
+      const facadeColour = walls0.colour === null ? null : new THREE.Color(walls0.colour);
+      const glassy = walls0.style === GLASS, modern = walls0.style >= GLASS, homes = walls0.style >= HOMES;
+      const matIndex = glassy ? walls0.glass ?? 3 + Math.floor(rand() * 3) : walls0.style;
+      const railings = homes ? railingsOf(walls0, facadeColour, tone) : null;
+      const copper = source.roofMaterial === 'copper' || walls0.roof === 'copper';
       const detail = { id: source.id, name: source.name, cx, cz, ...bounds, district: districtAt(cx, cz), maxH: height,
         cornices: [], waterTowers: [], hvacUnits: [], fireEscapes: [], awnings: [], scaffoldSheds: [], yards: [],
         footprints: [{ x0: bounds.minX, x1: bounds.maxX, z0: bounds.minZ, z1: bounds.maxZ, h: height, tone, pts: poly, holes }],
@@ -2126,6 +2152,10 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
         // (the outer face of a wall stands a little beyond its line, where the eaves are lower already)
         const under = pitched ? Math.max(0, Math.min(0.4, lift + roofAt(part, x, z) - (lift + roofAt(part, x + nx * WALL / 2, z + nz * WALL / 2)))) : 0;
         if (low - under - bottom > 0.05) box(0, 1, bottom, low - under, face);
+        if (railings && !part?.g && face <= WALL_KINDS.rear) for (const [from, to] of balconyBays(length + 0.06, facades[matIndex][1].windowWidth)) {
+          const t = ((from + to) / 2 - 0.03) / length, out = WALL / 2 - 0.02;
+          for (const n of balconyStoreys(low - under - bottom, stand.storey)) balconies.push({ x: a.x + dx * t + nx * out, y: bottom + n * stand.storey, z: a.z + dz * t + nz * out, w: to - from - 0.3, nx, nz, ...railings });
+        }
         for (let i = 0; i + 1 < top.length; i++) {
           const [t0, t1] = [top[i][0], top[i + 1][0]], y0 = Math.max(ends[i], bottom), y1 = Math.max(ends[i + 1], bottom), from = Math.max(low, bottom), step = Math.min(y0, y1);
           if (step - from > 0.05) box(t0, t1, from, step, blank);
@@ -2146,7 +2176,7 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
         const { bottom: ground, lowest } = stand.walls[wallIndex];
         const ry = -Math.atan2(dz, dx), thickness = WALL;
         // Shop windows where OpenStreetMap has a shop, and along the streets under glass towers and in shopping centres
-        const shop = !shed && !part?.n && (here.length > 0 || road && length > 6 && road.distance < road.width / 2 + 13 && (modern || source.kind === 'retail'));
+        const shop = !shed && !part?.n && (here.length > 0 || road && length > 6 && road.distance < road.width / 2 + 13 && (modern && !homes || source.kind === 'retail'));
         const door = walls[wallIndex] === front || road && length > 20;
         const face = shed || part?.n ? WALL_KINDS.blankStone : court ? WALL_KINDS.rear : shop ? WALL_KINDS.shop : door ? WALL_KINDS.entry : WALL_KINDS.plain;
         // (a low part starts at its own ground, not at the floor of a high one)
@@ -2155,7 +2185,7 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
         // Where the ground falls away below the ground floor: the foundation, down into it
         if (!bag && !church && base < 0.5 && lowest < bottom - 0.02) {
           const foot = lowest - 0.3;
-          buckets[modern ? 2 : matIndex].push({ x, y: (foot + bottom) / 2, z, w: length + 0.12, h: bottom - foot, d: thickness + 0.1,
+          buckets[glassy ? 2 : matIndex].push({ x, y: (foot + bottom) / 2, z, w: length + 0.12, h: bottom - foot, d: thickness + 0.1,
             ry, tone, facadeColour, faces: [WALL_KINDS.blankStone, WALL_KINDS.blankStone, WALL_KINDS.blankStone, WALL_KINDS.blankStone] });
         }
         if (base < 1) {
@@ -2192,8 +2222,8 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
         const roof = partRoof(part, lift, source.modelled ? 0 : EAVES);
         if (!roof) continue;
         if (!part.t && church) part = { ...part, t: church.roof };
-        else if (!part.t && !source.modelled && !isFlat(part) && source.roofMaterial !== 'copper') part = { ...part, t: SHINGLES[Math.floor(tone * 97) % SHINGLES.length] };
-        const kind = part.t === 'glass' ? GLAZED : part.t === 'copper' || (!part.t && source.roofMaterial === 'copper') ? COPPER : part.t ? COLOURED : Math.floor(tone * 3);
+        else if (!part.t && !source.modelled && !isFlat(part) && !copper) part = { ...part, t: SHINGLES[Math.floor(tone * 97) % SHINGLES.length] };
+        const kind = part.t === 'glass' ? GLAZED : part.t === 'copper' || (!part.t && copper) ? COPPER : part.t ? COLOURED : Math.floor(tone * 3);
         roofBuckets[kind].push(kind === COLOURED ? coloured(roof, part.t) : roof);
       }
       let roof = bag || parts ? null : genevaPolygonGeometry(poly, holes, lift + eave + 0.035);
@@ -2216,7 +2246,7 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
         roof.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
         roof.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); roof.computeVertexNormals();
       }
-      if (roof) roofBuckets[source.roofMaterial === 'copper' ? 3 : Math.floor(tone * 3)].push(roof);
+      if (roof) roofBuckets[copper ? COPPER : Math.floor(tone * 3)].push(roof);
       if (!bag && !parts && !pitched && !holes.length && !source.part && height > 12 && rand() < 0.34) {
         detail.hvacUnits.push({ x: cx, z: cz, y: lift + height, w: 2.2, h: 0.85, d: 3.0, ry: 0 });
       }
@@ -2236,6 +2266,7 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
         pieces.forEach(g => g.dispose());
       }
     }
+    if (balconies.length) group.add(createBalconies(balconies));
     const churchMaterials = churches.size ? createLandmarkMaterials() : null;
     for (const model of churches.values()) for (const [kind, part] of model.parts) group.add(partMesh(part, churchMaterials[kind], `Churches ${kind}`));
     // (at their heights in the world already, not above a flat street: terrain.js leaves them alone)

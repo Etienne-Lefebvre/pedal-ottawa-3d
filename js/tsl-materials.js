@@ -484,7 +484,7 @@ function facadeCell(windowWidth, floorHeight, boxLocal, cornerPier = 0) {
   const solid = max(max(inPier.mul(float(1.0).sub(isGroundFloor)), blank), partial);
   return {
     isRoof, uCoord, vCoord, gridV, cellId, cellUV, fw, bayWidth, isGroundFloor, solid, floor0, back, blank, door, tone,
-    wallS, wallW, wallH, fromTop, boxSeed, partial, coping, storey: effectiveFloorHeight
+    wallS, wallW, wallH, fromTop, boxSeed, partial, coping, storey: effectiveFloorHeight, bayIdx, bays
   };
 }
 
@@ -708,10 +708,11 @@ function createPreWarBuildingMaterial(opts = {}) {
     boxLocal = false,
     cornerPier = 1.2, // solid masonry at both ends of every wall above the shopfronts (box-local mode)
     course = [0.56, 0.24, 0.016], // length and height of a block, half the width of its joints, m
-    paintedFrames = 0 // 1: window frames painted in the trim's colour, not a shade of the wall
+    paintedFrames = 0, // 1: window frames painted in the trim's colour, not a shade of the wall
+    acShare = 0.12 // of the windows have an air conditioner in them
   } = opts;
 
-  const cacheKey = `${stoneColor}_${trimColor}_${windowWidth}_${floorHeight}_${litProbability}_${warmth}_${crownGlowHeight}_${seed}_${boxLocal}_${cornerPier}_${course}_${paintedFrames}`;
+  const cacheKey = `${stoneColor}_${trimColor}_${windowWidth}_${floorHeight}_${litProbability}_${warmth}_${crownGlowHeight}_${seed}_${boxLocal}_${cornerPier}_${course}_${paintedFrames}_${acShare}`;
   if (_preWarCache.has(cacheKey)) {
     return _preWarCache.get(cacheKey);
   }
@@ -736,6 +737,7 @@ function createPreWarBuildingMaterial(opts = {}) {
   const uSeed = uniform(seed);
   const uCourse = uniform(new THREE.Vector3(...course));
   const uPaintedFrames = uniform(paintedFrames);
+  const uWithoutAC = uniform(1 - acShare);
   const cSoot = color(0x4a4236);
   const cWarmWindow = color(0xffcf86);
   const cCoolWindow = color(0xcfe2ff);
@@ -767,10 +769,10 @@ function createPreWarBuildingMaterial(opts = {}) {
   const aptRoom = evaluateApartmentInterior(uCoord, vCoord, winUV, cellId, bayWidth, facade.storey, uSeed, uWarmth, uLitProbability.mul(0.62), fw);
   const shopLit = step(0.24, hash2D(cellId.add(vec2(uSeed, 19.4))));
   const bulbCol = mix(cCoolWindow, cWarmWindow, step(float(1.0).sub(uWarmth), hash2D(cellId.add(vec2(uSeed.mul(1.9), 83.1)))));
-  // Window AC units (~12% of upper-floor windows), none in the floor the band course covers
+  // Window AC units (a share of the upper-floor windows), none in the floor the band course covers
   const beltFloor = step(5.0, mod(floor(gridV), 6.0)).mul(front);
   const acRand = hash2D(cellId.add(vec2(uSeed.mul(1.3).add(7.1), 91.7)));
-  const hasAC = step(0.88, acRand).mul(float(1.0).sub(isGroundFloor)).mul(float(1.0).sub(isRoof)).mul(open).mul(float(1.0).sub(beltFloor));
+  const hasAC = step(uWithoutAC, acRand).mul(float(1.0).sub(isGroundFloor)).mul(float(1.0).sub(isRoof)).mul(open).mul(float(1.0).sub(beltFloor));
 
   mat.colorNode = Fn(() => {
     const oneMinusEffX = float(1.0).sub(effHalfX);
@@ -3183,9 +3185,13 @@ export {
   _transparentEffectMRT as transparentEffectMRT,
   cityUniforms,
   WALL_KINDS,
+  hash2D,
   noise2D,
   bumpNormal,
   filteredPulse,
+  facadeCell,
+  canyonSkyAONode,
+  evaluateApartmentInterior,
   createCurtainWallMaterial,
   createPreWarBuildingMaterial,
   createFacadeBoxes,
