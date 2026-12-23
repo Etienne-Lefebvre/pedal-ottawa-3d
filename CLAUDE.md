@@ -24,7 +24,7 @@ Checkpoints, all confirmed by the user:
 13. [x] Buildings on Elgin, corrected with photographs from Wikimedia Commons: the user asked to publish them. 33 of the 88 have no photograph and are still a guess: `OTTAWA_PORT.md` lists them. Don't use Google Street View: its terms don't allow it. (Published 23 December 2026.)
 14. [x] City Hall, with the Heritage Building and the glass bridge, tested by the user. (Confirmed and published 23 December 2026.)
 15. [ ] Buildings on Bank and Lisgar: published with City Hall on 23 December 2026, but the user hasn't said yet whether they look right. Almost nothing on Lisgar west of Kent has a photograph: `OTTAWA_PORT.md` lists what is still a guess.
-16. [ ] A lighter ride, with a quality setting: built on 23 December 2026, not yet tested by the user, not pushed or published. It couldn't be tested on a real phone.
+16. [ ] A lighter ride, with a quality setting: published at the user's request on 23 December 2026, but the user hasn't said yet how it looks or runs. It couldn't be tested on a real phone: a friend's phone is the one that failed before.
 
 ## Commands
 
