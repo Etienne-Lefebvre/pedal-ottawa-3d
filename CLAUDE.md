@@ -5,7 +5,7 @@ A 3D bike ride through central Ottawa in the browser, ported from [Slop Geneva](
 
 ## Current scope
 
-Milestones 1 to 7 are done, which completes the plan: Geneva ran unmodified, then Ottawa's terrain, streets and buildings loaded and you can ride from Laurier and Elgin. Milestone 3 added real street widths, bridge heights, a clean map edge and plazas. Milestone 4 added protected bike lanes, lane markings, rideable pathways and level bridge decks. Milestone 5 added the landmarks: Centre Block, Château Laurier, National Arts Centre and Ottawa Locks. Milestone 6 added red brick, OC Transpo buses, winter with a skateable canal, and English and French. Milestone 7 published the ride at https://etienne-lefebvre.github.io/slop-ottawa/ (22 December 2026). The user decided not to enlarge the map. After that, at the user's request, buildings got their real shape and churches their towers (22 December 2026). Then, also at the user's request, the endless loading screen was fixed, the towers got walls of their own, and the landmarks got more detail (23 December 2026). The buildings on Elgin were then corrected with photographs. Nothing else is planned: ask the user before starting anything new.
+Milestones 1 to 7 are done, which completes the plan: Geneva ran unmodified, then Ottawa's terrain, streets and buildings loaded and you can ride from Laurier and Elgin. Milestone 3 added real street widths, bridge heights, a clean map edge and plazas. Milestone 4 added protected bike lanes, lane markings, rideable pathways and level bridge decks. Milestone 5 added the landmarks: Centre Block, Château Laurier, National Arts Centre and Ottawa Locks. Milestone 6 added red brick, OC Transpo buses, winter with a skateable canal, and English and French. Milestone 7 published the ride at https://etienne-lefebvre.github.io/slop-ottawa/ (22 December 2026). The user decided not to enlarge the map. After that, at the user's request, buildings got their real shape and churches their towers (22 December 2026). Then, also at the user's request, the endless loading screen was fixed, the towers got walls of their own, and the landmarks got more detail (23 December 2026). The buildings on Elgin were then corrected with photographs, and after that those on Bank and Lisgar, with City Hall as a new landmark. Nothing else is planned: ask the user before starting anything new.
 
 Checkpoints, all confirmed by the user:
 
@@ -22,6 +22,7 @@ Checkpoints, all confirmed by the user:
 11. [x] Building walls tested by the user in the browser: "good enough", but some buildings are still wrong. The user didn't say which, so ask before changing any. The message when the page can't start was only checked by Claude. (Confirmed and published 22 December 2026.)
 12. [x] Landmark details: the user asked to publish them once the Bytown Museum and the lock office were stone. (Published 23 December 2026.)
 13. [x] Buildings on Elgin, corrected with photographs from Wikimedia Commons: the user asked to publish them. 33 of the 88 have no photograph and are still a guess: `OTTAWA_PORT.md` lists them. Don't use Google Street View: its terms don't allow it. (Published 23 December 2026.)
+14. [ ] Bank, Lisgar and City Hall: the user approved publishing before seeing it, for this work only. Not tested by the user yet. Almost nothing on Lisgar west of Kent has a photograph: `OTTAWA_PORT.md` lists what is still a guess.
 
 ## Commands
 
@@ -64,8 +65,8 @@ npm run data:geo                                                                
 - In `js/landmark-models.js`, `buildings` are the plain buildings a model replaces, with barriers along their outline. `open` ones get none: the model brings its own.
 - Outlines and heights are data. Details follow the photographs in `tools/data/landmark-photos.md`: add any new one there. `js/landmark-gothic.js` holds what Parliament's buildings share. `raiseInside` in `js/terrain-grid.js` levels the ground under a terrace.
 - Other buildings: `parts` in the data (format in `js/building-shapes.js`), found by `tools/shape-buildings.mjs` and drawn by `js/buildings.js` and `js/building-roofs.js`. Churches: `js/churches.js`, a table by OpenStreetMap id. Their towers are measured, their windows assumed.
-- Walls: `js/known-walls.js` has the 98 buildings that were looked up, each with its source. `mansard` there gives a building a steep roof, so run `npm run data:geo` after changing one. `js/wall-colours.js` guesses the rest. The kinds of walls are the `facades` list in `js/buildings.js`; the modern ones are in `js/modern-walls.js`. The balconies (`js/balconies.js`) and that shader share one rule for which bays have one: change both.
-- Every module sits flat in `js/` and is preloaded in `index.html`. `tests/boot.test.cjs` checks the count (80).
+- Walls: `js/known-walls.js` has the 183 buildings that were looked up, each with its source. `mansard` there gives a building a steep roof, so run `npm run data:geo` after changing one. `levels` sets its storeys, and `shops` names the street where it has shop windows. `js/wall-colours.js` guesses the rest. The kinds of walls are the `facades` list in `js/buildings.js`; the modern ones are in `js/modern-walls.js`. The balconies (`js/balconies.js`) and that shader share one rule for which bays have one: change both.
+- Every module sits flat in `js/` and is preloaded in `index.html`. `tests/boot.test.cjs` checks the count (82).
 
 ## Languages and winter
 

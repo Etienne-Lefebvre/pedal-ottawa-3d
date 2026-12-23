@@ -1,8 +1,8 @@
-# Photographs behind the landmark models and the buildings on Elgin
+# Photographs behind the landmark models and the buildings on Elgin, Bank and Lisgar
 
 The outlines and heights of the landmarks are data (OpenStreetMap and the federal surface survey). What those can't show,
 such as windows, gables, dormers, statues and colours, was drawn after the first 67 of these photographs on Wikimedia
-Commons. The last section has those of the buildings on Elgin Street. None of them is copied into the project: they were
+Commons. Then come those of the buildings on Elgin Street, of City Hall, and of the buildings on Bank and Lisgar. None of them is copied into the project: they were
 only looked at.
 
 ## Centre Block and the Peace Tower
@@ -146,3 +146,92 @@ down the street during a parade in 2010, so a few buildings may have changed sin
 - [Ottawa police 474 Elgin](https://commons.wikimedia.org/wiki/File:Ottawa_police_474_Elgin.jpg), CC BY-SA 4.0
 - [Ottawa, Canada (19469660541)](https://commons.wikimedia.org/wiki/File:Ottawa,_Canada_%2819469660541%29.jpg), CC BY 2.0
 - [Windows on Ottawa (40461041373)](https://commons.wikimedia.org/wiki/File:Windows_on_Ottawa_%2840461041373%29.jpg), CC BY 2.0
+
+## City Hall and its Heritage Building
+
+The two views from the Holiday Inn show its bell tower and its south side.
+
+- [Buildingottawacanada](https://commons.wikimedia.org/wiki/File:Buildingottawacanada.jpg), CC BY-SA 3.0
+- [Ottawa - a weird door](https://commons.wikimedia.org/wiki/File:Ottawa_-_a_weird_door.jpg), CC BY 2.0
+- [Ottawa - ON - Rathaus](https://commons.wikimedia.org/wiki/File:Ottawa_-_ON_-_Rathaus.jpg), CC BY-SA 3.0
+- [Ottawa building](https://commons.wikimedia.org/wiki/File:Ottawa_building.jpg), CC BY-SA 3.0
+- [Ottawa City Hall - 13](https://commons.wikimedia.org/wiki/File:Ottawa_City_Hall_-_13.jpg), CC BY-SA 4.0
+- [Ottawa City Hall - 15](https://commons.wikimedia.org/wiki/File:Ottawa_City_Hall_-_15.jpg), CC BY-SA 4.0
+- [Ottawa City Hall - Hôtel de ville d'Ottawa](https://commons.wikimedia.org/wiki/File:Ottawa_City_Hall_-_H%C3%B4tel_de_ville_d%27Ottawa.jpg), CC BY 2.0
+- [Ottawa City Hall at night](https://commons.wikimedia.org/wiki/File:Ottawa_City_Hall_at_night.jpg), CC BY-SA 2.0
+- [Ottawa City Hall Hotel de ville d'Ottawa](https://commons.wikimedia.org/wiki/File:Ottawa_City_Hall_Hotel_de_ville_d%27Ottawa.jpg), CC BY 2.0
+- [Ottawa City Hall in 2026](https://commons.wikimedia.org/wiki/File:Ottawa_City_Hall_in_2026.jpg), CC BY 4.0
+- [Ottawa City Hall, Ottawa, Ontario (29985644171)](https://commons.wikimedia.org/wiki/File:Ottawa_City_Hall,_Ottawa,_Ontario_%2829985644171%29.jpg), CC BY-SA 2.0
+- [Ottawa City Hall, Ottawa, Ontario (30035108356)](https://commons.wikimedia.org/wiki/File:Ottawa_City_Hall,_Ottawa,_Ontario_%2830035108356%29.jpg), CC BY-SA 2.0
+- [Ottawa illustrated. Photo-gravures (1900) (14790706753)](https://commons.wikimedia.org/wiki/File:Ottawa_illustrated._Photo-gravures_%281900%29_%2814790706753%29.jpg), no known restrictions
+- [Ottawa Normal School, Ottawa (PR2004-015.20.1-73)](https://commons.wikimedia.org/wiki/File:Ottawa_Normal_School,_Ottawa_%28PR2004-015.20.1-73%29.jpg), CC BY-SA 4.0
+- [Ottawa Normal School2](https://commons.wikimedia.org/wiki/File:Ottawa_Normal_School2.JPG), CC BY-SA 3.0
+- [Ruaottawa1](https://commons.wikimedia.org/wiki/File:Ruaottawa1.jpg), CC BY-SA 3.0
+- [Signinottawa6](https://commons.wikimedia.org/wiki/File:Signinottawa6.jpg), CC BY-SA 3.0
+- [View from the Holiday Inn, Cooper St, Ottawa (491871) (9450382748)](https://commons.wikimedia.org/wiki/File:View_from_the_Holiday_Inn,_Cooper_St,_Ottawa_%28491871%29_%289450382748%29.jpg), CC BY 2.0
+- [View from the Holiday Inn, Cooper St, Ottawa (491885) (9447606343)](https://commons.wikimedia.org/wiki/File:View_from_the_Holiday_Inn,_Cooper_St,_Ottawa_%28491885%29_%289447606343%29.jpg), CC BY 2.0
+- [Views of Ottawa 17](https://commons.wikimedia.org/wiki/File:Views_of_Ottawa_17.png), Public domain
+
+## Buildings on Bank Street and Lisgar Street
+
+These 59 show ordinary buildings on or beside the two streets. `js/known-walls.js` says which building follows which.
+
+- [109 Bank - Albert - 04](https://commons.wikimedia.org/wiki/File:109_Bank_-_Albert_-_04.jpg), CC BY-SA 4.0
+- [109-117 Bank St, Ottawa](https://commons.wikimedia.org/wiki/File:109-117_Bank_St,_Ottawa.jpg), CC BY-SA 4.0
+- [131-157 Bank Street](https://commons.wikimedia.org/wiki/File:131-157_Bank_Street.jpg), CC BY-SA 4.0
+- [132 Bank - Slater](https://commons.wikimedia.org/wiki/File:132_Bank_-_Slater.jpg), CC BY-SA 4.0
+- [174 Bank Street](https://commons.wikimedia.org/wiki/File:174_Bank_Street.jpg), CC BY-SA 4.0
+- [182-184 Lisgar Street](https://commons.wikimedia.org/wiki/File:182-184_Lisgar_Street.JPG), CC BY-SA 3.0
+- [186 Bank Street - 01](https://commons.wikimedia.org/wiki/File:186_Bank_Street_-_01.jpg), CC BY-SA 4.0
+- [187 Bank Street - 02](https://commons.wikimedia.org/wiki/File:187_Bank_Street_-_02.jpg), CC BY-SA 4.0
+- [200 Sparks St, Ottawa - 03](https://commons.wikimedia.org/wiki/File:200_Sparks_St,_Ottawa_-_03.jpg), CC BY-SA 4.0
+- [203-209 Bank Street](https://commons.wikimedia.org/wiki/File:203-209_Bank_Street.jpg), CC BY-SA 4.0
+- [211 Bank Street](https://commons.wikimedia.org/wiki/File:211_Bank_Street.jpg), CC BY-SA 4.0
+- [219 Bank St](https://commons.wikimedia.org/wiki/File:219_Bank_St.jpg), CC BY-SA 4.0
+- [220 Sparks St, Ottawa](https://commons.wikimedia.org/wiki/File:220_Sparks_St,_Ottawa.jpg), CC BY-SA 4.0
+- [230-234 Lisgar St, Ottawa](https://commons.wikimedia.org/wiki/File:230-234_Lisgar_St,_Ottawa.jpg), CC BY-SA 4.0
+- [231 Lisgar St, Ottawa](https://commons.wikimedia.org/wiki/File:231_Lisgar_St,_Ottawa.jpg), CC BY-SA 4.0
+- [231 Lisgar Street, Ottawa](https://commons.wikimedia.org/wiki/File:231_Lisgar_Street,_Ottawa.jpg), CC BY-SA 4.0
+- [243-249 Bank St](https://commons.wikimedia.org/wiki/File:243-249_Bank_St.jpg), CC BY-SA 4.0
+- [250 Albert - 01](https://commons.wikimedia.org/wiki/File:250_Albert_-_01.jpg), CC BY-SA 4.0
+- [250 Lisgar St, Ottawa](https://commons.wikimedia.org/wiki/File:250_Lisgar_St,_Ottawa.jpg), CC BY-SA 4.0
+- [250-252 Lisgar St, Ottawa](https://commons.wikimedia.org/wiki/File:250-252_Lisgar_St,_Ottawa.jpg), CC BY-SA 4.0
+- [264 Lisgar Street](https://commons.wikimedia.org/wiki/File:264_Lisgar_Street.jpg), CC BY-SA 4.0
+- [271-277 Bank St](https://commons.wikimedia.org/wiki/File:271-277_Bank_St.jpg), CC BY-SA 4.0
+- [287 Lisgar St, Ottawa](https://commons.wikimedia.org/wiki/File:287_Lisgar_St,_Ottawa.jpg), CC BY-SA 4.0
+- [294 Bank Street](https://commons.wikimedia.org/wiki/File:294_Bank_Street.jpg), CC BY-SA 4.0
+- [300 Lisgar St](https://commons.wikimedia.org/wiki/File:300_Lisgar_St.jpg), CC BY-SA 4.0
+- [301-305 Bank Street](https://commons.wikimedia.org/wiki/File:301-305_Bank_Street.jpg), CC BY-SA 4.0
+- [311-313 Bank St](https://commons.wikimedia.org/wiki/File:311-313_Bank_St.jpg), CC BY-SA 4.0
+- [315 Lisgar St, Ottawa](https://commons.wikimedia.org/wiki/File:315_Lisgar_St,_Ottawa.jpg), CC BY-SA 4.0
+- [323 Bank Street - 02](https://commons.wikimedia.org/wiki/File:323_Bank_Street_-_02.jpg), CC BY-SA 4.0
+- [323 Bank Street - 04](https://commons.wikimedia.org/wiki/File:323_Bank_Street_-_04.jpg), CC BY-SA 4.0
+- [359-363 Bank Street](https://commons.wikimedia.org/wiki/File:359-363_Bank_Street.jpg), CC BY-SA 4.0
+- [360 McLeod Street - 03](https://commons.wikimedia.org/wiki/File:360_McLeod_Street_-_03.jpg), CC BY-SA 4.0
+- [365-375 Bank Street](https://commons.wikimedia.org/wiki/File:365-375_Bank_Street.jpg), CC BY-SA 4.0
+- [375 Bank Street - 03](https://commons.wikimedia.org/wiki/File:375_Bank_Street_-_03.jpg), CC BY-SA 4.0
+- [377 Bank Street](https://commons.wikimedia.org/wiki/File:377_Bank_Street.jpg), CC BY-SA 4.0
+- [391 Bank Street - 03](https://commons.wikimedia.org/wiki/File:391_Bank_Street_-_03.jpg), CC BY-SA 4.0
+- [395 Bank Street](https://commons.wikimedia.org/wiki/File:395_Bank_Street.jpg), CC BY-SA 4.0
+- [399 Bank Street](https://commons.wikimedia.org/wiki/File:399_Bank_Street.jpg), CC BY-SA 4.0
+- [425 Bank Street](https://commons.wikimedia.org/wiki/File:425_Bank_Street.jpg), CC BY-SA 4.0
+- [430 Bank St, Ottawa](https://commons.wikimedia.org/wiki/File:430_Bank_St,_Ottawa.jpg), CC BY-SA 4.0
+- [450 Bank Street - 04](https://commons.wikimedia.org/wiki/File:450_Bank_Street_-_04.jpg), CC BY-SA 4.0
+- [455 Bank Street - 01](https://commons.wikimedia.org/wiki/File:455_Bank_Street_-_01.jpg), CC BY-SA 4.0
+- [455 Bank Street - 05](https://commons.wikimedia.org/wiki/File:455_Bank_Street_-_05.jpg), CC BY-SA 4.0
+- [71-77 Bank Street](https://commons.wikimedia.org/wiki/File:71-77_Bank_Street.jpg), CC BY-SA 4.0
+- [99 Bank Street - 04](https://commons.wikimedia.org/wiki/File:99_Bank_Street_-_04.jpg), CC BY-SA 4.0
+- [Bank Street Chambers](https://commons.wikimedia.org/wiki/File:Bank_Street_Chambers.jpg), CC BY-SA 4.0
+- [C.D. Howe Building - 08](https://commons.wikimedia.org/wiki/File:C.D._Howe_Building_-_08.jpg), CC BY-SA 4.0
+- [Food truck Lisgar Bank - 01](https://commons.wikimedia.org/wiki/File:Food_truck_Lisgar_Bank_-_01.jpg), CC BY-SA 4.0
+- [Jack Layton Building - 03](https://commons.wikimedia.org/wiki/File:Jack_Layton_Building_-_03.jpg), CC BY-SA 4.0
+- [L esplanade Laurier - podium](https://commons.wikimedia.org/wiki/File:L_esplanade_Laurier_-_podium.jpg), CC BY-SA 4.0
+- [Lisgar Collegiate Institute east wing Ottawa](https://commons.wikimedia.org/wiki/File:Lisgar_Collegiate_Institute_east_wing_Ottawa.jpg), CC BY-SA 4.0
+- [Lisgar Collegiate Institute South's Building](https://commons.wikimedia.org/wiki/File:Lisgar_Collegiate_Institute_South%27s_Building.jpg), CC BY-SA 4.0
+- [Magee House](https://commons.wikimedia.org/wiki/File:Magee_House.jpg), CC BY-SA 4.0
+- [Metcalfe - Lisgar](https://commons.wikimedia.org/wiki/File:Metcalfe_-_Lisgar.jpg), CC BY-SA 4.0
+- [Queen Street at Bank looking East](https://commons.wikimedia.org/wiki/File:Queen_Street_at_Bank_looking_East.jpg), CC BY-SA 4.0
+- [Somerset House - 01](https://commons.wikimedia.org/wiki/File:Somerset_House_-_01.jpg), CC BY-SA 4.0
+- [Staples - 403 Bank Street](https://commons.wikimedia.org/wiki/File:Staples_-_403_Bank_Street.jpg), CC BY-SA 4.0
+- [Sunburst Building - 01](https://commons.wikimedia.org/wiki/File:Sunburst_Building_-_01.jpg), CC BY-SA 4.0
+- [Telus House, Ottawa - 04](https://commons.wikimedia.org/wiki/File:Telus_House,_Ottawa_-_04.jpg), CC BY-SA 4.0

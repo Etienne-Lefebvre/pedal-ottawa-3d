@@ -333,7 +333,7 @@ Known gaps:
 
 Every tower used to be blue, bronze or silver glass, or old stone. There are now five more kinds of walls (`js/modern-walls.js`): strips of windows, a grid of deep windows, narrow piers, apartment towers, and new ones with glass from slab to slab. The last two have balconies (`js/balconies.js`), about 15,700 of them.
 
-- **Looked up:** 98 of the buildings you pass most on Elgin, Laurier, Rideau and Wellington, and on the streets that cross them. 41 of them were read from photographs (see "Buildings on Elgin"). `js/known-walls.js` holds each one with its source, 44 of them from [Capital Modern](https://capitalmodern.ca/). Eight sources give the material but no colour, which is marked there. For the buildings without a photograph, the exact shades and the pattern of the windows are our reading of a description, not measured.
+- **Looked up:** 183 of the buildings you pass most on Elgin, Bank, Lisgar, Laurier, Rideau and Wellington, and on the streets that cross them. 126 of them were read from photographs (see "Buildings on Elgin" and "Bank, Lisgar and City Hall"). `js/known-walls.js` holds each one with its source, 44 of them from [Capital Modern](https://capitalmodern.ca/). Eight sources give the material but no colour, which is marked there. For the buildings without a photograph, the exact shades and the pattern of the windows are our reading of a description, not measured.
 - **Assumption:** the walls of all other buildings follow from their height and use (`js/wall-colours.js`). Two in five office towers over 30 m are glass and the rest concrete. Apartment towers are concrete or brick with balconies. Those newer than the surveys are glass from slab to slab. Where balconies are, and what their railings are made of, is a guess for every building.
 - **Nothing found:** Minto Place, Barrister House (180 Elgin), the Sir Richard Scott Building, 700 Sussex, Hamelin Hall and the C.D. Howe Building. They follow the rules above.
 - Window air conditioners are gone from stone buildings and rarer on brick ones. They came with New York.
@@ -366,6 +366,23 @@ The user asked to go through the buildings on Elgin with photographs from Wikime
 - **Churches:** First Baptist's spire is green copper, Knox is darker, St. John the Evangelist has battlements instead of a spire, and the church at Elgin and Lewis is grey stone.
 
 Known gap: no usable photograph was found for 33 of the 88, so their walls are still a guess. On Elgin: 180, 220, 228, 231 to 233, 244 to 258, 264 to 296, 310 (the school), 326, 327, 330, 348 to 360, 388, 399 and 408. On the corners: 161 Somerset and 82, 83 and 85 Park Avenue.
+
+### Bank, Lisgar and City Hall (after that)
+
+The user asked for the same on Bank Street and Lisgar Street, and for City Hall. `tools/data/landmark-photos.md` lists the photographs: 59 for the two streets, 20 for City Hall.
+
+- **Walls:** 85 more buildings follow a photograph. That makes 66 of the 98 on Bank and 26 of the 140 on Lisgar (within 32 m of each street, three and four of them known before).
+- **Shop fronts:** OpenStreetMap lacks many shops on Bank, so old brick buildings there had house doors. `shops: 'Bank Street'` in `js/known-walls.js` gives a building shop windows on that street, where a photograph shows them. Their signs are still the general ones, except where OpenStreetMap has the shop.
+- **Storeys:** `levels` in the same file sets the rows of windows to what the photograph shows, for eight buildings.
+- **Steep roofs:** 434 Bank, 182 and 184 Lisgar and Lisgar Collegiate have a mansard. **Simplified:** Lisgar Collegiate has no dormers, tower or pointed windows.
+- **City Hall** (`js/landmark-city-hall.js`): the offices on Laurier, the gate with its blue glass and curved canopy, the bell tower (45 m), the council chamber, the west entrance and the barrel vault. Outline and heights are data, the rest follows the photographs. **Assumption:** the side on Lisgar Street and the loading area at the east end, which no photograph shows up close. **Simplified:** the wordmark is made of plain strokes, and there are ten bells.
+- **Heritage Building** (`js/landmark-normal-school.js`): the former Normal School of 1875 on Elgin, with its belfry, gables and spires, and the glass bridge to City Hall. You can ride under the bridge. **Assumption:** the windows on the court side. The spires are too thin for the survey, which sees 29 m at the great one. They are drawn 2 to 4 m higher, after the photographs.
+- **City Hall is in the "Teleport to" menu** and is named on the street map. The rink in front of it was there already.
+
+Known gap: no usable photograph was found for the others, so their walls are still a guess.
+
+- **Bank:** 162, 202, 240, 365, 366, 370, 390 and 417 Bank, 400 Cooper, 415 Gilmour, the Mondrian (324 Laurier), and 22 buildings without a number in OpenStreetMap, mostly on the west side between Laurier and Somerset.
+- **Lisgar:** everything west of Kent Street (about 100 buildings, mostly houses). East of it 66, 108, 112, 175, 180, 188, 190, 307 and 311 Lisgar and 196 Metcalfe.
 
 Start with `js/main.js`. These calls build things Ottawa doesn't have. Remove each one, its import, and its later uses, mostly in the update loop near line 900 and in `createDataPanel`:
 

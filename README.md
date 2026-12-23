@@ -18,8 +18,8 @@ cities in [Slop Cities](https://github.com/zz85/slop-cities).
 
 Working: terrain, streets, bridges, buildings, shop fronts, parks, water, trees, protected bike lanes, the canal
 pathways, traffic lights, traffic, pedestrians and the street map. Parliament's three blocks with
-the Peace Tower and the Library, the National War Memorial, the Château Laurier, the National Arts Centre and the Ottawa
-Locks are modelled in detail. Churches have their real towers and spires, and
+the Peace Tower and the Library, the National War Memorial, the Château Laurier, the National Arts Centre, City Hall and
+the Ottawa Locks are modelled in detail. Churches have their real towers and spires, and
 some 2,400 buildings their surveyed gables, wings and setbacks instead of one flat roof. OC Transpo's buses run their real lines on one day's
 timetable. In winter, snow covers the city, the water freezes and the Rideau Canal Skateway opens.
 
@@ -38,9 +38,9 @@ The shapes of buildings and church towers are data. Their windows, doors, buttre
 the roof colours unless OpenStreetMap has them. Church walls are the stone or brick we could find described or photographed
 for 9 of the 24 churches, and a guess for the rest.
 
-The walls of 98 buildings on and near Elgin, Laurier, Rideau and Wellington were looked up one by one: limestone, brown precast,
-white brick, blue glass and so on, with the source of each in [js/known-walls.js](js/known-walls.js). Most come from
-[Capital Modern](https://capitalmodern.ca/) and, for 41 buildings on Elgin, from openly licensed photographs on Wikimedia
+The walls of 183 buildings on and near Elgin, Bank, Lisgar, Laurier, Rideau and Wellington were looked up one by one: limestone, brown precast,
+white brick, blue glass and so on, with the source of each in [js/known-walls.js](js/known-walls.js). They come from
+[Capital Modern](https://capitalmodern.ca/), a few other sites and, for 126 buildings, mostly on Elgin, Bank and Lisgar, from openly licensed photographs on Wikimedia
 Commons ([the list](tools/data/landmark-photos.md)). The shades are ours, and so are the windows, which are drawn in one of a few
 patterns. For all other buildings without a mapped material, the walls are a guess from their height and use: small old
 ones are mostly red brick, office towers a mix of glass and concrete, and apartment towers have balconies.
