@@ -20,7 +20,8 @@ function stoneMaterial() {
   const weather = mx_noise_float(positionWorld.mul(vec3(0.16, 0.05, 0.16))).mul(0.1).add(mx_noise_float(positionWorld.mul(1.3)).mul(0.05)).add(1);
   // Ribbed panels: d.y is the distance between the ribs, each lit on its face and dark beside it
   const ribbed = step(1.5, d.w), rib = fract(p.x.div(d.y)), ribs = mix(float(0.7), smoothstep(0, 0.1, rib).mul(smoothstep(0.66, 0.52, rib)).mul(0.72).add(0.36), smoothstep(0.55, 0.16, fwidth(p.x).div(d.y)));
-  const rough = clamp(d.w.oneMinus(), 0, 1), tone = mix(float(1), block.mul(0.3).add(0.85), near.mul(0.8).add(0.2).mul(rough));
+  const rough = clamp(d.w.oneMinus(), 0, 1), wild = clamp(d.w.negate(), 0, 1); // (below zero: rubble, dark stones among light ones)
+  const tone = mix(float(1), block.mul(wild.mul(0.75).add(0.3)).add(wild.mul(-0.4).add(0.85)), near.mul(0.8).add(0.2).mul(rough));
   const col = base.mul(tone).mul(weather).mul(mix(vec3(1), vec3(1.05, 1, 0.93), hash(vec2(row, floor(along).add(9))).mul(near).mul(rough)));
   m.colorNode = mix(col, col.mul(0.62), joint.mul(rough.mul(0.6).add(0.4)).mul(ribbed.oneMinus())).mul(mix(float(1), ribs, ribbed));
   m.emissiveNode = base.mul(vec3(1, 0.86, 0.62)).mul(d.z).mul(night()).mul(tone).mul(0.55);
