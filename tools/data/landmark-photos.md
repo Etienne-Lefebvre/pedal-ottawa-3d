@@ -1,8 +1,9 @@
-# Photographs behind the landmark models
+# Photographs behind the landmark models and the buildings on Elgin
 
 The outlines and heights of the landmarks are data (OpenStreetMap and the federal surface survey). What those can't show,
-such as windows, gables, dormers, statues and colours, was drawn after these 67 photographs on Wikimedia Commons. None
-of them is copied into the project: they were only looked at.
+such as windows, gables, dormers, statues and colours, was drawn after the first 67 of these photographs on Wikimedia
+Commons. The last section has those of the buildings on Elgin Street. None of them is copied into the project: they were
+only looked at.
 
 ## Centre Block and the Peace Tower
 
@@ -94,3 +95,54 @@ of them is copied into the project: they were only looked at.
 - [Rideau Canal Ottawa Locks near middle looking up](https://commons.wikimedia.org/wiki/File:Rideau_Canal_Ottawa_Locks_near_middle_looking_up.jpg), CC BY-SA 4.0
 - [Rideau Canal Ottawa Locks manual operation](https://commons.wikimedia.org/wiki/File:Rideau_Canal_Ottawa_Locks_manual_operation.jpg), CC BY-SA 4.0
 - [Closer view of the locks on the Rideau Canal (20130897543)](https://commons.wikimedia.org/wiki/File:Closer_view_of_the_locks_on_the_Rideau_Canal_%2820130897543%29.jpg), CC BY 2.0
+
+## Buildings on Elgin Street
+
+These 44 show ordinary buildings and churches between Rideau Street and the Queensway: the kind of wall, its colour and the
+roof. `js/known-walls.js` and `js/churches.js` say which building follows which. Many are from one photographer's walk
+down the street during a parade in 2010, so a few buildings may have changed since.
+
+- [150 Elgin](https://commons.wikimedia.org/wiki/File:150_Elgin.jpg), CC BY-SA 4.0
+- [277-283 Elgin Street](https://commons.wikimedia.org/wiki/File:277-283_Elgin_Street.jpg), CC BY-SA 4.0
+- [474 Elgin](https://commons.wikimedia.org/wiki/File:474_Elgin.jpg), CC BY-SA 4.0
+- [Bell Block, 40 Elgin](https://commons.wikimedia.org/wiki/File:Bell_Block,_40_Elgin.jpg), CC BY-SA 4.0
+- [British High Commission in Canada, Ottawa, Ontario (29775012240)](https://commons.wikimedia.org/wiki/File:British_High_Commission_in_Canada,_Ottawa,_Ontario_%2829775012240%29.jpg), CC BY-SA 2.0
+- [Central Chambers, Ottawa](https://commons.wikimedia.org/wiki/File:Central_Chambers,_Ottawa.jpg), CC BY-SA 3.0
+- [CFMS DSC 0005 (4980925251)](https://commons.wikimedia.org/wiki/File:CFMS_DSC_0005_%284980925251%29.jpg), CC BY 2.0
+- [CFMS DSC 0006 (4980922995)](https://commons.wikimedia.org/wiki/File:CFMS_DSC_0006_%284980922995%29.jpg), CC BY 2.0
+- [CFMS DSC 0009 (4981522824)](https://commons.wikimedia.org/wiki/File:CFMS_DSC_0009_%284981522824%29.jpg), CC BY 2.0
+- [CFMS DSC 0014 (4981515498)](https://commons.wikimedia.org/wiki/File:CFMS_DSC_0014_%284981515498%29.jpg), CC BY 2.0
+- [CFMS DSC 0041 (4981474332)](https://commons.wikimedia.org/wiki/File:CFMS_DSC_0041_%284981474332%29.jpg), CC BY 2.0
+- [CFMS DSC 0043 (4981472132)](https://commons.wikimedia.org/wiki/File:CFMS_DSC_0043_%284981472132%29.jpg), CC BY 2.0
+- [CFMS DSC 0048 (4981465350)](https://commons.wikimedia.org/wiki/File:CFMS_DSC_0048_%284981465350%29.jpg), CC BY 2.0
+- [CFMS DSC 0050 (4980853259)](https://commons.wikimedia.org/wiki/File:CFMS_DSC_0050_%284980853259%29.jpg), CC BY 2.0
+- [CFMS DSC 0051 (4980847147)](https://commons.wikimedia.org/wiki/File:CFMS_DSC_0051_%284980847147%29.jpg), CC BY 2.0
+- [CFMS DSC 0056 (4980837219)](https://commons.wikimedia.org/wiki/File:CFMS_DSC_0056_%284980837219%29.jpg), CC BY 2.0
+- [CFMS DSC 0059 (4981441014)](https://commons.wikimedia.org/wiki/File:CFMS_DSC_0059_%284981441014%29.jpg), CC BY 2.0
+- [CFMS DSC 0063 (4980827707)](https://commons.wikimedia.org/wiki/File:CFMS_DSC_0063_%284980827707%29.jpg), CC BY 2.0
+- [CFMS DSC 0066 (4981428198)](https://commons.wikimedia.org/wiki/File:CFMS_DSC_0066_%284981428198%29.jpg), CC BY 2.0
+- [CFMS DSC 0068 (4981421154)](https://commons.wikimedia.org/wiki/File:CFMS_DSC_0068_%284981421154%29.jpg), CC BY 2.0
+- [CFMS DSC 0070 (4980811763)](https://commons.wikimedia.org/wiki/File:CFMS_DSC_0070_%284980811763%29.jpg), CC BY 2.0
+- [CFMS DSC 0071 (4981416858)](https://commons.wikimedia.org/wiki/File:CFMS_DSC_0071_%284981416858%29.jpg), CC BY 2.0
+- [CFMS DSC 0078 (4980799191)](https://commons.wikimedia.org/wiki/File:CFMS_DSC_0078_%284980799191%29.jpg), CC BY 2.0
+- [CFMS DSC 0081 (4981402092)](https://commons.wikimedia.org/wiki/File:CFMS_DSC_0081_%284981402092%29.jpg), CC BY 2.0
+- [CFMS DSC 0082 (4980792953)](https://commons.wikimedia.org/wiki/File:CFMS_DSC_0082_%284980792953%29.jpg), CC BY 2.0
+- [CFMS DSC 0084 (4980791205)](https://commons.wikimedia.org/wiki/File:CFMS_DSC_0084_%284980791205%29.jpg), CC BY 2.0
+- [Elgin - Argyle](https://commons.wikimedia.org/wiki/File:Elgin_-_Argyle.jpg), CC BY-SA 4.0
+- [Elgin Square Apartments](https://commons.wikimedia.org/wiki/File:Elgin_Square_Apartments.jpg), CC BY-SA 4.0
+- [Elgin Square Apts](https://commons.wikimedia.org/wiki/File:Elgin_Square_Apts.jpg), CC BY-SA 4.0
+- [Elgin Street Diner, IMG 4587 (15520139526)](https://commons.wikimedia.org/wiki/File:Elgin_Street_Diner,_IMG_4587_%2815520139526%29.jpg), CC BY 2.0
+- [Elgin Street, Ottawa 20130907 112640-1](https://commons.wikimedia.org/wiki/File:Elgin_Street,_Ottawa_20130907_112640-1.jpg), CC BY-SA 4.0
+- [Elgin Street, Ottawa 20130907 112749](https://commons.wikimedia.org/wiki/File:Elgin_Street,_Ottawa_20130907_112749.jpg), CC BY-SA 4.0
+- [Elgin Street, Ottawa 20130907 112944](https://commons.wikimedia.org/wiki/File:Elgin_Street,_Ottawa_20130907_112944.jpg), CC BY-SA 4.0
+- [Elgin Theatre](https://commons.wikimedia.org/wiki/File:Elgin_Theatre.JPG), CC BY-SA 3.0
+- [First Baptist Church, 140 Laurier Avenue West](https://commons.wikimedia.org/wiki/File:First_Baptist_Church,_140_Laurier_Avenue_West.jpg), CC BY-SA 4.0
+- [First Baptist Church, Ottawa](https://commons.wikimedia.org/wiki/File:First_Baptist_Church,_Ottawa.jpg), CC BY-SA 3.0
+- [Government Conference Centre (20170816 133807)](https://commons.wikimedia.org/wiki/File:Government_Conference_Centre_%2820170816_133807%29.jpg), CC BY-SA 4.0
+- [Knox Presbyterian Church Ottawa north](https://commons.wikimedia.org/wiki/File:Knox_Presbyterian_Church_Ottawa_north.JPG), CC BY-SA 3.0
+- [Knoxpresbyterian](https://commons.wikimedia.org/wiki/File:Knoxpresbyterian.jpg), Public domain
+- [Lord Elgin Hotel, 100 Elgin St](https://commons.wikimedia.org/wiki/File:Lord_Elgin_Hotel,_100_Elgin_St.jpg), CC BY-SA 4.0
+- [Ottawa 2014 IMG 0881 (14148574727)](https://commons.wikimedia.org/wiki/File:Ottawa_2014_IMG_0881_%2814148574727%29.jpg), CC BY 2.0
+- [Ottawa police 474 Elgin](https://commons.wikimedia.org/wiki/File:Ottawa_police_474_Elgin.jpg), CC BY-SA 4.0
+- [Ottawa, Canada (19469660541)](https://commons.wikimedia.org/wiki/File:Ottawa,_Canada_%2819469660541%29.jpg), CC BY 2.0
+- [Windows on Ottawa (40461041373)](https://commons.wikimedia.org/wiki/File:Windows_on_Ottawa_%2840461041373%29.jpg), CC BY 2.0

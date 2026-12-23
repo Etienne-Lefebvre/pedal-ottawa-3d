@@ -321,7 +321,7 @@ A building is now a set of parts (`js/building-shapes.js`): an outline, a base h
 **Churches** (`js/churches.js`): 24, with 14 towers measured one by one in the survey, and Notre-Dame's two from OpenStreetMap. The tips of the spires are the City's highest points.
 
 - **Assumptions:** windows, doors, buttresses and crosses, the colours of roofs without a tag, and the shingles on sloping roofs. The National Gallery's granite walls have no windows.
-- **Church walls:** described in OpenStreetMap or a source for 8 churches: First Baptist, Knox, Dominion-Chalmers, St. Brigid's, St. Alban's, St. John the Evangelist, St-Marc and Notre-Dame. The rest are a guess from their style and age.
+- **Church walls:** described in OpenStreetMap or a source, or seen on a photograph, for 9 churches: First Baptist, Knox, Dominion-Chalmers, St. Brigid's, St. Alban's, St. John the Evangelist, St-Marc, Notre-Dame and the one at Elgin and Lewis. The rest are a guess from their style and age.
 - **Sources:** [Knox](https://www.doorsopenontario.on.ca/ottawa/knox-presbyterian-church), [St. Alban's](https://historicplaces.ca/en/rep-reg/place-lieu.aspx?id=10422), [St. Brigid's](https://www.historicplaces.ca/en/rep-reg/place-lieu.aspx?id=8906), [St. John the Evangelist](https://www.doorsopenontario.on.ca/ottawa/st-john-the-evangelist-anglican), [St. Patrick's](https://heritageottawa.org/en/node/2809), [St. Paul's-Eastern](https://en.wikipedia.org/wiki/St._Paul%27s-Eastern_United_Church), [St. Joseph's](https://en.wikipedia.org/wiki/St._Joseph_(Ottawa)), [St. Theresa's](https://en.wikipedia.org/wiki/St._Theresa%27s_Catholic_Church_(Ottawa)), [St. Barnabas](https://musiqueorguequebec.ca/orgues/canada/ottawasbac.html), [First Church of Christ, Scientist](https://en.wikipedia.org/wiki/First_Church_of_Christ,_Scientist_(Ottawa)), [Sacré-Coeur](https://home.imagesandyhill.org/2020/10/mighty-neighbourhood-fires/), [St. Andrew's](https://www.standrewsottawa.ca/who-we-are/the-building).
 
 Known gaps:
@@ -333,9 +333,9 @@ Known gaps:
 
 Every tower used to be blue, bronze or silver glass, or old stone. There are now five more kinds of walls (`js/modern-walls.js`): strips of windows, a grid of deep windows, narrow piers, apartment towers, and new ones with glass from slab to slab. The last two have balconies (`js/balconies.js`), about 15,700 of them.
 
-- **Looked up:** 59 of the buildings you pass most on Elgin, Laurier, Rideau and Wellington, and on the streets that cross them. `js/known-walls.js` holds each one with its source, 44 of them from [Capital Modern](https://capitalmodern.ca/). Eight sources give the material but no colour, which is marked there. The exact shades and the pattern of the windows are our reading of a description, not measured.
+- **Looked up:** 98 of the buildings you pass most on Elgin, Laurier, Rideau and Wellington, and on the streets that cross them. 41 of them were read from photographs (see "Buildings on Elgin"). `js/known-walls.js` holds each one with its source, 44 of them from [Capital Modern](https://capitalmodern.ca/). Eight sources give the material but no colour, which is marked there. For the buildings without a photograph, the exact shades and the pattern of the windows are our reading of a description, not measured.
 - **Assumption:** the walls of all other buildings follow from their height and use (`js/wall-colours.js`). Two in five office towers over 30 m are glass and the rest concrete. Apartment towers are concrete or brick with balconies. Those newer than the surveys are glass from slab to slab. Where balconies are, and what their railings are made of, is a guess for every building.
-- **Nothing found:** Minto Place, Barrister House, the Sir Richard Scott Building, 700 Sussex, Hamelin Hall and the C.D. Howe Building. They follow the rules above.
+- **Nothing found:** Minto Place, Barrister House (180 Elgin), the Sir Richard Scott Building, 700 Sussex, Hamelin Hall and the C.D. Howe Building. They follow the rules above.
 - Window air conditioners are gone from stone buildings and rarer on brick ones. They came with New York.
 
 ### Landmark details (after that)
@@ -354,6 +354,18 @@ Known gaps:
 - The courtyard sides of the Château are plain, because no photograph shows them.
 - In summer, no water spills over the lock gates.
 - The Supreme Court and the National Gallery still have their real shape with plain walls.
+
+### Buildings on Elgin (after that)
+
+The user asked to go through the buildings on Elgin with photographs from Wikimedia Commons. Google Street View was no option: Google's terms don't allow making 3D models from its images. Of the 88 buildings within 32 m of the street, 41 have new walls from a photograph, and four churches and the Senate of Canada Building were corrected. `tools/data/landmark-photos.md` lists the 44 photographs.
+
+- **Walls:** most were red brick by default, and some were wrong altogether. 80 Elgin and 277 Elgin were drawn as apartments and glass, the Court House and the police headquarters with rows of windows they don't have. `js/buildings.js` has three new kinds of walls for them: `wide` (Victorian offices such as Central Chambers), `strips` (the Court House) and `blank` (the police).
+- **Colours:** picked from the photographs, then compared with pictures of the app in the same light. Cameras differ, so they are close, not exact.
+- **Mansards:** the survey blurs these steep roofs into flat ones. Buildings with `mansard` in `js/known-walls.js` get one from `withMansard` in `tools/shape-buildings.mjs`: 150 Elgin (Grant House), 437 to 443 Elgin and 53 to 61 Argyle. How far they rise and lean is read from the photographs. **Simplified:** no dormers, turret or porches.
+- **Senate of Canada Building:** its cornice is mapped as a roof without a lower edge, and was drawn as a bare wall down to the ground, in front of the columns. Such parts are now slabs 0.9 m thick (`tools/mapped-parts.mjs`), which is an assumption.
+- **Churches:** First Baptist's spire is green copper, Knox is darker, St. John the Evangelist has battlements instead of a spire, and the church at Elgin and Lewis is grey stone.
+
+Known gap: no usable photograph was found for 33 of the 88, so their walls are still a guess. On Elgin: 180, 220, 228, 231 to 233, 244 to 258, 264 to 296, 310 (the school), 326, 327, 330, 348 to 360, 388, 399 and 408. On the corners: 161 Somerset and 82, 83 and 85 Park Avenue.
 
 Start with `js/main.js`. These calls build things Ottawa doesn't have. Remove each one, its import, and its later uses, mostly in the update loop near line 900 and in `createDataPanel`:
 

@@ -35,12 +35,13 @@ OpenStreetMap doesn't say what separates each bike lane from traffic, so every l
 concrete curb and white posts.
 
 The shapes of buildings and church towers are data. Their windows, doors, buttresses and crosses are not, and neither are
-the roof colours unless OpenStreetMap has them. Church walls are the stone or brick we could find described for 8 of the 24
-churches, and a guess for the rest.
+the roof colours unless OpenStreetMap has them. Church walls are the stone or brick we could find described or photographed
+for 9 of the 24 churches, and a guess for the rest.
 
-The walls of 59 buildings on and near Elgin, Laurier, Rideau and Wellington were looked up one by one: limestone, brown precast,
+The walls of 98 buildings on and near Elgin, Laurier, Rideau and Wellington were looked up one by one: limestone, brown precast,
 white brick, blue glass and so on, with the source of each in [js/known-walls.js](js/known-walls.js). Most come from
-[Capital Modern](https://capitalmodern.ca/). The shades are ours, and so are the windows, which are drawn in one of a few
+[Capital Modern](https://capitalmodern.ca/) and, for 41 buildings on Elgin, from openly licensed photographs on Wikimedia
+Commons ([the list](tools/data/landmark-photos.md)). The shades are ours, and so are the windows, which are drawn in one of a few
 patterns. For all other buildings without a mapped material, the walls are a guess from their height and use: small old
 ones are mostly red brick, office towers a mix of glass and concrete, and apartment towers have balconies.
 
