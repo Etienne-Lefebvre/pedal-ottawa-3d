@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { cutRings, isFlat, joinRings, pairs, roofAt, roofFaces, signedArea, toPolygons, toRings, wallTop, wallsBetween } from '../js/building-shapes.js';
+import { withMansard } from '../tools/shape-buildings.mjs';
 
 const area = (rings) => rings.reduce((s, r) => s + signedArea(r), 0);
 const near = (a, b, e = 1e-3) => assert.ok(Math.abs(a - b) < e, `${a} is not ${b}`);
@@ -66,4 +67,20 @@ test('walls start at the roof of the lower part beside them', () => {
   const [w] = wallsBetween([{ r: box(0, 0, 10, 10), y: 4, p: [[6, 0, 0]] }]);
   assert.equal(w.from, 4);
   near((w.b[0] - w.a[0]) * (5 - w.a[1]) - (w.b[1] - w.a[1]) * (5 - w.a[0]), 50);
+});
+
+test('a mansard stands on the walls behind the bays, and none leans away from a neighbour', () => {
+  // 10 m wide and 8 m deep, with a bay of 3 m by 1 m in front (north)
+  const ring = [[0, 0], [3.5, 0], [3.5, -1], [6.5, -1], [6.5, 0], [10, 0], [10, 8], [0, 8]], plain = [{ r: ring.flat(), p: [[12, 0, 0]] }];
+  const [walls, roof, ...more] = withMansard(plain, ring, [3, 1.5]);
+  assert.equal(more.length, 0);
+  assert.ok(isFlat(walls)); assert.equal(walls.p[0][0], 9);
+  assert.equal(roof.y, 9); assert.equal(roof.m, 1);
+  near(Math.abs(signedArea(pairs(roof.r))), 80, 0.1); // (not over the bay)
+  near(roofAt(roof, 5, 0), 9, 0.02); near(roofAt(roof, 5, 0.75), 10.5, 0.02); near(roofAt(roof, 5, 4), 12); near(roofAt(roof, 10, 4), 9, 0.02);
+  // a neighbour in the east: the roof goes on to it
+  const [, row] = withMansard(plain, ring, [3, 1.5], (x) => x > 10);
+  near(roofAt(row, 10, 4), 12); near(roofAt(row, 0, 4), 9, 0.02);
+  // a low wing keeps its own roof
+  assert.deepEqual(withMansard([...plain, { r: [10, 0, 14, 0, 14, 8, 10, 8], p: [[4, 0, 0]] }], ring, [3, 1.5])[1].p, [[4, 0, 0]]);
 });

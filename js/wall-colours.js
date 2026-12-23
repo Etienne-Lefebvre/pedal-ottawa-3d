@@ -1,12 +1,12 @@
 import { KNOWN_WALLS } from './known-walls.js';
 
-// What Ottawa's ordinary buildings are made of. The walls of some 60 were looked up (js/known-walls.js), and OpenStreetMap has
+// What Ottawa's ordinary buildings are made of. The walls of some 90 were looked up (js/known-walls.js), and OpenStreetMap has
 // the material of 51 buildings and the colour of 43. For the others this is an assumption, not data. Houses and small old
 // buildings in Centretown, Sandy Hill and Lowertown are mostly red brick, so four in five get one of a few reds. Office towers
 // are a mix of glass and concrete, and apartment towers are concrete or brick with balconies.
 
 // (places in the list of walls in js/buildings.js; glass has three)
-export const STONE = 0, BRICK = 1, GRANITE = 2, GLASS = 3, RIBBON = 6, GRID = 7, PIERS = 8, HOMES = 9, CONDO = 10;
+export const STONE = 0, BRICK = 1, GRANITE = 2, GLASS = 3, RIBBON = 6, GRID = 7, PIERS = 8, HOMES = 9, CONDO = 10, WIDE = 11, STRIPS = 12, BLANK = 13;
 
 const REDS = [0x7c453a, 0x8a4f42, 0x6f3f36, 0x935a48, 0x643c33, 0x82524a];
 const OTHERS = [0xb59a72, 0x876648, 0xd6d1c4, 0x9c9a92]; // buff, brown, and painted white or grey
@@ -18,7 +18,7 @@ const SMALL = new Set(['yes', 'commercial', 'retail', 'office']);
 const BUSINESS = new Set(['office', 'commercial', 'hotel', 'retail']);
 const CAMPUS = new Set(['university', 'school', 'public', 'civic', 'hospital', 'service']);
 const MATERIALS = { stone: STONE, sandstone: STONE, limestone: STONE, brick: BRICK, wood: BRICK, granite: GRANITE, glass: GLASS };
-const STYLES = { stone: STONE, brick: BRICK, granite: GRANITE, glass: GLASS, ribbon: RIBBON, grid: GRID, piers: PIERS, homes: HOMES, condo: CONDO };
+const STYLES = { stone: STONE, brick: BRICK, granite: GRANITE, glass: GLASS, ribbon: RIBBON, grid: GRID, piers: PIERS, homes: HOMES, condo: CONDO, wide: WIDE, strips: STRIPS, blank: BLANK };
 const SANDSTONE = 0x928775; // (the stone of Centre Block, js/landmark-parliament.js)
 const PRECAST = [0xc9bfae, 0xb8ab97, 0xa8927a, 0xcfcac0, 0x9a8f84, 0xb5a79a];
 const TOWERS = [0xbdb4a5, 0xa58a6e, 0x8c5f4a, 0xcdc6b9, 0x9b9489, 0xb89b78]; // concrete, and buff, brown and red brick

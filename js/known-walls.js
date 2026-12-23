@@ -2,16 +2,53 @@
 // What the walls of the buildings you pass most on Elgin, Laurier, Rideau and Wellington are made of, looked up one by one,
 // by OpenStreetMap id. `source` describes the wall in words. The exact shade is picked here ("brown precast"), and with
 // `shade: 'assumed'` the source gives no colour at all. `glass`: which of the three glass walls (js/buildings.js).
+// `roof`: 'copper', or the colour of a sloping roof. `mansard`: [how far below the top it starts, how far it leans in], in metres.
+// The photographs on Wikimedia Commons (PHOTO) show the building itself: from those, the kind of wall, colour and roof are read.
 
 const MODERN = 'https://capitalmodern.ca/modern-places/';
+const PHOTO = 'https://commons.wikimedia.org/wiki/File:', WALK = `${PHOTO}CFMS_DSC_`; // (WALK: one photographer's walk down Elgin, 2010)
 const LIMESTONE = 0xc9bfa6, SANDSTONE = 0x928775;
+
+const each = (ids, look) => Object.fromEntries(ids.map((id) => [id, look]));
 
 export const KNOWN_WALLS = new Map(Object.entries({
   // Elgin
   w649306156: { style: 'piers', colour: 0xc4bcad, shade: 'assumed', source: `${MODERN}bell-canada-place` }, // One60: precast pilasters
   w237613104: { style: 'glass', glass: 5, source: 'https://www.canadianconsultingengineer.com/jim-flaherty-building-takes-up-position-in-nations-capital' }, // 90 Elgin
-  w68588529: { style: 'grid', colour: LIMESTONE, source: 'https://en.wikipedia.org/wiki/Ottawa_Courthouse' }, // limestone
-  w264237280: { style: 'brick', colour: 0x7e4033, source: 'https://www.pc.gc.ca/apps/dfhd/page_nhs_eng.aspx?id=449' }, // Central Chambers: red brick
+  w264237278: { style: 'grid', colour: 0xb29b78, source: `${PHOTO}Windows_on_Ottawa_(40461041373).jpg` }, // The Chambers: tan precast
+  w264237281: { style: 'stone', colour: 0x8d8575, source: `${PHOTO}Bell_Block,_40_Elgin.jpg` }, // Bell Block
+  w1353212025: { style: 'wide', colour: 0xb9bebb, source: `${PHOTO}British_High_Commission_in_Canada,_Ottawa,_Ontario_(29775012240).jpg` }, // 80 Elgin: pale frames, blue-green panels
+  w264237280: { style: 'wide', colour: 0x894f3f, source: `${PHOTO}Central_Chambers,_Ottawa.jpg` }, // Central Chambers: brick around wide windows
+  w167410239: { style: 'stone', colour: 0xc6bda9, roof: 'copper', source: `${PHOTO}Lord_Elgin_Hotel,_100_Elgin_St.jpg` },
+  w264223338: { style: 'brick', colour: 0xb5a88c, roof: '#5c6672', mansard: [3.8, 1.6], source: `${PHOTO}150_Elgin.jpg` }, // Grant House
+  w68588529: { style: 'strips', colour: 0x7c7973, source: `${PHOTO}Ottawa,_Canada_(19469660541).jpg` }, // the Court House: limestone, few windows
+  w131639532: { style: 'brick', colour: 0x8f4f3c, source: `${PHOTO}Elgin_Street,_Ottawa_20130907_112944.jpg` }, // The Elgin
+  w131639531: { style: 'brick', colour: 0x8f4f3c, source: `${PHOTO}Elgin_Street,_Ottawa_20130907_112944.jpg` },
+  w257697575: { style: 'brick', colour: 0x4f3e35, source: `${WALK}0082_(4980792953).jpg` }, // the bank at Somerset
+  w257697211: { style: 'brick', colour: 0x874b3d, roof: '#35342f', source: `${WALK}0078_(4980799191).jpg` }, // the hall of St. John's
+  w257616151: { style: 'brick', colour: 0x744435, source: `${PHOTO}277-283_Elgin_Street.jpg` },
+  w31813278: { style: 'homes', colour: 0xc4c2bc, railing: 'panels', source: `${WALK}0059_(4981441014).jpg` }, // the Business Inn: concrete, balconies
+  w257710776: { style: 'brick', colour: 0x773832, source: `${WALK}0066_(4981428198).jpg` }, // The Waverley
+  w257710775: { style: 'brick', colour: 0x5d4238, source: `${WALK}0059_(4981441014).jpg` },
+  w257711172: { style: 'brick', colour: 0x5f4336, source: `${WALK}0071_(4981416858).jpg` }, // 340
+  w257711178: { style: 'brick', colour: 0x5c3d33, source: `${WALK}0071_(4981416858).jpg` }, // 342 to 346
+  w257711073: { style: 'brick', colour: 0x794437, source: `${WALK}0068_(4981421154).jpg` }, // 351 to 361
+  w257711134: { style: 'granite', colour: 0xa9a7a2, source: `${WALK}0070_(4980811763).jpg` }, // 366: once a bank
+  w220351830: { style: 'brick', colour: 0x7c4436, source: `${WALK}0043_(4981472132).jpg` }, // 370
+  w293485735: { style: 'brick', colour: 0x35504c, source: `${PHOTO}Elgin_Street_Diner,_IMG_4587_(15520139526).jpg` }, // painted
+  w293485751: { style: 'brick', colour: 0x9a5a48, source: `${WALK}0043_(4981472132).jpg` }, // 380
+  w257845927: { style: 'brick', colour: 0x83433a, source: `${PHOTO}Elgin_Street,_Ottawa_20130907_112749.jpg` }, // Holbrook
+  w257835794: { style: 'brick', colour: 0x8f4d3b, source: `${WALK}0051_(4980847147).jpg` }, // Royal Court
+  w257835795: { style: 'brick', colour: 0x685740, source: `${WALK}0048_(4981465350).jpg` }, // Annedale Court
+  w257835806: { style: 'brick', colour: 0x974636, source: `${WALK}0009_(4981522824).jpg` }, // The Mackenzie: painted
+  w257836095: { style: 'brick', colour: 0x8c4a38, source: `${WALK}0006_(4980922995).jpg` }, // Queen Mary
+  w257836096: { style: 'brick', colour: 0x773d35, source: `${WALK}0041_(4981474332).jpg` },
+  w257710222: { style: 'brick', colour: 0x644c34, source: `${WALK}0005_(4980925251).jpg` }, // The Wallace
+  w257845745: { style: 'brick', colour: 0x553a32, source: `${WALK}0014_(4981515498).jpg` }, // Park Square
+  ...each(['w543217645', 'w543217644', 'w543217643', 'w257845746'], { style: 'brick', colour: 0x6c4034, roof: '#4a4b4f', mansard: [3.4, 2.6], source: `${PHOTO}Elgin_-_Argyle.jpg` }), // 437 to 443
+  ...each(['w257845744', 'w543217638', 'w543217639', 'w543217640', 'w543217641'], { style: 'brick', colour: 0x9d553a, roof: '#2c2c2e', mansard: [2.8, 1.1], source: `${PHOTO}Elgin_-_Argyle.jpg` }), // a row on Argyle
+  w98894185: { style: 'homes', colour: 0x959187, railing: 'panels', source: `${PHOTO}Elgin_Square_Apts.jpg` }, // concrete, balcony fronts too
+  w68710184: { style: 'blank', colour: 0xa59b8d, source: `${PHOTO}Ottawa_police_474_Elgin.jpg` }, // the police: ribbed concrete, no windows upstairs
   w264237279: { style: 'brick', colour: 0x8f5a44, source: 'https://en.wikipedia.org/wiki/Scottish_Ontario_Chambers' }, // brick in several colours
   w40836247: { style: 'stone', colour: LIMESTONE, roof: 'copper', source: 'https://manchesterhistory.net/architecture/1930/postalstation.html' }, // Central Post Office: Queenston limestone
   w55411140: { style: 'ribbon', colour: 0xb3b2ad, source: `${MODERN}elgar-building` }, // light grey brick, strips of windows

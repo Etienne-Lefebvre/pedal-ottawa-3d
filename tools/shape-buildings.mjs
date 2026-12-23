@@ -7,8 +7,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { inRings, isFlat, pairs, roofAt, signedArea, toRings } from '../js/building-shapes.js';
+import { cutRings, inRings, isFlat, pairs, roofAt, signedArea, toRings } from '../js/building-shapes.js';
 import { churchLook, isChurch, towerCorners } from '../js/churches.js';
+import { KNOWN_WALLS } from '../js/known-walls.js';
 import { cleanRing, polygons } from './osm-geometry.mjs';
 import { mappedPart, metres } from './mapped-parts.mjs';
 import { fitAll, readHighest, readSurvey } from './survey-heights.mjs';
@@ -52,6 +53,41 @@ export function correctHeights(parts, at) {
 
 /** Is a building that is `top` metres high in the survey too low for its mapped storeys? Then the survey is older. */
 export const outgrown = (levels, top) => levels >= 3 && top < levels * 1.7;
+
+/** The corners of the smallest outline without dents around some points (counterclockwise in x and z) */
+function hull(points) {
+  const sorted = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]), turn = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const half = (list) => { const out = []; for (const p of list) { while (out.length > 1 && turn(out[out.length - 2], out[out.length - 1], p) <= 0) out.pop(); out.push(p); } out.pop(); return out; };
+  return [...half(sorted), ...half(sorted.reverse())];
+}
+
+/**
+ * A building's parts under a mansard: walls up to `rise` metres below its top, and on its main block one steep roof that
+ * leans in by `run` on every side. `shared(x, z)`: does another building stand there? The roof goes on up to that side.
+ */
+export function withMansard(parts, ring, [rise, run], shared = () => false) {
+  const rings = toRings(ring), top = r2(middle(samples(rings).map(([x, z]) => Math.max(...parts.map((p) => (inRings(toRings(pairs(p.r), (p.h || []).map(pairs)), x, z) ? roofAt(p, x, z) : 0)))))), eave = r2(top - rise);
+  const corners = hull(ring), sides = [], turn = Math.sign(signedArea(ring));
+  const faces = ring.map(([ax, az], k) => { const [bx, bz] = ring[(k + 1) % ring.length], l = Math.hypot(bx - ax, bz - az); return { l, x: (ax + bx) / 2, z: (az + bz) / 2, n: [(-(bz - az) / l) * turn, ((bx - ax) / l) * turn] }; }).filter((f) => f.l > 1.9);
+  let block = rings;
+  corners.forEach(([x, z], i) => {
+    const [x1, z1] = corners[(i + 1) % corners.length], L = Math.hypot(x1 - x, z1 - z), n = [-(z1 - z) / L, (x1 - x) / L]; // (inwards)
+    if (L < 2 || [0.25, 0.5, 0.75].some((t) => [0.8, 2].some((out) => shared(x + (x1 - x) * t - n[0] * out, z + (z1 - z) * t - n[1] * out)))) return;
+    // (the roof follows the real walls on this side, and stands on the one behind bays and porches)
+    const near = faces.filter((f) => f.n[0] * n[0] + f.n[1] * n[1] > 0.77 && (f.x - x) * n[0] + (f.z - z) * n[1] < 2.2).sort((p, q) => q.l - p.l), m = near[0]?.n;
+    if (!m) return;
+    const c = -Math.max(...near.filter((f) => f.n[0] * m[0] + f.n[1] * m[1] > 0.98).map((f) => f.x * m[0] + f.z * m[1]));
+    if (sides.some(([p, q, r]) => p * m[0] + q * m[1] > 0.999 && Math.abs(r - c) < 0.1)) return;
+    block = cutRings(block, m[0], m[1], c);
+    sides.push([m[0], m[1], c]);
+  });
+  const walls = parts.map((part) => (part.n || part.g || Math.max(...pairs(part.r).map(([x, z]) => roofAt(part, x, z))) < eave + 0.3 ? part
+    : { ...part, p: pairs(part.r).every(([x, z]) => roofAt(part, x, z) > eave) ? [[eave, 0, 0]] : [...part.p, [eave, 0, 0]] }));
+  return [...walls, ...block.filter((r) => signedArea(r) > 6).map((r) => {
+    const flat = r.flatMap((p) => p.map(r2)), k = rise / run;
+    return { r: flat, y: eave, n: 1, m: 1, p: [[top, 0, 0], ...sides.map(([nx, nz, c]) => [r2(eave + k * (nx * flat[0] + nz * flat[1] + c)), Math.round(nx * k * 1000) / 1000, Math.round(nz * k * 1000) / 1000])] };
+  })];
+}
 
 /** Sets `parts` (and a better `h`) on the buildings; `plain`: the ids that aren't drawn from here (hand-built landmarks) */
 export async function shapeBuildings(buildings, { plain = new Set(), log = () => {} } = {}) {
@@ -122,6 +158,11 @@ export async function shapeBuildings(buildings, { plain = new Set(), log = () =>
     if (fit.parts.length === 1 && isFlat(fit.parts[0])) { b.h = r1(Math.max(2.5, fit.parts[0].p[0][0])); tally.flat++; return; }
     b.parts = fit.parts; pieces += fit.parts.length; tally.surveyed++;
   });
+  // The survey blurs a mansard into a flat roof with soft edges. Those seen on photographs are listed with the walls.
+  for (const { b, rings } of all) {
+    const steep = KNOWN_WALLS.get(b.id)?.mansard;
+    if (steep) b.parts = withMansard(b.parts || [{ r: b.ring, p: [[b.h, 0, 0]] }], rings[0], steep, (x, z) => all.some((o) => o.b !== b && inRings(o.rings, x, z)));
+  }
   log(`building shapes: ${tally.mapped} modelled in OSM, ${tally.surveyed} from the survey (${pieces} parts), ${tally.storeys} from mapped storeys (newer than the survey), ${tally.flat} with one flat roof, ${tally.plain} without a shape`);
   if (tally.newer.length) log(`  ${tally.newer.length} much lower in the survey than their mapped storeys, so newer: ${tally.newer.join(', ')}`);
   for (const b of buildings) delete b.tagged;

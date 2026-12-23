@@ -2,7 +2,7 @@
 // and tools/mapped-parts.mjs describe the buildings with it, js/buildings.js draws them, tests/building-shapes.test.mjs).
 //
 // A part: { r: [x, z, ...] its outline, h: [[x, z, ...], ...] holes, y: the height it starts at (0: the ground),
-//   p: [[a, b, c], ...] the planes of its roof }. Heights are metres above the building's ground. A plane's height at
+//   p: [[a, b, c], ...] the planes of its roof, m: 1 for a mansard }. Heights are metres above the building's ground. A plane's height at
 //   (x, z) is a + b·(x - r[0]) + c·(z - r[1]), and the roof is the LOWEST of its planes: one level plane is a flat
 //   roof, two make a gable, four a hipped roof, and one more level plane cuts its top off.
 

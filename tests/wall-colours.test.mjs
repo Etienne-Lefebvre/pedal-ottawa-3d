@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BRICK, CONDO, GLASS, GRANITE, HOMES, STONE, wallsOf } from '../js/wall-colours.js';
+import { BLANK, BRICK, CONDO, GLASS, GRANITE, HOMES, STONE, wallsOf } from '../js/wall-colours.js';
 import { KNOWN_WALLS } from '../js/known-walls.js';
 import { BALCONY, balconyBays, balconyStoreys } from '../js/balconies.js';
 import { CITY_DATA } from '../js/ottawa-geodata.js';
@@ -32,12 +32,12 @@ test('most small buildings are red brick, and towers of offices are not', () => 
 
 test('the buildings that were looked up exist, and say where that came from', () => {
   const ids = new Set(CITY_DATA.buildings.flatMap((b) => [b.id, b.osmId]));
-  assert.ok(KNOWN_WALLS.size > 50);
+  assert.ok(KNOWN_WALLS.size > 90);
   for (const [id, look] of KNOWN_WALLS) {
     assert.ok(ids.has(id), `${id} is not in the data`);
     assert.match(look.source, /^https:\/\/\S+$/, id);
     const { style, colour } = wallsOf({ id, kind: 'yes', material: 'wood' }, 40, 900, always());
-    assert.ok(Number.isInteger(style) && style >= 0 && style <= CONDO, id);
+    assert.ok(Number.isInteger(style) && style >= 0 && style <= BLANK, id);
     assert.ok(style === GLASS ? look.glass >= 3 && look.glass <= 5 : colour === null || Number.isInteger(colour), id);
   }
 });
