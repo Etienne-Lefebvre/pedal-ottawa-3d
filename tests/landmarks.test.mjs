@@ -64,7 +64,7 @@ test('windows lie on their wall, facing the same way', () => {
 
 // Highest points from the federal surface survey, metres above sea level less FRAME.H0
 // (the locks': the railing on the top gate)
-const TOPS = { Parliament: 143.6, 'East Block': 97.2, 'Château Laurier': 94, 'National Arts Centre': 57.8, 'Ottawa Locks': 24.3 };
+const TOPS = { Parliament: 143.6, 'East Block': 97.2, 'West Block': 125.4, 'Château Laurier': 94, 'National Arts Centre': 57.8, 'Ottawa Locks': 24.3 };
 
 for (const { build, buildings } of LANDMARK_MODELS) {
   const model = build();
