@@ -47,7 +47,7 @@ export function gridNormal(grid, x, z, out = { x: 0, y: 1, z: 0 }) {
   const upper = u - i >= v - j;
   const sx = (upper ? h10 - h00 : h11 - h01) / cell;
   const sz = (upper ? h11 - h10 : h01 - h00) / cell;
-  const n = Math.hypot(sx, 1, sz);
+  const n = Math.sqrt(sx * sx + 1 + sz * sz);
   out.x = -sx / n; out.y = 1 / n; out.z = -sz / n;
   return out;
 }
@@ -59,6 +59,8 @@ export function gridNormal(grid, x, z, out = { x: 0, y: 1, z: 0 }) {
 export function gradeAlong(grid, lines, { max = 0.15, skip = () => false, passes = 3 } = {}) {
   const { cols, rows, cell, minX, minZ, heights } = grid;
   const moved = new Set();
+  // (per node: the distance of the nearest point of the line at hand, and its shift)
+  const nearest = new Float64Array(cols * rows).fill(Infinity), nearShift = new Float64Array(cols * rows);
   for (let pass = 0; pass < passes; pass++) {
     const shift = new Map(); // node -> [weighted shift, weight]
     for (const { pts, half } of lines) {
@@ -71,18 +73,24 @@ export function gradeAlong(grid, lines, { max = 0.15, skip = () => false, passes
       const step = line.map((p, i) => (i ? Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) * max : 0));
       for (let i = 1; i < g.length; i++) { above[i] = Math.max(above[i], above[i - 1] - step[i]); below[i] = Math.min(below[i], below[i - 1] + step[i]); }
       for (let i = g.length - 2; i >= 0; i--) { above[i] = Math.max(above[i], above[i + 1] - step[i + 1]); below[i] = Math.min(below[i], below[i + 1] + step[i + 1]); }
-      const near = new Map(); // node -> [distance, shift] of the nearest point of this line
-      const reach = half + 9;
+      const touched = [];
+      const reach = half + 9, reach2 = reach * reach * 1.0001;
       line.forEach(([x, z], s) => {
         const d = (above[s] + below[s]) / 2 - g[s];
         for (let j = Math.max(0, Math.ceil((z - reach - minZ) / cell)); j <= Math.min(rows - 1, Math.floor((z + reach - minZ) / cell)); j++) {
           for (let i = Math.max(0, Math.ceil((x - reach - minX) / cell)); i <= Math.min(cols - 1, Math.floor((x + reach - minX) / cell)); i++) {
-            const k = j * cols + i, r = Math.hypot(minX + i * cell - x, minZ + j * cell - z);
-            if (r < reach && !(near.has(k) && near.get(k)[0] <= r)) near.set(k, [r, d]);
+            const dx = minX + i * cell - x, dz = minZ + j * cell - z;
+            if (dx * dx + dz * dz > reach2) continue;
+            const k = j * cols + i, r = Math.hypot(dx, dz);
+            if (r >= reach || r >= nearest[k]) continue;
+            if (nearest[k] === Infinity) touched.push(k);
+            nearest[k] = r; nearShift[k] = d;
           }
         }
       });
-      for (const [k, [r, d]] of near) {
+      for (const k of touched) {
+        const r = nearest[k], d = nearShift[k];
+        nearest[k] = Infinity;
         const w = Math.max(0, Math.min(1, (reach - r) / 6));
         if (!shift.has(k)) shift.set(k, [0, 0, 0]);
         const e = shift.get(k);

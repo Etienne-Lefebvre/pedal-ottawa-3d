@@ -52,8 +52,9 @@ export const copingAt = (s) => along(LOCKS.coping, s);
 
 /** The height of the ground along the locks and the covered canal above them, or -Infinity away from them */
 export function bankAt(s, q) {
-  const a = Math.abs(q), y = copingAt(s);
-  if (s < LOCKS.cover || s > LOCKS.to + 8) return -Infinity;
+  const a = Math.abs(q);
+  if (a > 22.5 || s < LOCKS.cover || s > LOCKS.to + 8) return -Infinity; // (first: this is asked of the whole city)
+  const y = copingAt(s);
   if (s < LOCKS.from) {
     if (q < -22.5 || q > (s < -74 ? 17.5 : LOCKS.bank)) return -Infinity;
     return q < 0 ? y + (along(LOCKS.lane, s) - y) * Math.max(0, Math.min(1, (a - 9) / 5)) : y;

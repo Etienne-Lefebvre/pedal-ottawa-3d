@@ -665,7 +665,13 @@ function lockBank(x, z) {
   const bank = bankAt(s, q);
   return bank > -Infinity && !inWater(x, z) ? bank : -Infinity;
 }
-export const nearQuay = (x, z) => quayCells !== null && (quayCells.has(Math.floor(x / QCELL) * 100003 + Math.floor(z / QCELL)));
+// (asked of every vertex of the ground: a map of the cells, QMASK x QMASK of them around the origin)
+const QMASK = 1024;
+const quayMask = new Uint8Array(QMASK * QMASK);
+export function nearQuay(x, z) {
+  const i = Math.floor(x / QCELL) + QMASK / 2, j = Math.floor(z / QCELL) + QMASK / 2;
+  return i >= 0 && i < QMASK && j >= 0 && j < QMASK && quayMask[i * QMASK + j] === 1;
+}
 function quayHeight(x, z) {
   const list = quayCells.get(Math.floor(x / QCELL) * 100003 + Math.floor(z / QCELL));
   if (!list) return -Infinity;
@@ -798,6 +804,7 @@ export const SHORE = (() => {
     }
   }
   quayCells = cells;
+  for (const key of cells.keys()) { const i = Math.round(key / 100003); quayMask[(i + QMASK / 2) * QMASK + key - i * 100003 + QMASK / 2] = 1; }
   return segs;
 })();
 // The terrain grid's cells along the walls (shoreGround draws their ground), except where a beach lies in the same cell
