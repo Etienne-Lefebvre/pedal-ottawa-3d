@@ -26,6 +26,7 @@ import { createSignAtlas, createBusLines, expandTimetable } from './bus-lines.js
 import { BUSES } from './ottawa-buses.js';
 import { simClock } from './sim-clock.js';
 import { cycleRouteAlong } from './cycling.js';
+import { quality } from './quality.js';
 
 // js/traffic.js
 // Manhattan traffic and pedestrians on the road graph road-network.js derives from the city as built:
@@ -37,9 +38,10 @@ import { cycleRouteAlong } from './cycling.js';
 // - Fixed-size local populations replenish distant roads and sidewalks in every direction, protecting the near view.
 // - The player's vehicle or character pushes and is pushed by the traffic (SAT contact, impulses, sparks).
 
-const NUM_CARS = 200;
+// (fewer cars and bicycles on the lighter settings)
+const NUM_CARS = Math.round(200 * quality.preset.traffic);
 const NUM_BUSES = 16;
-const NUM_BIKES = 450;
+const NUM_BIKES = Math.round(450 * quality.preset.traffic);
 
 // Intelligent Driver Model: max acceleration, comfortable braking, time headway, standstill gap; and the sideways
 // acceleration drivers accept in bends, which sets how fast they take each turn or lane shift

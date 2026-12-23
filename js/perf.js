@@ -1,9 +1,11 @@
 import * as THREE from 'three/webgpu';
+import { quality as level } from './quality.js';
 
 // js/perf.js
 // Frame profiling and the switches to measure what each part of the city costs.
 //
-// URL parameters, read once at start-up (they also work without ?perf=1, as quality settings):
+// URL parameters, read once at start-up (they also work without ?perf=1). They go over the quality level (js/quality.js),
+// which says what is on without them: ?shadows=1 turns the shadows on where the level has none.
 //   ?perf=1        the profiling overlay, GPU timestamps per pass and window.__perf (tools/perf-bench.mjs)
 //   ?shadows=0     no sun shadows (both cascades)
 //   ?ssr=0         no screen-space reflections (and the scene pass writes its colour only, no normal / metalRough MRT)
@@ -26,11 +28,11 @@ const list = (name) => (params.get(name) || '').split(',').map((s) => s.trim()).
 
 const enabled = flag('perf', false);
 const quality = {
-  shadows: flag('shadows'),
-  ssr: flag('ssr'),
-  bloom: flag('bloom'),
-  msaa: flag('msaa'),
-  res: Math.min(2, Math.max(0.25, Number(params.get('res')) || 1)),
+  shadows: flag('shadows', level.preset.shadows),
+  ssr: flag('ssr', level.preset.ssr),
+  bloom: flag('bloom', level.preset.bloom),
+  msaa: flag('msaa', level.preset.msaa),
+  res: params.has('res') ? Math.min(2, Math.max(0.25, Number(params.get('res')) || 1)) : null, // (null: the level's)
   // dynamic resolution (js/dynamic-resolution.js), unless ?dynres=0 or an explicit ?res= fixes it
   dynres: flag('dynres') && !params.has('res')
 };
@@ -226,7 +228,7 @@ function readWindow() {
     gpuMs: w.gpuFrames ? { total: round(avg(w.gpuTotals)), p95: round(pct(w.gpuTotals, 0.95)), passes: perFrame(w.gpu, w.gpuFrames) } : null,
     drawCalls: perFrame(w.draws, w.frames),
     triangles: Object.fromEntries([...w.tris].map(([k, v]) => [k, Math.round(v / Math.max(1, w.frames))]).sort((a, b) => b[1] - a[1])),
-    pixelRatio: renderer ? renderer.getPixelRatio() : quality.res,
+    pixelRatio: renderer ? renderer.getPixelRatio() : quality.res ?? 1,
     drawCallsTotal: Math.round([...w.draws.values()].reduce((a, b) => a + b, 0) / Math.max(1, w.frames)),
     trianglesTotal: Math.round([...w.tris.values()].reduce((a, b) => a + b, 0) / Math.max(1, w.frames))
   };

@@ -2,6 +2,7 @@ import * as THREE from 'three/webgpu';
 import { createTreeMaterial } from './tsl-materials.js';
 import { PHENO } from './phenology.js';
 import { groundHeight } from './terrain.js';
+import { tuning } from './quality.js';
 
 // js/trees.js
 // Procedural NYC street & park trees, planted by street-details.js (section 7):
@@ -819,9 +820,8 @@ function buildTreeGeometries(speciesIndex, variant, tileMeters) {
 // =====================================================================================================================
 // 5. TREE FIELD: per-tree level of detail, with spatial cells culled separately in the view and shadow passes
 // =====================================================================================================================
+// (full detail within tuning.treeNear m, coarse cards & branches within tuning.treeMid, whole-crown cards beyond: js/quality.js)
 const TREE_CELL_SIZE = 200;
-const LOD_NEAR = 105; // full detail within (m)
-const LOD_MID = 420; // coarse cards & branches within; whole-crown cards beyond
 const LOD_HYSTERESIS = 6;
 // Draw distance per tier (0 park & plaza, 1 avenue & esplanade, 2 cross-street); at street level everything beyond
 // LOW_CUTOFF is behind the buildings anyway
@@ -1007,10 +1007,13 @@ function createTreeField(scene, sites, shared = null) {
   // Levels from the camera position (3D distance to mid-crown), with hysteresis at every boundary
   const last = new V3(Infinity, Infinity, Infinity);
   const cam = new V3();
+  let lastMid = 0;
   function update(position) {
     cam.copy(position);
-    if (cam.distanceToSquared(last) < 16) return false;
+    const { treeNear, treeMid } = tuning;
+    if (cam.distanceToSquared(last) < 16 && treeMid === lastMid) return false;
     last.copy(cam);
+    lastMid = treeMid;
     const low = cam.y < 40;
     let changed = false;
     for (let i = 0; i < N; i++) {
@@ -1021,9 +1024,9 @@ function createTreeField(scene, sites, shared = null) {
       const maxD = low ? Math.min(MAX_DIST[tier[i]], LOW_CUTOFF) : MAX_DIST[tier[i]];
       // levels 0-2, 3 = hidden; next to a boundary a tree keeps the level it has
       const curL = lod[i] === 255 ? 3 : lod[i];
-      let nextL = d < LOD_NEAR ? 0 : d < LOD_MID ? 1 : d < maxD ? 2 : 3;
+      let nextL = d < treeNear ? 0 : d < treeMid ? 1 : d < maxD ? 2 : 3;
       if (Math.abs(nextL - curL) === 1) {
-        const edge = [LOD_NEAR, LOD_MID, maxD][Math.min(nextL, curL)];
+        const edge = [treeNear, treeMid, maxD][Math.min(nextL, curL)];
         if (Math.abs(d - edge) < LOD_HYSTERESIS) nextL = curL;
       }
       const next = nextL === 3 ? 255 : nextL;

@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import { tuning } from './quality.js';
 
 // js/scene-culling.js
 // Spatial culling for the island-wide static geometry. Most of Manhattan's street furniture and building massing is
@@ -14,6 +15,7 @@ import * as THREE from 'three/webgpu';
 
 const SHADOW_PROXY_LAYER = 3;
 // Distance at which an instance of typical size s (m) is culled: about s / d * 1100 px tall on a 1300 px viewport
+// (tuning.cull and tuning.cullMin, js/quality.js, bring it closer on lighter settings)
 const CULL_PER_METRE = 1100;
 const CULL_MIN = 300; // never closer: the shadow cascades reach ~300 m at street level
 const CULL_MAX = 2000; // beyond this the props are kept at any distance
@@ -323,12 +325,12 @@ const state = { culled: [] };
 
 // Per frame (after the warm-up frame, which must see everything): hide the chunks beyond their cull distance
 function updateSceneCulling(cameraPosition) {
-  const { x, y, z } = cameraPosition;
+  const { x, y, z } = cameraPosition, { cull, cullMin } = tuning;
   for (const c of state.culled) {
     const dx = c.x - x;
     const dy = c.y - y;
     const dz = c.z - z;
-    c.mesh.visible = Math.sqrt(dx * dx + dy * dy + dz * dz) - c.r < c.d;
+    c.mesh.visible = Math.sqrt(dx * dx + dy * dy + dz * dz) - c.r < Math.max(cullMin, c.d * cull);
   }
 }
 

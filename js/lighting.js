@@ -26,6 +26,7 @@ import {
 import { SkyMesh } from 'three/addons/objects/SkyMesh.js';
 import { SunLight } from 'three/addons/lights/SunLight.js';
 import { SunLightNode } from 'three/addons/lights/SunLightNode.js';
+import { tuning } from './quality.js';
 import { cityUniforms } from './tsl-materials.js';
 
 // js/lighting.js
@@ -217,10 +218,11 @@ class LightingSystem {
     // 3072x3072 per cascade = 6144x3072 2-cascade shadow atlas (an 8192x4096 one cost ~20% fps and caused hitches),
     // 2048 where the device allows less. The near cascade spans ~0.35-80 m of the view at street level (see update)
     const maxTex = (renderer && renderer.backend && renderer.backend.device && renderer.backend.device.limits.maxTextureDimension2D) || 4096;
-    const tile = maxTex >= 6144 ? 3072 : 2048;
+    this.shadowTile = (wanted) => Math.min(wanted, maxTex >= 6144 ? 3072 : 2048);
+    const tile = this.shadowTile(tuning.shadowTile);
     this.sunLight.shadow.mapSize.set(tile, tile);
     this.sunLight.shadow.camera.near = 0.5;
-    this.sunLight.shadow.camera.far = 300;
+    this.sunLight.shadow.camera.far = tuning.shadowFar;
     // Suppress shadow acne along the surface normal in world units
     // so short casters like cars, curbs, tree trunks, and pedestrians keep crisp contact shadows
     this.sunLight.shadow.normalBias = 0.05;
@@ -338,7 +340,8 @@ class LightingSystem {
     // stays sharp, and expand it with altitude (helicopter / observatory) so shadows reach all the way down to street level.
     // (altitude above Geneva's terrain, not above the lake)
     const altitude = focusPos && Number.isFinite(focusPos.y) ? Math.max(0, focusPos.y - groundHeight(focusPos.x, focusPos.z)) : 0;
-    this.sunLight.shadow.camera.far = Math.max(300, Math.min(720, 260 + altitude * 1.6));
+    // (300 m, less on lighter settings: js/quality.js)
+    this.sunLight.shadow.camera.far = Math.max(tuning.shadowFar, Math.min(720, tuning.shadowFar - 40 + altitude * 1.6));
   }
 }
 

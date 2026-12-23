@@ -3,7 +3,7 @@
 // (the helicopter over the city: ~10-16 M triangles in 4x MSAA) without blurring the street level, where it is not.
 //
 // - Down: when the median frame of the last half second is over HIGH_MS (under ~55 fps), the scale drops a step, never
-//   below MIN_SCALE. A step that did not shorten the frame (by 3%) is undone and the scale holds for a minute instead
+//   below `min` (MIN_SCALE, lower on lighter settings: js/quality.js). A step that did not shorten the frame (by 3%) is undone and the scale holds for a minute instead
 //   of blurring the image for nothing: the CPU is the limit there, or the display's vsync rounds the frame up to the
 //   same 33 ms whatever the resolution.
 // - Above 1 on a high-density display (Retina), up to `max`: sharper wherever there is room (street level, the
@@ -29,7 +29,7 @@ const EFFECTIVE = 0.97; // a step down must bring the frame under this share of 
 const STEP_DOWN = 0.1;
 const STEP_UP = 0.05;
 
-function createDynamicResolution(renderer, { max = 1, start = Math.min(1, max), enabled = true } = {}) {
+function createDynamicResolution(renderer, { max = 1, start = Math.min(1, max), min = MIN_SCALE, enabled = true } = {}) {
   let scale = start;
   let lastChange = -Infinity;
   let lastAction = null; // 'down' | 'up'
@@ -51,7 +51,7 @@ function createDynamicResolution(renderer, { max = 1, start = Math.min(1, max), 
   };
 
   function apply(next, now, action, current) {
-    next = Math.round(Math.min(max, Math.max(MIN_SCALE, next)) * 100) / 100;
+    next = Math.round(Math.min(max, Math.max(min, next)) * 100) / 100;
     if (next === scale) return;
     beforeChangeScale = scale;
     scale = next;
@@ -99,7 +99,7 @@ function createDynamicResolution(renderer, { max = 1, start = Math.min(1, max), 
       held = 0;
       // above `start` the resolution is a bonus: slow frames take it back at once (no judging, no hold)
       if (scale > start) { apply(start, now, null, ms); probeMs = Math.min(MAX_PROBE_MS, Math.max(PROBE_MS, probeMs) * 2); return; }
-      if (scale > MIN_SCALE && now >= holdUntil) apply(scale - (ms > 25 ? STEP_DOWN * 1.5 : STEP_DOWN), now, 'down', ms);
+      if (scale > min && now >= holdUntil) apply(scale - (ms > 25 ? STEP_DOWN * 1.5 : STEP_DOWN), now, 'down', ms);
     } else if (ms < LOW_MS) {
       if (goodSince === -Infinity) goodSince = now;
       if (scale < max && now - goodSince >= (ms < ROOMY_MS ? Math.min(probeMs, NEXT_PROBE_MS) : probeMs)) {
@@ -115,6 +115,14 @@ function createDynamicResolution(renderer, { max = 1, start = Math.min(1, max), 
   return {
     update,
     get scale() { return scale; },
+    /** New bounds, for a lighter setting: starts again from `start` */
+    bounds(next) {
+      ({ max, start, min } = next);
+      lastAction = null;
+      holdUntil = -Infinity;
+      goodSince = -Infinity;
+      if (enabled) apply(start, performance.now(), null, 0);
+    },
     get enabled() { return enabled; },
     set enabled(on) {
       enabled = on;

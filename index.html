@@ -100,6 +100,7 @@
   <link rel="modulepreload" href="./js/skateway.js" />
   <link rel="modulepreload" href="./js/perf.js" />
   <link rel="modulepreload" href="./js/dynamic-resolution.js" />
+  <link rel="modulepreload" href="./js/quality.js" />
   <link rel="modulepreload" href="./js/main.js" />
   <!-- When a file doesn't arrive, or an old one doesn't fit the others, js/main.js never runs and can't say so. This does,
        outside the modules: it tries once more by itself, then says what is wrong and offers a button. -->
@@ -110,6 +111,8 @@
         failed: ['Ottawa couldn’t open this time. Please try again.', 'Ottawa n’a pas pu s’ouvrir. Veuillez réessayer.'],
         slow: ['This is taking longer than usual. You can wait, or try again.', 'C’est plus long que d’habitude. Vous pouvez patienter ou réessayer.'],
         lost: ['The 3D display has stopped. Please try again.', 'L’affichage 3D s’est arrêté. Veuillez réessayer.'],
+        lower: ['The 3D display stopped. Opening again in low quality…', 'L’affichage 3D s’est arrêté. Réouverture en qualité basse…'],
+        why: ['Reason: ', 'Raison : '],
         retry: ['Try again', 'Réessayer']
       };
       const KEY = 'slopottawa.retried', SLOW = 45; // seconds with the page in view
@@ -119,31 +122,34 @@
         const asked = new URLSearchParams(location.search).get('lang');
         try { return (asked || localStorage.getItem('slopottawa.lang')) === 'fr'; } catch { return asked === 'fr'; }
       };
-      const say = (what, button = true) => {
+      const say = (what, button = true, why = '') => {
         const overlay = document.getElementById('loading-overlay'), status = document.getElementById('loading-status'), retry = document.getElementById('loading-retry'), i = french() ? 1 : 0;
-        if (!overlay) return document.addEventListener('DOMContentLoaded', () => say(what, button), { once: true });
+        if (!overlay) return document.addEventListener('DOMContentLoaded', () => say(what, button, why), { once: true });
         overlay.classList.remove('hidden');
         overlay.classList.toggle('has-error', what === 'failed' || what === 'lost');
         status.textContent = texts[what][i];
+        // (what the browser said, in its own words: to pass on)
+        if (why) { const reason = document.createElement('small'); reason.className = 'loading-reason'; reason.textContent = texts.why[i] + why; status.append(reason); }
         retry.textContent = texts.retry[i];
         retry.hidden = !button;
         retry.onclick = () => location.reload();
       };
-      const fail = (what = 'failed') => {
+      const reopen = () => { failed = true; say('lower', false); setTimeout(() => location.reload(), 2500); };
+      const fail = (what = 'failed', why = '') => {
         if (failed || (ready && what !== 'lost')) return;
         failed = true;
         // (the app never started: a file is missing or out of date, and a second try may well get it)
         if (!running && store((s) => !s.getItem(KEY) && (s.setItem(KEY, '1'), s.getItem(KEY)))) {
           say('again', false);
           setTimeout(() => location.reload(), 1500);
-        } else say(what);
+        } else say(what, true, why);
       };
       addEventListener('error', (e) => { if (e.target === window ? !/^ResizeObserver/.test(e.message) : e.target.tagName === 'SCRIPT') fail(); }, true);
       const clock = setInterval(() => {
         if (ready || failed) clearInterval(clock);
         else if (!document.hidden && ++seconds === SLOW) say('slow');
       }, 1000);
-      return { fail, run() { running = true; }, done() { ready = true; failed = false; store((s) => s.removeItem(KEY)); } };
+      return { fail, reopen, run() { running = true; }, done() { ready = true; failed = false; store((s) => s.removeItem(KEY)); } };
     })();
   </script>
   <script type="module" src="./js/main.js"></script>
@@ -165,6 +171,7 @@
       <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5 7 7M17 17l1.5 1.5M5.5 18.5 7 17M17 7l1.5-1.5"/></symbol>
       <symbol id="i-twilight" viewBox="0 0 24 24"><path d="M3 15.5h18M7.5 19h9M8 15.5a4 4 0 0 1 8 0M17.5 4v3.2M15.9 5.6h3.2M7 7.4v1.8M6.1 8.3h1.8"/></symbol>
       <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.6A7.8 7.8 0 0 1 9.4 4.5a7.8 7.8 0 1 0 10.1 10.1z"/></symbol>
+      <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4.6 18a8.6 8.6 0 1 1 14.8 0M12 14l4-4.6M12 6.4v1.4M5.6 12.6H7M17 12.6h1.4"/><circle cx="12" cy="14" r="1.4"/></symbol>
       <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5h10.5a4 4 0 0 0 .4-8A6 6 0 0 0 6.4 9.6 4.5 4.5 0 0 0 7 18.5z"/></symbol>
       <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-8 5-13.5 15-14-0.5 10-6 15-14 15M5 19l8-8"/></symbol>
       <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3zM4 7.5l8 4.5 8-4.5M12 12v9"/></symbol>
@@ -240,6 +247,9 @@
       <button id="btn-season" class="tool-btn" type="button" popovertarget="season-popover" title="The trees' season" data-fr-title="Saison des arbres">
         <svg class="icon" aria-hidden="true"><use href="#i-leaf"/></svg><span class="tool-label" id="season-label" data-fr="Saison">Season</span><svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-down"/></svg>
       </button>
+      <button id="btn-quality" class="tool-btn" type="button" popovertarget="quality-popover" title="Quality: how much the picture asks of your computer" data-fr-title="Qualité : ce que l’image demande à votre ordinateur">
+        <svg class="icon" aria-hidden="true"><use href="#i-gauge"/></svg><span class="tool-label" id="quality-label" data-fr="Qualité">Quality</span><svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+      </button>
       <button id="btn-teleport" class="tool-btn" type="button" popovertarget="teleport-popover" title="Teleport the active player" data-fr-title="Téléporter le joueur">
         <svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg><span class="tool-label" data-fr="Aller à">Teleport</span><svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-down"/></svg>
       </button>
@@ -275,6 +285,15 @@
     <button class="pop-item" data-season="ete" type="button"><span class="pop-name" data-fr="Été">Summer</span><span class="pop-sub" data-fr="mi-juillet">mid-July</span></button>
     <button class="pop-item" data-season="automne" type="button"><span class="pop-name" data-fr="Automne">Autumn</span><span class="pop-sub" data-fr="mi-octobre · couleurs">mid-October · colours</span></button>
     <button class="pop-item" data-season="hiver" type="button"><span class="pop-name" data-fr="Hiver">Winter</span><span class="pop-sub" data-fr="mi-janvier · neige et patin sur le canal">mid-January · snow, skating on the canal</span></button>
+  </div>
+
+  <!-- Quality (js/quality.js) -->
+  <div id="quality-popover" class="popover" popover data-side="below" data-anchor="hud-toolbar" aria-label="Quality" data-fr-aria="Qualité">
+    <div class="pop-title" data-fr="Qualité">Quality</div>
+    <button class="pop-item active" data-quality="auto" type="button"><span class="pop-name" data-fr="Automatique">Automatic</span><span class="pop-sub" data-fr="baisse si la balade est lente">steps down when the ride is slow</span></button>
+    <button class="pop-item" data-quality="high" type="button"><span class="pop-name" data-fr="Haute">High</span><span class="pop-sub" data-fr="reflets, toutes les ombres">reflections, all the shadows</span></button>
+    <button class="pop-item" data-quality="medium" type="button"><span class="pop-name" data-fr="Moyenne">Medium</span><span class="pop-sub" data-fr="sans reflets, ombres plus courtes">no reflections, shorter shadows</span></button>
+    <button class="pop-item" data-quality="low" type="button"><span class="pop-name" data-fr="Basse">Low</span><span class="pop-sub" data-fr="sans ombres · téléphones, vieux ordinateurs">no shadows · phones, older computers</span></button>
   </div>
 
   <!-- Teleport Destinations (native popover: light-dismiss & Esc) -->

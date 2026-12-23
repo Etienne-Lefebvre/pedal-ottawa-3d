@@ -2,10 +2,11 @@ import { blockAt, ROADS } from './city-config.js';
 import { surfaceHeight, ROAD_TOP, SIDEWALK_TOP } from './terrain.js';
 import { createPedestrianRoutes } from './pedestrian-routes.js';
 import { PersonCrowd, PersonRig, PEDESTRIAN_DIVE_DURATION } from './pedestrians.js';
+import { quality } from './quality.js';
 
 // Local pedestrian population: connected walks, curb queues, conversations and player avoidance.
 // Traffic supplies crossing permissions and view checks; this system owns the crowd and its animation.
-const NUM_PEDS = 1000;
+const NUM_PEDS = Math.round(1000 * quality.preset.people);
 const HIDDEN_GAIT_EVERY = 4; // frames between gait updates of a hidden pedestrian
 const PED_RADIUS = 320;
 const NEAR_RADIUS = 350;

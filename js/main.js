@@ -34,6 +34,7 @@ import { setupSceneCulling, setupNearShadows, updateSceneCulling, cullingReport 
 import { CityAudioSystem } from './audio-system.js';
 import { perf } from './perf.js';
 import { createDynamicResolution } from './dynamic-resolution.js';
+import { quality as qualityLevel, tuning, pixelRatios, createGovernor } from './quality.js';
 
 // Saved player state (localStorage 'slopottawa-player-state'); older versions are ignored
 const SAVE_VERSION = 3;
@@ -67,14 +68,21 @@ async function initApp() {
     powerPreference: 'high-performance',
     reversedDepthBuffer: true
   });
-  // The browser can take the graphics card away (a driver update, a crash): nothing is drawn from then on
+  // The browser can take the graphics card away (too little memory on a phone, a driver update, a crash): nothing is drawn
+  // from then on. The page opens once more on Low (js/quality.js), and if that doesn't help it says why
   const onDeviceLost = renderer.onDeviceLost;
-  renderer.onDeviceLost = function (info) { onDeviceLost.call(this, info); window.startup?.fail('lost'); };
-  renderer.setPixelRatio(quality.res);
+  let keepPlace = () => {};
+  renderer.onDeviceLost = function (info) {
+    onDeviceLost.call(this, info);
+    if (window.startup && qualityLevel.fallBack()) { keepPlace(); window.startup.reopen(); }
+    else window.startup?.fail('lost', [info.reason, info.message].filter((s) => s && s !== 'unknown').join(': '));
+  };
   // The pixel ratio follows the frame time where the GPU is the limit (the helicopter): js/dynamic-resolution.js
-  // (from 1 pixel per CSS pixel, up to 1.5 on a Retina display where there is room)
-  const sharpest = quality.dynres ? Math.max(quality.res, Math.min(window.devicePixelRatio || 1, 1.5)) : quality.res;
-  const dynamicResolution = createDynamicResolution(renderer, { max: sharpest, start: quality.res, enabled: quality.dynres });
+  // (from 1 pixel per CSS pixel, up to 1.5 on a Retina display where there is room, fewer on the lighter settings)
+  const ratios = () => quality.res ? { start: quality.res, max: quality.res }
+    : pixelRatios({ width: window.innerWidth, height: window.innerHeight, density: window.devicePixelRatio, pixels: tuning.pixels, minScale: tuning.minScale });
+  const dynamicResolution = createDynamicResolution(renderer, { ...ratios(), min: tuning.minScale, enabled: quality.dynres });
+  renderer.setPixelRatio(ratios().start);
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.shadowMap.enabled = true;
   renderer.lighting = new ClusteredLighting(256, 32, 28, 48);
@@ -163,6 +171,7 @@ async function initApp() {
     if (seasonLabel) seasonLabel.textContent = active && SEASON_PRESETS[active] ? tr(SEASON_PRESETS[active].en, SEASON_PRESETS[active].label) : tr('Season', 'Saison');
     const wl = document.getElementById('weather-label');
     if (wl) wl.textContent = weather.summary();
+    showQuality();
     updateSoundButton();
     touchControls.setMode(mode);
     placeModeIndicator();
@@ -236,9 +245,10 @@ async function initApp() {
   const cullingRoots = ['GenevaCityGrid', 'GenevaCityBlocks', 'GenevaStreetDetails', 'GenevaLandmarks', 'GenevaBoundaryContext']
     .map((name) => scene.getObjectByName(name))
     .filter(Boolean);
-  setupSceneCulling(scene, cullingRoots, lightingSystem.sunLight.shadow);
+  const sunShadow = quality.shadows ? lightingSystem.sunLight.shadow : null;
+  setupSceneCulling(scene, cullingRoots, sunShadow);
   // Small casters (props, vehicles, people, the players) shade the near sun cascade only
-  const nearCasters = setupNearShadows(scene, cameraSystem.camera, lightingSystem.sunLight.shadow);
+  const nearCasters = setupNearShadows(scene, cameraSystem.camera, sunShadow);
   console.info(`[shadows] ${nearCasters} small casters in the near cascade only`);
 
   // Initialize static world matrices once, including the chunks and shadow proxies created above.
@@ -322,8 +332,9 @@ async function initApp() {
     const reflectionMask = scenePassMetalRough.r.greaterThan(0).select(smoothstep(maxSSRRoughness, 0.55, scenePassMetalRough.g), 0);
     reflections = ssrPass.mul(reflectionMask);
   }
-  const colorGrade = createPostProcessing(renderer, scenePassColor, reflections, { bloom: quality.bloom });
+  let colorGrade = createPostProcessing(renderer, scenePassColor, reflections, { bloom: quality.bloom });
   const renderPipeline = new THREE.RenderPipeline(renderer, colorGrade.outputNode);
+  const fullGrade = colorGrade;
 
   // 6. Wire UI Controls (Strictly using safe DOM APIs: textContent, classList, addEventListener)
   const modeButtons = document.querySelectorAll('[data-mode]');
@@ -441,6 +452,59 @@ async function initApp() {
     });
   }
 
+  // Quality (js/quality.js): the menu, the automatic step down, and what changes with it while riding
+  const qualityButtons = document.querySelectorAll('[data-quality]');
+  function showQuality() {
+    const chosen = qualityLevel.automatic ? 'auto' : qualityLevel.level;
+    qualityButtons.forEach((b) => b.classList.toggle('active', b.dataset.quality === chosen));
+    const label = document.getElementById('quality-label');
+    if (label) label.textContent = tr(...{ high: ['High', 'Haute'], medium: ['Medium', 'Moyenne'], low: ['Low', 'Basse'] }[qualityLevel.level]);
+  }
+  // To a level no higher than the one the shaders were built for
+  function useQuality(id) {
+    qualityLevel.use(id);
+    if (quality.shadows) {
+      // (the shaders still look the shadows up: without them, in an empty map that is no longer drawn)
+      const shadow = lightingSystem.sunLight.shadow, tile = tuning.shadows ? lightingSystem.shadowTile(tuning.shadowTile) : 16;
+      shadow.autoUpdate = tuning.shadows;
+      shadow.intensity = tuning.shadows ? 1 : 0;
+      shadow.mapSize.set(tile, tile);
+      shadow.needsUpdate = true;
+    }
+    colorGrade = tuning.ssr >= quality.ssr && tuning.bloom >= quality.bloom ? fullGrade
+      : createPostProcessing(renderer, scenePassColor, quality.ssr && tuning.ssr ? reflections : vec4(0), { bloom: quality.bloom && tuning.bloom });
+    colorGrade.applyPreset(lightingSystem.activePresetId);
+    renderPipeline.outputNode = colorGrade.outputNode;
+    renderPipeline.needsUpdate = true;
+    dynamicResolution.bounds({ ...ratios(), min: tuning.minScale });
+    showQuality();
+    console.info(`[quality] ${id}`);
+  }
+  // Opens the page again where the player is, with the same hour, season and weather
+  keepPlace = () => {
+    savePlayerState();
+    try {
+      sessionStorage.setItem('slopottawa.resume', JSON.stringify({ time: lightingSystem.activePresetId, season: document.querySelector('[data-season].active')?.dataset.season, weather: weather.state.id }));
+    } catch { /* private window: it opens as on a first visit */ }
+  };
+  function pickQuality(id) {
+    const level = qualityLevel.choose(id), url = new URL(location.href), before = url.href;
+    for (const name of ['quality', 'shadows', 'ssr', 'bloom', 'msaa', 'res', 'dynres']) url.searchParams.delete(name);
+    governor = null;
+    if (qualityLevel.canUse(level) && url.href === before) {
+      useQuality(level);
+      if (qualityLevel.automatic) governor = createGovernor({ from: level, settled: qualityLevel.settle });
+      return;
+    }
+    keepPlace();
+    history.replaceState(null, '', url);
+    location.reload();
+  }
+  qualityButtons.forEach((btn) => btn.addEventListener('click', () => { closePopovers(); pickQuality(btn.dataset.quality); }));
+  let governor = qualityLevel.automatic && !perf.enabled ? createGovernor({ from: qualityLevel.level, settled: qualityLevel.settle }) : null;
+  document.addEventListener('visibilitychange', () => governor?.reset(performance.now()));
+  showQuality();
+
   // Data & credits: a native modal <dialog> (Esc and the × close it; so does a click on the backdrop)
   const creditsDialog = document.getElementById('credits-dialog');
   document.getElementById('btn-credits')?.addEventListener('click', () => creditsDialog.showModal());
@@ -512,7 +576,9 @@ async function initApp() {
   weatherButtons.forEach((btn) => btn.addEventListener('click', () => { selectWeather(btn.dataset.weather); closePopovers(); }));
   // (applied once the first frame is out, see below: re-baking the sky's environment map during the start-up compile
   // left a pipeline with an empty fragment output)
-  const meteo = new URLSearchParams(location.search).get('meteo');
+  let resume = null; // the hour, season and weather of before the page opened itself again (keepPlace)
+  try { resume = JSON.parse(sessionStorage.getItem('slopottawa.resume')); sessionStorage.removeItem('slopottawa.resume'); } catch { /* private window */ }
+  const meteo = resume?.weather || new URLSearchParams(location.search).get('meteo');
   seasonButtons.forEach((btn) => btn.addEventListener('click', () => {
     selectSeason(btn.dataset.season);
     closePopovers();
@@ -697,7 +763,8 @@ async function initApp() {
   // Initialize the UI and chase camera around the restored player, or the default taxi on a first visit.
   selectMode(controllerManager.activeMode);
   selectCamera('chase', true);
-  selectTime('golden');
+  selectTime(resume?.time || 'golden');
+  if (resume?.season) selectSeason(resume.season);
   // the web fonts change the buttons' widths once they arrive
   if (document.fonts) document.fonts.ready.then(placeModeIndicator);
   markInit('ui');
@@ -797,6 +864,7 @@ async function initApp() {
   let fpsTimer = 0;
   let nextPlayerSave = 0;
   let warmedUp = false; // see the first frame below
+  let readyAt = Infinity;
 
   if (elFps) elFps.textContent = '60';
 
@@ -895,6 +963,7 @@ async function initApp() {
           camera(id) { selectCamera(id, true); },
           time(id) { selectTime(id); },
           season(id) { selectSeason(id); },
+          quality(id) { pickQuality(id); }, qualityLevel, useQuality,
           skate() { goSkating(); }, skateway,
           weather(id) { return selectWeather(id); },
           day(d) { seasonDay.value = d; },
@@ -909,6 +978,7 @@ async function initApp() {
         initTimings = null;
         if (loadingOverlay) loadingOverlay.classList.add('hidden');
         window.startup?.done();
+        readyAt = performance.now();
         audioSystem.ready = true;
         setLoadingProgress(1);
       });
@@ -945,6 +1015,11 @@ async function initApp() {
         : locationAt(where.x, where.z));
     }
     if (warmedUp) dynamicResolution.update(rawDt * 1000, now);
+    if (governor && !document.hidden && now - readyAt > 4000) {
+      const next = governor.update(rawDt * 1000, now);
+      if (next) useQuality(next);
+      if (governor.done) governor = null;
+    }
     perf.endFrame();
   });
 }

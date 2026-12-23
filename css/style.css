@@ -281,6 +281,8 @@ body::after {
   visibility: hidden;
 }
 
+.loading-reason { display: block; margin-top: 8px; font-size: 11px; opacity: 0.7; overflow-wrap: anywhere; }
+
 #loading-overlay.has-error #loading-status {
   color: var(--text);
 }
@@ -770,6 +772,10 @@ body.hud-minimized .icon-show {
   font-size: 11.5px;
   font-weight: 500;
   color: var(--text-3);
+}
+
+.pop-item.active .pop-sub {
+  color: rgba(0, 0, 0, 0.6);
 }
 
 /* ------------------------------------------------------------------------------------------------------------------
@@ -1559,6 +1565,7 @@ body.touch-enabled .time-btn,
 body.touch-enabled .time-btn.active { height: 44px; min-width: 44px; padding: 0 8px; gap: 0; }
 body.touch-enabled .tool-btn { min-width: 44px; min-height: 44px; }
 body.touch-enabled .tool-label { display: none; }
+body.touch-enabled #btn-lang .tool-label { display: inline; }
 body.touch-enabled .hud-bottom-center { bottom: max(var(--edge), env(safe-area-inset-bottom)); }
 body.touch-enabled .mode-label { display: block; font-size: 10px; }
 body.touch-enabled .mode-btn { width: 62px; height: 48px; padding: 0; flex-direction: column; justify-content: center; gap: 3px; }
@@ -1571,11 +1578,22 @@ body.touch-enabled .fullmap-header { top: max(var(--edge), env(safe-area-inset-t
 body.touch-enabled .map-controls .icon-btn { width: 44px; height: 44px; }
 body.touch-enabled .pop-item { min-height: 44px; }
 
+/* A phone held upright: the toolbar takes two rows, and what hangs below it makes room */
+@media (max-width: 600px) {
+  body.touch-enabled .toolbar { height: auto; max-width: calc(100vw - 2 * var(--edge)); flex-wrap: wrap; justify-content: flex-end; }
+  body.touch-enabled .tool-btn { padding: 0; justify-content: center; }
+  body.touch-enabled .tool-btn .icon-sm { display: none; }
+  body.touch-enabled .hud-top-left { top: calc(max(var(--edge), env(safe-area-inset-top)) + 108px); }
+  body.touch-enabled .hud-bottom-right { top: calc(max(var(--edge), env(safe-area-inset-top)) + 108px); }
+  .touch-look-hint { top: calc(max(var(--edge), env(safe-area-inset-top)) + 166px); }
+}
+
+@media (max-width: 400px) {
+  body.touch-enabled .hud-top-left { top: calc(max(var(--edge), env(safe-area-inset-top)) + 196px); }
+}
+
 @media (max-width: 360px) {
   body.touch-enabled .mode-btn { width: 52px; }
-  body.touch-enabled .toolbar { width: 194px; height: auto; flex-wrap: wrap; justify-content: center; }
-  body.touch-enabled .hud-bottom-right { top: calc(max(var(--edge), env(safe-area-inset-top)) + 114px); }
-  .touch-look-hint { top: calc(max(var(--edge), env(safe-area-inset-top)) + 172px); }
 }
 
 @media (max-height: 500px) {
