@@ -169,6 +169,8 @@ test('a building on a slope keeps its roof and storeys level, and reaches the lo
   // the mapped storeys count where they fit the height
   assert.equal(standBuilding(walls, { height: 14, storey: 3.5, levels: 4, groundAt: () => 0 }).storeys, 4);
   assert.equal(standBuilding(walls, { height: 40, storey: 3.5, levels: 1, groundAt: () => 0 }).storeys, 11);
+  assert.equal(standBuilding(walls, { height: 12, storey: 3.5, levels: 2, groundAt: () => 0 }).storeys, 3);
+  assert.equal(standBuilding(walls, { height: 12, storey: 3.5, levels: 2, tallest: 7, groundAt: () => 0 }).storeys, 2);
 });
 
 test('shop signs along a wall stay on it and apart', () => {

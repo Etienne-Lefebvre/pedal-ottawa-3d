@@ -336,9 +336,10 @@ export function spaceSigns(along, length, { widest = 5.2, narrowest = 1.8, margi
  * survey measures heights above the ground), and so are its storeys, counted from the ground at the walls marked
  * `street` (at all of them when none is). A wall starts a whole number of storeys higher or lower where the ground
  * asks for it, so the window rows of all walls line up. `walls`: [{ a, b, street }] with points { x, z }; `storey`:
- * the usual storey height; `levels`: the mapped number of storeys, used where it gives a believable height.
+ * the usual storey height; `levels`: the mapped number of storeys, used where it gives a believable height (at most `tallest`
+ * a storey).
  * Returns { top, storey, storeys, walls: [{ bottom, lowest }] }, `lowest` being the lowest ground along the wall. */
-export function standBuilding(walls, { height, storey, levels = 0, groundAt }) {
+export function standBuilding(walls, { height, storey, levels = 0, tallest = 5, groundAt }) {
   let sum = 0, length = 0, streetSum = 0, streetLength = 0;
   const ground = walls.map(({ a, b, street }) => {
     const l = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(1, Math.ceil(l / 2));
@@ -355,7 +356,7 @@ export function standBuilding(walls, { height, storey, levels = 0, groundAt }) {
   const average = sum / length, top = average + height;
   const floor = Math.min(streetLength ? streetSum / streetLength : average, average + height * 0.4);
   const full = top - floor;
-  const mapped = levels > 0 && full / levels >= 2.5 && full / levels <= 5;
+  const mapped = levels > 0 && full / levels >= 2.5 && full / levels <= tallest;
   const storeys = mapped ? Math.round(levels) || 1 : Math.max(1, Math.round(full / storey)), rise = full / storeys;
   return {
     top, floor, storey: rise, storeys,

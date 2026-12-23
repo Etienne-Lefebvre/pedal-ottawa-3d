@@ -2142,7 +2142,7 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
       const wallHeight = parts ? mainHeight(parts) : height;
       const shed = wallHeight < 3.2 || ['garage', 'garages', 'shed'].includes(source.kind);
       const stand = standBuilding(walls, { height: wallHeight, storey: storeys[matIndex], groundAt,
-        levels: source.levels - (parts?.some((p) => p.m) ? 1 : 0) }); // (the top storey is in the mansard)
+        levels: (walls0.levels ?? source.levels) - (parts?.some((p) => p.m) ? 1 : 0), tallest: walls0.levels ? 7 : 5 }); // (the top storey is in the mansard)
       const lift = stand.top - wallHeight; // (from heights above the building's average ground to the world's)
       // One front door, towards the nearest street, and one more in every long street front
       let front = null, best = Infinity;
@@ -2184,8 +2184,8 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
         const { a, dx, dz, length, x, z, nx, nz, road, court, shops: here } = wall, part = parts?.[wall.part];
         const { bottom: ground, lowest } = stand.walls[wallIndex];
         const ry = -Math.atan2(dz, dx), thickness = WALL;
-        // Shop windows where OpenStreetMap has a shop, and along the streets under glass towers and in shopping centres
-        const shop = !shed && !part?.n && (here.length > 0 || road && length > 6 && road.distance < road.width / 2 + 13 && (modern && !homes || source.kind === 'retail'));
+        // Shop windows where OpenStreetMap has a shop or a photograph shows them (js/known-walls.js), and along the streets under glass towers and in shopping centres
+        const shop = !shed && !part?.n && (here.length > 0 || road && road.distance < road.width / 2 + 13 && (length > 6 && (modern && !homes || source.kind === 'retail') || walls0.shops && road.road.name?.startsWith(walls0.shops)));
         const door = walls[wallIndex] === front || road && length > 20;
         const face = shed || part?.n ? WALL_KINDS.blankStone : court ? WALL_KINDS.rear : shop ? WALL_KINDS.shop : door ? WALL_KINDS.entry : WALL_KINDS.plain;
         // (a low part starts at its own ground, not at the floor of a high one)
