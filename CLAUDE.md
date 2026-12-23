@@ -19,7 +19,7 @@ Checkpoints, all confirmed by the user:
 8. [x] Milestone 6 tested by the user in the browser. (Confirmed 22 December 2026.)
 9. [x] Milestone 7: the published site tested by the user. (Confirmed 22 December 2026.)
 10. [x] Building shapes and churches tested by the user in the browser. (Confirmed 22 December 2026.)
-11. [ ] Building walls, and the message with a second try when the page can't start. Not tested by the user, not pushed.
+11. [x] Building walls tested by the user in the browser: "good enough", but some buildings are still wrong. The user didn't say which, so ask before changing any. The message when the page can't start was only checked by Claude. (Confirmed and published 22 December 2026.)
 
 ## Commands
 
