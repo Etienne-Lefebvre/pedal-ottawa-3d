@@ -2692,6 +2692,8 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
     attribute.needsUpdate = true;
   }
 
+  // (refilled while riding: scene-culling.js must not give them shadow stand-ins)
+  for (const pool of [corniceInst, barrelInst, coneInst, legsInst, hvacInst, awningInst, shedInst]) pool.userData.streamed = true;
   function update(focusX, focusZ, force = false) {
     const dx = focusX - lastStreamX;
     const dz = focusZ - lastStreamZ;

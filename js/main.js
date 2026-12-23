@@ -35,6 +35,7 @@ import { CityAudioSystem } from './audio-system.js';
 import { perf } from './perf.js';
 import { createDynamicResolution } from './dynamic-resolution.js';
 import { quality as qualityLevel, tuning, pixelRatios, createGovernor } from './quality.js';
+import { shareVertices, releaseUploaded } from './geometry-memory.js';
 
 // Saved player state (localStorage 'slopottawa-player-state'); older versions are ignored
 const SAVE_VERSION = 3;
@@ -250,6 +251,17 @@ async function initApp() {
   // Small casters (props, vehicles, people, the players) shade the near sun cascade only
   const nearCasters = setupNearShadows(scene, cameraSystem.camera, sunShadow);
   console.info(`[shadows] ${nearCasters} small casters in the near cascade only`);
+  // The big shapes: every vertex once, and their arrays let go of once the graphics card has them (js/geometry-memory.js)
+  const bigShapes = scene.children.filter((o) => ['GenevaCityGrid', 'GenevaCityBlocks', 'GenevaLandmarks', 'RoadMarkings', 'ShadowProxy'].includes(o.name));
+  let spared = 0;
+  const shared = new Set();
+  for (const root of bigShapes) root.traverse((o) => {
+    if (!o.isMesh || o.isInstancedMesh || shared.has(o.geometry)) return;
+    shared.add(o.geometry);
+    spared += shareVertices(o.geometry, THREE);
+  });
+  console.info(`[shapes] ${Math.round(spared / 1048576)} MB of repeated vertices left out`);
+  const release = releaseUploaded(bigShapes, (a) => { if (!renderer.backend.has(a)) return false; const d = renderer.backend.get(a); return d.buffer !== undefined || d.bufferGPU !== undefined; });
 
   // Initialize static world matrices once, including the chunks and shadow proxies created above.
   // Crowd, tree and building-detail animation changes instance/pose buffers, not Object3D transforms.
@@ -923,10 +935,16 @@ async function initApp() {
     if (!warmedUp) {
       // First frame = pipeline warm-up behind the loading screen, for what precompileShaders() can't reach (the shadow
       // map passes): with frustum culling off, every visible material's pipelines compile now instead of stalling the
-      // first time the camera turns towards it (one chunk / shadow stand-in per shared pipeline is enough)
+      // first time the camera turns towards it (one chunk / shadow stand-in per shared pipeline is enough).
+      // One triangle of each shape will do: whole, they are the entire city at once, too much for a phone
       const culled = [];
       const pipelines = new Set();
+      const whole = new Map();
       scene.traverseVisible((o) => {
+        if (o.geometry && !whole.has(o.geometry)) {
+          whole.set(o.geometry, o.geometry.drawRange.count);
+          o.geometry.drawRange.count = Math.min(o.geometry.drawRange.count, 3);
+        }
         const pipeline = o.userData.sharesPipelineWith || o;
         if (pipelines.has(pipeline)) return;
         pipelines.add(pipeline);
@@ -937,6 +955,7 @@ async function initApp() {
       });
       renderPipeline.render();
       for (const o of culled) o.frustumCulled = true;
+      for (const [geometry, count] of whole) geometry.drawRange.count = count;
       markInit('warmup');
     }
     perf.run('render');
@@ -963,7 +982,7 @@ async function initApp() {
           camera(id) { selectCamera(id, true); },
           time(id) { selectTime(id); },
           season(id) { selectSeason(id); },
-          quality(id) { pickQuality(id); }, qualityLevel, useQuality,
+          quality(id) { pickQuality(id); }, qualityLevel, useQuality, release,
           skate() { goSkating(); }, skateway,
           weather(id) { return selectWeather(id); },
           day(d) { seasonDay.value = d; },
@@ -979,6 +998,9 @@ async function initApp() {
         if (loadingOverlay) loadingOverlay.classList.add('hidden');
         window.startup?.done();
         readyAt = performance.now();
+        // (shapes out of sight reach the graphics card later, when they are first drawn)
+        const releasing = setInterval(() => { if (!release().waiting) clearInterval(releasing); }, 4000);
+        release();
         audioSystem.ready = true;
         setLoadingProgress(1);
       });

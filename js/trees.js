@@ -2,7 +2,8 @@ import * as THREE from 'three/webgpu';
 import { createTreeMaterial } from './tsl-materials.js';
 import { PHENO } from './phenology.js';
 import { groundHeight } from './terrain.js';
-import { tuning } from './quality.js';
+import { quality, tuning } from './quality.js';
+import { FAR_SHADOW_LAYER } from './scene-culling.js';
 
 // js/trees.js
 // Procedural NYC street & park trees, planted by street-details.js (section 7):
@@ -822,6 +823,7 @@ function buildTreeGeometries(speciesIndex, variant, tileMeters) {
 // =====================================================================================================================
 // (full detail within tuning.treeNear m, coarse cards & branches within tuning.treeMid, whole-crown cards beyond: js/quality.js)
 const TREE_CELL_SIZE = 200;
+const SHADOW_CELL_SIZE = 400; // the far shadows' own trees, see farShadows
 const LOD_HYSTERESIS = 6;
 // Draw distance per tier (0 park & plaza, 1 avenue & esplanade, 2 cross-street); at street level everything beyond
 // LOW_CUTOFF is behind the buildings anyway
@@ -964,6 +966,40 @@ function createTreeField(scene, sites, shared = null) {
     counts.push(0);
     return mesh;
   });
+
+  // The far sun cascade (~80-300 m away) draws trees of its own: every tree with the whole-crown cards of one kind, in big
+  // cells. The field's meshes, one per kind, variant, level and cell, would be a third of all its draws.
+  if (quality.preset.shadows) {
+    const bigCells = new Map();
+    for (let i = 0; i < N; i++) {
+      const key = Math.floor(px[i] / SHADOW_CELL_SIZE) + ',' + Math.floor(pz[i] / SHADOW_CELL_SIZE);
+      if (!bigCells.has(key)) bigCells.set(key, []);
+      bigCells.get(key).push(i);
+    }
+    const type = meshIndex[0].l2;
+    let first = null;
+    for (const [key, trees] of bigCells) {
+      const geo = new THREE.BufferGeometry();
+      for (const name of Object.keys(type.geo.attributes)) geo.setAttribute(name, type.geo.attributes[name]);
+      geo.setIndex(type.geo.index);
+      geo.boundingSphere = type.geo.boundingSphere;
+      geo.boundingBox = type.geo.boundingBox;
+      const pick = (from, size) => { const out = new Float32Array(trees.length * size); trees.forEach((i, k) => out.set(from.subarray(i * size, i * size + size), k * size)); return out; };
+      geo.setAttribute('aTreeData', new THREE.InstancedBufferAttribute(pick(data, 4), 4));
+      geo.setAttribute('aTreePheno', new THREE.InstancedBufferAttribute(pick(pheno, 4), 4));
+      const mesh = new THREE.InstancedMesh(geo, material, trees.length);
+      mesh.instanceMatrix.array.set(pick(mats, 16));
+      mesh.name = `Trees_farShadow_${key}`;
+      mesh.castShadow = true;
+      mesh.layers.set(FAR_SHADOW_LAYER);
+      mesh.userData.shadowProxy = true;
+      if (first) mesh.userData.sharesPipelineWith = first; else first = mesh;
+      mesh.computeBoundingSphere();
+      mesh.boundingSphere.radius += type.windPadding;
+      group.add(mesh);
+    }
+    for (const mesh of instanced) mesh.userData.farStandIn = true;
+  }
 
   // Repack only cells whose trees changed level; the meshes and their buffer capacities stay fixed.
   const dirtyCells = new Set();

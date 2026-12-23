@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { tuning } from './quality.js';
 
 // js/scene-culling.js
@@ -10,8 +11,12 @@ import { tuning } from './quality.js';
 //    the distance where its props shrink below a pixel or two (updateSceneCulling, every frame).
 // 2. Gives the big static shadow casters (facade boxes, piers, viaducts...) position-only stand-ins cut into cells, on
 //    a layer only the shadow cascade cameras render (they cull the cells outside the ~300 m the cascades cover); the
-//    originals stop casting. The stand-ins share one material per face side, so a cell costs one draw.
+//    originals stop casting. The stand-ins share one material per face side, so a cell costs one draw. The buildings,
+//    the ground's solid parts and the landmarks (MERGED) all get them, whatever their size: a building's walls come in
+//    14 materials, each a draw of its own per cell, but their shadows are all plain boxes. The small ones among them
+//    (NEAR_SHADOW_SIZE) stand in for the near cascade only.
 // 3. Splits the remaining large batches into cells for view-frustum culling, keeping their full draw distance.
+// 4. Joins the ground's and the landmarks' pieces of one material that lie in the same area: one draw instead of several.
 
 const SHADOW_PROXY_LAYER = 3;
 // Distance at which an instance of typical size s (m) is culled: about s / d * 1100 px tall on a 1300 px viewport
@@ -19,8 +24,12 @@ const SHADOW_PROXY_LAYER = 3;
 const CULL_PER_METRE = 1100;
 const CULL_MIN = 300; // never closer: the shadow cascades reach ~300 m at street level
 const CULL_MAX = 2000; // beyond this the props are kept at any distance
-const PROXY_CELL = 500; // the far cascade spans ~400 m at street level: a cascade sees a few cells
+const PROXY_CELL = 320; // the far cascade spans ~400 m at street level: a cascade sees a few cells
+const SHADOW_PROXY_NEAR_LAYER = 5; // stand-ins of small casters: the near cascade alone
+const FAR_SHADOW_LAYER = 6; // stand-ins for the far cascade alone (the trees': js/trees.js)
+const MERGED = new Set(['GenevaCityBlocks', 'GenevaCityGrid', 'GenevaLandmarks']);
 const STATIC_CELL = 1000;
+const JOIN_CELL = { GenevaCityGrid: 500, GenevaLandmarks: 800 }; // (bigger ones would draw much more behind the camera)
 
 const _m = new THREE.Matrix4();
 const _wm = new THREE.Matrix4();
@@ -182,6 +191,7 @@ function setupSceneCulling(scene, roots, shadow = null) {
   }
 
   // 2. Shadow stand-ins for the big static casters
+  const culledMeshes = new Set(culled.map((c) => c.mesh));
   const cams = [];
   if (shadow && typeof shadow.getCamera === 'function') {
     const count = typeof shadow.getViewportCount === 'function' ? shadow.getViewportCount() : 2;
@@ -191,8 +201,8 @@ function setupSceneCulling(scene, roots, shadow = null) {
     }
   }
   if (cams.length) {
-    const instancedBySig = new Map(); // geometry signature + face side -> { geometry, material, cells: Map(key -> [matrices]) }
-    const triCells = new Map(); // face side -> Map(key -> number[] world positions)
+    const instancedBySig = new Map(); // geometry signature + face side + reach -> { geometry, material, near, cells: Map(key -> [matrices]) }
+    const triCells = new Map(); // face side + reach -> { side, near, cells: Map(key -> number[] world positions) }
     const proxyMaterials = new Map();
     const proxyMaterial = (side) => {
       let m = proxyMaterials.get(side);
@@ -215,9 +225,15 @@ function setupSceneCulling(scene, roots, shadow = null) {
 
     const sources = [];
     for (const root of roots) {
+      const merged = MERGED.has(root.name);
       root.traverse((o) => {
         if (!o.castShadow || !isStaticMesh(o) || !proxyableMaterial(o.material)) return;
-        if (o.isInstancedMesh && o.count !== o.instanceMatrix.count) return;
+        // (a pool that is refilled while riding: js/buildings.js, update)
+        if (o.isInstancedMesh && (o.count !== o.instanceMatrix.count || o.userData.streamed || o.instanceMatrix.usage === THREE.DynamicDrawUsage)) return;
+        if (merged) {
+          if (!culledMeshes.has(o)) sources.push(o);
+          return;
+        }
         const tris = triangleCount(o.geometry) * (o.isInstancedMesh ? o.count : 1);
         if (tris < 20000) return;
         let radius;
@@ -233,19 +249,19 @@ function setupSceneCulling(scene, roots, shadow = null) {
     }
 
     for (const o of sources) {
-      const side = sideOf(o.material);
+      const side = sideOf(o.material), near = objectSize(o) < NEAR_SHADOW_SIZE;
       const geo = o.geometry;
       if (o.isInstancedMesh) {
         const pos = geo.attributes.position;
         if (!geo.boundingBox) geo.computeBoundingBox();
         const bb = geo.boundingBox;
-        const sig = [pos.count, geo.index ? geo.index.count : -1, bb.min.toArray().map((v) => v.toFixed(3)), bb.max.toArray().map((v) => v.toFixed(3)), side.side, side.shadowSide].join('|');
+        const sig = [pos.count, geo.index ? geo.index.count : -1, bb.min.toArray().map((v) => v.toFixed(3)), bb.max.toArray().map((v) => v.toFixed(3)), side.side, side.shadowSide, near].join('|');
         let entry = instancedBySig.get(sig);
         if (!entry) {
           const g = new THREE.BufferGeometry();
           g.setIndex(geo.index);
           g.setAttribute('position', pos);
-          entry = { geometry: g, material: proxyMaterial(side), cells: new Map() };
+          entry = { geometry: g, material: proxyMaterial(side), near, cells: new Map() };
           instancedBySig.set(sig, entry);
         }
         const e = o.instanceMatrix.array;
@@ -257,8 +273,9 @@ function setupSceneCulling(scene, roots, shadow = null) {
           list.push(..._wm.elements);
         }
       } else {
-        let bySide = triCells.get(side);
-        if (!bySide) triCells.set(side, (bySide = new Map()));
+        const group = `${side.side},${side.shadowSide},${near}`;
+        if (!triCells.has(group)) triCells.set(group, { side, near, cells: new Map() });
+        const byCell = triCells.get(group).cells;
         const pos = geo.attributes.position;
         const idx = geo.index;
         const start = geo.drawRange.start;
@@ -271,8 +288,8 @@ function setupSceneCulling(scene, roots, shadow = null) {
           _b.fromBufferAttribute(pos, i1).applyMatrix4(o.matrixWorld);
           _c.fromBufferAttribute(pos, i2).applyMatrix4(o.matrixWorld);
           const key = cellKey((_a.x + _b.x + _c.x) / 3, (_a.z + _b.z + _c.z) / 3);
-          let list = bySide.get(key);
-          if (!list) bySide.set(key, (list = []));
+          let list = byCell.get(key);
+          if (!list) byCell.set(key, (list = []));
           list.push(_a.x, _a.y, _a.z, _b.x, _b.y, _b.z, _c.x, _c.y, _c.z);
         }
       }
@@ -280,9 +297,9 @@ function setupSceneCulling(scene, roots, shadow = null) {
     }
 
     const firstProxy = new Map(); // material + kind -> the stand-in that compiles their shared pipeline
-    const addProxy = (mesh) => {
+    const addProxy = (mesh, near) => {
       mesh.name = 'ShadowProxy';
-      mesh.layers.set(SHADOW_PROXY_LAYER);
+      mesh.layers.set(near ? SHADOW_PROXY_NEAR_LAYER : SHADOW_PROXY_LAYER);
       mesh.castShadow = true;
       mesh.receiveShadow = false;
       mesh.frustumCulled = true;
@@ -298,18 +315,20 @@ function setupSceneCulling(scene, roots, shadow = null) {
         const mesh = new THREE.InstancedMesh(entry.geometry, entry.material, n);
         mesh.instanceMatrix.array.set(list);
         mesh.computeBoundingSphere();
-        addProxy(mesh);
+        addProxy(mesh, entry.near);
       }
     }
-    for (const [side, bySide] of triCells) {
-      for (const list of bySide.values()) {
+    for (const { side, near, cells } of triCells.values()) {
+      for (const list of cells.values()) {
         const g = new THREE.BufferGeometry();
         g.setAttribute('position', new THREE.Float32BufferAttribute(list, 3));
         g.computeBoundingSphere();
-        addProxy(new THREE.Mesh(g, proxyMaterial(side)));
+        addProxy(new THREE.Mesh(g, proxyMaterial(side)), near);
       }
     }
     for (const cam of cams) cam.layers.enable(SHADOW_PROXY_LAYER);
+    cams[0].layers.enable(SHADOW_PROXY_NEAR_LAYER);
+    if (cams[1]) cams[1].layers.enable(FAR_SHADOW_LAYER);
   }
 
   // Preserve the shadow stand-ins above before splitting their visible geometry.
@@ -318,7 +337,42 @@ function setupSceneCulling(scene, roots, shadow = null) {
     if (!mesh.castShadow) replaceWithChunks(mesh, STATIC_CELL);
   }
 
+  for (const root of roots) if (JOIN_CELL[root.name]) joinPieces(root, JOIN_CELL[root.name]);
+
   state.culled = culled;
+}
+
+// Step 4: the direct children of `root` that never move, by material and `cell` metres of their middles
+function joinPieces(root, cell) {
+  const groups = new Map();
+  for (const o of root.children) {
+    const g = o.geometry;
+    if (!isStaticMesh(o) || o.isInstancedMesh || o.children.length || Array.isArray(o.material) || g.groups.length || g.drawRange.start !== 0 || g.drawRange.count !== Infinity) continue;
+    if (Object.prototype.hasOwnProperty.call(o, 'onBeforeRender')) continue;
+    if (!g.boundingSphere) g.computeBoundingSphere();
+    const middle = _a.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld);
+    const attributes = Object.entries(g.attributes).map(([name, a]) => `${name}${a.itemSize}${a.normalized}${a.array.constructor.name}`).sort();
+    const key = [o.material.uuid, o.castShadow, o.receiveShadow, o.renderOrder, o.layers.mask, attributes, Math.floor(middle.x / cell), Math.floor(middle.z / cell)].join('|');
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(o);
+  }
+  for (const pieces of groups.values()) {
+    if (pieces.length < 2) continue;
+    const indexed = pieces.every((o) => o.geometry.index);
+    const geometry = mergeGeometries(pieces.map((o) => {
+      const g = indexed || !o.geometry.index ? o.geometry.clone() : o.geometry.toNonIndexed();
+      return g.applyMatrix4(_m.copy(root.matrixWorld).invert().multiply(o.matrixWorld));
+    }), false);
+    if (!geometry) continue;
+    const joined = new THREE.Mesh(geometry, pieces[0].material);
+    copyObjectState(joined, pieces[0]);
+    joined.position.set(0, 0, 0); joined.quaternion.identity(); joined.scale.set(1, 1, 1); joined.matrix.identity();
+    delete joined.userData.sharesPipelineWith;
+    geometry.computeBoundingSphere();
+    for (const o of pieces) { root.remove(o); o.geometry.dispose(); }
+    root.add(joined);
+    joined.updateMatrixWorld(true);
+  }
 }
 
 const state = { culled: [] };
@@ -369,7 +423,7 @@ function setupNearShadows(scene, camera, shadow) {
   scene.traverse((o) => {
     // (only default-layer meshes: the shadow stand-ins and anything already on other layers keep theirs)
     if (!o.isMesh || !o.castShadow || o.layers.mask !== 1 || !o.geometry) return;
-    if (objectSize(o) >= NEAR_SHADOW_SIZE) return;
+    if (!o.userData.farStandIn && objectSize(o) >= NEAR_SHADOW_SIZE) return; // (a stand-in takes its place in the far one)
     o.layers.set(NEAR_SHADOW_LAYER);
     near++;
   });
@@ -390,4 +444,4 @@ function cullingReport() {
   return [...bySource.values()].sort((a, b) => b.visible - a.visible);
 }
 
-export { setupSceneCulling, setupNearShadows, updateSceneCulling, cullingReport, SHADOW_PROXY_LAYER, NEAR_SHADOW_LAYER };
+export { setupSceneCulling, setupNearShadows, updateSceneCulling, cullingReport, SHADOW_PROXY_LAYER, NEAR_SHADOW_LAYER, FAR_SHADOW_LAYER };
