@@ -75,8 +75,10 @@ export function roofPlanes(ring, { shape = 'flat', direction, orientation }, eav
  */
 export function mappedPart({ ring, holes = [], tags }, surveyed = () => null) {
   const levels = metres(tags['building:levels']), under = metres(tags['building:min_level']) ?? 0, storey = 3.2;
-  const base = metres(tags.min_height) ?? (under ? under * storey : 0);
   const tagged = metres(tags.height), top = tagged ?? surveyed(ring) ?? (levels ? levels * storey : null);
+  // (a part that is only a roof, such as a cornice or a canopy, has no walls below it: a slab 0.9 m thick)
+  const slab = tags['building:part'] === 'roof' && top !== null ? Math.max(0, top - (metres(tags['roof:height']) ?? 0) - 0.9) : 0;
+  const base = metres(tags.min_height) ?? (under ? under * storey : slab);
   if (top === null || !(top > base + 0.05)) return null;
   const outline = signedArea(ring) < 0 ? [...ring].reverse() : ring;
   const shape = (tags['roof:shape'] || 'flat').toLowerCase(), rise = shape === 'flat' ? 0 : Math.min(top - base, metres(tags['roof:height']) ?? (metres(tags['roof:levels']) ?? 1) * 3);

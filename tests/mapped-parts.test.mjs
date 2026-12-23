@@ -38,6 +38,14 @@ test('spires, domes and flat tops', () => {
   near(roofAt(mansard, 110, 104), 10); near(roofAt(mansard, 110, 101.2), 9);
 });
 
+test('a cornice or a canopy is a slab, not a wall down to the ground', () => {
+  const cornice = part({ 'building:part': 'roof', height: '19' });
+  near(cornice.y, 18.1); near(roofAt(cornice, 110, 104), 19);
+  near(part({ 'building:part': 'roof', height: '19', 'roof:shape': 'gabled', 'roof:height': '4' }).y, 14.1);
+  near(part({ 'building:part': 'roof', height: '19', min_height: '3' }).y, 3); // (mapped: used as it is)
+  assert.ok(!part({ height: '19' }).y);
+});
+
 test('no height is made up where a part has none', () => {
   assert.equal(part({}), null);
   assert.equal(mappedPart({ ring, tags: { 'building:part': 'yes', 'building:levels': '3' } }, () => 11.5).p[0][0], 11.5);
