@@ -21,7 +21,7 @@ Checkpoints, all confirmed by the user:
 10. [x] Building shapes and churches tested by the user in the browser. (Confirmed 22 December 2026.)
 11. [x] Building walls tested by the user in the browser: "good enough", but some buildings are still wrong. The user didn't say which, so ask before changing any. The message when the page can't start was only checked by Claude. (Confirmed and published 22 December 2026.)
 12. [x] Landmark details: the user asked to publish them once the Bytown Museum and the lock office were stone. (Published 23 December 2026.)
-13. [ ] Buildings on Elgin, corrected with photographs from Wikimedia Commons: not tested by the user yet, not pushed. Don't use Google Street View: its terms don't allow it.
+13. [x] Buildings on Elgin, corrected with photographs from Wikimedia Commons: the user asked to publish them. 33 of the 88 have no photograph and are still a guess: `OTTAWA_PORT.md` lists them. Don't use Google Street View: its terms don't allow it. (Published 23 December 2026.)
 
 ## Commands
 
