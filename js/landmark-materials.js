@@ -51,6 +51,16 @@ function plainMaterial() {
   return m;
 }
 
+// Statues: dark bronze, rubbed brighter on the folds and green where the rain runs. Snow doesn't stay on it.
+function bronzeMaterial() {
+  const m = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide });
+  const base = attribute('aColor', 'vec3'), folds = mx_noise_float(positionWorld.mul(vec3(7, 1.7, 7))), stain = smoothstep(0.15, 0.7, mx_noise_float(positionWorld.mul(vec3(2.6, 0.7, 2.6)).add(5)));
+  m.colorNode = mix(base.mul(folds.mul(0.42).add(1)), vec3(0.075, 0.105, 0.085), stain.mul(0.45));
+  m.roughnessNode = folds.mul(-0.12).add(0.46); m.metalnessNode = float(0.35);
+  m.userData.snow = 'none';
+  return m;
+}
+
 // Sheets of glass between slim bars (aData: bar spacing across and up, 0, lights inside at night 0..1)
 function glassMaterial() {
   const m = new THREE.MeshStandardNodeMaterial({ metalness: 0.35, side: THREE.DoubleSide });
@@ -186,7 +196,7 @@ export function createLandmarkMaterials() {
   const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23' }).formatToParts(new Date());
   const get = (type) => Number(parts.find((p) => p.type === type)?.value || 0);
   const clock = uniform(get('hour') * 3600 + get('minute') * 60 + get('second'));
-  const all = { stone: stoneMaterial(), copper: copperMaterial(), plain: plainMaterial(), glass: glassMaterial(), window: windowMaterial(clock), flag: flagMaterial() };
+  const all = { stone: stoneMaterial(), copper: copperMaterial(), plain: plainMaterial(), bronze: bronzeMaterial(), glass: glassMaterial(), window: windowMaterial(clock), flag: flagMaterial() };
   for (const [name, m] of Object.entries(all)) m.name = `landmark.${name}`;
   return (shared = all);
 }

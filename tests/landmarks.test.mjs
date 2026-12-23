@@ -64,7 +64,7 @@ test('windows lie on their wall, facing the same way', () => {
 
 // Highest points from the federal surface survey, metres above sea level less FRAME.H0
 // (the locks': the railing on the top gate)
-const TOPS = { Parliament: 143.6, 'East Block': 97.2, 'West Block': 125.4, 'Château Laurier': 94, 'National Arts Centre': 57.8, 'Ottawa Locks': 24.3 };
+const TOPS = { Parliament: 143.6, 'East Block': 97.2, 'West Block': 125.4, 'National War Memorial': 56.4, 'Tomb of the Unknown Soldier': 37.8, 'Château Laurier': 94, 'National Arts Centre': 57.8, 'Ottawa Locks': 24.3 };
 
 for (const { build, buildings } of LANDMARK_MODELS) {
   const model = build();
@@ -73,7 +73,7 @@ for (const { build, buildings } of LANDMARK_MODELS) {
     const box = [Infinity, Infinity, -Infinity, -Infinity];
     for (const [kind, part] of model.parts) {
       const n = part.position.length / 3;
-      assert.ok(['stone', 'copper', 'plain', 'glass', 'window'].includes(kind), kind);
+      assert.ok(['stone', 'copper', 'plain', 'bronze', 'glass', 'window'].includes(kind), kind);
       assert.deepEqual([part.normal.length, part.uv.length, part.aColor.length, part.aData.length], [n * 3, n * 2, n * 3, n * 4]);
       for (const list of Object.values(part)) assert.ok(list.every(Number.isFinite), `${kind}: only numbers`);
       for (const [x, y, z] of corners(part)) { top = Math.max(top, y); box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], z); box[2] = Math.max(box[2], x); box[3] = Math.max(box[3], z); }
