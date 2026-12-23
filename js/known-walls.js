@@ -1,7 +1,9 @@
 // js/known-walls.js
-// What the walls of the buildings you pass most on Elgin, Laurier, Rideau and Wellington are made of, looked up one by one,
+// What the walls of the buildings you pass most on Elgin, Bank, Lisgar, Laurier, Rideau and Wellington are made of, looked up one by one,
 // by OpenStreetMap id. `source` describes the wall in words. The exact shade is picked here ("brown precast"), and with
 // `shade: 'assumed'` the source gives no colour at all. `glass`: which of the three glass walls (js/buildings.js).
+// `levels`: the storeys seen on the photograph, where the map has none or another number.
+// `shops`: the street with shop fronts that a photograph shows and OpenStreetMap doesn't have.
 // `roof`: 'copper', or the colour of a sloping roof. `mansard`: [how far below the top it starts, how far it leans in], in metres.
 // The photographs on Wikimedia Commons (PHOTO) show the building itself: from those, the kind of wall, colour and roof are read.
 
@@ -54,6 +56,84 @@ export const KNOWN_WALLS = new Map(Object.entries({
   w55411140: { style: 'ribbon', colour: 0xb3b2ad, source: `${MODERN}elgar-building` }, // light grey brick, strips of windows
   w264388273: { style: 'stone', colour: SANDSTONE, source: 'https://pc.gc.ca/apps/dfhd/page_nhs_eng.aspx?id=454' }, // Connaught Building: sandstone
   w230598616: { style: 'grid', colour: 0xbca596, source: `${MODERN}pearkes-building` }, // National Defence: precast with reddish granite
+  // Bank
+  w264388285: { style: 'stone', colour: 0xa8a399, source: `${PHOTO}220_Sparks_St,_Ottawa.jpg` }, // the corner of Sparks: limestone
+  w264789614: { style: 'wide', colour: 0xc3c3be, source: `${PHOTO}200_Sparks_St,_Ottawa_-_03.jpg` }, // white tiles around wide windows
+  w264388283: { style: 'grid', colour: 0xada287, source: `${PHOTO}71-77_Bank_Street.jpg` }, // Sovereign Building: buff
+  w264388284: { style: 'brick', colour: 0x5f3d30, source: `${PHOTO}Queen_Street_at_Bank_looking_East.jpg` },
+  w37584460: { style: 'piers', colour: 0xa9a59c, source: `${PHOTO}99_Bank_Street_-_04.jpg` }, // Sun Life: concrete piers, dark glass
+  w40836253: { style: 'glass', glass: 5, source: `${PHOTO}C.D._Howe_Building_-_08.jpg` }, // C.D. Howe: blue mirror glass
+  w167409813: { style: 'ribbon', colour: 0x8d8f91, source: `${PHOTO}Bank_Street_Chambers.jpg` },
+  w272850648: { style: 'grid', colour: 0xa39c8f, source: `${PHOTO}250_Albert_-_01.jpg` }, // precast
+  w264388282: { style: 'piers', colour: 0xa19a8b, shops: 'Bank Street', source: `${PHOTO}109_Bank_-_Albert_-_04.jpg` }, // the former Hydro building: carved limestone
+  w264535157: { style: 'stone', colour: 0x9d9c96, source: `${PHOTO}109-117_Bank_St,_Ottawa.jpg` },
+  w264534315: { style: 'ribbon', colour: 0xa9aeb0, source: `${PHOTO}Telus_House,_Ottawa_-_04.jpg` },
+  w249206854: { style: 'brick', colour: 0x856a49, levels: 3, source: `${PHOTO}Sunburst_Building_-_01.jpg` }, // Sunburst Building: tan brick
+  ...each(['w584817954', 'w249207941', 'w584817955', 'w584817956', 'w584817957', 'w584817958', 'w584817959', 'w265138075'], { style: 'brick', colour: 0x87503e, shops: 'Bank Street', source: `${PHOTO}131-157_Bank_Street.jpg` }), // 133 to 157
+  w249207712: { style: 'brick', colour: 0x844a3d, source: `${PHOTO}132_Bank_-_Slater.jpg` },
+  w249207943: { style: 'grid', colour: 0x83745b, source: `${PHOTO}Jack_Layton_Building_-_03.jpg` }, // Jack Layton Building: tan brick
+  w264198624: { style: 'grid', colour: 0xcfcdc7, source: `${PHOTO}L_esplanade_Laurier_-_podium.jpg` }, // white frames, like the towers behind it
+  w258419187: { style: 'blank', colour: 0xb9c0b6, source: `${PHOTO}174_Bank_Street.jpg` }, // parking behind frosted glass
+  w167409879: { style: 'stone', colour: LIMESTONE, levels: 2, source: `${PHOTO}186_Bank_Street_-_01.jpg` }, // Bank of Nova Scotia
+  w264389421: { style: 'ribbon', colour: 0x7f8a63, source: `${PHOTO}187_Bank_Street_-_02.jpg` }, // green panels
+  w264389422: { style: 'ribbon', colour: 0x9c9894, source: `${PHOTO}203-209_Bank_Street.jpg` },
+  w167410334: { style: 'glass', glass: 3, source: `${PHOTO}203-209_Bank_Street.jpg` }, // dark blue mirror glass
+  w244374662: { style: 'brick', colour: 0x5a4037, shops: 'Bank Street', source: `${PHOTO}211_Bank_Street.jpg` },
+  w617651266: { style: 'brick', colour: 0x7b4338, shops: 'Bank Street', source: `${PHOTO}219_Bank_St.jpg` },
+  w131908854: { style: 'brick', colour: 0x935a42, levels: 3, shops: 'Bank Street', source: `${PHOTO}219_Bank_St.jpg` },
+  ...each(['w765258650', 'w131908846'], { style: 'brick', colour: 0xcfcec8, shops: 'Bank Street', source: `${PHOTO}219_Bank_St.jpg` }), // painted white
+  w617647298: { style: 'brick', colour: 0x7f4a38, source: `${PHOTO}Food_truck_Lisgar_Bank_-_01.jpg` },
+  w131908191: { style: 'brick', colour: 0x8f4a37, source: `${PHOTO}243-249_Bank_St.jpg` },
+  w131908188: { style: 'grid', colour: 0x82848a, source: `${PHOTO}243-249_Bank_St.jpg` }, // Imperial Building: grey panels
+  w131639131: { style: 'ribbon', colour: 0x667077, source: `${PHOTO}271-277_Bank_St.jpg` }, // painted grey
+  w131639128: { style: 'grid', colour: 0x935a49, source: `${PHOTO}271-277_Bank_St.jpg` }, // pink brick around wide windows
+  w131639135: { style: 'brick', colour: 0x7d4b3a, source: `${PHOTO}294_Bank_Street.jpg` }, // the former Bank of Montreal and the grocery behind it
+  w584817994: { style: 'brick', colour: 0x844435, levels: 3, source: `${PHOTO}Somerset_House_-_01.jpg` }, // Somerset House
+  w584817993: { style: 'blank', colour: 0x303236, source: `${PHOTO}Somerset_House_-_01.jpg` }, // dark slats
+  w585000496: { style: 'brick', colour: 0x96714f, levels: 2, source: `${PHOTO}301-305_Bank_Street.jpg` },
+  w131639134: { style: 'brick', colour: 0x7c4a3b, source: `${PHOTO}301-305_Bank_Street.jpg` },
+  w460109609: { style: 'brick', colour: 0x844b3a, source: `${PHOTO}311-313_Bank_St.jpg` },
+  w460109608: { style: 'ribbon', colour: 0x3c4045, source: `${PHOTO}323_Bank_Street_-_02.jpg` },
+  w305170192: { style: 'blank', colour: 0x96623f, source: `${PHOTO}323_Bank_Street_-_04.jpg` }, // Barrymore's
+  w305170066: { style: 'brick', colour: 0x9f8562, levels: 2, source: `${PHOTO}359-363_Bank_Street.jpg` },
+  w458001162: { style: 'brick', colour: 0x9c4a30, source: `${PHOTO}365-375_Bank_Street.jpg` },
+  w370464251: { style: 'brick', colour: 0x854a39, shops: 'Bank Street', source: `${PHOTO}375_Bank_Street_-_03.jpg` },
+  w258419366: { style: 'ribbon', colour: 0xb1aeaa, source: `${PHOTO}377_Bank_Street.jpg` }, // the postal workers’ union
+  w460109610: { style: 'ribbon', colour: 0xa9b0b3, source: `${PHOTO}391_Bank_Street_-_03.jpg` },
+  w460109611: { style: 'brick', colour: 0x74392f, source: `${PHOTO}395_Bank_Street.jpg` },
+  w370464403: { style: 'brick', colour: 0x83483a, source: `${PHOTO}399_Bank_Street.jpg` },
+  w258419363: { style: 'brick', colour: 0x7a4739, levels: 3, source: `${PHOTO}Staples_-_403_Bank_Street.jpg` },
+  w460440205: { style: 'brick', colour: 0x8a4e3b, levels: 2, source: `${PHOTO}425_Bank_Street.jpg` },
+  w460440206: { style: 'blank', colour: 0x8f8670, source: `${PHOTO}455_Bank_Street_-_01.jpg` }, // corrugated metal
+  w460440207: { style: 'wide', colour: 0xc6c7c5, source: `${PHOTO}455_Bank_Street_-_01.jpg` },
+  w313342274: { style: 'brick', colour: 0x9a6340, roof: '#3a322f', mansard: [3.4, 2], source: `${PHOTO}430_Bank_St,_Ottawa.jpg` }, // 434
+  w375748979: { style: 'brick', colour: 0x563c35, shops: 'Bank Street', source: `${PHOTO}430_Bank_St,_Ottawa.jpg` },
+  w621042829: { style: 'brick', colour: 0x9a302a, source: `${PHOTO}430_Bank_St,_Ottawa.jpg` }, // 428: painted red
+  w258419610: { style: 'condo', colour: 0xb4b9bb, source: `${PHOTO}455_Bank_Street_-_05.jpg` }, // Central: glass on the corner
+  w258419364: { style: 'condo', colour: 0xb4b9bb, source: `${PHOTO}360_McLeod_Street_-_03.jpg` },
+  w237170711: { style: 'blank', colour: 0xa39a88, source: `${PHOTO}450_Bank_Street_-_04.jpg` }, // the gas station
+  // Lisgar
+  w167410331: { style: 'ribbon', colour: 0xc9d2d2, source: `${PHOTO}Food_truck_Lisgar_Bank_-_01.jpg` }, // Century Building: white bands, pale glass
+  w466683863: { style: 'brick', colour: 0x6f513a, shops: 'Lisgar Street', source: `${PHOTO}315_Lisgar_St,_Ottawa.jpg` }, // the Bible House, 1922
+  w253168631: { style: 'homes', colour: 0x44454a, source: `${PHOTO}300_Lisgar_St.jpg` }, // dark brick
+  w765258651: { style: 'homes', colour: 0x57534f, source: `${PHOTO}287_Lisgar_St,_Ottawa.jpg` }, // dark grey brick
+  w310452098: { style: 'brick', colour: 0x985339, source: `${PHOTO}287_Lisgar_St,_Ottawa.jpg` }, // 281
+  w131639572: { style: 'homes', colour: 0x724e40, source: `${PHOTO}264_Lisgar_Street.jpg` },
+  w131639574: { style: 'homes', colour: 0xb1ab9e, railing: 'panels', source: `${PHOTO}250-252_Lisgar_St,_Ottawa.jpg` }, // 258: concrete
+  w31813293: { style: 'homes', colour: 0xb9bab8, source: `${PHOTO}264_Lisgar_Street.jpg` }, // Wentworth Plaza
+  w585001817: { style: 'brick', colour: 0xcdcdc9, roof: '#55534f', source: `${PHOTO}250-252_Lisgar_St,_Ottawa.jpg` }, // 252: painted white
+  w305636453: { style: 'brick', colour: 0x7a5240, roof: '#4c4742', source: `${PHOTO}250_Lisgar_St,_Ottawa.jpg` },
+  w305636705: { style: 'brick', colour: 0xa65f3e, roof: '#4c4a48', source: `${PHOTO}231_Lisgar_St,_Ottawa.jpg` },
+  w305636280: { style: 'brick', colour: 0x82483a, roof: '#55504a', source: `${PHOTO}230-234_Lisgar_St,_Ottawa.jpg` },
+  w305636450: { style: 'brick', colour: 0x74332d, roof: '#55504a', source: `${PHOTO}230-234_Lisgar_St,_Ottawa.jpg` },
+  w305636452: { style: 'brick', colour: 0x553f34, roof: '#55504a', source: `${PHOTO}230-234_Lisgar_St,_Ottawa.jpg` },
+  w31813297: { style: 'homes', colour: 0xcac7bf, source: `${PHOTO}231_Lisgar_Street,_Ottawa.jpg` }, // white brick
+  w264527835: { style: 'wide', colour: 0xd3d5d4, source: `${PHOTO}Metcalfe_-_Lisgar.jpg` }, // white panels
+  w167815887: { style: 'condo', colour: 0xc6cccd, source: `${PHOTO}Metcalfe_-_Lisgar.jpg` }, // Tribeca
+  ...each(['w131639534', 'w649306160'], { style: 'brick', colour: 0xae926b, roof: '#4a5d62', mansard: [4.2, 1.8], source: `${PHOTO}182-184_Lisgar_Street.JPG` }), // buff brick
+  w239931353: { style: 'brick', colour: 0x733f3a, roof: '#494c52', source: `${PHOTO}Magee_House.jpg` }, // red brick, slate
+  w68588412: { style: 'stone', colour: 0x6f7776, roof: '#aaa79f', mansard: [5.2, 2], source: `${PHOTO}Lisgar_Collegiate_Institute_east_wing_Ottawa.jpg` }, // Lisgar Collegiate: rough grey stone
+  w87372258: { style: 'strips', colour: 0x9a958b, source: `${PHOTO}Lisgar_Collegiate_Institute_South's_Building.jpg` }, // pale stone blocks
   // Wellington
   w40836246: { style: 'stone', colour: SANDSTONE, roof: 'copper', source: 'https://www.historicplaces.ca/en/rep-reg/place-lieu.aspx?id=14127' }, // olive sandstone
   w40836250: { style: 'glass', glass: 4, source: `${MODERN}bank-of-canada` }, // reflective glass, copper mullions

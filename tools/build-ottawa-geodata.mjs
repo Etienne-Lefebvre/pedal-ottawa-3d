@@ -668,7 +668,7 @@ for (const e of fs.existsSync(path.join(CACHE, 'osm_geneva_areas.json')) ? readJ
 }
 
 // --- Landmarks: footprints of named buildings (by OSM name, or by id when unnamed) ------------------------------------------------------------------------------
-const LANDMARKS = { 'Centre Block': ['w68588665'], 'Château Laurier': ['w68588409'], 'National Arts Centre': ['w68588621'] };
+const LANDMARKS = { 'Centre Block': ['w68588665'], 'Château Laurier': ['w68588409'], 'National Arts Centre': ['w68588621'], 'Ottawa City Hall': ['w68588664'] };
 const landmarks = {};
 {
   // The Ottawa Locks are no building: the flight's outline (js/ottawa-locks.js)
