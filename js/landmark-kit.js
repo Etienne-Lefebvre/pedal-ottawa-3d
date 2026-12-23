@@ -6,13 +6,17 @@
 // direction of the x axis. Outlines are lists of [x, z]; their order doesn't matter.
 //
 // Every vertex carries: position, normal, uv (metres along and up the face; 0..1 across a window), aColor and aData:
-//   stone    [course height, block length, floodlight at night 0..1, smoothness 0..1 (how alike its blocks are)]
+//   stone    [course height, block length, floodlight at night 0..1, smoothness 0..1 (how alike its blocks are)], or
+//            [panel height, distance between the ribs, floodlight, 2]: upright ribs (concrete or metal)
 //   copper   [distance between the seams, 0, floodlight, 0]
 //   plain    [roughness, metalness, floodlight, 0]
 //   glass    [pane width, pane height, 0, light inside at night 0..1]
-//   window   [width, height, WINDOW style + a random fraction, number of lights]
+//   window   [width, height, WINDOW style + a random fraction, number of lights (+ 0.5: under an arch of red stone)]
+// The window material also draws flat ornament, cut out along its shape: LATTICE (pierced stone panels), LANCETS (as many
+// separate pointed windows as it has lights), and strips that repeat `lights` times: BALUSTERS, CRESTING (ironwork along
+// a roof) and CORBELS (little arches under a projecting parapet).
 
-export const WINDOW = { RECT: 0, POINTED: 1, LOUVRE: 2, DOOR: 3, ROUND: 4, CASEMENT: 5, CLOCK: 6, ROSE: 7, BLIND: 8, SHOPFRONT: 9 };
+export const WINDOW = { RECT: 0, POINTED: 1, LOUVRE: 2, DOOR: 3, ROUND: 4, CASEMENT: 5, CLOCK: 6, ROSE: 7, BLIND: 8, SHOPFRONT: 9, LATTICE: 10, LANCETS: 11, BALUSTERS: 12, CRESTING: 13, CORBELS: 14, PORTAL: 15 };
 
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -78,8 +82,9 @@ export class LandmarkModel {
     return this.parts.get(kind);
   }
 
-  /** One triangle, its front seen counter-clockwise. uvs: per corner, else metres along and up the face */
-  tri(kind, a, b, c, { color, data, uvs } = {}) {
+  /** One triangle, its front seen counter-clockwise. uvs: per corner, else metres along and up the face; normals: per
+   *  corner, for rounded shapes */
+  tri(kind, a, b, c, { color, data, uvs, normals } = {}) {
     const n0 = cross(sub(b, a), sub(c, a));
     if (Math.hypot(...n0) < 1e-7) return;
     const n = unit(n0), t = this.part(kind), style = this.style[kind] || this.style.plain;
@@ -89,16 +94,17 @@ export class LandmarkModel {
     [a, b, c].forEach((p, i) => {
       const [wx, wz] = this.world(p[0], p[2]);
       t.position.push(wx, p[1], wz);
-      t.normal.push(ux * n[0] - uz * n[2], n[1], uz * n[0] + ux * n[2]);
+      const q = normals ? normals[i] : n;
+      t.normal.push(ux * q[0] - uz * q[2], q[1], uz * q[0] + ux * q[2]);
       if (uvs) t.uv.push(uvs[i][0], uvs[i][1]); else t.uv.push(dot(p, along), dot(p, up));
       t.aColor.push(...col); t.aData.push(...dat);
     });
   }
 
   quad(kind, a, b, c, d, o = {}) {
-    const { uvs } = o;
-    this.tri(kind, a, b, c, uvs ? { ...o, uvs: [uvs[0], uvs[1], uvs[2]] } : o);
-    this.tri(kind, a, c, d, uvs ? { ...o, uvs: [uvs[0], uvs[2], uvs[3]] } : o);
+    const { uvs, normals } = o, pick = (...k) => (uvs || normals ? { ...o, uvs: uvs && k.map((i) => uvs[i]), normals: normals && k.map((i) => normals[i]) } : o);
+    this.tri(kind, a, b, c, pick(0, 1, 2));
+    this.tri(kind, a, c, d, pick(0, 2, 3));
   }
 
   /** A wall from A to B; seen from outside, A is on the left */
@@ -118,10 +124,12 @@ export class LandmarkModel {
     if (top) this.flat(p, y1, { kind: o.kind || 'stone', color: o.color, data: o.data, ...top });
   }
 
-  /** A sloping skin between an outline and another with as many corners above it; `cap`: the options of a flat top */
-  slope(poly, y0, poly2, y1, { kind = 'copper', cap = null, ...o } = {}) {
-    const flip = area(poly) > 0, p = flip ? [...poly].reverse() : poly, q = flip ? [...poly2].reverse() : poly2;
-    p.forEach((A, i) => { const j = (i + 1) % p.length, B = p[j], C = q[j], D = q[i]; this.quad(kind, [A[0], y0, A[1]], [B[0], y0, B[1]], [C[0], y1, C[1]], [D[0], y1, D[1]], o); });
+  /** A sloping skin between an outline and another with as many corners above it; `cap`: the options of a flat top;
+   *  `paint`: the colour of the side facing (nx, nz) */
+  slope(poly, y0, poly2, y1, { kind = 'copper', cap = null, paint = null, ...o } = {}) {
+    const flip = area(poly) > 0, top = area(poly2), p = flip ? [...poly].reverse() : poly;
+    const q = (Math.abs(top) > 1e-6 ? top > 0 : flip) ? [...poly2].reverse() : poly2; // (inset() may have turned it round already)
+    p.forEach((A, i) => { const j = (i + 1) % p.length, B = p[j], C = q[j], D = q[i], L = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1; this.quad(kind, [A[0], y0, A[1]], [B[0], y0, B[1]], [C[0], y1, C[1]], [D[0], y1, D[1]], paint ? { ...o, color: paint(-(B[1] - A[1]) / L, (B[0] - A[0]) / L) } : o); });
     if (cap) this.flat(q, y1, { kind, ...o, ...cap });
   }
 
@@ -142,10 +150,15 @@ export class LandmarkModel {
     this.tri(/both|start/.test(gables) ? 'stone' : kind, P(D, y0), P(A, y0), P(R, y1), /both|start/.test(gables) ? {} : o);
   }
 
-  /** Rings of an n-sided tower or spire: profile [[radius, y], …] from the bottom up */
-  lathe(cx, cz, profile, n, { kind = 'stone', phase = 0, ...o } = {}) {
+  /** Rings of an n-sided tower or spire: profile [[radius, y], …] from the bottom up. smooth: round, without edges */
+  lathe(cx, cz, profile, n, { kind = 'stone', phase = 0, smooth = false, ...o } = {}) {
     for (let k = 0; k + 1 < profile.length; k++) {
       const [r0, y0] = profile[k], [r1, y1] = profile[k + 1];
+      if (smooth) {
+        const at = (r, y, i) => { const a = phase - (i / n) * Math.PI * 2; return [cx + r * Math.cos(a), y, cz + r * Math.sin(a)]; }, out = (i) => { const a = phase - (i / n) * Math.PI * 2; return unit([(y1 - y0) * Math.cos(a), r0 - r1, (y1 - y0) * Math.sin(a)]); };
+        for (let i = 0; i < n; i++) this.quad(kind, at(r0, y0, i), at(r0, y0, i + 1), at(r1, y1, i + 1), at(r1, y1, i), { ...o, normals: [out(i), out(i + 1), out(i + 1), out(i)] });
+        continue;
+      }
       this.slope(ngon(cx, cz, Math.max(r0, 1e-4), n, phase), y0, ngon(cx, cz, Math.max(r1, 1e-4), n, phase), y1, { kind, ...o });
     }
   }
@@ -168,6 +181,24 @@ export class LandmarkModel {
     face(...A); face(...B);
   }
 
+  /** A rounded limb along a path of [x, y, z], with a radius (or [across, along the depth]) at each point: figures, horses,
+   *  wheels' rims, anything not built of flat sides. Its ends are closed. */
+  tube(path, radii, n = 8, { kind = 'plain', up = [0, 1, 0], ...o } = {}) {
+    let side = null;
+    const rings = path.map((p, i) => {
+      const d = unit(sub(path[Math.min(i + 1, path.length - 1)], path[Math.max(i - 1, 0)]));
+      const from = side || (Math.abs(dot(d, up)) > 0.95 ? [1, 0, 0] : cross(up, d)), flat = dot(from, d);
+      side = unit([0, 1, 2].map((k) => from[k] - d[k] * flat));
+      const v = cross(d, side), [a, b] = Array.isArray(radii[i]) ? radii[i] : [radii[i], radii[i]];
+      return Array.from({ length: n }, (_, j) => { const t = (j / n) * Math.PI * 2, c = Math.cos(t), s = Math.sin(t); return { at: [0, 1, 2].map((k) => p[k] + side[k] * a * c + v[k] * b * s), normal: unit([0, 1, 2].map((k) => side[k] * c / Math.max(a, 1e-3) + v[k] * s / Math.max(b, 1e-3))) }; });
+    });
+    for (let i = 0; i + 1 < rings.length; i++) for (let j = 0; j < n; j++) {
+      const k = (j + 1) % n, q = [rings[i][j], rings[i][k], rings[i + 1][k], rings[i + 1][j]];
+      this.quad(kind, ...q.map((e) => e.at), { ...o, normals: q.map((e) => e.normal) });
+    }
+    for (const [ring, p, turn] of [[rings[0], path[0], true], [rings[rings.length - 1], path[path.length - 1], false]]) for (let j = 0; j < n; j++) { const a = ring[j].at, b = ring[(j + 1) % n].at; this.tri(kind, p, turn ? b : a, turn ? a : b, o); }
+  }
+
   /** A square pier with a pyramid on top */
   pinnacle(x, z, y0, y1, tip, half, { rot = 0, spire = 'stone', color, data } = {}) {
     this.box(x, z, half, half, y0, y1, { rot, top: false, color, data });
@@ -182,12 +213,61 @@ export class LandmarkModel {
   }
 
   /** A window (or door, clock, …) on a wall: centred at x, z, the wall facing (nx, nz), from y up, w wide and h high */
-  window(x, z, nx, nz, y, w, h, style = WINDOW.RECT, { lights = 2, color, out = 0.06, lit } = {}) {
+  window(x, z, nx, nz, y, w, h, style = WINDOW.RECT, { lights = 2, color, out = 0.06, lit, red = false } = {}) {
     const tx = nz, tz = -nx, cx = x + nx * out, cz = z + nz * out;
     // (a repeatable random fraction per window: which ones are lit at night; `lit: false` never, true always)
     const r = Math.sin(this.windowCount++ * 12.9898 + x * 3.17 + y * 7.31) * 43758.5453, seed = lit === true ? 0.01 : lit === false ? 0.99 : 0.02 + (r - Math.floor(r)) * 0.96;
     const at = (u, v) => [cx + tx * w * (u - 0.5), y + h * v, cz + tz * w * (u - 0.5)];
-    this.quad('window', at(0, 0), at(1, 0), at(1, 1), at(0, 1), { uvs: [[0, 0], [1, 0], [1, 1], [0, 1]], color: color || this.style.trim, data: [w, h, style + seed, lights] });
+    this.quad('window', at(0, 0), at(1, 0), at(1, 1), at(0, 1), { uvs: [[0, 0], [1, 0], [1, 1], [0, 1]], color: color || this.style.trim, data: [w, h, style + seed, lights + (red ? 0.75 : 0.25)] });
+  }
+
+  /** A strip of flat ornament (see WINDOW) above the line from A to B; `both`: seen from behind too */
+  strip(A, B, y, h, style, { out = 0, both = false, pitch = 0.5, ...o } = {}) {
+    const L = Math.hypot(B[0] - A[0], B[1] - A[1]);
+    if (L < 0.3) return;
+    const nx = -(B[1] - A[1]) / L, nz = (B[0] - A[0]) / L, x = (A[0] + B[0]) / 2, z = (A[1] + B[1]) / 2, lights = Math.max(1, Math.round(L / pitch));
+    this.window(x, z, nx, nz, y, L, h, style, { lights, out, lit: false, ...o });
+    if (both) this.window(x, z, -nx, -nz, y, L, h, style, { lights, out: -out, lit: false, ...o });
+  }
+  /** Ironwork along the ridges and edges of a roof; ends: taller posts at the corners */
+  cresting(points, y, h = 0.9, { closed = true, posts = 1.6, color = [0.035, 0.036, 0.034], pitch = 0.55 } = {}) {
+    const p = closed ? outward(points) : points, metal = { kind: 'plain', color, data: [0.5, 0.5, 0, 0] };
+    for (let i = 0; i < (closed ? p.length : p.length - 1); i++) this.strip(p[i], p[(i + 1) % p.length], y, h, WINDOW.CRESTING, { both: true, color, pitch });
+    if (posts) for (const [x, z] of p) { this.box(x, z, 0.05, 0.05, y, y + h * posts, metal); this.box(x, z, 0.16, 0.16, y + h * posts * 0.72, y + h * posts * 0.8, { ...metal, bottom: true }); }
+  }
+  /** A stone balustrade from A to B, with a rail and piers */
+  balustrade(A, B, y, { h = 1.05, t = 0.3, pitch = 4.2, color = this.style.trim, data } = {}) {
+    const L = Math.hypot(B[0] - A[0], B[1] - A[1]);
+    if (L < 0.6) return;
+    const rot = Math.atan2(B[1] - A[1], B[0] - A[0]), mx = (A[0] + B[0]) / 2, mz = (A[1] + B[1]) / 2, o = { rot, color, data, bottom: true }, n = Math.max(1, Math.round(L / pitch));
+    this.strip(A, B, y + 0.08, h - 0.2, WINDOW.BALUSTERS, { both: true, color, pitch: 0.34 });
+    this.box(mx, mz, L / 2, t / 2, y, y + 0.12, o);
+    this.box(mx, mz, L / 2, t / 2 + 0.05, y + h - 0.16, y + h, o);
+    for (let i = 0; i <= n; i++) this.box(A[0] + ((B[0] - A[0]) * i) / n, A[1] + ((B[1] - A[1]) * i) / n, 0.24, t / 2 + 0.07, y, y + h + 0.04, o);
+  }
+  /** A parapet carried on little arches along the top of a wall from A to B: it stands `d` out, from y to y + h */
+  corbels(A, B, y, { h = 1.2, d = 0.4, pitch = 0.9, color = this.style.stone.color, trim = this.style.trim, data = this.style.stone.data } = {}) {
+    const L = Math.hypot(B[0] - A[0], B[1] - A[1]);
+    if (L < 0.4) return;
+    const nx = -(B[1] - A[1]) / L, nz = (B[0] - A[0]) / L, rot = Math.atan2(B[1] - A[1], B[0] - A[0]), arches = h * 0.5;
+    this.strip(A, B, y, arches, WINDOW.CORBELS, { out: d - 0.02, pitch, color: trim });
+    this.box((A[0] + B[0]) / 2 + nx * d / 2, (A[1] + B[1]) / 2 + nz * d / 2, L / 2 + d / 2, d / 2, y + arches, y + h, { rot, bottom: true, color, data, top: { color: trim } });
+  }
+  /** A chimney stack with its cap and pots */
+  chimney(x, z, hx, hz, y0, y1, { rot = 0, pots = 2, color, data } = {}) {
+    const o = { rot, color, data }, c = Math.cos(rot), s = Math.sin(rot);
+    this.box(x, z, hx, hz, y0, y1 - 0.75, { ...o, top: false });
+    this.box(x, z, hx + 0.14, hz + 0.14, y1 - 0.75, y1 - 0.45, { ...o, color: this.style.trim, bottom: true });
+    this.box(x, z, hx, hz, y1 - 0.45, y1, o);
+    for (let i = 0; i < pots; i++) { const u = pots > 1 ? (i / (pots - 1) - 0.5) * 1.2 * Math.max(hx, hz) : 0, [a, b] = hx > hz ? [u, 0] : [0, u]; this.lathe(x + c * a - s * b, z + s * a + c * b, [[0.17, y1], [0.13, y1 + 0.55]], 6, { kind: 'plain', color: [0.16, 0.075, 0.045], data: [0.9, 0, 0, 0] }); }
+  }
+  /** A lamp standard with `globes` white globes (one on top, the others around it) */
+  lamp(x, z, y, { h = 3.6, globes = 5, r = 0.2 } = {}) {
+    const iron = { kind: 'plain', color: [0.02, 0.022, 0.022], data: [0.5, 0.4, 0, 0] }, white = { kind: 'plain', color: [0.72, 0.7, 0.64], data: [0.4, 0, 4, 0] };
+    this.lathe(x, z, [[0.2, y], [0.2, y + 0.35], [0.1, y + 0.55], [0.06, y + h - 0.2], [0.09, y + h]], 8, { ...iron, smooth: true });
+    const globe = (gx, gz, gy) => this.lathe(gx, gz, [[0, gy - r], [r * 0.72, gy - r * 0.7], [r, gy], [r * 0.72, gy + r * 0.7], [0, gy + r]], 8, { ...white, smooth: true });
+    globe(x, z, y + h + r);
+    for (let i = 0; i + 1 < globes; i++) { const a = (i / (globes - 1)) * Math.PI * 2 + 0.4, gx = x + Math.cos(a) * 0.48, gz = z + Math.sin(a) * 0.48; this.beam([x, y + h - 0.65, z], [gx, y + h - 0.42, gz], 0.05, 0.05, iron); globe(gx, gz, y + h - 0.4 + r); }
   }
 
   /**
@@ -222,18 +302,31 @@ export class LandmarkModel {
   /** facade() around a whole outline; `skip`: the edges (by number, in the outward order) left out */
   facades(poly, y0, y1, o = {}) { const p = outward(poly); p.forEach((A, i) => { if (!o.skip?.includes(i)) this.facade(A, p[(i + 1) % p.length], y0, y1, o); }); }
 
+  /** A small dormer all of metal under a hipped roof, as on the dark roofs of Centre Block */
+  hipDormer(x, z, nx, nz, y0, w, h, rise, depth, { style = WINDOW.RECT, lights = 1, color, trim } = {}) {
+    const tx = nz, tz = -nx, at = (u, y, d) => [x + tx * u - nx * d, y, z + tz * u - nz * d], a = w / 2, e = 0.14, y1 = y0 + h, o = { color };
+    this.quad('copper', at(-a, y0, 0), at(a, y0, 0), at(a, y1, 0), at(-a, y1, 0), o);
+    this.quad('copper', at(a, y0, 0), at(a, y0, depth), at(a, y1, depth), at(a, y1, 0), o);
+    this.quad('copper', at(-a, y0, depth), at(-a, y0, 0), at(-a, y1, 0), at(-a, y1, depth), o);
+    const P = at(0, y1 + rise, w * 0.45), Q = at(0, y1 + rise, depth);
+    this.tri('copper', at(-a - e, y1, -e), at(a + e, y1, -e), P, o);
+    this.quad('copper', at(a + e, y1, -e), at(a + e, y1, depth), Q, P, o);
+    this.quad('copper', at(-a - e, y1, depth), at(-a - e, y1, -e), P, Q, o);
+    this.window(x, z, nx, nz, y0 + h * 0.08, w * 0.8, h * 0.88, style, { lights, color: trim || color });
+  }
+
   /** A gabled dormer standing on a roof: its front at x, z facing (nx, nz), running `depth` back into the roof */
-  dormer(x, z, nx, nz, y0, w, h, rise, depth, { style = WINDOW.RECT, lights = 2, kind = 'copper', finial = 0, sides = 'stone' } = {}) {
-    const tx = nz, tz = -nx, at = (u, y, d) => [x + tx * u - nx * d, y, z + tz * u - nz * d], a = w / 2, y1 = y0 + h, o = { color: this.style.trim, data: this.style.stone.data };
+  dormer(x, z, nx, nz, y0, w, h, rise, depth, { style = WINDOW.RECT, lights = 2, kind = 'copper', finial = 0, sides = 'stone', roof, front, red } = {}) {
+    const tx = nz, tz = -nx, at = (u, y, d) => [x + tx * u - nx * d, y, z + tz * u - nz * d], a = w / 2, y1 = y0 + h, o = { color: front || this.style.trim, data: this.style.stone.data }, cover = roof ? { color: roof } : {};
     this.quad('stone', at(-a, y0, 0), at(a, y0, 0), at(a, y1, 0), at(-a, y1, 0), o);
     this.tri('stone', at(-a, y1, 0), at(a, y1, 0), at(0, y1 + rise, 0), o);
-    this.quad(sides, at(a, y0, 0), at(a, y0, depth), at(a, y1, depth), at(a, y1, 0));
-    this.quad(sides, at(-a, y0, depth), at(-a, y0, 0), at(-a, y1, 0), at(-a, y1, depth));
+    this.quad(sides, at(a, y0, 0), at(a, y0, depth), at(a, y1, depth), at(a, y1, 0), sides === 'copper' ? cover : {});
+    this.quad(sides, at(-a, y0, depth), at(-a, y0, 0), at(-a, y1, 0), at(-a, y1, depth), sides === 'copper' ? cover : {});
     const e = 0.15;
-    this.quad(kind, at(a + e, y1 - e, -e), at(a + e, y1 - e, depth), at(0, y1 + rise + 0.08, depth), at(0, y1 + rise + 0.08, -e));
-    this.quad(kind, at(-a - e, y1 - e, depth), at(-a - e, y1 - e, -e), at(0, y1 + rise + 0.08, -e), at(0, y1 + rise + 0.08, depth));
-    this.window(x, z, nx, nz, y0 + h * 0.12, w * 0.68, h * 0.84, style, { lights });
-    if (finial) this.lathe(x, z, [[0.16, y1 + rise], [0.1, y1 + rise + finial * 0.6], [0, y1 + rise + finial]], 4, { kind: 'copper' });
+    this.quad(kind, at(a + e, y1 - e, -e), at(a + e, y1 - e, depth), at(0, y1 + rise + 0.08, depth), at(0, y1 + rise + 0.08, -e), cover);
+    this.quad(kind, at(-a - e, y1 - e, depth), at(-a - e, y1 - e, -e), at(0, y1 + rise + 0.08, -e), at(0, y1 + rise + 0.08, depth), cover);
+    this.window(x, z, nx, nz, y0 + h * 0.12, w * 0.68, h * 0.84, style, { lights, red });
+    if (finial) this.lathe(x, z, [[0.16, y1 + rise], [0.1, y1 + rise + finial * 0.6], [0, y1 + rise + finial]], 4, { kind: roof ? 'stone' : 'copper', ...(roof ? o : {}) });
   }
 
   /** A low wall with gaps (battlements) along the top of a wall */

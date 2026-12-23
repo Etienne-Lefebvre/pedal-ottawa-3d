@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { abs, atan, attribute, clamp, cos, float, floor, fract, fwidth, length, max, min, mix, mx_noise_float, positionLocal, positionWorld, sin, smoothstep, sqrt, step, texture, time, uniform, uv, vec2, vec3 } from 'three/tsl';
+import { abs, atan, attribute, clamp, cos, float, floor, fract, fwidth, length, max, min, mix, mx_noise_float, positionLocal, positionWorld, sign, sin, smoothstep, sqrt, step, texture, time, uniform, uv, vec2, vec3 } from 'three/tsl';
 import { cityUniforms } from './tsl-materials.js';
 
 // The landmarks' surfaces. Their colours and sizes come with the vertices (aColor, aData: see landmark-kit.js), so
@@ -18,9 +18,11 @@ function stoneMaterial() {
   const fw = max(fwidth(p.x).div(d.y), fwidth(p.y).div(d.x)), near = smoothstep(0.7, 0.18, fw);
   const joint = max(step(fract(p.y.div(d.x)), float(0.02).div(d.x)), step(fract(along), float(0.02).div(d.y))).mul(near);
   const weather = mx_noise_float(positionWorld.mul(vec3(0.16, 0.05, 0.16))).mul(0.1).add(mx_noise_float(positionWorld.mul(1.3)).mul(0.05)).add(1);
-  const rough = d.w.oneMinus(), tone = mix(float(1), block.mul(0.3).add(0.85), near.mul(0.8).add(0.2).mul(rough));
+  // Ribbed panels: d.y is the distance between the ribs, each lit on its face and dark beside it
+  const ribbed = step(1.5, d.w), rib = fract(p.x.div(d.y)), ribs = mix(float(0.7), smoothstep(0, 0.1, rib).mul(smoothstep(0.66, 0.52, rib)).mul(0.72).add(0.36), smoothstep(0.55, 0.16, fwidth(p.x).div(d.y)));
+  const rough = clamp(d.w.oneMinus(), 0, 1), tone = mix(float(1), block.mul(0.3).add(0.85), near.mul(0.8).add(0.2).mul(rough));
   const col = base.mul(tone).mul(weather).mul(mix(vec3(1), vec3(1.05, 1, 0.93), hash(vec2(row, floor(along).add(9))).mul(near).mul(rough)));
-  m.colorNode = mix(col, col.mul(0.62), joint.mul(rough.mul(0.6).add(0.4)));
+  m.colorNode = mix(col, col.mul(0.62), joint.mul(rough.mul(0.6).add(0.4)).mul(ribbed.oneMinus())).mul(mix(float(1), ribs, ribbed));
   m.emissiveNode = base.mul(vec3(1, 0.86, 0.62)).mul(d.z).mul(night()).mul(tone).mul(0.55);
   return m;
 }
@@ -71,20 +73,30 @@ function glassMaterial() {
 function windowMaterial(clock) {
   const m = new THREE.MeshStandardNodeMaterial({ metalness: 0 });
   const trim = attribute('aColor', 'vec3'), d = attribute('aData', 'vec4');
-  const W = d.x, H = d.y, style = floor(d.z), seed = fract(d.z), lights = max(d.w, 1);
-  const p = uv().mul(vec2(W, H)), x = p.x.sub(W.mul(0.5)), y = p.y, px = max(fwidth(p.x), fwidth(p.y));
-  const [RECT, POINTED, LOUVRE, DOOR, ROUND, CASEMENT, CLOCK, ROSE, BLIND, SHOP] = Array.from({ length: 10 }, (_, k) => is(style, k));
-  const pointed = POINTED.add(LOUVRE).add(DOOR).add(BLIND).min(1), arched = pointed.add(ROUND).min(1), circle = CLOCK.add(ROSE).min(1);
+  const H = d.y, style = floor(d.z), seed = fract(d.z), repeat = max(floor(d.w), 1), red = step(0.5, fract(d.w));
+  const [RECT, POINTED, LOUVRE, DOOR, ROUND, CASEMENT, CLOCK, ROSE, BLIND, SHOP, LATTICE, LANCETS, BALUSTERS, CRESTING, CORBELS, PORTAL] = Array.from({ length: 16 }, (_, k) => is(style, k));
+  // (separate lancets: the same window over and over, one light each)
+  const p = uv().mul(vec2(d.x, H)), y = p.y, px = max(fwidth(p.x), fwidth(p.y)), part = d.x.div(repeat), across = p.x.sub(floor(p.x.div(part)).add(0.5).mul(part));
+  const W = mix(d.x, part, LANCETS), x = mix(p.x.sub(d.x.mul(0.5)), across, LANCETS), lights = mix(repeat, float(1), LANCETS), screen = BALUSTERS.add(CRESTING).add(CORBELS).min(1);
+  const pointed = POINTED.add(LOUVRE).add(DOOR).add(BLIND).add(LANCETS).add(PORTAL).min(1), arched = pointed.add(ROUND).min(1), circle = CLOCK.add(ROSE).min(1);
   // The opening: `dist` is negative inside it, and the stone frame reaches `t` out from its edge
-  const t = min(W.mul(0.13), 0.24), a = W.mul(0.5).sub(t);
+  // (and outside that, the arch of red stones)
+  const t = min(W.mul(0.13), 0.24), arch0 = red.mul(min(W.mul(0.17), 0.36)), top = H.sub(arch0), a = W.mul(0.5).sub(t).sub(arch0);
   const R = a.mul(mix(float(1), float(1.6), pointed)), c = R.sub(a), rise = sqrt(max(R.mul(R).sub(c.mul(c)), 0)).mul(arched);
-  const spring = H.sub(t).sub(rise);
+  const spring = top.sub(t).sub(rise);
   const arch = length(vec2(abs(x).add(c), max(y.sub(spring), 0))).sub(R);
-  const box = max(abs(x).sub(a), y.sub(H.sub(t)));
+  const box = max(abs(x).sub(a), y.sub(top.sub(t)));
   const disc = length(vec2(x, y.sub(H.mul(0.5)))).sub(a);
-  const sill = t.mul(0.7).mul(DOOR.oneMinus());
+  const sill = t.mul(0.7).mul(DOOR.add(PORTAL).oneMinus());
   const dist = mix(max(mix(box, arch, arched), sill.sub(y)), disc, circle);
-  m.opacityNode = step(dist, t);
+  // Strips cut out along their ornament: stout balusters between two rails, spikes with a cross on each, or arches
+  const u = abs(across), v = y.div(H), wide = max(px.mul(0.55), 0.016);
+  const baluster = step(u, part.mul(float(0.16).add(smoothstep(0.62, 0.2, v).mul(smoothstep(0, 0.2, v)).mul(0.2)))).max(step(v, 0.05)).max(step(0.93, v)).max(step(0.42, px.div(part)).mul(0.6));
+  const spikes = step(u, wide).mul(step(v, 0.98)).max(step(v, 0.07)).max(step(abs(v.sub(0.42)), wide.div(H))).max(step(abs(v.sub(0.72)).mul(H).add(u), part.mul(0.24))).max(step(abs(length(vec2(u.sub(part.mul(0.5)), v.sub(0.22).mul(H))).sub(part.mul(0.24))), wide));
+  const arcade = step(part.mul(0.33), length(vec2(u, max(y.sub(H.mul(0.4)), 0)))).mul(step(float(0.25).sub(u.div(part)).mul(H).mul(2.4), y));
+  const cut = baluster.mul(BALUSTERS).add(spikes.mul(CRESTING)).add(arcade.mul(CORBELS));
+  const edgeOf = mix(t, t.add(arch0), step(spring, y));
+  m.opacityNode = mix(step(dist, edgeOf), cut, screen);
   m.alphaTestNode = float(0.5); // (alphaTestNode, not alphaTest: see createTreeMaterial (tsl-materials.js))
 
   // Bars between the lights, pointed heads and a ring of tracery in the arched ones, transoms in the others
@@ -99,6 +111,7 @@ function windowMaterial(clock) {
   const petals = line(sin(atan(y.sub(H.mul(0.5)), x).mul(4)).mul(length(vec2(x, y.sub(H.mul(0.5))))).mul(0.25), bw).max(line(length(vec2(x, y.sub(H.mul(0.5)))).sub(a.mul(0.3)), bw));
   const bars = clamp(mullion.mul(circle.oneMinus()).mul(DOOR.oneMinus()).mul(BLIND.oneMinus())
     .add(heads.add(ring).mul(POINTED.add(LOUVRE)))
+    .mul(PORTAL.add(LATTICE).min(1).oneMinus())
     .add(transom.mul(RECT.add(CASEMENT))).add(saddle.mul(arched).mul(DOOR.oneMinus()).mul(BLIND.oneMinus()))
     .add(petals.mul(ROSE)), 0, 1);
 
@@ -110,6 +123,13 @@ function windowMaterial(clock) {
   const planks = vec3(0.12, 0.062, 0.03).mul(step(fract(x.div(0.28)), 0.08).mul(-0.5).add(1)).mul(step(abs(x), 0.03).mul(-0.7).add(1));
   const shop = vec3(0.07, 0.075, 0.075).mul(pane);
 
+  // Pierced stone: a grid of small openings with a thin bar between every six. A portal: arch within arch, dark behind,
+  // with glazed wooden doors at its foot
+  const hole = vec2(fract(x.div(0.46)).sub(0.5), fract(y.div(0.46)).sub(0.5)), tight = smoothstep(0.3, 0.1, px);
+  const pierced = trim.mul(mix(float(0.62), mix(float(0.16), float(0.95), smoothstep(0.24, 0.3, length(hole))), tight)).mul(line(fract(y.div(2.76)).sub(0.5).mul(2.76), float(0.09)).mul(0.25).add(1));
+  const depth = dist.negate(), orders = trim.mul(smoothstep(0.02, 0.16, fract(depth.div(0.34)).mul(0.34)).mul(0.5).add(0.42)), doorway = mix(vec3(0.014, 0.013, 0.012), vec3(0.1, 0.05, 0.025).mul(step(fract(x.div(1.1)), 0.14).mul(0.7).add(0.35)), step(y, H.mul(0.4)));
+  const portal = mix(doorway, orders, step(depth, a.mul(0.34)));
+
   // The clock: Ottawa's time
   const q = vec2(x, y.sub(H.mul(0.5))).div(a), r = length(q), now = clock.add(time);
   const turn = (seconds) => now.div(seconds).mul(Math.PI * 2);
@@ -118,19 +138,23 @@ function windowMaterial(clock) {
   const ink = max(max(hand(turn(43200), 0.52, 0.05), hand(turn(3600), 0.8, 0.032)), max(step(mark, 0.075).mul(step(0.74, r)).mul(step(r, 0.92)), step(0.955, r)));
   const dial = mix(vec3(0.78, 0.76, 0.68), vec3(0.03, 0.03, 0.035), ink);
 
-  const plainGlass = RECT.add(POINTED).add(ROUND).add(CASEMENT).add(ROSE).min(1);
-  let inside = glass.mul(plainGlass).add(slats.mul(LOUVRE)).add(planks.mul(DOOR)).add(trim.mul(0.72).mul(BLIND)).add(shop.mul(SHOP)).mul(mix(reveal, float(1), CLOCK)).add(dial.mul(CLOCK));
+  const plainGlass = RECT.add(POINTED).add(ROUND).add(CASEMENT).add(ROSE).add(LANCETS).min(1);
+  let inside = glass.mul(plainGlass).add(slats.mul(LOUVRE)).add(planks.mul(DOOR)).add(trim.mul(0.72).mul(BLIND)).add(shop.mul(SHOP)).add(pierced.mul(LATTICE)).add(portal.mul(PORTAL)).mul(mix(reveal, float(1), CLOCK.add(PORTAL))).add(dial.mul(CLOCK));
   const barColor = mix(trim.mul(0.85), vec3(0.62, 0.6, 0.54), CASEMENT.add(RECT.mul(0)));
   inside = mix(inside, barColor, bars);
   const frame = smoothstep(px.negate().mul(0.5), px.mul(0.5), dist);
   const edge = smoothstep(0.03, 0, abs(dist)).mul(0.35).mul(smoothstep(0.12, 0.02, px));
-  m.colorNode = mix(inside, trim.mul(edge.oneMinus()), frame);
-  m.roughnessNode = mix(mix(float(0.14), float(0.85), max(bars, LOUVRE.add(DOOR).add(BLIND).add(CLOCK).min(1))), float(0.9), frame);
+  const joints = smoothstep(0.1, 0.02, abs(fract(atan(max(y.sub(spring), 0), abs(x).add(c)).mul(R).div(0.3)).sub(0.5))).mul(smoothstep(0.12, 0.03, px)), voussoirs = vec3(0.34, 0.125, 0.07).mul(joints.mul(-0.35).add(1)).mul(hash(floor(vec2(atan(max(y.sub(spring), 0), abs(x).add(c)).mul(R).div(0.3).add(0.5), sign(x)))).mul(0.4).add(0.8));
+  const stoneEdge = mix(trim.mul(edge.oneMinus()), voussoirs, step(t, dist).mul(red));
+  const ornament = trim.mul(mix(float(1), smoothstep(part.mul(0.5), 0, u).mul(0.35).add(0.7), BALUSTERS));
+  m.colorNode = mix(mix(inside, stoneEdge, frame), ornament, screen);
+  m.roughnessNode = mix(mix(float(0.14), float(0.85), max(bars, LOUVRE.add(DOOR).add(BLIND).add(CLOCK).add(LATTICE).add(PORTAL).min(1))), float(0.9), max(frame, screen));
 
   const lit = step(seed, 0.52), warm = mix(vec3(1, 0.62, 0.3), vec3(1, 0.76, 0.48), seed.mul(1.9).min(1));
-  const open = frame.oneMinus().mul(bars.oneMinus());
+  const open = frame.oneMinus().mul(bars.oneMinus()).mul(screen.oneMinus());
   m.emissiveNode = warm.mul(plainGlass.mul(lit).add(SHOP)).mul(open).mul(reveal).mul(night().mul(0.6).add(cityUniforms.uInteriorGlow.mul(0.05)))
     .add(dial.mul(CLOCK).mul(open).mul(night()).mul(0.9))
+    .add(warm.mul(PORTAL).mul(open).mul(step(a.mul(0.34), depth)).mul(night()).mul(0.22))
     .add(trim.mul(vec3(1, 0.86, 0.62)).mul(frame).mul(night()).mul(0.12));
   return m;
 }
