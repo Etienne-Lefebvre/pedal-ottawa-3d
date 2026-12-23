@@ -384,6 +384,43 @@ Known gap: no usable photograph was found for the others, so their walls are sti
 - **Bank:** 162, 202, 240, 365, 366, 370, 390 and 417 Bank, 400 Cooper, 415 Gilmour, the Mondrian (324 Laurier), and 22 buildings without a number in OpenStreetMap, mostly on the west side between Laurier and Somerset.
 - **Lisgar:** everything west of Kent Street (about 100 buildings, mostly houses). East of it 66, 108, 112, 175, 180, 188, 190, 307 and 311 Lisgar and 196 Metcalfe.
 
+### A lighter ride (after that)
+
+The user's computer (RTX 3050, 2560 × 1440) could barely keep up, and on a friend's phone the page stopped with "The 3D display has stopped". Built on 23 December 2026, not yet tested by the user, and **not tested on a real phone**.
+
+- **Quality** (`js/quality.js`): Automatic, High, Medium and Low in the menu. Automatic starts phones and tablets on Low and everything else on High. Under 45 frames a second for 8 seconds, it goes one step down, and remembers it. If Low isn't faster either, it goes back up and stops trying. `?quality=low` picks a level for one visit.
+
+| | High | Medium | Low |
+|---|---|---|---|
+| Sun shadows | 300 m | 220 m, coarser | none |
+| Reflections | yes | no | no |
+| Glow around lights | yes | yes | no |
+| Detailed trees, then simpler ones | 80 m, 420 m | 55 m, 260 m | 40 m, 140 m |
+| People, and cars and bicycles | all | 70 %, 75 % | 40 %, 50 % |
+| Most pixels drawn | no limit | 3.7 million | 2.1 million |
+
+- **Going down** works while riding. Going up reopens the page at the same place, hour, season and weather, because the shaders have to be compiled again.
+- **When the graphics card is taken away**, the page reopens once on Low at the same place. If that fails too, the message shows the browser's reason.
+- **Loading:** the first frame used to draw the whole city at once, to compile the shaders. It now draws one triangle of each shape. Identical vertices are kept once, and shapes leave the main memory once the graphics card has them (`js/geometry-memory.js`). A few slow loops over the terrain are faster.
+- **On every level:** distant trees cast the shadow of a simpler shape, the shadows of buildings and landmarks are drawn from joined shapes, and small pieces with the same material are joined.
+
+Measured on the project computer in Chrome, on Elgin Street:
+
+| | Draw commands | Processor per frame | Graphics card per frame | Graphics memory |
+|---|---|---|---|---|
+| Before, 2560 × 1440 | 1171 | 14.3 ms | 13.9 ms | 557 MB |
+| High | 760 | 12.2 ms | about 13 ms | 476 MB |
+| Medium | 694 | 10.7 ms | 9.4 ms | 342 MB |
+| Low | 492 | 6.9 ms | 5.2 ms | 217 MB |
+
+At a phone's window size (412 × 860) on the same computer, graphics memory went from 410 to about 177 MB, the first frame from 8.8 to 0.1 million triangles, and loading from 12.2 to 9.7 seconds.
+
+Tried and dropped: render bundles (less work for the processor, more for the graphics card), and updating distant shadows less often. That only helps the average, not the slowest frames, which are the ones you notice, so distant shadows were made cheaper instead.
+
+**Assumption:** the phone ran out of graphics memory or time in that first frame. Its browser only said that the display had stopped.
+
+### What to remove from Geneva
+
 Start with `js/main.js`. These calls build things Ottawa doesn't have. Remove each one, its import, and its later uses, mostly in the update loop near line 900 and in `createDataPanel`:
 
 - `loadCommunes`, `buildSurroundings`, `buildCanton`, `buildCantonGround`
