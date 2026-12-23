@@ -22,7 +22,7 @@ Checkpoints, all confirmed by the user:
 11. [x] Building walls tested by the user in the browser: "good enough", but some buildings are still wrong. The user didn't say which, so ask before changing any. The message when the page can't start was only checked by Claude. (Confirmed and published 22 December 2026.)
 12. [x] Landmark details: the user asked to publish them once the Bytown Museum and the lock office were stone. (Published 23 December 2026.)
 13. [x] Buildings on Elgin, corrected with photographs from Wikimedia Commons: the user asked to publish them. 33 of the 88 have no photograph and are still a guess: `OTTAWA_PORT.md` lists them. Don't use Google Street View: its terms don't allow it. (Published 23 December 2026.)
-14. [ ] Bank, Lisgar and City Hall: the user approved publishing before seeing it, for this work only. Not tested by the user yet. Almost nothing on Lisgar west of Kent has a photograph: `OTTAWA_PORT.md` lists what is still a guess.
+14. [ ] Bank, Lisgar and City Hall: the user approved publishing before seeing it, for this work only (published 23 December 2026). Not tested by the user yet. Almost nothing on Lisgar west of Kent has a photograph: `OTTAWA_PORT.md` lists what is still a guess.
 
 ## Commands
 
