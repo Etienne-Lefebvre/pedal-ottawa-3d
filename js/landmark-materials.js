@@ -85,17 +85,18 @@ function windowMaterial(clock) {
   const m = new THREE.MeshStandardNodeMaterial({ metalness: 0 });
   const trim = attribute('aColor', 'vec3'), d = attribute('aData', 'vec4');
   const H = d.y, style = floor(d.z), seed = fract(d.z), repeat = max(floor(d.w), 1), red = step(0.5, fract(d.w));
-  const [RECT, POINTED, LOUVRE, DOOR, ROUND, CASEMENT, CLOCK, ROSE, BLIND, SHOP, LATTICE, LANCETS, BALUSTERS, CRESTING, CORBELS, PORTAL] = Array.from({ length: 16 }, (_, k) => is(style, k));
+  const [RECT, POINTED, LOUVRE, DOOR, ROUND, CASEMENT, CLOCK, ROSE, BLIND, SHOP, LATTICE, LANCETS, BALUSTERS, CRESTING, CORBELS, PORTAL, SEGMENTAL] = Array.from({ length: 17 }, (_, k) => is(style, k));
   // (separate lancets: the same window over and over, one light each)
   const p = uv().mul(vec2(d.x, H)), y = p.y, px = max(fwidth(p.x), fwidth(p.y)), part = d.x.div(repeat), across = p.x.sub(floor(p.x.div(part)).add(0.5).mul(part));
   const W = mix(d.x, part, LANCETS), x = mix(p.x.sub(d.x.mul(0.5)), across, LANCETS), lights = mix(repeat, float(1), LANCETS), screen = BALUSTERS.add(CRESTING).add(CORBELS).min(1);
-  const pointed = POINTED.add(LOUVRE).add(DOOR).add(BLIND).add(LANCETS).add(PORTAL).min(1), arched = pointed.add(ROUND).min(1), circle = CLOCK.add(ROSE).min(1);
+  const pointed = POINTED.add(LOUVRE).add(DOOR).add(BLIND).add(LANCETS).add(PORTAL).min(1), arched = pointed.add(ROUND).add(SEGMENTAL).min(1), circle = CLOCK.add(ROSE).min(1);
   // The opening: `dist` is negative inside it, and the stone frame reaches `t` out from its edge
   // (and outside that, the arch of red stones)
   const t = min(W.mul(0.13), 0.24), arch0 = red.mul(min(W.mul(0.17), 0.36)), top = H.sub(arch0), a = W.mul(0.5).sub(t).sub(arch0);
-  const R = a.mul(mix(float(1), float(1.6), pointed)), c = R.sub(a), rise = sqrt(max(R.mul(R).sub(c.mul(c)), 0)).mul(arched);
+  const R = a.mul(mix(float(1), float(1.6), pointed)), c = R.sub(a), rise = mix(sqrt(max(R.mul(R).sub(c.mul(c)), 0)), a.mul(0.32), SEGMENTAL).mul(arched);
   const spring = top.sub(t).sub(rise);
-  const arch = length(vec2(abs(x).add(c), max(y.sub(spring), 0))).sub(R);
+  // (a flat arch: one circle of 1.72 times the half width, its middle 1.4 below the spring)
+  const arch = mix(length(vec2(abs(x).add(c), max(y.sub(spring), 0))).sub(R), max(abs(x).sub(a), length(vec2(x, max(y.sub(spring).add(a.mul(1.4)), 0))).sub(a.mul(1.72))), SEGMENTAL);
   const box = max(abs(x).sub(a), y.sub(top.sub(t)));
   const disc = length(vec2(x, y.sub(H.mul(0.5)))).sub(a);
   const sill = t.mul(0.7).mul(DOOR.add(PORTAL).oneMinus());
@@ -117,8 +118,8 @@ function windowMaterial(clock) {
   const ca = cell.mul(0.5), headY = spring.sub(cell.mul(0.35)), head = length(vec2(abs(xm.sub(ca)).add(ca.mul(0.6)), max(y.sub(headY), 0))).sub(ca.mul(1.6));
   const heads = line(head, bw.mul(0.8)).mul(step(headY, y)).mul(step(1.5, lights));
   const ring = line(length(vec2(x, y.sub(spring.add(rise.mul(0.5))))).sub(a.mul(0.36)), bw).mul(step(1.5, lights));
-  const crossY = H.mul(0.66), transom = line(y.sub(crossY), bw);
-  const saddle = line(fract(y.div(1.7)).sub(0.5).mul(1.7), bw.mul(0.45)).mul(step(3, H));
+  const crossY = H.mul(mix(float(0.66), float(0.5), RECT.mul(step(lights, 1.5)))), transom = line(y.sub(crossY), bw);
+  const saddle = line(fract(y.div(1.7)).sub(0.5).mul(1.7), bw.mul(0.45)).mul(step(3, H)).mul(SEGMENTAL.oneMinus()).max(line(y.sub(H.mul(0.74)), bw).mul(SEGMENTAL));
   const petals = line(sin(atan(y.sub(H.mul(0.5)), x).mul(4)).mul(length(vec2(x, y.sub(H.mul(0.5))))).mul(0.25), bw).max(line(length(vec2(x, y.sub(H.mul(0.5)))).sub(a.mul(0.3)), bw));
   const bars = clamp(mullion.mul(circle.oneMinus()).mul(DOOR.oneMinus()).mul(BLIND.oneMinus())
     .add(heads.add(ring).mul(POINTED.add(LOUVRE)))
@@ -131,6 +132,7 @@ function windowMaterial(clock) {
   const pane = mx_noise_float(vec3(x.mul(0.9), y.mul(0.9), seed.mul(40))).mul(0.25).add(0.9);
   const glass = mix(vec3(0.045, 0.058, 0.07), vec3(0.1, 0.105, 0.1), seed).mul(pane);
   const slats = mix(vec3(0.03, 0.028, 0.025), vec3(0.2, 0.19, 0.16), smoothstep(0.35, 0.6, fract(y.div(0.5))).mul(smoothstep(0.35, 0.1, px)).add(smoothstep(0.1, 0.35, px).mul(0.35)));
+  const doors = mix(float(1), float(0.3), smoothstep(0.02, 0, abs(y.div(H).sub(0.46)).sub(0.05))); // (tall windows: a dark band above their doors)
   const planks = vec3(0.12, 0.062, 0.03).mul(step(fract(x.div(0.28)), 0.08).mul(-0.5).add(1)).mul(step(abs(x), 0.03).mul(-0.7).add(1));
   const shop = vec3(0.07, 0.075, 0.075).mul(pane);
 
@@ -149,8 +151,8 @@ function windowMaterial(clock) {
   const ink = max(max(hand(turn(43200), 0.52, 0.05), hand(turn(3600), 0.8, 0.032)), max(step(mark, 0.075).mul(step(0.74, r)).mul(step(r, 0.92)), step(0.955, r)));
   const dial = mix(vec3(0.78, 0.76, 0.68), vec3(0.03, 0.03, 0.035), ink);
 
-  const plainGlass = RECT.add(POINTED).add(ROUND).add(CASEMENT).add(ROSE).add(LANCETS).min(1);
-  let inside = glass.mul(plainGlass).add(slats.mul(LOUVRE)).add(planks.mul(DOOR)).add(trim.mul(0.72).mul(BLIND)).add(shop.mul(SHOP)).add(pierced.mul(LATTICE)).add(portal.mul(PORTAL)).mul(mix(reveal, float(1), CLOCK.add(PORTAL))).add(dial.mul(CLOCK));
+  const plainGlass = SEGMENTAL.add(RECT).add(POINTED).add(ROUND).add(CASEMENT).add(ROSE).add(LANCETS).min(1);
+  let inside = glass.mul(mix(float(1), doors, SEGMENTAL)).mul(plainGlass).add(slats.mul(LOUVRE)).add(planks.mul(DOOR)).add(trim.mul(0.72).mul(BLIND)).add(shop.mul(SHOP)).add(pierced.mul(LATTICE)).add(portal.mul(PORTAL)).mul(mix(reveal, float(1), CLOCK.add(PORTAL))).add(dial.mul(CLOCK));
   const barColor = mix(trim.mul(0.85), vec3(0.62, 0.6, 0.54), CASEMENT.add(RECT.mul(0)));
   inside = mix(inside, barColor, bars);
   const frame = smoothstep(px.negate().mul(0.5), px.mul(0.5), dist);

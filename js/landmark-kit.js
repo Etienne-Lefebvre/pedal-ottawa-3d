@@ -16,7 +16,7 @@
 // separate pointed windows as it has lights), and strips that repeat `lights` times: BALUSTERS, CRESTING (ironwork along
 // a roof) and CORBELS (little arches under a projecting parapet).
 
-export const WINDOW = { RECT: 0, POINTED: 1, LOUVRE: 2, DOOR: 3, ROUND: 4, CASEMENT: 5, CLOCK: 6, ROSE: 7, BLIND: 8, SHOPFRONT: 9, LATTICE: 10, LANCETS: 11, BALUSTERS: 12, CRESTING: 13, CORBELS: 14, PORTAL: 15 };
+export const WINDOW = { RECT: 0, POINTED: 1, LOUVRE: 2, DOOR: 3, ROUND: 4, CASEMENT: 5, CLOCK: 6, ROSE: 7, BLIND: 8, SHOPFRONT: 9, LATTICE: 10, LANCETS: 11, BALUSTERS: 12, CRESTING: 13, CORBELS: 14, PORTAL: 15, SEGMENTAL: 16 };
 
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -161,6 +161,23 @@ export class LandmarkModel {
       }
       this.slope(ngon(cx, cz, Math.max(r0, 1e-4), n, phase), y0, ngon(cx, cz, Math.max(r1, 1e-4), n, phase), y1, { kind, ...o });
     }
+  }
+
+  /** A wall from A to B, `t` thick, open under flat arches: holes [{ at (metres from A), w, spring, rise }], from the left.
+   *  back: false leaves out the far side */
+  arcade(A, B, y0, y1, holes, { t = 0.6, back = true, steps = 8, soffit, ...o } = {}) {
+    const L = Math.hypot(B[0] - A[0], B[1] - A[1]), ux = (B[0] - A[0]) / L, uz = (B[1] - A[1]) / L, P = (s, y, d) => [A[0] + ux * s + uz * d, y, A[1] + uz * s - ux * d];
+    const face = (s0, s1, ya, yb) => { this.quad('stone', P(s0, ya, 0), P(s1, yb, 0), P(s1, y1, 0), P(s0, y1, 0), o); if (back) this.quad('stone', P(s1, yb, t), P(s0, ya, t), P(s0, y1, t), P(s1, y1, t), o); }, inner = { ...o, color: soffit || o.color };
+    let from = 0;
+    for (const { at, w, spring, rise } of holes) {
+      const a = at - w / 2, b = at + w / 2, R = (w * w / 4 + rise * rise) / (2 * rise), top = (s) => spring + rise - R + Math.sqrt(Math.max(0, R * R - (s - at) ** 2));
+      face(from, a, y0, y0);
+      this.quad('stone', P(a, y0, 0), P(a, y0, t), P(a, spring, t), P(a, spring, 0), inner);
+      this.quad('stone', P(b, y0, t), P(b, y0, 0), P(b, spring, 0), P(b, spring, t), inner);
+      for (let i = 0; i < steps; i++) { const s = a + (w * i) / steps, e = a + (w * (i + 1)) / steps; face(s, e, top(s), top(e)); this.quad('stone', P(s, top(s), 0), P(s, top(s), t), P(e, top(e), t), P(e, top(e), 0), inner); }
+      from = b;
+    }
+    face(from, L, y0, y0);
   }
 
   /** An upright box (rot: radians, turning x towards z) */
@@ -315,7 +332,8 @@ export class LandmarkModel {
     this.window(x, z, nx, nz, y0 + h * 0.08, w * 0.8, h * 0.88, style, { lights, color: trim || color });
   }
 
-  /** A gabled dormer standing on a roof: its front at x, z facing (nx, nz), running `depth` back into the roof */
+  /** A gabled dormer standing on a roof: its front at x, z facing (nx, nz), running `depth` back into the roof
+   *  (style: null for no window) */
   dormer(x, z, nx, nz, y0, w, h, rise, depth, { style = WINDOW.RECT, lights = 2, kind = 'copper', finial = 0, sides = 'stone', roof, front, red } = {}) {
     const tx = nz, tz = -nx, at = (u, y, d) => [x + tx * u - nx * d, y, z + tz * u - nz * d], a = w / 2, y1 = y0 + h, o = { color: front || this.style.trim, data: this.style.stone.data }, cover = roof ? { color: roof } : {};
     this.quad('stone', at(-a, y0, 0), at(a, y0, 0), at(a, y1, 0), at(-a, y1, 0), o);
@@ -325,7 +343,7 @@ export class LandmarkModel {
     const e = 0.15;
     this.quad(kind, at(a + e, y1 - e, -e), at(a + e, y1 - e, depth), at(0, y1 + rise + 0.08, depth), at(0, y1 + rise + 0.08, -e), cover);
     this.quad(kind, at(-a - e, y1 - e, depth), at(-a - e, y1 - e, -e), at(0, y1 + rise + 0.08, -e), at(0, y1 + rise + 0.08, depth), cover);
-    this.window(x, z, nx, nz, y0 + h * 0.12, w * 0.68, h * 0.84, style, { lights, red });
+    if (style !== null) this.window(x, z, nx, nz, y0 + h * 0.12, w * 0.68, h * 0.84, style, { lights, red });
     if (finial) this.lathe(x, z, [[0.16, y1 + rise], [0.1, y1 + rise + finial * 0.6], [0, y1 + rise + finial]], 4, { kind: roof ? 'stone' : 'copper', ...(roof ? o : {}) });
   }
 

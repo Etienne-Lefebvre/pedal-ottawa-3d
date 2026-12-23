@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { gridHeight, gridNormal, subdivideTriangles, cutAtFolds, composeCuts, fillCuts, lowerBeside, gradeAlong, standBuilding, spaceSigns } from '../js/terrain-grid.js';
+import { gridHeight, gridNormal, subdivideTriangles, cutAtFolds, composeCuts, fillCuts, lowerBeside, raiseInside, gradeAlong, standBuilding, spaceSigns } from '../js/terrain-grid.js';
 
 // A small rough grid: 9 x 7 nodes, 4 m cells, pseudo-random heights with a quay-like step
 const cols = 9, rows = 7, cell = 4;
@@ -130,6 +130,15 @@ test('layers cut along the folds lie on the ground everywhere, not only at their
   // level or evenly sloped ground is left whole
   const plane = { ...grid, heights: heights.map((_, k) => 0.3 * (k % cols) - 0.2 * Math.floor(k / cols)) };
   assert.equal(cutAtFolds(tris, plane).sources.length, 6);
+});
+
+test('raiseInside levels a terrace, and leaves the higher ground in it and everything around it alone', () => {
+  const grid = { cols: 5, rows: 5, cell: 4, minX: 0, minZ: 0, heights: new Float32Array(25).fill(2) }, ring = [{ x: 3, z: 3 }, { x: 13, z: 3 }, { x: 13, z: 13 }, { x: 3, z: 13 }];
+  grid.heights[12] = 9;
+  assert.equal(raiseInside(grid, ring, (x) => 5 + x / 100), 8);
+  assert.equal(grid.heights[12], 9);
+  assert.ok(Math.abs(grid.heights[6] - 5.04) < 1e-6);
+  assert.equal(grid.heights[0], 2); assert.equal(grid.heights[4], 2); assert.equal(grid.heights[24], 2);
 });
 
 test('lowerBeside takes a platform\'s smear off the ground around it, and leaves its middle and the rest alone', () => {

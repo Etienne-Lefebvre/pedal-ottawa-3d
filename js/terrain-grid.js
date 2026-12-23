@@ -98,13 +98,27 @@ export function gradeAlong(grid, lines, { max = 0.15, skip = () => false, passes
   return moved.size;
 }
 
+const within = (ring, x, z) => { let odd = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const a = ring[i], b = ring[j]; if ((a.z > z) !== (b.z > z) && x < ((b.x - a.x) * (z - a.z)) / (b.z - a.z) + a.x) odd = !odd; } return odd; };
+
+// Raises the nodes of `grid` inside `ring` ([{ x, z }, …]) to `level(x, z)`, in place: a terrace whose edge the grid smears.
+// Never lowers any. Returns how many moved.
+export function raiseInside(grid, ring, level) {
+  const { cols, rows, cell, minX, minZ, heights } = grid;
+  let moved = 0;
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    const x = minX + i * cell, z = minZ + j * cell, k = j * cols + i;
+    if (heights[k] < level(x, z) && within(ring, x, z)) { heights[k] = level(x, z); moved++; }
+  }
+  return moved;
+}
+
 // Takes the smear of a wall's far side out of `grid`, in place: around `ring` ([{ x, z }, …], the outline of a raised platform
 // that is drawn on its own), nodes less than `inside` m in and `outside` m out go down to where the ground `reach` m out from
 // the nearest point of the wall, and its slope over the next 4 m, lead back to. Never raises any. Returns how many moved.
 export function lowerBeside(grid, ring, { inside = 5.7, outside = 5, reach = 7 } = {}) {
   const { cols, rows, cell, minX, minZ, heights } = grid, before = { ...grid, heights: heights.slice() };
   const xs = ring.map((p) => p.x), zs = ring.map((p) => p.z);
-  const contains = (x, z) => { let odd = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const a = ring[i], b = ring[j]; if ((a.z > z) !== (b.z > z) && x < ((b.x - a.x) * (z - a.z)) / (b.z - a.z) + a.x) odd = !odd; } return odd; };
+  const contains = (x, z) => within(ring, x, z);
   let moved = 0;
   for (let j = Math.max(0, Math.ceil((Math.min(...zs) - outside - minZ) / cell)); j <= Math.min(rows - 1, Math.floor((Math.max(...zs) + outside - minZ) / cell)); j++) {
     for (let i = Math.max(0, Math.ceil((Math.min(...xs) - outside - minX) / cell)); i <= Math.min(cols - 1, Math.floor((Math.max(...xs) + outside - minX) / cell)); i++) {

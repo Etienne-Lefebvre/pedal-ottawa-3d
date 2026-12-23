@@ -69,6 +69,7 @@ import { GEO } from './city-geodata.js';
 import { LANDMARK_EXCLUSIONS, LANDMARK_TREE_SITES } from './landmarks.js';
 import { genevaPoints, genevaBounds, genevaPolygonGeometry, genevaStrip, genevaRoadSegments, genevaGeometryGroups } from './ottawa-geometry.js';
 import { ARTS_CENTRE_PLATFORM, terraceHeight } from './landmark-arts-centre.js';
+import { CHATEAU_TERRACE } from './landmark-terrace.js';
 import { LOCKS, alongLocks, copingAt, fromLocks, lockPools, toLocks } from './ottawa-locks.js';
 import { buildTerrainMeshes, carveDepths, drapeOverlay, displaceGeometry, groundHeight, waterSurfaceHeight, deckHeight, deckReach, pierClear, inWater, alongWalls, TERRAIN } from './terrain.js';
 import { gridHeight } from './terrain-grid.js';
@@ -736,6 +737,7 @@ function buildGenevaCityGrid(scene) {
   });
   const site = ARTS_CENTRE_PLATFORM.ring.flatMap((p) => [p.x, p.z]);
   nodesIn({ ring: site }, (i, j, k) => { depths[k] = Math.max(depths[k], TERRAIN.heights[k] - ARTS_CENTRE_PLATFORM.y + 0.4); });
+  nodesIn({ ring: CHATEAU_TERRACE.ring.flatMap((p) => [p.x, p.z]) }, (i, j, k) => { depths[k] = Math.max(depths[k], TERRAIN.heights[k] - CHATEAU_TERRACE.bare(minX + i * cell, minZ + j * cell)); });
   if (ROADWAY) {
     // under the surveyed carriageways, a metre in from their edges
     const { cols, rows, cell, minX, minZ } = TERRAIN;

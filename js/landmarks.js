@@ -11,7 +11,7 @@ import { LANDMARK_MODELS } from './landmark-models.js';
 export let bryantParkLawn = null;
 export const LANDMARKS = [];
 export const LANDMARK_TREE_SITES = [];
-export const LANDMARK_SOURCE_EXCLUSIONS = new Set(LANDMARK_MODELS.flatMap((l) => l.buildings));
+export const LANDMARK_SOURCE_EXCLUSIONS = new Set(LANDMARK_MODELS.flatMap((l) => [...l.buildings, ...(l.open || [])]));
 export const LANDMARK_EXCLUSIONS = [];
 
 export function partMesh(part, material, name) {
