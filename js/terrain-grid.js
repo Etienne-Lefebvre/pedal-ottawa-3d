@@ -100,14 +100,16 @@ export function gradeAlong(grid, lines, { max = 0.15, skip = () => false, passes
 
 const within = (ring, x, z) => { let odd = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const a = ring[i], b = ring[j]; if ((a.z > z) !== (b.z > z) && x < ((b.x - a.x) * (z - a.z)) / (b.z - a.z) + a.x) odd = !odd; } return odd; };
 
-// Raises the nodes of `grid` inside `ring` ([{ x, z }, …]) to `level(x, z)`, in place: a terrace whose edge the grid smears.
-// Never lowers any. Returns how many moved.
-export function raiseInside(grid, ring, level) {
+// Raises the nodes of `grid` inside `ring` ([{ x, z }, …]), at least `margin` metres in, to `level(x, z)`, in place: a
+// terrace whose edge the grid smears. Never lowers any. Returns how many moved.
+export function raiseInside(grid, ring, level, margin = 0) {
   const { cols, rows, cell, minX, minZ, heights } = grid;
   let moved = 0;
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
     const x = minX + i * cell, z = minZ + j * cell, k = j * cols + i;
-    if (heights[k] < level(x, z) && within(ring, x, z)) { heights[k] = level(x, z); moved++; }
+    if (!(heights[k] < level(x, z)) || !within(ring, x, z)) continue;
+    if (margin && ring.some((a, q) => { const b = ring[(q + 1) % ring.length], dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1e-9))); return Math.hypot(a.x + dx * t - x, a.z + dz * t - z) < margin; })) continue;
+    heights[k] = level(x, z); moved++;
   }
   return moved;
 }

@@ -139,6 +139,9 @@ test('raiseInside levels a terrace, and leaves the higher ground in it and every
   assert.equal(grid.heights[12], 9);
   assert.ok(Math.abs(grid.heights[6] - 5.04) < 1e-6);
   assert.equal(grid.heights[0], 2); assert.equal(grid.heights[4], 2); assert.equal(grid.heights[24], 2);
+  const wide = { ...grid, heights: new Float32Array(25).fill(2) };
+  assert.equal(raiseInside(wide, ring, () => 5, 3), 1, 'only the node in the middle is 3 m from the edge');
+  assert.equal(wide.heights[12], 5);
 });
 
 test('lowerBeside takes a platform\'s smear off the ground around it, and leaves its middle and the rest alone', () => {

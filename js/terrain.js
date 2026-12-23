@@ -2,7 +2,7 @@ import * as THREE from 'three/webgpu';
 import { parseTerrain, gridHeight, gridNormal, subdivideTriangles, cutAtFolds, composeCuts, fillCuts, gradeAlong, lowerBeside, raiseInside } from './terrain-grid.js';
 import { CITY_DATA } from './ottawa-geodata.js';
 import { WORLD_BOUNDS } from './ottawa-frame.js';
-import { ARTS_CENTRE_PLATFORM } from './landmark-arts-centre.js';
+import { ARTS_CENTRE_PLATFORM, ARTS_CENTRE_TERRACE } from './landmark-arts-centre.js';
 import { CHATEAU_TERRACE } from './landmark-terrace.js';
 import { LOCKS, alongLocks, bankAt, copingAt, lockWater, lockWaterBelow, toLocks } from './ottawa-locks.js';
 
@@ -91,6 +91,7 @@ export const inWater = (x, z) => {
 // The terraces of the National Arts Centre count as ground in the survey: on the 4 m grid they spill over the sidewalks
 // below their walls (js/landmark-arts-centre.js draws both)
 lowerBeside(TERRAIN, ARTS_CENTRE_PLATFORM.ring);
+raiseInside(TERRAIN, ARTS_CENTRE_TERRACE.ring, () => ARTS_CENTRE_TERRACE.y, 4);
 // The path along the Château Laurier's lower terrace is level up to its balustrade; there the wall drops to the locks
 raiseInside(TERRAIN, CHATEAU_TERRACE.ring, CHATEAU_TERRACE.level);
 // Streets and bike paths steeper than 15% are walls and stairs beside them, smeared by the 4 m grid
