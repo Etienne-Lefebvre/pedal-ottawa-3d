@@ -9,6 +9,7 @@ import { WINDOW, outward } from './landmark-kit.js';
 
 const GREY = { color: [0.3, 0.292, 0.268], data: [0.3, 0.62, 0.05, 0.1], trim: [0.44, 0.43, 0.4] }; // Gloucester limestone
 const NEPEAN = { color: [0.34, 0.288, 0.215], data: [0.28, 0.6, 0.05, 0.05], trim: [0.48, 0.44, 0.36] };
+const DARK = { color: [0.1, 0.085, 0.063], data: [0.28, 0.6, 0.05, 0.05], trim: [0.2, 0.178, 0.143] }; // Nepean stone, darkened by a century
 const RED = { color: [0.185, 0.066, 0.045], data: [0.076, 0.22, 0.04, 0.45], trim: [0.42, 0.38, 0.31] };
 const BUFF = { color: [0.42, 0.33, 0.22], data: [0.3, 0.62, 0.05, 0.3], trim: [0.52, 0.45, 0.34] };
 const { POINTED, ROUND, RECT, LOUVRE, DOOR, ROSE } = WINDOW;
@@ -16,14 +17,16 @@ const SLATE = '#4b5056', PALE = '#8b9093';
 
 // Towers: at: its centre, turn: the direction of its u axis (radians, x towards z), u and v: its sides from there, top:
 // the height its walls end at above the ground, then `spire` (its point; sides 8 or 4), `tip` (the cross), or
-// battlements; `bends`: [height, share of the width] where a spire isn't straight.
+// battlements, with a pinnacle on every corner unless `pinnacles` is false; `bends`: [height, share of the width] where a spire isn't straight.
 export const CHURCHES = {
-  // First Baptist, Laurier at Elgin (OpenStreetMap: grey stone)
-  w68588391: { walls: GREY, arch: POINTED, buttress: true, known: true, towers: [{ at: [-5.6, 20.2], turn: -0.5292, u: [-2.7, 3.1], v: [-2.8, 2.9], top: 23.5, spire: 45.2, tip: 47.7 }] },
+  // First Baptist, Laurier at Elgin (OpenStreetMap: grey stone; its green spire: tools/data/landmark-photos.md)
+  w68588391: { walls: GREY, arch: POINTED, buttress: true, known: true, towers: [{ at: [-5.6, 20.2], turn: -0.5292, u: [-2.7, 3.1], v: [-2.8, 2.9], top: 23.5, spire: 45.2, tip: 47.7, copper: true }] },
   // St. Theresa, Cartier at Somerset: Romanesque Revival, 1933
   w68588402: { walls: GREY, arch: ROUND, towers: [{ at: [369.8, 239.4], turn: -0.5372, u: [-3.7, 2.7], v: [-3.6, 2.7], top: 17.6, spire: 23.3, sides: 4 }] },
   // Knox Presbyterian, Elgin at Lisgar: Nepean stone, 1932
-  w68588519: { walls: NEPEAN, arch: POINTED, buttress: true, known: true, towers: [{ at: [144.7, 216.3], turn: -0.5265, u: [-3.7, 4.1], v: [-4.6, 4.7], top: 23.2 }] },
+  w68588519: { walls: DARK, arch: POINTED, buttress: true, known: true, towers: [{ at: [144.7, 216.3], turn: -0.5265, u: [-3.7, 4.1], v: [-4.6, 4.7], top: 23.2, pinnacles: false }] },
+  // The church at Elgin and Lewis: grey rubble stone under a steep dark roof (seen on a photograph)
+  w257710773: { walls: { ...GREY, color: [0.16, 0.158, 0.15] }, arch: POINTED, roof: '#46484b', known: true, towers: [] },
   // St. Peter and St. Paul's, Metcalfe at Gloucester
   w68588614: { walls: GREY, arch: POINTED, buttress: true, towers: [{ at: [-137.7, 155.9], turn: -0.5269, u: [-2.6, 4.4], v: [-3.4, 3.6], top: 24.4 }] },
   // Carleton Dominion-Chalmers Centre, O'Connor at Cooper (OpenStreetMap: beige stone)
@@ -53,8 +56,8 @@ export const CHURCHES = {
   w131639146: { walls: BUFF, arch: ROUND, towers: [] },
   // St. Barnabas, James at Kent: Byzantine and Romanesque, 1931
   w242719863: { walls: RED, arch: ROUND, towers: [] },
-  // St. John the Evangelist, Somerset at Elgin: red brick, 1890
-  w257697210: { walls: RED, arch: POINTED, buttress: true, known: true, towers: [{ at: [230.4, 361.1], turn: -0.5284, u: [-3.5, 2.7], v: [-2.8, 3.4], top: 14.3, spire: 18.5, sides: 4 }] },
+  // St. John the Evangelist, Somerset at Elgin: red brick, 1890 (its battlements: photographs; the survey rounds them off)
+  w257697210: { walls: RED, arch: POINTED, buttress: true, known: true, towers: [{ at: [230.4, 361.1], turn: -0.5284, u: [-3.5, 2.7], v: [-2.8, 3.4], top: 17, pinnacles: false }] },
   // St. Patrick's Basilica, Kent at Nepean: Gothic Revival, a central tower with a copper spire
   w313341879: { walls: GREY, arch: POINTED, buttress: true, towers: [{ at: [-596.1, 482.6], turn: -0.5353, u: [-4, 4], v: [-3.6, 4.3], top: 27, spire: 54, tip: 56, copper: true }] },
   // Église Unie St-Marc, once St. Paul's-Eastern United, Daly at Cumberland: stone, Romanesque
@@ -179,7 +182,7 @@ function drawTower(m, t, { walls, arch, roof }, { ground, floor, lift, door }) {
   m.flat(corners, y1, { kind: 'stone', color: walls.trim });
   if (!t.spire) {
     m.battlements(corners, y1, { h: 1.5, low: 0.75, t: 0.45, pitch: 1.9 });
-    corners.forEach(([x, z], i) => { if (t.turret && i === tallest(t, corners)) m.pinnacle(x + (cx - x) * 0.16, z + (cz - z) * 0.16, y1, y1 + (lift + t.turret - y1) * 0.55, lift + t.turret, W * 0.12, { rot: t.turn }); else m.pinnacle(x + (cx - x) * 0.07, z + (cz - z) * 0.07, y1, y1 + 1.7, y1 + 3.2, 0.4, { rot: t.turn }); });
+    if (t.pinnacles !== false) corners.forEach(([x, z], i) => { if (t.turret && i === tallest(t, corners)) m.pinnacle(x + (cx - x) * 0.16, z + (cz - z) * 0.16, y1, y1 + (lift + t.turret - y1) * 0.55, lift + t.turret, W * 0.12, { rot: t.turn }); else m.pinnacle(x + (cx - x) * 0.07, z + (cz - z) * 0.07, y1, y1 + 1.7, y1 + 3.2, 0.4, { rot: t.turn }); });
     return;
   }
   const profile = [[1, y1], ...(t.bends || []).map(([y, share]) => [share, lift + y]), [0.012, lift + t.spire]];
