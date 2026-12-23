@@ -265,17 +265,22 @@ Known gaps: 23 short stretches are steeper than 12 %. The worst (42 %) is beside
 
 Everything is modelled in code, in the project's own files. No outside models were used.
 
-| Landmark | File | From data | From general knowledge, simplified |
+The user asked for better details later (see "Landmark details"). The table shows how they are now.
+
+| Landmark | File | From data | Drawn after photographs, simplified |
 |---|---|---|---|
-| Centre Block, Peace Tower, Library of Parliament | `js/landmark-parliament.js` | Outline (OpenStreetMap), wall, roof and tower heights (federal survey) | Windows, dormers, buttresses, clock, mouldings |
-| Château Laurier | `js/landmark-chateau.js` | Outline, eaves, ridges, towers, the pavilion beside the bridge | Windows, dormers, turrets, mouldings |
-| National Arts Centre | `js/landmark-arts-centre.js` | Outline, halls and terraces | Panels, windows, parapets, planters |
-| Ottawa Locks | `js/ottawa-locks.js`, `js/landmark-locks.js` | Eight chambers, water levels, wall heights, gates, stairs | Timber, ironwork, winches, mooring posts |
+| Centre Block, Peace Tower | `js/landmark-parliament.js` | Outline (OpenStreetMap), wall, roof and tower heights (federal survey) | Windows, dormers, chimneys, turrets, clock, carved stone, roof colours |
+| Library of Parliament | `js/landmark-library.js` | Place, heights, stair turret | Buttresses, gables, pinnacles, roof ribs, weathervane |
+| East Block, West Block | `js/landmark-east-block.js`, `js/landmark-west-block.js` | Outline, heights; West Block's spires from OpenStreetMap's 3D parts | Windows, gables, dormers, porches, chimneys, ironwork |
+| National War Memorial and Tomb | `js/landmark-memorial.js` | Outline and heights of the arch, place of the tomb | Profile of the stone, statues, sentry boxes, ropes |
+| Château Laurier | `js/landmark-chateau.js`, `js/landmark-terrace.js` | Outline, eaves, ridges, towers, canted bays, height and edge of the terrace | Windows, dormers, turrets, oriels, porch, arches, lamps |
+| National Arts Centre | `js/landmark-arts-centre.js` | Outline, halls and terraces | Panels, ribs, bronze front, lantern, entrance decks |
+| Ottawa Locks | `js/ottawa-locks.js`, `js/landmark-locks.js` | Eight chambers, water levels, wall heights, gates, stairs | Timber, beams, ironwork, winches, lamps, mooring posts |
 
 - **Four start points** in the teleport menu: Centre Block, Ottawa Locks, Château Laurier and National Arts Centre. The street map and the place names know them too.
 - **The way to the river is open.** The canal now runs under the Plaza Bridge, and you can ride down Canal Lane beside the locks. OpenStreetMap tags Canal Lane as a tunnel there, but it is only a bridge.
 - **Clean edges.** Ground, lawns and paths are cut at the quay walls, and laid exactly on the folds of the 4 m ground model (`cutAtFolds` in `js/terrain-grid.js`). Before, grass came through the paths.
-- **To add a landmark:** draw it with `js/landmark-kit.js`, list it in `js/landmark-models.js` with the ids of the plain buildings it replaces, and add it to `LANDMARKS` in `tools/build-ottawa-geodata.mjs` for its name and start point. `tests/landmarks.test.mjs` checks the models.
+- **To add a landmark:** draw it with `js/landmark-kit.js`, list it in `js/landmark-models.js` with the ids of the plain buildings it replaces (`buildings`, or `open` if you can walk under or onto it and the model brings its own barriers), and add it to `LANDMARKS` in `tools/build-ottawa-geodata.mjs` for its name and start point. `tests/landmarks.test.mjs` checks the models.
 
 Changes to the whole city, each in its own commit, found while checking the landmarks:
 
@@ -287,7 +292,6 @@ Changes to the whole city, each in its own commit, found while checking the land
 
 Known gaps:
 
-- East Block, West Block and the War Memorial have their real shape (see "Building shapes and churches"), but plain walls and no statues.
 - The central walk up to the Peace Tower isn't mapped in OpenStreetMap, so it isn't drawn.
 - The ground under the Plaza Bridge can't be surveyed from the air. It is interpolated between its two ends.
 - The bank between the locks and Major's Hill Park isn't mapped. It is drawn as grass.
@@ -333,6 +337,24 @@ Every tower used to be blue, bronze or silver glass, or old stone. There are now
 - **Assumption:** the walls of all other buildings follow from their height and use (`js/wall-colours.js`). Two in five office towers over 30 m are glass and the rest concrete. Apartment towers are concrete or brick with balconies. Those newer than the surveys are glass from slab to slab. Where balconies are, and what their railings are made of, is a guess for every building.
 - **Nothing found:** Minto Place, Barrister House, the Sir Richard Scott Building, 700 Sussex, Hamelin Hall and the C.D. Howe Building. They follow the rules above.
 - Window air conditioners are gone from stone buildings and rarer on brick ones. They came with New York.
+
+### Landmark details (after that)
+
+East Block and West Block had the right shape but rows of office windows, and the War Memorial had no statues. All three are models of their own now. The earlier landmarks were compared with photographs and corrected.
+
+- **Sources:** outlines and heights are still data. The rest follows 67 openly licensed photographs, listed in `tools/data/landmark-photos.md`. None of them is in the project.
+- **Parliament Hill:** the roofs that are dark, not green, plus chimneys, gables, traceried windows and ironwork. Centre Block is drawn as it was before its restoration began in 2019, without the building site.
+- **War Memorial:** 22 people, two horses and a field gun in bronze, with Peace and Freedom on top. **Simplified:** the people are plain figures, not the portraits on the real one.
+- **Château Laurier:** the roofs were too green and the entrance front too flat. Its terrace above the locks is new. The 4 m terrain sloped through it, so `js/terrain.js` levels it (`raiseInside`), as it does for the Arts Centre's terrace.
+- **National Arts Centre:** the concrete was too light. The Elgin side has its bronze front, and the canal side its entrance under two decks. **Simplified:** banners are plain, and the flags show only the provinces' colours.
+- **Ottawa Locks:** white beams, sluice wheels, geared winches and lantern posts.
+
+Known gaps:
+
+- The courtyard sides of the Château are plain, because no photograph shows them.
+- In summer, no water spills over the lock gates.
+- The Bytown Museum and the small lock office beside the top lock are drawn in red brick, but the photographs show stone.
+- The Supreme Court and the National Gallery still have their real shape with plain walls.
 
 Start with `js/main.js`. These calls build things Ottawa doesn't have. Remove each one, its import, and its later uses, mostly in the update loop near line 900 and in `createDataPanel`:
 

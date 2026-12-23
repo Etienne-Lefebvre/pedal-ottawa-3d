@@ -17,16 +17,18 @@ cities in [Slop Cities](https://github.com/zz85/slop-cities).
 ## State of the project
 
 Working: terrain, streets, bridges, buildings, shop fronts, parks, water, trees, protected bike lanes, the canal
-pathways, traffic lights, traffic, pedestrians and the street map. Centre Block and the Peace Tower, the Château Laurier,
-the National Arts Centre and the Ottawa Locks are modelled in detail. Churches have their real towers and spires, and
+pathways, traffic lights, traffic, pedestrians and the street map. Parliament's three blocks with
+the Peace Tower and the Library, the National War Memorial, the Château Laurier, the National Arts Centre and the Ottawa
+Locks are modelled in detail. Churches have their real towers and spires, and
 some 2,400 buildings their surveyed gables, wings and setbacks instead of one flat roof. OC Transpo's buses run their real lines on one day's
 timetable. In winter, snow covers the city, the water freezes and the Rideau Canal Skateway opens.
 
-Not done yet: live weather, and anything beyond the edge of the map. East Block, West Block, the Supreme Court, the National
-Gallery and the War Memorial have their real shape, but plain walls and no statues or ornaments.
+Not done yet: live weather, and anything beyond the edge of the map. The Supreme Court and the National Gallery have their
+real shape, but plain walls and no ornaments.
 
-The outlines and heights of the landmarks come from the data below. Their windows, ornaments and ironwork are modelled
-from general knowledge and simplified. Traffic lights are at the mapped junctions, but their poles stand where Ontario
+The outlines and heights of the landmarks come from the data below. Their windows, ornaments, statues and ironwork are
+simplified, and follow openly licensed photographs listed in [tools/data/landmark-photos.md](tools/data/landmark-photos.md).
+Centre Block is shown as it was before its restoration began in 2019. Traffic lights are at the mapped junctions, but their poles stand where Ontario
 usually puts them.
 
 OpenStreetMap doesn't say what separates each bike lane from traffic, so every lane inside a street's curbs gets the same
