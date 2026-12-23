@@ -333,7 +333,7 @@ Known gaps:
 
 Every tower used to be blue, bronze or silver glass, or old stone. There are now five more kinds of walls (`js/modern-walls.js`): strips of windows, a grid of deep windows, narrow piers, apartment towers, and new ones with glass from slab to slab. The last two have balconies (`js/balconies.js`), about 15,700 of them.
 
-- **Looked up:** 57 of the buildings you pass most on Elgin, Laurier, Rideau and Wellington, and on the streets that cross them. `js/known-walls.js` holds each one with its source, 44 of them from [Capital Modern](https://capitalmodern.ca/). Eight sources give the material but no colour, which is marked there. The exact shades and the pattern of the windows are our reading of a description, not measured.
+- **Looked up:** 59 of the buildings you pass most on Elgin, Laurier, Rideau and Wellington, and on the streets that cross them. `js/known-walls.js` holds each one with its source, 44 of them from [Capital Modern](https://capitalmodern.ca/). Eight sources give the material but no colour, which is marked there. The exact shades and the pattern of the windows are our reading of a description, not measured.
 - **Assumption:** the walls of all other buildings follow from their height and use (`js/wall-colours.js`). Two in five office towers over 30 m are glass and the rest concrete. Apartment towers are concrete or brick with balconies. Those newer than the surveys are glass from slab to slab. Where balconies are, and what their railings are made of, is a guess for every building.
 - **Nothing found:** Minto Place, Barrister House, the Sir Richard Scott Building, 700 Sussex, Hamelin Hall and the C.D. Howe Building. They follow the rules above.
 - Window air conditioners are gone from stone buildings and rarer on brick ones. They came with New York.
@@ -347,13 +347,12 @@ East Block and West Block had the right shape but rows of office windows, and th
 - **War Memorial:** 22 people, two horses and a field gun in bronze, with Peace and Freedom on top. **Simplified:** the people are plain figures, not the portraits on the real one.
 - **Château Laurier:** the roofs were too green and the entrance front too flat. Its terrace above the locks is new. The 4 m terrain sloped through it, so `js/terrain.js` levels it (`raiseInside`), as it does for the Arts Centre's terrace.
 - **National Arts Centre:** the concrete was too light. The Elgin side has its bronze front, and the canal side its entrance under two decks. **Simplified:** banners are plain, and the flags show only the provinces' colours.
-- **Ottawa Locks:** white beams, sluice wheels, geared winches and lantern posts.
+- **Ottawa Locks:** white beams, sluice wheels, geared winches and lantern posts. The Bytown Museum and the lock office beside the top lock are stone now, not red brick (`js/known-walls.js`).
 
 Known gaps:
 
 - The courtyard sides of the Château are plain, because no photograph shows them.
 - In summer, no water spills over the lock gates.
-- The Bytown Museum and the small lock office beside the top lock are drawn in red brick, but the photographs show stone.
 - The Supreme Court and the National Gallery still have their real shape with plain walls.
 
 Start with `js/main.js`. These calls build things Ottawa doesn't have. Remove each one, its import, and its later uses, mostly in the update loop near line 900 and in `createDataPanel`:

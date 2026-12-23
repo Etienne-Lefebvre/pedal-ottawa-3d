@@ -20,7 +20,7 @@ Checkpoints, all confirmed by the user:
 9. [x] Milestone 7: the published site tested by the user. (Confirmed 22 December 2026.)
 10. [x] Building shapes and churches tested by the user in the browser. (Confirmed 22 December 2026.)
 11. [x] Building walls tested by the user in the browser: "good enough", but some buildings are still wrong. The user didn't say which, so ask before changing any. The message when the page can't start was only checked by Claude. (Confirmed and published 22 December 2026.)
-12. [ ] Landmark details: committed on 23 December 2026, but not tested by the user, pushed or published yet.
+12. [x] Landmark details: the user asked to publish them once the Bytown Museum and the lock office were stone. (Published 23 December 2026.)
 
 ## Commands
 
@@ -63,7 +63,7 @@ npm run data:geo                                                                
 - In `js/landmark-models.js`, `buildings` are the plain buildings a model replaces, with barriers along their outline. `open` ones get none: the model brings its own.
 - Outlines and heights are data. Details follow the photographs in `tools/data/landmark-photos.md`: add any new one there. `js/landmark-gothic.js` holds what Parliament's buildings share. `raiseInside` in `js/terrain-grid.js` levels the ground under a terrace.
 - Other buildings: `parts` in the data (format in `js/building-shapes.js`), found by `tools/shape-buildings.mjs` and drawn by `js/buildings.js` and `js/building-roofs.js`. Churches: `js/churches.js`, a table by OpenStreetMap id. Their towers are measured, their windows assumed.
-- Walls: `js/known-walls.js` has the 57 buildings that were looked up, each with its source. `js/wall-colours.js` guesses the rest. The kinds of walls are the `facades` list in `js/buildings.js`; the modern ones are in `js/modern-walls.js`. The balconies (`js/balconies.js`) and that shader share one rule for which bays have one: change both.
+- Walls: `js/known-walls.js` has the 59 buildings that were looked up, each with its source. `js/wall-colours.js` guesses the rest. The kinds of walls are the `facades` list in `js/buildings.js`; the modern ones are in `js/modern-walls.js`. The balconies (`js/balconies.js`) and that shader share one rule for which bays have one: change both.
 - Every module sits flat in `js/` and is preloaded in `index.html`. `tests/boot.test.cjs` checks the count (80).
 
 ## Languages and winter

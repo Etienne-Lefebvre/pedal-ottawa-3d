@@ -24,6 +24,9 @@ export const KNOWN_WALLS = new Map(Object.entries({
   w40836248: { style: 'stone', colour: LIMESTONE, source: `${MODERN}wellington-building-addition` }, // Indiana limestone
   w167464019: { style: 'stone', colour: LIMESTONE, source: 'https://en.wikipedia.org/wiki/Victoria_Building_(Ottawa)' }, // limestone
   w55448967: { style: 'stone', colour: LIMESTONE, shade: 'assumed', source: 'https://en.wikipedia.org/wiki/Sir_John_A._Macdonald_Building' }, // a bank of 1932
+  // Beside the Ottawa Locks (the grey is from the photographs in tools/data/landmark-photos.md)
+  w128142335: { style: 'stone', colour: 0xb3aca0, source: 'https://parks.canada.ca/lhn-nhs/on/rideau/histoire-history/histoire-decluse-lock-history/ottawa' }, // Bytown Museum: limestone
+  w264165569: { style: 'stone', colour: 0xa8a49a, source: 'https://rideau-info.com/canal/articles/lockstation-offices.html' }, // the lock office of 1884
   // Rideau
   w128148858: { style: 'stone', colour: LIMESTONE, shade: 'assumed', source: 'https://www.ctvnews.ca/ottawa/article/residential-towers-and-165-room-hotel-proposed-for-former-hudsons-bay-building-on-rideau-street/' }, // 73 Rideau: stone, 1920s
   w68588424: { style: 'glass', glass: 5, source: 'https://bharchitects.com/en/project/rideau-centre-expansion-and-renewal/' }, // Rideau Centre

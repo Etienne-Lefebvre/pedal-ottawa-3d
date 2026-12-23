@@ -38,7 +38,7 @@ The shapes of buildings and church towers are data. Their windows, doors, buttre
 the roof colours unless OpenStreetMap has them. Church walls are the stone or brick we could find described for 8 of the 24
 churches, and a guess for the rest.
 
-The walls of 57 buildings on and near Elgin, Laurier, Rideau and Wellington were looked up one by one: limestone, brown precast,
+The walls of 59 buildings on and near Elgin, Laurier, Rideau and Wellington were looked up one by one: limestone, brown precast,
 white brick, blue glass and so on, with the source of each in [js/known-walls.js](js/known-walls.js). Most come from
 [Capital Modern](https://capitalmodern.ca/). The shades are ours, and so are the windows, which are drawn in one of a few
 patterns. For all other buildings without a mapped material, the walls are a guess from their height and use: small old
