@@ -63,8 +63,9 @@ test('windows lie on their wall, facing the same way', () => {
 });
 
 // Highest points from the federal surface survey, metres above sea level less FRAME.H0
-// (the locks': the railing on the top gate)
-const TOPS = { Parliament: 143.6, 'East Block': 97.2, 'West Block': 125.4, 'National War Memorial': 56.4, 'Tomb of the Unknown Soldier': 37.8, 'Château Laurier': 94, 'Château Laurier terrace': 40.3, 'National Arts Centre': 57.8, 'Ottawa Locks': 24.3 };
+// (the locks': the railing on the top gate; the Heritage Building's: 57.9 in the survey, which misses the top of a spire)
+const TOPS = { Parliament: 143.6, 'East Block': 97.2, 'West Block': 125.4, 'National War Memorial': 56.4, 'Tomb of the Unknown Soldier': 37.8, 'Château Laurier': 94, 'Château Laurier terrace': 40.3, 'National Arts Centre': 57.8, 'Ottawa Locks': 24.3,
+  'Ottawa City Hall': 75, 'City Hall Heritage Building': 60.5, 'City Hall bridge': 36.8 };
 
 for (const { build, buildings } of LANDMARK_MODELS) {
   const model = build();
@@ -134,6 +135,7 @@ test('beside a landmark, the place is called after it', () => {
   assert.equal(at(fromLocks(20, -20)), 'Ottawa Locks'); // (also near the Château across the water)
   assert.equal(at([-100, -500]), 'Château Laurier');
   assert.equal(at([TELEPORT_LOCATIONS.nac.x, TELEPORT_LOCATIONS.nac.z]), 'National Arts Centre');
+  assert.equal(at([200, 0]), 'Ottawa City Hall');
   assert.equal(at([-500, -400]), 'Centre Block');
   assert.equal(at([0, 60]), 'Elgin Street');
   assert.match(at([TELEPORT_LOCATIONS.chateau.x, TELEPORT_LOCATIONS.chateau.z]), /Street/); // (on the Plaza Bridge)

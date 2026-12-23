@@ -209,6 +209,7 @@ const CITY_LANDMARKS=[
  ['locks','Ottawa Locks','Locks','Écluses d’Ottawa','Écluses',445545,5030399,'','Canal Lane','Ottawa Locks'],
  ['chateau','Château Laurier','Château Laurier','Château Laurier','Château Laurier',445586,5030342,'','Wellington Street','Château Laurier'],
  ['nac','National Arts Centre','Arts Centre','Centre national des Arts','Centre des Arts',445656,5030187,'','Elgin Street','National Arts Centre'],
+ ['cityhall','Ottawa City Hall','City Hall','Hôtel de ville d’Ottawa','Hôtel de ville',445962,5029959,'','Laurier Avenue West','Ottawa City Hall'],
  ['elginwellington','Elgin and Wellington','Elgin / Wellington','Elgin et Wellington','Elgin / Wellington',445498,5030290,'','Elgin Street',null],
  ['bankwellington','Bank and Wellington','Bank / Wellington','Bank et Wellington','Bank / Wellington',445087,5030049,'','Wellington Street',null],
  ['rideausussex','Rideau and Sussex','Rideau / Sussex','Rideau et Sussex','Rideau / Sussex',445758,5030452,'','Rideau Street',null],
