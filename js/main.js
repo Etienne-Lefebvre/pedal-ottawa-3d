@@ -969,7 +969,7 @@ async function initApp() {
       if (cityBlocks.updateLights) cityBlocks.updateLights(cameraSystem.camera);
     }
     if (perf.run('streetDetails') && streetDetails.update) streetDetails.update(cameraSystem.camera);
-    if (perf.run('lighting')) lightingSystem.update(cameraSystem.currentPos);
+    if (perf.run('lighting')) lightingSystem.update(cameraSystem.currentPos, dt);
     if (perf.run('map')) mapSystem.update();
     if (perf.run('audio')) audioSystem.update(dt, elapsed, cameraSystem.camera, lightingSystem.activePresetId === 'midnight');
     perf.run('culling');

@@ -66,10 +66,10 @@ export function createWeather({ scene, lighting }) {
     const fog = w.fog ?? (w.humidity > 96 && w.wind < 1.5 && !(w.sun > 0) ? 0.8 : 0);
     const snowing = w.rain > 0.02 && w.temp <= 0.8;
     const wet = snowing ? 0.3 : w.rain > 0.05 ? Math.min(1, 0.55 + w.rain * 0.5) : overcast > 0.9 && w.humidity > 92 ? 0.45 : 0;
-    lighting.setWeather({ overcast, fog, wet });
     // wind: blowing towards (x east, z south)
     const a = (w.dir * Math.PI) / 180;
     const tx = -Math.sin(a), tz = Math.cos(a);
+    lighting.setWeather({ overcast, fog, wet, snow: snowing ? 1 : 0, crisp: state.id === 'bise' ? 1 : 0, wind: [tx * w.wind, tz * w.wind] });
     cityUniforms.uWindX.value = tx;
     cityUniforms.uWindZ.value = tz;
     const along = tx * 0.86 + tz * 0.51; // the trees' sway axis (tsl-materials.js TREE_WIND)

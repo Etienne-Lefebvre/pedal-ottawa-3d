@@ -6,13 +6,11 @@ import { groundHeight } from './terrain.js';
 const HAZE = 0.3;
 import {
   Fn,
-  dot,
   float,
   vec3,
-  vec4,
   uniform,
-  mix,
   fog,
+  modelViewProjection,
   pmremTexture,
   positionWorld,
   cameraPosition,
@@ -21,22 +19,26 @@ import {
   max,
   exp,
   abs,
-  smoothstep,
   select
 } from 'three/tsl';
-import { SkyMesh } from 'three/addons/objects/SkyMesh.js';
 import { SunLight } from 'three/addons/lights/SunLight.js';
 import { SunLightNode } from 'three/addons/lights/SunLightNode.js';
-import { tuning } from './quality.js';
+import { quality, tuning } from './quality.js';
+import { createSky } from './sky.js';
 import { cityUniforms } from './tsl-materials.js';
 import { setGlassLight, setGlassSky } from './glass.js';
 
 // js/lighting.js
-// Physically-Based Atmospheric Sky (Preetham SkyMesh + Beer-Powder Clouds),
+// The hour and the weather: the sun, the sky (js/sky.js), the haze and what lights the shadows.
 // Live PMREMGenerator IBL Cubemap, Three.js r186 SunLight (2-Cascade CSM),
 // and Occlusion-Aware Urban Canyon Global Illumination for Three.js r186 WebGPURenderer
 
+// sky: haze (1 a clear day), exposure (how bright the sky is drawn), cover and veils (the share of the sky with heaped
+// and with thin clouds), ceiling (how bright the grey one of a rainy hour is). skyLight: the light that the streets get from
+// the sky, on average
 // (sunDir: x = east, y = up, z = south. The sun and the moon of the northern hemisphere stand in the south)
+const lerp = (a, b, t) => a + (b - a) * t;
+
 const TIME_PRESETS = {
   golden: {
     id: 'golden',
@@ -56,13 +58,8 @@ const TIME_PRESETS = {
     roadWetness: 0.28,
     envIntensity: 0.54,
     canyonBounce: 0.52,
-    turbidity: 8.0,
-    rayleigh: 2.8,
-    mieCoefficient: 0.008,
-    mieDirectionalG: 0.88,
-    cloudCoverage: 0.36,
-    cloudDensity: 0.38,
-    skyExposure: 0.148,
+    sky: { haze: 1.3, exposure: 13, cover: 0.3, veils: 0.4, ceiling: 0.5 },
+    skyLight: [0.29, 0.56, 0.88],
     nightFactor: 0.0
   },
   midday: {
@@ -82,13 +79,8 @@ const TIME_PRESETS = {
     roadWetness: 0.08,
     envIntensity: 0.58,
     canyonBounce: 0.58,
-    turbidity: 6.5,
-    rayleigh: 2.4,
-    mieCoefficient: 0.006,
-    mieDirectionalG: 0.86,
-    cloudCoverage: 0.32,
-    cloudDensity: 0.35,
-    skyExposure: 0.142,
+    sky: { haze: 1, exposure: 12.5, cover: 0.3, veils: 0.3, ceiling: 0.47 },
+    skyLight: [0.21, 0.5, 0.98],
     nightFactor: 0.0
   },
   twilight: {
@@ -108,13 +100,8 @@ const TIME_PRESETS = {
     roadWetness: 0.55,
     envIntensity: 0.36,
     canyonBounce: 0.32,
-    turbidity: 9.5,
-    rayleigh: 3.4,
-    mieCoefficient: 0.010,
-    mieDirectionalG: 0.90,
-    cloudCoverage: 0.40,
-    cloudDensity: 0.42,
-    skyExposure: 0.115,
+    sky: { haze: 1.6, exposure: 6, cover: 0.3, veils: 0.45, ceiling: 0.16 },
+    skyLight: [0.98, 1.2, 1.0],
     nightFactor: 0.28
   },
   midnight: {
@@ -134,13 +121,8 @@ const TIME_PRESETS = {
     roadWetness: 0.62,
     envIntensity: 0.5,
     canyonBounce: 0.18,
-    turbidity: 4.0,
-    rayleigh: 1.5,
-    mieCoefficient: 0.004,
-    mieDirectionalG: 0.80,
-    cloudCoverage: 0.22,
-    cloudDensity: 0.25,
-    skyExposure: 0.022,
+    sky: { haze: 1, exposure: 2, cover: 0.22, veils: 0.3, ceiling: 0.03 },
+    skyLight: [0.015, 0.039, 0.085],
     nightFactor: 0.86
   }
 };
@@ -159,56 +141,21 @@ class LightingSystem {
     }
 
     this.scene.fog = new THREE.FogExp2(0xdcc5ae, 0.00024);
-    // Leave scene.background = null because SkyMesh renders the 360° sky dome, and setting
+    // Leave scene.background = null because the sky is a mesh of its own (js/sky.js): it renders the 360° sky dome, and setting
     // a THREE.Color on scene.background sets forceClear=true in WebGPURenderer's Background.update,
     // which would otherwise clear Cascade 0 when rendering Cascade 1 in SunShadowNode!
     this.scene.background = null;
 
-    // Physical Preetham SkyMesh + Beer-Powder Clouds (from three/addons/objects/SkyMesh.js). Its unit box must contain
-    // the camera wherever it flies over the 1:1 harbour (Manhattan alone is 13.6 km long; it renders at the far plane
-    // whatever its size)
-    this.sky = new SkyMesh();
-    this.sky.scale.setScalar(200000);
-    this.sky.turbidity.value = 8.0;
-    this.sky.rayleigh.value = 2.8;
-    this.sky.mieCoefficient.value = 0.008;
-    this.sky.mieDirectionalG.value = 0.88;
-    this.sky.cloudScale.value = 0.00018;
-    this.sky.cloudSpeed.value = 0.000015;
-    this.sky.cloudCoverage.value = 0.36;
-    this.sky.cloudDensity.value = 0.38;
-    this.sky.cloudElevation.value = 0.52;
-
-    // Calibrate SkyMesh raw radiance (EE=1000 * 0.04) into standard exposure=1.0 HDR range
-    this.uSkyExposure = uniform(0.148);
-    this.uNightFactor = uniform(0.0);
-    this.uNightSkyColor = uniform(new THREE.Color(0x101d38));
-    this.uCityGlow = uniform(new THREE.Color(0x2a3450)); // the town's light in the haze over the roofs
-    this.uOvercast = uniform(0.0); // js/weather.js: 0 clear .. 1 a low grey cloud deck
-    this.uCloudGlare = uniform(1000); // the brightest that the sky gets
-    const rawSkyNode = this.sky.material.colorNode;
-    this.sky.material.colorNode = Fn(() => {
-      const raw = rawSkyNode;
-      const lit = raw.rgb.mul(this.uSkyExposure).min(vec3(this.uCloudGlare));
-      // overcast: the sky's brightness as a flat, slightly blue grey, a little dimmer
-      const lum = dot(lit, vec3(0.2126, 0.7152, 0.0722));
-      const dayCol = mix(lit, vec3(lum).mul(vec3(0.82, 0.86, 0.92)).mul(0.85), this.uOvercast.mul(0.9));
-      const up = normalize(positionWorld.sub(cameraPosition)).y, night = mix(this.uCityGlow, this.uNightSkyColor, smoothstep(-0.05, 0.45, up));
-      const finalSky = mix(dayCol, night, this.uNightFactor);
-      return vec4(finalSky, float(1.0));
+    this.sky = createSky(renderer, { clouds: quality.preset.clouds });
+    // Its unit box must contain the camera wherever it flies (it renders at the far plane whatever its size)
+    this.skyMesh = this.sky.mesh;
+    this.skyMesh.scale.setScalar(200000);
+    this.skyMesh.material.vertexNode = Fn(() => {
+      const pos = modelViewProjection.toVar();
+      pos.z.assign(renderer?.reversedDepthBuffer ? 0 : pos.w); // (as far as anything can be; reversed depth counts down to 0)
+      return pos;
     })();
-
-    // In reversedDepthBuffer mode ([1..0]), camera.far is z = 0.0 (whereas SkyMesh defaults to z = w)
-    if (renderer && renderer.reversedDepthBuffer) {
-      const rawSkyVertexNode = this.sky.material.vertexNode;
-      this.sky.material.vertexNode = Fn(() => {
-        const pos = rawSkyVertexNode.toVar();
-        pos.z.assign(0.0);
-        return pos;
-      })();
-    }
-
-    this.scene.add(this.sky);
+    this.scene.add(this.skyMesh);
 
     // Reusable PMREMGenerator & offscreen envScene (mirrors webgpu_generator_city.html)
     this.pmremGenerator = renderer ? new THREE.PMREMGenerator(renderer) : null;
@@ -269,23 +216,61 @@ class LightingSystem {
 
   bakeEnvironmentMap() {
     if (!this.pmremGenerator) return;
-    // Bake physical SkyMesh (without solar disc) into scene.environment for realistic canyon IBL.
+    // Bake the sky (without the sun itself) into scene.environment for realistic canyon IBL.
     // Reuses a single RenderTarget so texture identity never changes.
-    this.sky.showSunDisc.value = 0;
-    this.envScene.add(this.sky);
+    this.sky.light.showDisc.value = 0;
+    this.envScene.add(this.skyMesh);
     this.envRenderTarget = this.pmremGenerator.fromScene(this.envScene, 0, 0.1, 100, {
       renderTarget: this.envRenderTarget
     });
     this.scene.environment = this.envRenderTarget.texture;
-    this.sky.showSunDisc.value = 1;
-    this.scene.add(this.sky);
+    this.sky.light.showDisc.value = 1;
+    this.scene.add(this.skyMesh);
   }
 
   // Weather over the light of the hour (js/weather.js): overcast 0..1 dims the sun and fills the sky with cloud, fog
-  // 0..1 thickens the haze and brings it down, wet 0..1 the roads
-  setWeather({ overcast = 0, fog = 0, wet = 0 } = {}) {
-    this.weather = { overcast, fog, wet };
+  // 0..1 thickens the haze and brings it down, wet 0..1 the roads, snow 0..1 brightens the clouds, crisp 0..1 clears the
+  // air, wind [east, south] carries the clouds (m/s at street level)
+  setWeather({ overcast = 0, fog = 0, wet = 0, snow = 0, crisp = 0, wind = [1.4, -1.4] } = {}) {
+    this.weather = { overcast, fog, wet, snow, crisp, wind };
     this.applyPreset(this.activePresetId, true);
+  }
+
+  /** The sky for a preset and the weather, and what the streets get from it (js/sky.js) */
+  paintSky(p, w) {
+    const { light, clouds } = this.sky, exposure = p.sky.exposure, grey = Math.max(w.overcast, w.fog) > 0.5;
+    const { average, sun } = this.sky.setAir(p.sunDir, p.sky.haze * (1 - 0.45 * w.crisp));
+    const luminance = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2], tint = new THREE.Color(p.sunColor), all = luminance(tint.toArray());
+    light.exposure.value = exposure;
+    // the sun on the clouds: what the air leaves of it, a third of the way to the hour's own colour; their undersides also
+    // get what the ground throws back
+    const warm = sun.map((v, i) => v * (0.65 + 0.35 * tint.toArray()[i] / all));
+    light.sunlight.value.fromArray(warm).multiplyScalar(0.105 * exposure);
+    light.skylight.value.fromArray(average.map((v, i) => (1.25 * v + 0.03 * warm[i] * p.sunDir.y) * exposure));
+    light.disc.value.fromArray(warm).multiplyScalar(p.nightFactor > 0.5 ? 6 : 60);
+    light.murk.value = p.sky.haze * (1 - 0.45 * w.crisp);
+    light.night.value = p.nightFactor;
+    // rain, fog and snow: one grey ceiling (dark rolls, nothing at all, pale and soft), as bright as the hour allows
+    const mean = p.sky.ceiling * lerp(1, 1.45, Math.max(w.snow, w.fog * 0.8));
+    light.deckLight.value.setRGB(0.93, 0.99, 1.09).multiplyScalar(mean * (w.fog > 0.5 ? 1 : 1.05));
+    light.deckEdge.value.setRGB(0.97, 1, 1.05).multiplyScalar(mean * (w.fog > 0.5 ? 0.94 : 0.9));
+    const { sky } = clouds;
+    sky.deck.value = grey ? 1 : 0;
+    sky.folds.value = w.fog > 0.5 ? 0 : w.snow ? 0.3 : 0.85;
+    sky.cover.value = p.sky.cover * (1 - 0.45 * w.crisp);
+    sky.veils.value = p.sky.veils * (1 - 0.5 * w.crisp);
+    // (the wind is about three times as strong up there, and turned a little to the right)
+    const [x, z] = w.wind, a = 0.35;
+    clouds.wind.set((x * Math.cos(a) - z * Math.sin(a)) * 0.003, (x * Math.sin(a) + z * Math.cos(a)) * 0.003);
+    clouds.high.value = grey ? 0.9 : 1.75;
+    clouds.redraw();
+    // What the streets get. The picture of the sky lights them too (bakeEnvironmentMap), but it is darker than the light
+    // they were tuned for: the soft light from above makes up for the rest
+    const shown = grey ? [mean, mean, mean] : average.map((v) => v * exposure), wanted = grey ? shown.map((v) => v * lerp(1.7, 1.15, Math.max(w.snow, w.fog))) : p.skyLight;
+    const fill = new THREE.Color().fromArray(wanted.map((v, i) => Math.max(0, v - shown[i]) * Math.PI * p.envIntensity));
+    this.hemiLight.color.multiplyScalar(this.hemiLight.intensity).add(fill);
+    this.hemiLight.groundColor.multiplyScalar(this.hemiLight.intensity).add(fill.multiplyScalar(0.5));
+    this.hemiLight.intensity = 1;
   }
 
   applyPreset(presetId, force = false) {
@@ -294,13 +279,11 @@ class LightingSystem {
       return;
     }
     this.activePresetId = p.id;
-    const w = this.weather || { overcast: 0, fog: 0, wet: 0 };
-    const lerp = (a, b, t) => a + (b - a) * t;
+    const w = this.weather || { overcast: 0, fog: 0, wet: 0, snow: 0, crisp: 0, wind: [1.4, -1.4] };
 
     this.sunLight.color.setHex(p.sunColor);
     // (in the evening the sun stands low in the street: no blaze through a rain cloud)
     const evening = p.interiorGlow > 1, clear = (1 - (evening ? 0.96 : 0.8) * w.overcast) * (1 - 0.5 * w.fog);
-    this.uCloudGlare.value = evening && w.overcast > 0.5 ? 0.3 : 1000;
     this.sunLight.intensity = p.sunIntensity * clear;
     this.sunLight.position.copy(p.sunDir);
     this.sunLight.updateMatrixWorld();
@@ -314,18 +297,7 @@ class LightingSystem {
     if (this.uFogDensity) this.uFogDensity.value = p.fogDensity * HAZE * (1 + 1.5 * w.overcast + 14 * w.fog);
     if (this.uFogHeight) this.uFogHeight.value = lerp(900, 140, w.fog);
 
-    // Update physical Preetham SkyMesh uniforms
-    this.sky.turbidity.value = p.turbidity + 6 * w.overcast + 8 * w.fog;
-    this.sky.rayleigh.value = p.rayleigh;
-    this.sky.mieCoefficient.value = p.mieCoefficient;
-    // a grey sky under cloud (the sky's colour node, above)
-    this.uOvercast.value = Math.max(w.overcast, w.fog);
-    this.sky.mieDirectionalG.value = p.mieDirectionalG;
-    this.sky.cloudCoverage.value = lerp(p.cloudCoverage, 0.97, Math.max(w.overcast, w.fog));
-    this.sky.cloudDensity.value = lerp(p.cloudDensity, 0.95, Math.max(w.overcast, w.fog));
-    this.sky.sunPosition.value.copy(p.sunDir);
-    this.uSkyExposure.value = p.skyExposure;
-    this.uNightFactor.value = p.nightFactor;
+    this.paintSky(p, w);
 
     cityUniforms.uSunColor.value.setHex(p.sunColor);
     cityUniforms.uSkyTopColor.value.setHex(p.skyTop);
@@ -343,7 +315,8 @@ class LightingSystem {
     if (this.envRenderTarget) setGlassSky(this.envRenderTarget.texture);
   }
 
-  update(focusPos) {
+  update(focusPos, dt = 0) {
+    this.sky.clouds.update(Math.min(dt, 0.1));
     // SunLightShadow automatically fits & texel-snaps its 2 cascades to the view camera frustum
     // every frame inside SunShadowNode.renderShadow(), splitting [near, far] halfway between a uniform and a
     // logarithmic split (the near cascade ends at ~far / 4). Keep far at 300 m at street level so the near cascade
