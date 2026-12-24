@@ -1,0 +1,122 @@
+# A new Ottawa, built on the Boris Bikes engine
+
+**Approved by the user on 24 December 2026. Step 1, the proof, has started.**
+
+[Boris Bikes](https://github.com/terminum-labs/boris-bikes) is a bike ride through London, published the same day under the MIT licence. The "engine" below is everything in it that isn't London: how light, walls, streets, people, cars, sound and riding work.
+
+## The recommendation
+
+1. **Build the new Ottawa on their engine**, with our map, hills, landmarks and seasons. Don't rebuild their effects inside our engine.
+2. **Build it beside the current ride.** The published site stays as it is until you prefer the new one.
+3. **Phones keep the current ride.** Theirs doesn't open on phones: visitors there see "Best on a laptop for now".
+4. **Start with a proof** (step 1). It answers the two questions that could sink the plan: does their flat world take Ottawa's hills, and does it run well on your computer? If not, we fall back to the smaller plan at the end.
+
+## Why
+
+Pictures side by side: [london-and-ottawa.jpg](screenshots/london-and-ottawa.jpg). Ours were taken without people, so the gap there looks larger than it is.
+
+Their picture is good because light, walls, shops, people and ground were made for each other. In code, the best of theirs is drawing instructions, and the best of ours is data and calculations. Data moves easily. Drawing instructions don't: theirs are in another language than ours, up to about 250 KB of them, and our High setting has almost no time left per picture to add them to.
+
+Measured on your computer at 2560 × 1440:
+
+| | London, their engine | Ottawa now |
+|---|---|---|
+| Time until you can ride, without the download | 40 to 51 s | 12 to 14 s |
+| Graphics memory, everything included | 3.2 GB | 1.4 GB |
+| One picture on High (16.7 ms = 60 a second) | 16 to 25 ms | 13.6 to 16.5 ms |
+| One picture on Low | 12 to 15 ms | 5.6 ms |
+| Map | 30 km², flat | 4.8 km², with hills |
+
+So their engine is heavier. London is six times our map and brings 114 landmarks of its own, so Ottawa should start faster and need less memory. How much less, nobody knows yet: step 1 measures it.
+
+## What happens to the work done so far
+
+| Moves over | Has to be written again | Replaced by theirs |
+|---|---|---|
+| Streets, widths, 4,083 buildings with measured roofs | Snow, clouds, moon and stars | Street and sidewalk surfaces |
+| The 183 buildings we looked up, with their sources | Ice, the skateway and skating | Windows, shops and lamplight |
+| Hills, bridges, canal and locks (as heights) | Leaves by season | People, cars, bike and hands |
+| Landmarks and churches (shapes move, surfaces need adapting) | | Sound |
+| Where the sun stands, the seasons, OC Transpo's timetable, French street names | | |
+
+The photo surfaces, the windows, the new tree leaves and the blades of grass from the last days would then live on in the phone version only. For trees we compare theirs and ours on a picture, and you choose.
+
+## The steps
+
+Each step ends the way you approved for the pilot: tests, speed check, pictures before and after, then you look and ride. Nothing is pushed or published without your OK.
+
+| | Step | What you can look at afterwards |
+|---|---|---|
+| 1 | **Proof** (details below) | London's streets on Ottawa's hills, and the measured speed |
+| 2 | **The map.** Our streets, sidewalks, buildings and hills in their engine, driving on the right. Real positions from OpenStreetMap for street lamps (4,253), crossings (889), bike racks (888), benches (806) and bus stops (155) | A first ride from Laurier and Elgin, with London-style walls |
+| 3 | **Bridges, canal, locks and river paths**, riding over and under. Protected bike lanes and Ontario road markings | Laurier Bridge, Corktown, the canal paths |
+| 4 | **Ottawa's walls.** 8 to 10 building styles: red-brick house, walk-up, main-street shops, office towers of three periods, apartments with balconies, glass condos, sandstone Gothic. The 183 researched buildings keep their colour, storeys and shops | Elgin, Bank and Lisgar |
+| 5 | **Landmarks and churches**: Parliament, Château Laurier, City Hall, Arts Centre, War Memorial, Bytown Museum | Wellington Street and Confederation Square |
+| 6 | **Street life.** Ontario traffic lights, street signs in both languages, OC Transpo buses on their timetable, parked cars, Ontario plates, winter clothes, sound without London's bells | A busy Elgin by day and at night in the rain |
+| 7 | **Sky and seasons.** The real sun by date and hour, blue hour, four seasons, snow | The same corner in July, October and January |
+| 8 | **Skating on the canal** | The skateway |
+| 9 | **Menus and game**, in English and French: map, start points, a photo album of Ottawa sights, deliveries. Every fact gets a source | The whole game |
+| 10 | **Speed, start and publishing.** Computers get the new ride, phones the current one | A test address first, then the site |
+
+**Time:** the batches so far took me about 1 to 3 hours each. By that measure this is roughly 25 to 40 hours of my work, over several sessions. The first Ottawa you can ride comes after step 2, at about 5 to 8 hours. These are estimates.
+
+## Step 1, the proof
+
+1. Lay 500 × 500 m of finished London over Ottawa's real ground: the canal's banks, the slope of Laurier, and 14 % on Colonel By Drive. Any fault then comes from the hills alone. Lower one street under a bridge.
+2. Cut London down to Ottawa's size, without its landmarks, and measure it on your computer.
+
+| Question | Passes if |
+|---|---|
+| Ground | Drawn ground and riding height agree within 2 cm; nothing floats or sinks by more than 5 cm; no gaps under walls |
+| Light and rain | Level streets look as before (within 3 %), by day, at night and in the rain |
+| Bridges | You and the cars can go over and under |
+| Cost of the hills | At most 10 % more time per picture |
+| Speed | 60 pictures a second by day on High or Medium, at least 45 at night in the rain |
+| Start and memory | Ready within 25 s, at most 2 GB of graphics memory |
+
+- **Everything passes:** on to step 2.
+- **Only the bridges fail:** you decide whether the paths under bridges may be closed.
+- **Hills or speed fail:** the fallback below.
+
+## What changes in the way we work
+
+- **Two versions side by side.** The new one gets its own branch and folder (`next/`) in the same repository, and its own local address.
+- **One file per thing.** In their engine, each building style, object and landmark is a file of its own. Each is photographed alone and compared with real photos before it goes into the city. Several agents can then work at once without getting in each other's way.
+- **A robot rider.** It rides every street and reports walls, posts and trees in the lane. Ours finds such things only by calculation.
+- **Our research is protected.** Their engine likes to vary heights and colours. A test compares all 183 researched buildings with our list after every build.
+- **A build step.** GitHub does it when publishing. For you only the start command changes.
+
+## What we don't take
+
+- London itself: map, landmarks, sights, district names, the 24 scanned models by other authors.
+- Hire docks. Ottawa has had no bike share since 2018 (a new one is only proposed), so stations would be invented.
+- Invented shop names. Shops get their OpenStreetMap name or stay without one.
+- The film, the tour of startups, the visitor counter, their host's badge, and the name "Boris Bikes".
+
+**Licence:** their code may be reused if their copyright and licence text stay with it. They would be credited in the README and in the ride, next to Slop Geneva, Zürich and New York.
+
+## Risks
+
+- **Your computer.** Their High is slower than ours today. Step 1 decides, and the limits stay in force for every later step.
+- **Your friend's iPhone** gains nothing from this. That fault stays open in the current ride.
+- **Two versions** mean later changes may have to be made twice. I'd keep the phone version as it is, apart from repairs.
+- **Their code is one day old** and very dense. We'd take one fixed state of it (`bcf2465`) and look after it ourselves.
+- **Where cars park isn't in any data I found.** Only 46 streets have parking information, so the rest would be an assumption.
+- **A long stretch with less.** Winter, skating and French come back only in steps 7 to 9. Until then the published ride is the complete one.
+
+## The fallback: improving the current ride
+
+If step 1 fails, these parts of theirs still work in our engine, in this order:
+
+1. Ontario traffic lights. Ours still show red and amber together before green, a Swiss habit.
+2. Riding feel: leaning, gears, the road coming up through the frame, a camera that avoids walls.
+3. Sound: 81 sounds worked out by the computer, no recordings.
+4. Real lamps, benches, bike racks and crossings from OpenStreetMap. The lamps would also replace the 198 posts that stand on lanes.
+5. Light: walls that hide the sky and throw sunlight back, softer shadows, a better film curve.
+6. Parked cars, better cars, better people close by.
+
+It would look better than today, but not like London.
+
+## The reviews behind this
+
+Six reviewers each read one area of both projects: map data, light, buildings, street life, game and loading, ground heights. Taken alone, their areas were split: light and buildings lean towards the new engine, the other three areas towards staying, and the ground decides nothing either way. The reasons to stay were the hills, winter, phones and languages. This plan answers them with the proof, steps 7 to 9, and the current ride on phones. Their notes, with file and line numbers, are in `tools/data/cache/boris-review/` (not in Git).
