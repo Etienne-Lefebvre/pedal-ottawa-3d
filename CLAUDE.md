@@ -36,7 +36,8 @@ Checkpoints, all confirmed by the user:
 25. [x] The sky, part 2 (real sun by season and hour, Golden Hour two hours before sunset as the user chose, Blue Hour, moon and stars, cloud shadows): tested by the user on the computer, not on a phone yet. (Confirmed and published 24 December 2026.) That completes batch 3.
 26. [x] Trees and grass, part 1 (the trees): the user says they look right; not tried on a phone yet. (Confirmed and published 24 December 2026.)
 27. [ ] Trees and grass, part 2 (the lawns and the blades of grass): built on 24 December 2026, waiting for the user to look at it. Not pushed or published.
-28. [ ] The proof of `ENGINE_PLAN.md` (London on Ottawa's hills, a bridge, speed): built and measured on 24 December 2026, waiting for the user to ride it and to decide about step 2. Only on the local branch `next`.
+28. [x] The proof of `ENGINE_PLAN.md` (London on Ottawa's hills, a bridge, speed): tested by the user, who approved step 2 (24 December 2026). Only on the local branch `next`.
+29. [ ] Step 2 of `ENGINE_PLAN.md`, Ottawa's map on the new engine: under way since 24 December 2026, on the local branch `next`.
 
 ## The pilot
 
