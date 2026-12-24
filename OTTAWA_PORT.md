@@ -445,7 +445,7 @@ The user likes [Toronto Explorer](https://toronto-explorer.vercel.app/) and aske
 | 0 | Fixed picture spots, speed limits, object check (done) |
 | 1 | Photo textures for roads, sidewalks, plazas and walls (done) |
 | 2 | Windows, reflections and night light (done) |
-| 3 | Sky, clouds and daylight |
+| 3 | Sky, clouds and daylight, in two parts (approved 24 December 2026) |
 | 4 | Trees and grass, with the City's tree inventory |
 | 5 | Benches, lamps, planters and signs, one place at a time |
 | 6 | Better cyclists and cars |
