@@ -577,8 +577,15 @@ Approved on 24 December 2026, in two parts, on the whole map: first the trees, t
 - **Not in the plan:** crab apples, lilacs and other flowering trees bloom in May and June.
 - **Assumption:** a species without a shape of its own gets the most similar one: birches and ashes look like lindens, and hackberries like elms, for example.
 - **Cost** at 2560 × 1440 (published version before it): under the trees in Confederation Park 13.4 ms on High (15.7), 10.6 on Medium (13.1) and 5.4 on Low (6.9). On Elgin 14.5 ms on High (14.8). Drawing the depth of the nearest trees first made that possible: without it the park took 17.7 ms.
-- **Memory** on High is 562 MB of the 562.35 allowed, so part 2 has to save what it adds.
-- **For part 2:** on the phone's drawing (WebGL) the park's lawn shows fine dashed lines, on snow too. They were there before the trees.
+
+**The lawns** (24 December 2026, not yet confirmed by the user). All lawns, parks and grassy banks show the grain of one photo of real grass (ambientCG, CC0, `tools/fetch-grass-photo.py`) in a calmer green. Around you, up to 16 m on High and 11 m on Medium, blades of grass stand on them and move in the wind (`js/grass.js`). Low, and so phones, has the photo only.
+
+- **Nothing grows through a path.** A small map of the ground, drawn from above every 4 m of riding, says where lawn is what lies on top.
+- **Assumption:** the lawns are straw-coloured when the snow melts, green from early May to October, and fade before the snow. That follows from the usual temperatures (`strawOn` in `js/winter.js`), not from measurements. The menu's four seasons don't show it: only Today, or a date in the address such as `?jour=2027-04-12`.
+- **The dashed lines on the phone's lawns and snow are gone.** They came from the random numbers behind the surface's bumps: WebGL rounded them differently from one side of a cell to the other.
+- **Cost** at 2560 × 1440: in Confederation Park 13.6 ms on High, 10.6 on Medium and 5.3 on Low, grass included, so no more than before it. The blades alone take 0.5 to 1.2 ms on High.
+- **Memory** on High went from 562 to 511 MB: the sun's shadows kept a picture of colours that nothing read.
+- **Known gap:** at the canal's edge near (902, 580) a small patch of lawn shows through the paving, as it did before. It now has blades on it.
 
 ### What to remove from Geneva
 

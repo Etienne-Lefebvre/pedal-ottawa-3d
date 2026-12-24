@@ -34,7 +34,8 @@ Checkpoints, all confirmed by the user:
 23. [x] Along Elgin, part 2 (Gladstone to Highway 417, and north to Wellington): tested by the user on the computer, not on a phone yet. (Confirmed and published 24 December 2026.) After that, at the user's request, the Court House got an office behind its glass instead of shop shelves (published with the sky, 24 December 2026).
 24. [x] The sky, part 1 (clouds, sky colours, sun disc, rain, fog and snow): tested by the user on the computer, not on a phone yet. (Confirmed and published 24 December 2026.)
 25. [x] The sky, part 2 (real sun by season and hour, Golden Hour two hours before sunset as the user chose, Blue Hour, moon and stars, cloud shadows): tested by the user on the computer, not on a phone yet. (Confirmed and published 24 December 2026.) That completes batch 3.
-26. [x] Trees and grass, part 1 (the trees): the user says they look right; not tried on a phone yet. (Confirmed and published 24 December 2026.) Part 2, the grass, is approved but not started.
+26. [x] Trees and grass, part 1 (the trees): the user says they look right; not tried on a phone yet. (Confirmed and published 24 December 2026.)
+27. [ ] Trees and grass, part 2 (the lawns and the blades of grass): built on 24 December 2026, waiting for the user to look at it. Not pushed or published.
 
 ## The pilot
 
@@ -81,6 +82,7 @@ python -m venv .venv && .venv/Scripts/python.exe -m pip install -r tools/require
 npm run data:geo                                                                            # js/ottawa-geodata.js
 .venv/Scripts/python.exe -I tools/fetch-textures.py                                         # data/textures/, photos of surfaces from Poly Haven
 .venv/Scripts/python.exe -I tools/fetch-tree-photos.py                                      # data/textures/, leaves and bark from ambientCG
+.venv/Scripts/python.exe -I tools/fetch-grass-photo.py                                      # data/textures/, grass from ambientCG
 .venv/Scripts/python.exe -I tools/fetch-ottawa-buses.py [YYYY-MM-DD]                        # js/ottawa-buses.js, one day of OC Transpo's timetable
 ```
 
@@ -108,7 +110,7 @@ npm run data:geo                                                                
 - Outlines and heights are data. Details follow the photographs in `tools/data/landmark-photos.md`: add any new one there. `js/landmark-gothic.js` holds what Parliament's buildings share. `raiseInside` in `js/terrain-grid.js` levels the ground under a terrace.
 - Other buildings: `parts` in the data (format in `js/building-shapes.js`), found by `tools/shape-buildings.mjs` and drawn by `js/buildings.js` and `js/building-roofs.js`. Churches: `js/churches.js`, a table by OpenStreetMap id. Their towers are measured, their windows assumed.
 - Walls: `js/known-walls.js` has the 183 buildings that were looked up, each with its source. `mansard` there gives a building a steep roof, so run `npm run data:geo` after changing one. `levels` sets its storeys, `shops` names the street where it has shop windows, and `lobby` puts an office behind the glass at street level instead of a shop. `js/wall-colours.js` guesses the rest. The kinds of walls are the `facades` list in `js/buildings.js`; the modern ones are in `js/modern-walls.js`. The balconies (`js/balconies.js`) and that shader share one rule for which bays have one: change both.
-- Every module sits flat in `js/` and is preloaded in `index.html`. `tests/boot.test.cjs` checks the count (97).
+- Every module sits flat in `js/` and is preloaded in `index.html`. `tests/boot.test.cjs` checks the count (99).
 
 ## Photo surfaces
 
@@ -138,6 +140,13 @@ npm run data:geo                                                                
 - The trees close by are drawn twice, first only their depth. That saves 5 ms under the crowns in the park. That pass must come before everything else (`renderOrder` -0.5): anything of the trees after the sky costs more.
 - Bare twigs further away cover only some of a pixel's four samples (`cover` and `alpha` in the material). Don't give them a sharp edge: they turn into black dots. Look at the first view in winter after changing it.
 - `parkGpuMs` in the speed check is under the trees of Confederation Park.
+
+## Grass
+
+- The lawns are `createParkLawnMaterial` in `js/tsl-materials.js`: the grain of a photo (`grassPhoto`) times `lawnGreen`, which the blades use too. `strawOn` in `js/winter.js` turns them to straw with the usual temperature.
+- `LawnLightingModel` takes some of the sky's blue out of the shade on grass. Without it lawns in the shade are teal, with more of it olive in the rain: compare both after changing it.
+- `js/grass.js`: the blades, in plots of 2 m (`js/grass-plots.js`, plain numbers). `grass` in `js/quality.js` says how far they reach. A small map drawn from above every 4 m of riding says where lawn is what lies on top, so nothing grows through a path or a curb.
+- `noise2D` needs the same random number for one corner from every cell around it. In WebGL its sine didn't give that, and `bumpNormal` drew dashed lines: `hash2D` counts in whole numbers there.
 
 ## Windows and night light
 
