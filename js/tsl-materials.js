@@ -7,6 +7,9 @@ import {
   vec4,
   color,
   uniform,
+  uint,
+  uvec2,
+  ivec2,
   attribute,
   varying,
   positionGeometry,
@@ -98,8 +101,14 @@ const cityUniforms = {
   uWindStrength: uniform(1.0)
 };
 
-// Fast deterministic 2D -> 1D hash in TSL
-const hash2D = Fn(([p]) => {
+// Fast deterministic 2D -> 1D hash in TSL, for whole numbers.
+// In WebGL (phones) the sine came out differently for one and the same corner, seen from the cells on either side of it:
+// noise2D then jumped along the cells' edges, and bumpNormal drew them as fine dashed lines. Whole numbers can't differ.
+const hash2D = Fn(([p], builder) => {
+  if (builder.renderer.backend.isWebGLBackend) {
+    const q = uvec2(ivec2(p)).mul(uvec2(1597334677, 3812015801)).toVar();
+    return float(q.x.bitXor(q.y).mul(uint(1597334677))).mul(1 / 4294967296);
+  }
   return fract(sin(dot(p, vec2(127.1, 311.7))).mul(43758.5453));
 });
 
