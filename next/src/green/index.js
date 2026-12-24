@@ -7,6 +7,7 @@ import { Forest, Copies } from './forest.js';
 import { Lawn } from './lawn.js';
 import { load } from './mat.js';
 import * as P from './place.js';
+import { small, inside } from '../small.js';
 
 export class Greenery {
   constructor(props) { this.p = props; this.scene = props.scene; this.s = props.s; this.forest = new Forest(this.scene); }
@@ -15,10 +16,10 @@ export class Greenery {
   async build(say) {
     const file = fetch('./data/green.json').then(r => r.ok && !/[?&]bake/.test(location.search) ? r.json() : null).catch(() => null), pics = load(); let L = await file; if (!L) L = this.L = this.layout(); await pics; const F = this.forest, kinds = [];
     for (const k of P.KINDS) { const [id, v] = k.split('/'); if (!CAT[id]) { kinds.push(null); continue; } kinds.push(F.add(id, CAT[id])[+v]); if (kinds.length % 3 === 0) { say?.(); await new Promise(r => setTimeout(r)); } }
-    const T = P.unpackTrees(L.trees), all = []; this.p.K.tree.forEach((o, i) => { const [k, sx, sy, pit, tint] = T[i] || (o.grow ? [P.KINDS.indexOf(o.grow[0]), o.grow[1], o.grow[1], o.grow[2], o.grow[3]] : [1, 1, 1, 0, .5]), K = kinds[k]; if (!K) return; Object.assign(o, { kind: K, sx, sy, scale: sy, tint, phase: hash(o.id, 12), yaw: hash(o.id, 7) * 6.283, y: KERB, tall: P.SIZE[P.KINDS[k]][0] * sy, pit }); all.push(o); this.s.post(o.x, o.z, Math.max(.1, (K.geo.userData.girth || .1) * sx * 1.15)); });
+    const T = P.unpackTrees(L.trees), all = []; this.p.K.tree.forEach((o, i) => { const [k, sx, sy, pit, tint] = (small && o.grow ? null : T[o.nth ?? i]) || (o.grow ? [P.KINDS.indexOf(o.grow[0]), o.grow[1], o.grow[1], o.grow[2], o.grow[3]] : [1, 1, 1, 0, .5]), K = kinds[k]; if (!K) return; Object.assign(o, { kind: K, sx, sy, scale: sy, tint, phase: hash(o.id, 12), yaw: hash(o.id, 7) * 6.283, y: KERB, tall: P.SIZE[P.KINDS[k]][0] * sy, pit }); all.push(o); this.s.post(o.x, o.z, Math.max(.1, (K.geo.userData.girth || .1) * sx * 1.15)); });
     const pot = F.add('tree_pit', CAT.tree_pit), more = P.PLANTS.map(k => { const [id, v] = k.split('/'); return F.add(id, CAT[id])[+v]; }), wide = o => (o.kind.geo.userData.girth || .1) * o.sx; say?.(); // every kind is grown now, never while riding
     this.p.K.tree.forEach(o => { if (!o.pit) return; const w = wide(o), k = o.pit === 3 ? Math.max(.7, w / .3) : Math.min(1.5, Math.max(.8, w / .36)), q = o.pit === 3 ? 0 : (this.s.nearest(o.x, o.z, 20, 7)?.dx ?? 1); all.push({ x: o.x, y: o.pit === 3 ? KERB + .012 : KERB, z: o.z, yaw: o.pit === 3 ? o.yaw : Math.acos(Math.max(-1, Math.min(1, q))) * Math.sign(this.s.nearest(o.x, o.z, 20, 7)?.dz || 1), sx: k, sy: 1, tint: o.tint, phase: 0, kind: pot[o.pit - 1] }); });
-    for (const [k, x, z, y, yaw, s, tint] of [...(L.plants ? P.unpackPlants(L.plants) : []), ...(this.p.greenExtra || []).map(q => [P.PLANTS.indexOf(q[0]), ...q.slice(1)])]) { const K = more[k], hedge = K.id === 'hedge'; all.push({ x, y: KERB + y + (/hedge|shrub|bed/.test(K.id) ? .01 : 0), z, yaw: hedge && tint > .5 ? yaw + Math.PI : yaw, sx: s, sy: hedge ? .95 + tint * .1 : s, tint: hedge ? .4 + tint * .2 : tint, phase: tint, kind: K }); if (/box_ball|planter/.test(K.id)) this.s.post(x, z, .3); else if (hedge && K.v) this.s.post(x, z, .75); }
+    for (const [k, x, z, y, yaw, s, tint] of [...(L.plants ? P.unpackPlants(L.plants) : []), ...(this.p.greenExtra || []).map(q => [P.PLANTS.indexOf(q[0]), ...q.slice(1)])]) { if (!inside(x, z)) continue; const K = more[k], hedge = K.id === 'hedge'; all.push({ x, y: KERB + y + (/hedge|shrub|bed/.test(K.id) ? .01 : 0), z, yaw: hedge && tint > .5 ? yaw + Math.PI : yaw, sx: s, sy: hedge ? .95 + tint * .1 : s, tint: hedge ? .4 + tint * .2 : tint, phase: tint, kind: K }); if (/box_ball|planter/.test(K.id)) this.s.post(x, z, .3); else if (hedge && K.v) this.s.post(x, z, .75); }
     F.plant(all); this.lawn = new Lawn(this.s, (geo, max, name) => { const c = new Copies(this.scene, geo, geo.userData.a, max, name); c.m.castShadow = false; return c; }); this.show(); return this;
   }
   /** The camera, the album and the tests look through world.fleets: give them something that looks like one. */

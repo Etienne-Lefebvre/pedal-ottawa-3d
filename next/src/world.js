@@ -6,6 +6,7 @@ import { U, project } from './data.js';
 import { Grid } from './streets.js';
 import { HIDDEN } from './hidden.js';
 import { shedAll } from './lean.js';
+import { small } from './small.js';
 
 // ---- smaller vertices, because hundreds of models stay in memory
 function slim(g) {
@@ -31,9 +32,9 @@ export const forget = () => cache.clear();
 /** One detailed model that shares nothing with the city, for the album's own little stage. */
 export async function fresh(id) { if (!CAT[id]) return null; const c = await compile(CAT[id], 0, rest); for (const p of c.list) if (p.slot !== 'extra') slim(p.geo); return c; }
 export const has = id => !!CAT[id];
-export const landmarks = () => Object.values(CAT).filter(m => m.meta?.kind === 'landmark' && m.meta.at);
+export const landmarks = () => small ? [] : Object.values(CAT).filter(m => m.meta?.kind === 'landmark' && m.meta.at);
 /** Map buildings that a model stands in for: their walls still stop the bike, but they are not drawn. */
-export const replaced = () => Object.assign(new Set([...HIDDEN, ...landmarks().flatMap(m => m.meta.replaces || [])]), { open: new Set(landmarks().flatMap(m => m.meta.open || [])) });
+export const replaced = () => Object.assign(new Set([...(small ? [] : HIDDEN), ...landmarks().flatMap(m => m.meta.replaces || [])]), { open: new Set(landmarks().flatMap(m => m.meta.open || [])) });
 
 /** Copies of one model, standing at fixed places (list) or moved every frame (live). Items: {x, y, z, yaw (compass, radians), scale, color, state, phase, gone}. */
 export class Fleet {
