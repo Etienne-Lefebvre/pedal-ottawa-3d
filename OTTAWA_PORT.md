@@ -583,7 +583,7 @@ Approved on 24 December 2026, in two parts, on the whole map: first the trees, t
 - **Nothing grows through a path.** A small map of the ground, drawn from above every 4 m of riding, says where lawn is what lies on top.
 - **Assumption:** the lawns are straw-coloured when the snow melts, green from early May to October, and fade before the snow. That follows from the usual temperatures (`strawOn` in `js/winter.js`), not from measurements. The menu's four seasons don't show it: only Today, or a date in the address such as `?jour=2027-04-12`.
 - **The dashed lines on the phone's lawns and snow are gone.** They came from the random numbers behind the surface's bumps: WebGL rounded them differently from one side of a cell to the other.
-- **Cost** at 2560 × 1440: in Confederation Park 13.6 ms on High, 10.6 on Medium and 5.3 on Low, grass included, so no more than before it. The blades alone take 0.5 to 1.2 ms on High.
+- **Cost** at 2560 × 1440: in Confederation Park 13.6 ms on High, 10.6 on Medium and 5.3 on Low, grass included: about as much as with the new trees alone (13.4, 10.6 and 5.4), and less than before batch 4. The blades alone take 0.5 to 1.2 ms on High.
 - **Memory** on High went from 562 to 511 MB: the sun's shadows kept a picture of colours that nothing read.
 - **Known gap:** at the canal's edge near (902, 580) a small patch of lawn shows through the paving, as it did before. It now has blades on it.
 
