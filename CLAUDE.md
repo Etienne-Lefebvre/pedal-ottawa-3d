@@ -34,7 +34,7 @@ Checkpoints, all confirmed by the user:
 23. [x] Along Elgin, part 2 (Gladstone to Highway 417, and north to Wellington): tested by the user on the computer, not on a phone yet. (Confirmed and published 24 December 2026.) After that, at the user's request, the Court House got an office behind its glass instead of shop shelves (published with the sky, 24 December 2026).
 24. [x] The sky, part 1 (clouds, sky colours, sun disc, rain, fog and snow): tested by the user on the computer, not on a phone yet. (Confirmed and published 24 December 2026.)
 25. [x] The sky, part 2 (real sun by season and hour, Golden Hour two hours before sunset as the user chose, Blue Hour, moon and stars, cloud shadows): tested by the user on the computer, not on a phone yet. (Confirmed and published 24 December 2026.) That completes batch 3.
-26. [ ] Trees and grass, part 1 (the trees): built locally on 24 December 2026, waiting for the user to look and ride. Not pushed or published.
+26. [x] Trees and grass, part 1 (the trees): the user says they look right; not tried on a phone yet. (Confirmed and published 24 December 2026.) Part 2, the grass, is approved but not started.
 
 ## The pilot
 
