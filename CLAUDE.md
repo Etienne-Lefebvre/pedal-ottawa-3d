@@ -30,7 +30,7 @@ Checkpoints, all confirmed by the user:
 19. [ ] iPhone: the display was lost on a friend's iPhone 15 Pro. WebGL first and a second try with the other way to draw are published (23 December 2026). Waiting for the friend to try again: if it still fails, the message now says which way stopped and when.
 20. [x] Batch 1 of the pilot: photos on the ground and the walls around Elgin and Laurier, and Canada Post's letterboxes. Tested by the user on the computer, not on a phone yet. (Confirmed and published 23 December 2026.)
 21. [x] Batch 2 of the pilot: windows, reflections, wet streets and night light. The user says the corner looks right; not tried on a phone yet. (Confirmed and published 23 December 2026.)
-22. [ ] Along Elgin, part 1 (Laurier to Gladstone): built and checked by Claude on 23 December 2026, not pushed or published. Waiting for the user to ride it.
+22. [x] Along Elgin, part 1 (Laurier to Gladstone): tested by the user. (Confirmed 24 December 2026, not pushed or published yet.)
 
 ## The pilot
 

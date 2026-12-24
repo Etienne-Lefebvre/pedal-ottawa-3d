@@ -22,8 +22,10 @@
     { "id": "somerset", "name": "Elgin at Somerset, shops", "area": "pilot", "x": 210, "z": 355, "eye": 1.8, "to": [175, 290, 4] },
     { "id": "somerset-south", "name": "Elgin at Somerset, looking south", "area": "pilot", "x": 205, "z": 350, "eye": 1.8, "to": [240, 412, 5] },
     { "id": "frank", "name": "Elgin at Frank, looking north", "area": "pilot", "x": 380, "z": 652, "eye": 1.8, "to": [345, 590, 5] },
-    { "id": "mcleod", "name": "Elgin at McLeod, looking south", "area": "rest", "x": 450, "z": 770, "eye": 1.8, "to": [490, 835, 5] },
-    { "id": "argyle", "name": "Elgin at Argyle, looking north", "area": "rest", "x": 535, "z": 900, "eye": 1.8, "to": [500, 832, 5] },
-    { "id": "memorial", "name": "Elgin at the War Memorial", "area": "rest", "x": -121, "z": -331, "eye": 1.8, "to": [-190, -385, 5] }
+    { "id": "mcleod", "name": "Elgin at McLeod, looking south", "area": "pilot", "x": 450, "z": 770, "eye": 1.8, "to": [490, 835, 5] },
+    { "id": "argyle", "name": "Elgin at Argyle, looking north", "area": "pilot", "x": 535, "z": 900, "eye": 1.8, "to": [500, 832, 5] },
+    { "id": "memorial", "name": "Elgin at the War Memorial", "area": "pilot", "x": -121, "z": -331, "eye": 1.8, "to": [-190, -385, 5] },
+    { "id": "sparks", "name": "Elgin at Sparks, looking south", "area": "pilot", "x": -146, "z": -262, "eye": 1.8, "to": [-91, -178, 6] },
+    { "id": "catherine", "name": "Elgin at Catherine, looking south to the highway", "area": "pilot", "x": 551, "z": 935, "eye": 1.8, "to": [599, 1017, 5] }
   ]
 }
