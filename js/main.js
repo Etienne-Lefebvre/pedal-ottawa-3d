@@ -539,6 +539,21 @@ async function initApp() {
       if (pop.matches(':popover-open')) pop.hidePopover();
     });
   }
+  // On a phone the toolbar folds into three buttons, and the third opens the others (css/style.css, "A phone")
+  const toolbar = document.getElementById('hud-toolbar');
+  const moreButton = document.getElementById('btn-more');
+  const phoneScreen = window.matchMedia('(max-width: 600px), (max-height: 500px)');
+  function setTools(open) {
+    document.body.classList.toggle('tools-open', open);
+    if (moreButton) moreButton.setAttribute('aria-expanded', String(open));
+  }
+  if (moreButton) moreButton.addEventListener('click', () => setTools(!document.body.classList.contains('tools-open')));
+  for (const id of ['btn-teleport', 'btn-open-map', 'btn-toggle-hud']) document.getElementById(id)?.addEventListener('click', () => setTools(false));
+  document.addEventListener('pointerdown', (e) => {
+    if (document.body.classList.contains('tools-open') && !toolbar.contains(e.target) && !e.target.closest('.popover')) setTools(false);
+  }, { capture: true, passive: true });
+  phoneScreen.addEventListener('change', () => { setTools(false); placeModeIndicator(); });
+
   popovers.forEach((pop) => {
     const invoker = document.querySelector(`[popovertarget="${pop.id}"]`);
     pop.addEventListener('beforetoggle', (e) => {
@@ -554,8 +569,20 @@ async function initApp() {
       let above = pop.dataset.side === 'above';
       // The camera control moves to the top on touch screens; open toward the available space.
       if ((above ? spaceAbove : spaceBelow) < 160) above = spaceAbove > spaceBelow;
-      pop.style.right = `${Math.max(8, window.innerWidth - align.getBoundingClientRect().right)}px`;
-      if (above) {
+      // (in line with its button, unless that would push it off the left edge; it has no size until it is displayed)
+      pop.style.display = 'block';
+      const room = window.innerWidth - pop.offsetWidth - 8;
+      pop.style.display = '';
+      const phone = phoneScreen.matches && touchControls.available && moreButton;
+      const edge = (phone ? toolbar : align).getBoundingClientRect().right;
+      pop.style.right = `${Math.max(8, Math.min(window.innerWidth - edge, room))}px`;
+      if (phone) {
+        // Under the three buttons, over the rest of the open toolbar
+        const top = moreButton.getBoundingClientRect().bottom + 10;
+        pop.style.bottom = 'auto';
+        pop.style.top = `${top}px`;
+        pop.style.maxHeight = `${window.innerHeight - top - 10}px`;
+      } else if (above) {
         pop.style.top = 'auto';
         pop.style.bottom = `${window.innerHeight - r.top + 8}px`;
         pop.style.maxHeight = `${spaceAbove}px`;
@@ -1001,6 +1028,7 @@ async function initApp() {
         release();
         audioSystem.ready = true;
         setLoadingProgress(1);
+        setTimeout(() => document.body.classList.add('hints-seen'), 12000); // (the captions of the touch controls)
       });
     }
 

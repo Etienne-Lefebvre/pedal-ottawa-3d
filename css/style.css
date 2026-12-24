@@ -647,7 +647,11 @@ body.hud-minimized .toolbar > :not(#btn-toggle-hud) {
   justify-content: center;
 }
 
-.icon-show {
+/* Only on a phone (below): the names in its open toolbar, and two more buttons */
+.icon-show,
+.panel-label,
+#btn-camera,
+#btn-more {
   display: none;
 }
 
@@ -1473,7 +1477,8 @@ body[data-mode='helicopter'] .gauge-alt {
 #touch-controls[hidden],
 .touch-action[hidden] { display: none; }
 
-.touch-movement { text-align: center; }
+/* (the joystick at the right hand, the buttons at the left) */
+.touch-movement { order: 2; position: relative; text-align: center; }
 
 #touch-stick {
   position: relative;
@@ -1519,7 +1524,11 @@ body[data-mode='helicopter'] .gauge-alt {
   font-weight: 550;
   text-shadow: 0 1px 5px #000;
 }
-.touch-caption { display: block; margin-top: 8px; }
+.touch-caption { position: absolute; left: 0; right: 0; bottom: 100%; margin-bottom: 6px; white-space: nowrap; }
+.touch-caption,
+.touch-look-hint { transition: opacity 0.8s ease; }
+body.hints-seen .touch-caption,
+body.hints-seen .touch-look-hint { opacity: 0; }
 .touch-look-hint {
   position: fixed;
   top: calc(max(var(--edge), env(safe-area-inset-top)) + 120px);
@@ -1578,28 +1587,96 @@ body.touch-enabled .fullmap-header { top: max(var(--edge), env(safe-area-inset-t
 body.touch-enabled .map-controls .icon-btn { width: 44px; height: 44px; }
 body.touch-enabled .pop-item { min-height: 44px; }
 
-/* A phone held upright: the toolbar takes two rows, and what hangs below it makes room */
-@media (max-width: 600px) {
-  body.touch-enabled .toolbar { height: auto; max-width: calc(100vw - 2 * var(--edge)); flex-wrap: wrap; justify-content: flex-end; }
-  body.touch-enabled .tool-btn { padding: 0; justify-content: center; }
-  body.touch-enabled .tool-btn .icon-sm { display: none; }
-  body.touch-enabled .hud-top-left { top: calc(max(var(--edge), env(safe-area-inset-top)) + 108px); }
-  body.touch-enabled .hud-bottom-right { top: calc(max(var(--edge), env(safe-area-inset-top)) + 108px); }
-  .touch-look-hint { top: calc(max(var(--edge), env(safe-area-inset-top)) + 166px); }
+/* A phone: three buttons at the top right (the last one opens the others), the street at the top left, the vehicles as
+   icons at the bottom left and the joystick at the bottom right. No blur behind the glass: phones pay a lot for it */
+@media (max-width: 600px), (max-height: 500px) {
+  body.touch-enabled { --phone-glass: rgba(16, 18, 21, 0.46); }
+  body.touch-enabled::before { height: 76px; }
+  body.touch-enabled::after { height: 100px; }
+  body.touch-enabled .hud-top-left,
+  body.touch-enabled .hud-bottom-right { display: none; }
+
+  body.touch-enabled .toolbar,
+  body.touch-enabled .mode-switch {
+    background: var(--phone-glass);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-color: rgba(255, 255, 255, 0.1);
+    box-shadow: none;
+  }
+
+  body.touch-enabled .toolbar { height: auto; padding: 3px; flex-wrap: wrap; justify-content: flex-end; }
+  body.touch-enabled .toolbar > * { display: none; order: 5; }
+  body.touch-enabled .tool-btn { min-height: 40px; padding: 0; justify-content: center; }
+  body.touch-enabled .tool-btn .icon-sm,
+  body.touch-enabled .icon-less { display: none; }
+  body.touch-enabled #btn-teleport,
+  body.touch-enabled #btn-open-map,
+  body.touch-enabled #btn-more { display: inline-flex; }
+  body.touch-enabled #btn-teleport { order: 1; }
+  body.touch-enabled #btn-open-map { order: 2; }
+  body.touch-enabled #btn-more { order: 3; }
+  body.touch-enabled.hud-minimized #btn-toggle-hud { display: inline-flex; }
+
+  /* Opened: the same three buttons, then the hours, then the others with their names, two to a row */
+  body.touch-enabled.tools-open .toolbar { width: min(320px, calc(100vw - 2 * var(--edge))); background: rgba(18, 20, 23, 0.92); }
+  body.touch-enabled.tools-open .icon-more { display: none; }
+  body.touch-enabled.tools-open .icon-less { display: block; }
+  body.touch-enabled.tools-open .time-switch { display: flex; order: 4; flex: 1 0 100%; padding: 4px 0; }
+  body.touch-enabled.tools-open .time-btn { flex: 1; justify-content: center; }
+  body.touch-enabled.tools-open .toolbar > .tool-btn,
+  body.touch-enabled.tools-open #btn-camera { display: inline-flex; }
+  body.touch-enabled.tools-open .toolbar > .tool-btn:not(#btn-teleport, #btn-open-map, #btn-more) { flex: 1 0 calc(50% - 2px); width: calc(50% - 2px); min-height: 44px; padding: 0 10px; gap: 10px; justify-content: flex-start; }
+  body.touch-enabled.tools-open .tool-btn:not(#btn-teleport, #btn-open-map) .tool-label,
+  body.touch-enabled.tools-open .panel-label { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  body.touch-enabled.tools-open .tool-btn#btn-quality .tool-label { display: none; }
+  body.touch-enabled.tools-open .touch-look-hint { transition: none; }
+  body.touch-enabled.tools-open #btn-lang .tool-label { width: 18px; font-size: 11px; color: var(--text-2); }
+
+  body.touch-enabled .popover { max-width: calc(100vw - 16px); background: rgba(18, 20, 23, 0.95); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  body.touch-enabled #teleport-popover { width: min(440px, calc(100vw - 2 * var(--edge))); }
+  body.touch-enabled .tp-btn { min-height: 42px; padding: 4px 10px; flex-direction: row; align-items: center; justify-content: space-between; gap: 14px; }
+  body.touch-enabled .tp-btn .pop-name { flex: none; }
+  body.touch-enabled .tp-btn .pop-sub { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  body.touch-enabled .hud-bottom-left {
+    top: max(var(--edge), env(safe-area-inset-top));
+    bottom: auto;
+    max-width: calc(100% - 2 * var(--edge) - 150px);
+    transition: opacity 0.2s ease;
+  }
+  body.touch-enabled.tools-open .hud-bottom-left,
+  body.touch-enabled.tools-open .touch-look-hint { opacity: 0; }
+  body.touch-enabled .location-signs { flex-wrap: wrap; }
+  body.touch-enabled .street-sign { max-width: 100%; padding: 5px 9px 4px; font-size: 14px; }
+
+  body.touch-enabled .hud-bottom-center { left: max(var(--edge), env(safe-area-inset-left)); bottom: calc(env(safe-area-inset-bottom) + 20px); transform: none; }
+  body.touch-enabled.hud-minimized .hud-bottom-center { transform: translateY(12px); }
+  body.touch-enabled .mode-switch { gap: 0; padding: 3px; }
+  body.touch-enabled .mode-indicator { top: 3px; bottom: 3px; box-shadow: none; }
+  body.touch-enabled .mode-btn { width: 40px; height: 38px; }
+  body.touch-enabled .mode-label { display: none; }
+
+  #touch-controls { bottom: calc(env(safe-area-inset-bottom) + 20px); }
+  #touch-stick { width: 120px; height: 120px; border-color: rgba(255, 255, 255, 0.32); background: rgba(16, 18, 21, 0.26); box-shadow: none; }
+  #touch-stick-knob { width: 44px; height: 44px; background: rgba(246, 245, 242, 0.62); box-shadow: none; }
+  .touch-actions { padding-bottom: 56px; }
+  .touch-action { width: 58px; height: 58px; background: var(--phone-glass); box-shadow: none; }
+  .touch-look-hint { top: calc(max(var(--edge), env(safe-area-inset-top)) + 54px); }
 }
 
-@media (max-width: 400px) {
-  body.touch-enabled .hud-top-left { top: calc(max(var(--edge), env(safe-area-inset-top)) + 196px); }
+@media (max-width: 340px) {
+  body.touch-enabled .mode-btn { width: 34px; }
+  #touch-stick { width: 104px; height: 104px; }
 }
 
-@media (max-width: 360px) {
-  body.touch-enabled .mode-btn { width: 52px; }
-}
-
+/* ... and held sideways */
 @media (max-height: 500px) {
-  body.touch-enabled .hud-bottom-left { display: none; }
-  body.touch-enabled .hud-bottom-right { top: calc(max(var(--edge), env(safe-area-inset-top)) + 58px); }
-  #touch-controls { bottom: max(var(--edge), env(safe-area-inset-bottom)); }
+  body.touch-enabled.tools-open .touch-movement { visibility: hidden; }
+  body.touch-enabled #teleport-popover { width: min(640px, calc(100vw - 2 * var(--edge))); }
+  body.touch-enabled #teleport-popover:popover-open { display: grid; grid-template-columns: 1fr 1fr; }
+  body.touch-enabled #teleport-popover .pop-title { grid-column: 1 / -1; padding: 4px 10px 2px; }
+  body.touch-enabled .tp-btn { min-height: 40px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
