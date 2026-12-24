@@ -5,7 +5,7 @@ import { clamp, damp, lerp, U, angleTo } from './data.js';
 import { model } from './world.js';
 import { single, materials, streetAt } from './kit.js';
 import { LOOK } from './light/finish.js'; import { wear } from './hero/finish.js'; import { hands, sleeves, shade, load as dressArms } from './rider.js';
-import { LIVERIES } from './jobs.js';
+const LIVERIES = [{ id: 'city', body: 0x1d4b57, trim: 0xd8d3c4 }]; // one bike, dark teal with cream
 import { Feel } from './feel.js';
 import { HILLS, land, lie } from './land.js';
 import { levelAt } from './dip.js';
@@ -32,7 +32,7 @@ export class Bike {
     this.lampL = new THREE.SpotLight(0xfff1d2, 0, 34, .5, .7, 1.3); this.lampL.position.set(0, .9, -.8); this.lampL.target.position.set(0, .1, -9); this.root.add(this.lampL, this.lampL.target); this.feel = new Feel(this); this.setView(0);
   }
   /** Swap the simple bike for the workshop's Boris bike. */
-  async load() { const arms = dressArms(this.hands, this.arms); this.hero = (await new Hero(this.root.parent).load()).attach(this); await arms; const [c, d] = await Promise.all([model('boris_bike', -1, false), model('boris_bike', 0, false)]); if (!c || c === 'later') return; const both = this.both = [c, d && d !== 'later' ? d : c].map(k => { const m = single(k); wear(m.meshes); this.root.add(m); return m; }); for (const o of [this.simple, this.rw, this.cr, this.simpleHead, this.fw]) o.visible = false; this.fine(); this.dress(this.livery); }
+  async load() { const arms = dressArms(this.hands, this.arms); this.hero = (await new Hero(this.root.parent).load()).attach(this); await arms; const [c, d] = await Promise.all([model('city_bike', -1, false), model('city_bike', 0, false)]); if (!c || c === 'later') return; const both = this.both = [c, d && d !== 'later' ? d : c].map(k => { const m = single(k); wear(m.meshes); this.root.add(m); return m; }); for (const o of [this.simple, this.rw, this.cr, this.simpleHead, this.fw]) o.visible = false; this.fine(); this.dress(this.livery); }
   /** the fine bike at high quality, the ordinary one below that: the finer tray and strap are half a millisecond, which medium and low should not pay */
   fine() { if (!this.both) return; const [a, b] = this.both, m = LOOK.level < 2 ? b : a; if (m === this.m) return; a.visible = m === a; b.visible = m === b; this.m = m; }
   /** Repaint: the model's blues become the body colour, its reds the trim. */
