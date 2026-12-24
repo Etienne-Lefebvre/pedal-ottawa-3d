@@ -536,7 +536,7 @@ What a frame costs, before and after, on the user's computer at 2560 × 1440:
 
 Looking up at much sky, High takes 16 ms instead of 16.5. High has 3 MB of its memory limit left, the phone 2 MB.
 
-**Part 2, sun and night** (24 December 2026, waiting for the user's test).
+**Part 2, sun and night** (confirmed and published 24 December 2026).
 
 - **By day** the sun stands where it does over Ottawa: 66° up at half past one in July, 21° in January. Its colour follows from its height, and even far towers throw their long shadows.
 - **Golden Hour** is two hours before sunset, the user's choice from pictures: 14 to 19° up. At one hour nearly every street lies in the shade.
