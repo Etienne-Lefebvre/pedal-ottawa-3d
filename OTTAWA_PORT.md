@@ -386,7 +386,7 @@ Known gap: no usable photograph was found for the others, so their walls are sti
 
 ### A lighter ride (after that)
 
-The user's computer (RTX 3050, 2560 × 1440) could barely keep up, and on a friend's phone the page stopped with "The 3D display has stopped". Built on 23 December 2026, not yet tested by the user, and **not tested on a real phone**.
+The user's computer (RTX 3050, 2560 × 1440) could barely keep up, and on a friend's phone the page stopped with "The 3D display has stopped". Built and published on 23 December 2026. The user then tried it on an Android phone, where huge flat shapes covered the view: see "On WebGL" below.
 
 - **Quality** (`js/quality.js`): Automatic, High, Medium and Low in the menu. Automatic starts phones and tablets on Low and everything else on High. Under 45 frames a second for 8 seconds, it goes one step down, and remembers it. If Low isn't faster either, it goes back up and stops trying. `?quality=low` picks a level for one visit.
 
@@ -418,6 +418,10 @@ At a phone's window size (412 × 860) on the same computer, graphics memory went
 Tried and dropped: render bundles (less work for the processor, more for the graphics card), and updating distant shadows less often. That only helps the average, not the slowest frames, which are the ones you notice, so distant shadows were made cheaper instead.
 
 **Assumption:** the phone ran out of graphics memory or time in that first frame. Its browser only said that the display had stopped.
+
+**On WebGL** (23 December 2026): a browser without WebGPU draws with WebGL instead, as many phones do. There, people became flat shapes hundreds of metres wide. Every part of a body reads its pose from a table by number, and three.js ignores that number on WebGL unless the table is marked with `setPBO(true)`. This was there from the start, but on Windows the wrong reads give zero and nothing shows. Chrome with `--use-angle=vulkan` and no `navigator.gpu` shows it on the project computer, and showed that the fix works, on Low, Medium and High. WebGPU over Vulkan (`--use-webgpu-adapter=swiftshader`) was fine. Also fixed: when the graphics card was taken away while loading, the message was hidden again and an empty page stayed.
+
+**Known gap:** the OpenGL drivers that some phones use couldn't be checked, because they don't run reliably in Chrome on this computer. **Assumption:** the user's phone uses WebGL. Its pictures match, but it hasn't been confirmed.
 
 ### What to remove from Geneva
 

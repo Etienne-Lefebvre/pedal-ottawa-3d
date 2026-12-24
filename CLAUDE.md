@@ -24,7 +24,7 @@ Checkpoints, all confirmed by the user:
 13. [x] Buildings on Elgin, corrected with photographs from Wikimedia Commons: the user asked to publish them. 33 of the 88 have no photograph and are still a guess: `OTTAWA_PORT.md` lists them. Don't use Google Street View: its terms don't allow it. (Published 23 December 2026.)
 14. [x] City Hall, with the Heritage Building and the glass bridge, tested by the user. (Confirmed and published 23 December 2026.)
 15. [ ] Buildings on Bank and Lisgar: published with City Hall on 23 December 2026, but the user hasn't said yet whether they look right. Almost nothing on Lisgar west of Kent has a photograph: `OTTAWA_PORT.md` lists what is still a guess.
-16. [ ] A lighter ride, with a quality setting: published at the user's request on 23 December 2026, but the user hasn't said yet how it looks or runs. It couldn't be tested on a real phone: a friend's phone is the one that failed before.
+16. [ ] A lighter ride, with a quality setting: published at the user's request on 23 December 2026, but the user hasn't said yet how it looks or runs on the computer. On the user's Android phone, huge flat shapes covered the view. The fix (WebGL, below) is made, but not yet pushed, published or confirmed on that phone.
 
 ## Commands
 
@@ -75,6 +75,7 @@ npm run data:geo                                                                
 - `js/quality.js` holds the levels (`PRESETS`), the choice and the automatic step down. `tuning` is live: read it every frame, don't copy it. `?quality=low|medium|high` picks a level, and `?shadows=`, `?ssr=`, `?bloom=`, `?msaa=` and `?res=` go over it.
 - `js/geometry-memory.js` empties the arrays of the city's shapes (`bigShapes` in `js/main.js`) once the graphics card has them, so code that runs while riding can't read or change them.
 - An instanced mesh that is refilled while riding needs `userData.streamed`, or its distant shadow stays where it was.
+- Without WebGPU the browser draws with WebGL, as many phones do. A table that shaders read by number (`attributeArray`) needs `setPBO(true)` there, and `pbo.needsUpdate` when it changes. Test WebGL with Chrome's `--use-angle=vulkan` and `navigator.gpu` removed: the normal Windows path hides such mistakes.
 - Layers: 3 is a shadow for both cascades, 4 is seen and casts only near shadows, 5 casts only near shadows, 6 only distant ones.
 - Each draw command costs the processor about 0.01 ms, so `js/scene-culling.js` joins small pieces of one material.
 
