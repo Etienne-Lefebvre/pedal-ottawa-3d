@@ -1,10 +1,8 @@
-// The city's clock: seconds since midnight, running in real time from the hour of the chosen light (the timetables of
-// js/transit.js and js/trams.js follow it). ?heure=HH:MM in the URL sets it.
-
-export const PRESET_HOURS = { golden: 16.75, midday: 12.5, twilight: 17.75, midnight: 23 };
+// The city's clock: seconds since midnight, running in real time from the hour of the chosen light (hourOf in js/sun.js; the
+// buses' timetable follows it). ?heure=HH:MM in the URL sets it.
 
 export const simClock = {
-  seconds: PRESET_HOURS.golden * 3600,
+  seconds: 12 * 3600,
   rate: 1,
   fixed: false, // set from the URL: the light presets leave it alone
   tick(dt) { this.seconds = (this.seconds + dt * this.rate) % 86400; },

@@ -27,6 +27,7 @@ const now = {
   lamps: uniform(0.4), // light in a lit room
   lit: uniform(new THREE.Vector3(0.1, 0.7, 1)), // the share of lit homes, offices and shops
   sun: uniform(new THREE.Color()), sunDir: uniform(new THREE.Vector3(0, 1, 0)), sky: uniform(new THREE.Color()), // on what is seen in the glass
+  shaded: uniform(4), // up to this height the walls across the street lie in the shade of this side (m)
   street: uniform(0), // the lamps' light on the street
   windows: uniform(0) // the lit windows across the street
 };
@@ -40,6 +41,7 @@ export function setGlassLight(preset, clear = 1) {
   now.lit.value.fromArray(LIT[preset.id] || LIT.midday);
   now.sun.value.setHex(preset.sunColor).multiplyScalar(preset.sunIntensity * clear / Math.PI);
   now.sunDir.value.copy(preset.sunDir);
+  now.shaded.value = Math.max(4, 26 - 30 * preset.sunDir.y / Math.hypot(preset.sunDir.x, preset.sunDir.z)); // (houses of 26 m along a street of 30)
   now.sky.value.setHex(preset.hemiSky).multiplyScalar(preset.hemiIntensity * 1.3 / Math.PI);
   now.street.value = 0.45 * Math.min(1.25, Math.max(0, (preset.interiorGlow - 0.36) * 1.15));
   now.windows.value = 0.3 * Math.min(1, Math.max(0, preset.interiorGlow - 0.3));
@@ -217,7 +219,7 @@ const streetInGlass = (least) => Fn(([start, dir]) => {
         // A wall that faces along one of the streets, with windows of its own
         const spot = p.add(run.mul(gone)).mul(CELL), s = mix(spot.x, spot.y, across), up = y.sub(foot).toVar();
         const facing = u.mul(across.mul(way.x).negate()).add(v.mul(across.oneMinus().mul(way.y).negate()));
-        const direct = max(dot(vec3(facing.x, 0, facing.y), now.sunDir), 0).mul(smoothstep(4, 22, up)); // (the lower storeys are in the shade of this side)
+        const direct = max(dot(vec3(facing.x, 0, facing.y), now.sunDir), 0).mul(smoothstep(now.shaded, now.shaded.add(18), up)); // (the lower storeys are in the shade of this side)
         const light = now.sky.mul(smoothstep(0, 45, up).mul(0.5).add(0.5)).add(now.sun.mul(direct)).add(vec3(1, 0.86, 0.66).mul(now.street).mul(smoothstep(14, 2, up)));
         const at = vec2(s.div(3.1), up.div(3.6)), n = hash(floor(at).add(read.xy.mul(37))), f = fract(at);
         const sharp = smoothstep(0.35, 1.1, length(positionWorld.sub(cameraPosition)).add(gone.mul(CELL)).mul(1 / 700)).oneMinus();

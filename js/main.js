@@ -16,7 +16,8 @@ import { buildCycling } from './cycling.js';
 import { applyI18n, setLang, lang, tr } from './i18n.js';
 import { placeOnTerrain, liftColliders, groundHeight } from './terrain.js';
 import { FRAME } from './ottawa-frame.js';
-import { simClock, PRESET_HOURS } from './sim-clock.js';
+import { simClock } from './sim-clock.js';
+import { hourOf } from './sun.js';
 import { SEASON_PRESETS, setSeason, initSeasonFromURL, seasonDay, updateWinter, winter } from './seasons.js';
 import { buildSkateway } from './skateway.js';
 import { CANAL_TRACK, along, onCanal } from './ice.js';
@@ -126,6 +127,7 @@ async function initApp() {
 
   // 2. Build Scene & Physical Atmospheric Sky / PMREM IBL / 4096x4096 Shadow Lighting
   const scene = new THREE.Scene();
+  initSeasonFromURL(); // (the sun and the trees follow it)
   const lightingSystem = new LightingSystem(scene, renderer);
   if (!quality.shadows) lightingSystem.sunLight.castShadow = false;
   markInit('lighting');
@@ -140,7 +142,6 @@ async function initApp() {
   const weather = createWeather({ scene, lighting: lightingSystem });
   const quays = buildQuays(scene);
   markInit('quays');
-  initSeasonFromURL();
   updateWinter();
   const skateway = buildSkateway(scene);
   markInit('skateway');
@@ -474,7 +475,7 @@ async function initApp() {
   function selectTime(timeId) {
     lightingSystem.applyPreset(timeId);
     colorGrade.applyPreset(lightingSystem.activePresetId);
-    if (PRESET_HOURS[timeId] != null) simClock.setHour(PRESET_HOURS[timeId]);
+    simClock.setHour(hourOf(lightingSystem.activePresetId, seasonDay.value));
     timeButtons.forEach((btn) => {
       btn.classList.toggle('active', btn.getAttribute('data-time') === timeId);
     });
@@ -612,6 +613,7 @@ async function initApp() {
   const seasonButtons = document.querySelectorAll('[data-season]');
   function selectSeason(id) {
     setSeason(id);
+    simClock.setHour(hourOf(lightingSystem.activePresetId, seasonDay.value)); // (the sun sets at another hour)
     if (weather.state.current) selectWeather(weather.state.id); // (its temperature)
     else updateWinter();
     const ashore = controllerManager.leaveIce();

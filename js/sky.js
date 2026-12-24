@@ -72,7 +72,7 @@ export function createSky(renderer, { clouds: cloudSettings } = {}) {
   const atmosphereFor = (haze) => { const key = haze.toFixed(2); if (!known.has(key)) known.set(key, createAtmosphere({ haze })); return known.get(key); };
   let last = '';
 
-  /** The colours of the air for this sun and haze. Returns { average, sun }: the sky's average light and what is left of the sunlight */
+  /** The colours of the air for this sun and haze. Returns { average, sun, low }: the sky's average light and what is left of the sunlight among the clouds and in the streets */
   function setAir(sunDir, haze) {
     u.sunDir.value.copy(sunDir).normalize();
     const atmosphere = atmosphereFor(haze), up = u.sunDir.value.y, key = `${up.toFixed(4)} ${haze.toFixed(2)}`, result = atmosphere.tables(up, SIZE, SIZE);
@@ -83,7 +83,7 @@ export function createSky(renderer, { clouds: cloudSettings } = {}) {
       }
       last = key;
     }
-    return { average: skyAverage(result, up), sun: atmosphere.sunAt(up, 2) };
+    return { average: skyAverage(result, up), sun: atmosphere.sunAt(up, 2), low: atmosphere.sunAt(up) };
   }
 
   return { mesh, clouds, light: u, setAir };

@@ -25,6 +25,8 @@ import { SunLight } from 'three/addons/lights/SunLight.js';
 import { SunLightNode } from 'three/addons/lights/SunLightNode.js';
 import { quality, tuning } from './quality.js';
 import { createSky } from './sky.js';
+import { seasonDay } from './seasons.js';
+import { hourOf, sunAt } from './sun.js';
 import { cityUniforms } from './tsl-materials.js';
 import { setGlassLight, setGlassSky } from './glass.js';
 
@@ -36,17 +38,17 @@ import { setGlassLight, setGlassSky } from './glass.js';
 // sky: haze (1 a clear day), exposure (how bright the sky is drawn), cover and veils (the share of the sky with heaped
 // and with thin clouds), ceiling (how bright the grey one of a rainy hour is), soft (the share of the hemisphere
 // light that is left under a clear sky), above (what level ground gets on top of that)
-// (sunDir: x = east, y = up, z = south. The sun and the moon of the northern hemisphere stand in the south)
+// By day the sun stands where it does over Ottawa on that day (js/sun.js), which also gives its colour, and `bright` is how
+// bright a sky the exposure was chosen for: under a darker one it opens up, as eyes do (`onClouds`, for the sunlight on them,
+// doesn't).
+// (sunDir, for the others: x = east, y = up, z = south)
 const lerp = (a, b, t) => a + (b - a) * t;
 
 const TIME_PRESETS = {
   golden: {
     id: 'golden',
-    name: 'Golden Hour · 17:45',
-    // Crisp Manhattan canyon sun slicing across avenues & intersections so buildings, cars, trees & pedestrians cast sharp shadows
-    sunDir: new THREE.Vector3(-0.44, 0.58, 0.68).normalize(),
-    sunColor: 0xffd8b0,
-    sunIntensity: 6,
+    sunIntensity: 5.2,
+    warmth: 1.4, // (a screen bleaches bright colours: more than the air gives the sunlight)
     hemiSky: 0xb3c6e2,
     hemiGround: 0xc88a62, // Warm terracotta / limestone upward canyon bounce
     hemiIntensity: 1.48,
@@ -58,14 +60,11 @@ const TIME_PRESETS = {
     roadWetness: 0.28,
     envIntensity: 0.54,
     canyonBounce: 0.52,
-    sky: { haze: 1.3, exposure: 13, cover: 0.3, veils: 0.4, ceiling: 0.5, soft: 0.5, above: 0.8 },
+    sky: { haze: 1.3, exposure: 15, onClouds: 13, bright: 0.0169, cover: 0.3, veils: 0.4, ceiling: 0.5, soft: 0.62, above: 0.95 },
     nightFactor: 0.0
   },
   midday: {
     id: 'midday',
-    name: 'Sunny Midday · 13:30',
-    sunDir: new THREE.Vector3(-0.34, 0.82, 0.46).normalize(),
-    sunColor: 0xfff5e8,
     sunIntensity: 6.8,
     hemiSky: 0xcddaec, // (nearly neutral: the sky's own blue already comes with the environment map)
     hemiGround: 0xb89678, // Warm sunlit masonry & pavement bounce
@@ -78,12 +77,11 @@ const TIME_PRESETS = {
     roadWetness: 0.08,
     envIntensity: 0.58,
     canyonBounce: 0.58,
-    sky: { haze: 1, exposure: 12.5, cover: 0.3, veils: 0.3, ceiling: 0.47, soft: 0.72, above: 0.55 },
+    sky: { haze: 1, exposure: 12.5, onClouds: 12.5, bright: 0.0185, cover: 0.3, veils: 0.3, ceiling: 0.47, soft: 0.72, above: 0.55 },
     nightFactor: 0.0
   },
   twilight: {
     id: 'twilight',
-    name: 'Blue Hour · 19:15',
     sunDir: new THREE.Vector3(-0.52, 0.36, 0.77).normalize(),
     sunColor: 0xffb08a,
     sunIntensity: 4.2,
@@ -103,7 +101,6 @@ const TIME_PRESETS = {
   },
   midnight: {
     id: 'midnight',
-    name: 'Manhattan Night · 23:00',
     sunDir: new THREE.Vector3(0.42, 0.68, 0.60).normalize(),
     sunColor: 0x8cb0e8,
     sunIntensity: 0.7, // (the moon: low, or its shadows cut the walls in two)
@@ -122,6 +119,32 @@ const TIME_PRESETS = {
     nightFactor: 0.86
   }
 };
+
+const luminance = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+
+/**
+ * What stands higher than the shadow maps reach towards the sun (js/sun.js), as far as they see, throws no shadow. With the
+ * sun low that is not enough: a tower's shadow is seven times as long as the tower. So they start further back
+ */
+const TALL = 105; // the highest roof of the map (m)
+function reachTowardsSun(sunLight) {
+  const { shadow } = sunLight, fit = shadow.updateMatrices.bind(shadow), back = new THREE.Vector3();
+  shadow.updateMatrices = (light, camera) => {
+    fit(light, camera);
+    back.copy(sunLight.position).normalize();
+    const more = Math.min(700, TALL / Math.max(0.05, back.y)) - shadow.camera.far;
+    if (more <= 0) return;
+    back.multiplyScalar(more);
+    for (let i = 0; i < shadow.getViewportCount(); i++) {
+      const cascade = shadow.getCamera(i);
+      cascade.position.add(back);
+      cascade.far += more;
+      cascade.updateProjectionMatrix();
+      cascade.updateMatrixWorld();
+      shadow._updateMatrix(cascade, shadow.getMatrix(i), shadow.getFrustum(i), shadow.getViewport(i));
+    }
+  };
+}
 
 class LightingSystem {
   constructor(scene, renderer = null) {
@@ -162,7 +185,6 @@ class LightingSystem {
     // Three.js r186 SunLight with automatic 2-Cascade Shadow Map (SunLightShadow + SunShadowNode)
     // Shines from its position vector toward the origin (no .target needed)
     this.sunLight = new SunLight(0xffca92, 5.8);
-    this.sunLight.position.copy(TIME_PRESETS.golden.sunDir);
     this.sunLight.castShadow = true;
     // 3072x3072 per cascade = 6144x3072 2-cascade shadow atlas (an 8192x4096 one cost ~20% fps and caused hitches),
     // 2048 where the device allows less. The near cascade spans ~0.35-80 m of the view at street level (see update)
@@ -175,6 +197,7 @@ class LightingSystem {
     // Suppress shadow acne along the surface normal in world units
     // so short casters like cars, curbs, tree trunks, and pedestrians keep crisp contact shadows
     this.sunLight.shadow.normalBias = 0.05;
+    reachTowardsSun(this.sunLight);
     this.scene.add(this.sunLight);
 
     // Subtle Hemisphere Sky + Warm Terracotta/Limestone Ground Bounce Fill
@@ -233,16 +256,25 @@ class LightingSystem {
     this.applyPreset(this.activePresetId, true);
   }
 
-  /** The sky for a preset and the weather, and what the streets get from it (js/sky.js) */
+  /** The light of the hour on the day of the year: a preset with its sun, and the colours of the air under it */
+  hour(id, w) {
+    const p = TIME_PRESETS[id], day = seasonDay.value, real = !p.sunDir;
+    const sunDir = real ? new THREE.Vector3().fromArray(sunAt(day, hourOf(id, day)).dir) : p.sunDir;
+    const air = this.sky.setAir(sunDir, p.sky.haze * (1 - 0.45 * w.crisp));
+    if (!real) return { ...p, sunDir, air };
+    const most = Math.max(...air.low), sunColor = new THREE.Color().fromArray(air.low.map((v) => (v / most) ** (p.warmth ?? 1))).getHex();
+    return { ...p, sunDir, sunColor, air, sky: { ...p.sky, exposure: p.sky.exposure * (p.sky.bright / luminance(air.average)) ** 0.85 } };
+  }
+
+  /** The sky for an hour and the weather, and what the streets get from it (js/sky.js) */
   paintSky(p, w) {
     const { light, clouds } = this.sky, exposure = p.sky.exposure, grey = Math.max(w.overcast, w.fog) > 0.5;
-    const { average, sun } = this.sky.setAir(p.sunDir, p.sky.haze * (1 - 0.45 * w.crisp));
-    const luminance = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2], tint = new THREE.Color(p.sunColor), all = luminance(tint.toArray());
+    const { average, sun } = p.air, tint = new THREE.Color(p.sunColor), all = luminance(tint.toArray());
     light.exposure.value = exposure;
-    // the sun on the clouds: what the air leaves of it, a third of the way to the hour's own colour; their undersides also
-    // get what the ground throws back
-    const warm = sun.map((v, i) => v * (0.65 + 0.35 * tint.toArray()[i] / all));
-    light.sunlight.value.fromArray(warm).multiplyScalar(0.105 * exposure);
+    // the sun on the clouds: what the air leaves of it, half way to the hour's own colour; their undersides also get what
+    // the ground throws back
+    const warm = sun.map((v, i) => v * (0.5 + 0.5 * tint.toArray()[i] / all));
+    light.sunlight.value.fromArray(warm).multiplyScalar(0.105 * (p.sky.onClouds ?? exposure));
     light.skylight.value.fromArray(average.map((v, i) => (1.25 * v + 0.03 * warm[i] * p.sunDir.y) * exposure));
     light.disc.value.fromArray(warm).multiplyScalar(p.nightFactor > 0.5 ? 6 : 60);
     light.murk.value = p.sky.haze * (1 - 0.45 * w.crisp);
@@ -273,12 +305,12 @@ class LightingSystem {
   }
 
   applyPreset(presetId, force = false) {
-    const p = TIME_PRESETS[presetId] || TIME_PRESETS.golden;
-    if (!force && this.activePresetId === p.id && this.envRenderTarget !== null) {
+    const id = TIME_PRESETS[presetId] ? presetId : 'golden';
+    if (!force && this.activePresetId === id && this.envRenderTarget !== null) {
       return;
     }
-    this.activePresetId = p.id;
-    const w = this.weather || { overcast: 0, fog: 0, wet: 0, snow: 0, crisp: 0, wind: [1.4, -1.4] };
+    this.activePresetId = id;
+    const w = this.weather || { overcast: 0, fog: 0, wet: 0, snow: 0, crisp: 0, wind: [1.4, -1.4] }, p = this.hour(id, w);
 
     this.sunLight.color.setHex(p.sunColor);
     // (in the evening the sun stands low in the street: no blaze through a rain cloud)
