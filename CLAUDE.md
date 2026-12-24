@@ -31,7 +31,7 @@ Checkpoints, all confirmed by the user:
 20. [x] Batch 1 of the pilot: photos on the ground and the walls around Elgin and Laurier, and Canada Post's letterboxes. Tested by the user on the computer, not on a phone yet. (Confirmed and published 23 December 2026.)
 21. [x] Batch 2 of the pilot: windows, reflections, wet streets and night light. The user says the corner looks right; not tried on a phone yet. (Confirmed and published 23 December 2026.)
 22. [x] Along Elgin, part 1 (Laurier to Gladstone): tested by the user. (Confirmed and published 24 December 2026.)
-23. [x] Along Elgin, part 2 (Gladstone to Highway 417, and north to Wellington): tested by the user on the computer, not on a phone yet. (Confirmed and published 24 December 2026.) Not fixed: the Court House shows shop shelves behind its glass, like the police headquarters did. The user was told and hasn't answered: `lobby` in `js/known-walls.js` would do it.
+23. [x] Along Elgin, part 2 (Gladstone to Highway 417, and north to Wellington): tested by the user on the computer, not on a phone yet. (Confirmed and published 24 December 2026.) After that, at the user's request, the Court House got an office behind its glass instead of shop shelves (24 December 2026, not pushed or published yet).
 
 ## The pilot
 

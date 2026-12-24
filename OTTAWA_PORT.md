@@ -508,7 +508,7 @@ By day Low measured 6.38 ms against a limit of 6.32, where the published version
 
 **Part 2, Gladstone to Highway 417 and Laurier to Wellington** (24 December 2026, confirmed by the user and published). Elgin splits in two around the War Memorial, so the strip gets a circle there, 90 m wide each way and faded out by 120 m. 16 lamp posts and 6 trees left the lanes. The police headquarters has an office behind its glass at street level: it showed shelves with goods, like every modern building with a glass ground floor and no mapped shop (`lobby` in `js/known-walls.js`).
 
-- **Not fixed:** the Court House, at the corner, shows such shelves too. The corner was to stay as it is.
+- The Court House, at the corner, showed such shelves too. The user had it changed afterwards (24 December 2026).
 - At the corner part 2 costs nothing measurable (Medium by day, in one ride: 12.32 ms without the strip, 12.38 with part 1, 12.36 with part 2). The computer itself measured about 0.2 ms slower that day, part 1 included, which put Medium over its limit by day (12.34 against 12.12 ms). High and Low are within all limits.
 - Graphics memory: 2 MB more (554 MB on High, limit 562). Opening the ride: 14.8 s against 14, once each.
 - At the War Memorial High takes about 18 ms by day and 18.4 → 19.1 ms in the evening. It was the heaviest place on Elgin before, too.
