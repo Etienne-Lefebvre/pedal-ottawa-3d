@@ -54,7 +54,7 @@ C.shadowmap_pars_fragment += /* glsl */`
 uniform sampler2DShadow lFar;
 // soft samples on a turning spiral
 ${[3, 4, 5, 7].map(n => `float ring${n}(sampler2DShadow m, vec3 c, float r, float phi) { float s = 0.; vec2 o = vec2(cos(phi), sin(phi)); for (int i = 0; i < ${n}; i++) { s += texture(m, vec3(c.xy + o * (r * sqrt((float(i) + .5) / ${n}.)), c.z)); o = vec2(o.x * -.7374 - o.y * .6755, o.x * .6755 + o.y * -.7374); } return s / ${n}.; }`).join('\n')}
-float farShade(vec3 w, vec3 n, float phi) { vec3 c = (lFarM * vec4(w + n * .9, 1.)).xyz; vec2 e = abs(c.xy - .5); if (max(e.x, e.y) > .495) return smoothstep(-1.5, 1.5, w.y - landY(w.xz) - 1.2 + n.y - texture(lTown, lUv(w.xz + n.xz * 2.5, 2.)).a * 80.); return ring4(lFar, c, lSh.w, phi); }
+float farShade(vec3 w, vec3 n, float phi) { vec3 c = (lFarM * vec4(w + n * .9, 1.)).xyz; vec2 e = abs(c.xy - .5); if (max(e.x, e.y) > .495) return smoothstep(-1.5, 1.5, max(w.y - landY(w.xz), 0.) + .5 + n.y - texture(lTown, lUv(w.xz + n.xz * 2.5, 2.)).a * 80.); return ring4(lFar, c, lSh.w, phi); }
 float sunShade(sampler2DShadow m, vec4 sc, float bias, vec2 size, vec3 w, vec3 n) {
   vec3 c = sc.xyz / sc.w; c.z += bias; vec2 q = abs(c.xy - .5); float e = max(q.x, q.y) * 2., phi = interleavedGradientNoise(gl_FragCoord.xy) * PI2, s = 1.; if (e < 1. && c.z <= 1.) {
     float r = 2.2 / size.x; if (lQ.x > 1.5) { float b = (1. - ring3(m, c - vec3(0., 0., 1.5 * lSh.y), .2 * lSh.x, phi)) * 15. + (1. - ring3(m, c - vec3(0., 0., 9. * lSh.y), .2 * lSh.x, phi)) * 54.; r = (.028 + b * .0024) * lSh.x; }
