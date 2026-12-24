@@ -26,7 +26,8 @@ import { SunLightNode } from 'three/addons/lights/SunLightNode.js';
 import { quality, tuning } from './quality.js';
 import { createSky } from './sky.js';
 import { seasonDay } from './seasons.js';
-import { hourOf, sunAt } from './sun.js';
+import { hourOf, moonAt, sunAt } from './sun.js';
+import { createNightSky } from './night-sky.js';
 import { cityUniforms } from './tsl-materials.js';
 import { setGlassLight, setGlassSky } from './glass.js';
 
@@ -41,7 +42,8 @@ import { setGlassLight, setGlassSky } from './glass.js';
 // By day the sun stands where it does over Ottawa on that day (js/sun.js), which also gives its colour, and `bright` is how
 // bright a sky the exposure was chosen for: under a darker one it opens up, as eyes do (`onClouds`, for the sunlight on them,
 // doesn't).
-// (sunDir, for the others: x = east, y = up, z = south)
+// At the blue hour the sun is just below the horizon: its afterglow (`sunColor`) shows on the clouds, but nothing gets
+// sunlight or throws a shadow. At night the light is the full moon's. `stars`: the faintest magnitude that shows
 const lerp = (a, b, t) => a + (b - a) * t;
 
 const TIME_PRESETS = {
@@ -82,11 +84,10 @@ const TIME_PRESETS = {
   },
   twilight: {
     id: 'twilight',
-    sunDir: new THREE.Vector3(-0.52, 0.36, 0.77).normalize(),
-    sunColor: 0xffb08a,
-    sunIntensity: 4.2,
-    hemiSky: 0x4c6ca8,
-    hemiGround: 0x6e5048,
+    sunColor: 0xff9468,
+    sunIntensity: 0,
+    hemiSky: 0x5c7cb4,
+    hemiGround: 0x5e5458,
     hemiIntensity: 0.85,
     skyTop: 0x102248,
     skyHorizon: 0xb86b6c,
@@ -96,12 +97,12 @@ const TIME_PRESETS = {
     roadWetness: 0.55,
     envIntensity: 0.36,
     canyonBounce: 0.32,
-    sky: { haze: 1.6, exposure: 6, cover: 0.3, veils: 0.45, ceiling: 0.16, soft: 1, above: 0.5 },
-    nightFactor: 0.28
+    sky: { haze: 1.6, exposure: 620, glow: 0.22, stars: 0.6, cover: 0.3, veils: 0.45, ceiling: 0.16, soft: 1.6, above: 0.5 },
+    nightFactor: 0.05
   },
   midnight: {
     id: 'midnight',
-    sunDir: new THREE.Vector3(0.42, 0.68, 0.60).normalize(),
+    moonlit: true,
     sunColor: 0x8cb0e8,
     sunIntensity: 0.7, // (the moon: low, or its shadows cut the walls in two)
     hemiSky: 0x55667c,
@@ -115,7 +116,7 @@ const TIME_PRESETS = {
     roadWetness: 0.62,
     envIntensity: 0.5,
     canyonBounce: 0.18,
-    sky: { haze: 1, exposure: 2, cover: 0.22, veils: 0.3, ceiling: 0.03, soft: 1, above: 0 },
+    sky: { haze: 1, exposure: 2, stars: 4.5, cover: 0.22, veils: 0.3, ceiling: 0.03, soft: 1, above: 0 },
     nightFactor: 0.86
   }
 };
@@ -146,6 +147,16 @@ function reachTowardsSun(sunLight) {
   };
 }
 
+/** Sunlight with the shadows of the clouds in it (js/clouds.js) */
+let throughClouds = null;
+class CloudySunNode extends SunLightNode {
+  static get type() { return 'CloudySunNode'; }
+  setupDirect(builder) {
+    const direct = super.setupDirect(builder);
+    return throughClouds ? { ...direct, lightColor: direct.lightColor.mul(throughClouds) } : direct;
+  }
+}
+
 class LightingSystem {
   constructor(scene, renderer = null) {
     this.scene = scene;
@@ -154,9 +165,9 @@ class LightingSystem {
 
     // Assign SunLight its node implementation for WebGPURenderer (Light.registerNode since r187; r186 used the library)
     if (SunLight.registerNode) {
-      SunLight.registerNode(SunLightNode);
+      SunLight.registerNode(CloudySunNode);
     } else if (renderer && renderer.library) {
-      renderer.library.addLight(SunLightNode, SunLight);
+      renderer.library.addLight(CloudySunNode, SunLight);
     }
 
     this.scene.fog = new THREE.FogExp2(0xdcc5ae, 0.00024);
@@ -165,8 +176,9 @@ class LightingSystem {
     // which would otherwise clear Cascade 0 when rendering Cascade 1 in SunShadowNode!
     this.scene.background = null;
 
-    const { clouds: size, cloudSteps: steps, cloudEdges: fine } = quality.preset;
+    const { clouds: size, cloudSteps: steps, cloudEdges: fine, cloudShadows } = quality.preset;
     this.sky = createSky(renderer, { clouds: { size, steps, fine } });
+    throughClouds = cloudShadows ? this.sky.clouds.sunThrough(positionWorld.xz) : null;
     // Its unit box must contain the camera wherever it flies (it renders at the far plane whatever its size)
     this.skyMesh = this.sky.mesh;
     this.skyMesh.scale.setScalar(200000);
@@ -176,6 +188,8 @@ class LightingSystem {
       return pos;
     })();
     this.scene.add(this.skyMesh);
+    this.nightSky = createNightSky(this.sky.clouds, !!renderer?.reversedDepthBuffer);
+    this.scene.add(this.nightSky.group);
 
     // Reusable PMREMGenerator & offscreen envScene (mirrors webgpu_generator_city.html)
     this.pmremGenerator = renderer ? new THREE.PMREMGenerator(renderer) : null;
@@ -258,10 +272,12 @@ class LightingSystem {
 
   /** The light of the hour on the day of the year: a preset with its sun, and the colours of the air under it */
   hour(id, w) {
-    const p = TIME_PRESETS[id], day = seasonDay.value, real = !p.sunDir;
-    const sunDir = real ? new THREE.Vector3().fromArray(sunAt(day, hourOf(id, day)).dir) : p.sunDir;
+    const p = TIME_PRESETS[id], day = seasonDay.value, hour = hourOf(id, day), moon = moonAt(day, hour);
+    const sunDir = new THREE.Vector3().fromArray(p.moonlit ? moon : sunAt(day, hour).dir);
     const air = this.sky.setAir(sunDir, p.sky.haze * (1 - 0.45 * w.crisp));
-    if (!real) return { ...p, sunDir, air };
+    const dark = p.sky.stars != null && Math.max(w.overcast, w.fog) <= 0.5;
+    this.nightSky.show(dark ? { day, hour, stars: p.sky.stars, moon, tint: p.moonlit ? 0xf4f1e6 : 0xf6dcc0, bright: p.moonlit ? 1 : 0.7 } : {});
+    if (!p.sky.bright) return { ...p, sunDir, air };
     const most = Math.max(...air.low), sunColor = new THREE.Color().fromArray(air.low.map((v) => (v / most) ** (p.warmth ?? 1))).getHex();
     return { ...p, sunDir, sunColor, air, sky: { ...p.sky, exposure: p.sky.exposure * (p.sky.bright / luminance(air.average)) ** 0.85 } };
   }
@@ -273,10 +289,12 @@ class LightingSystem {
     light.exposure.value = exposure;
     // the sun on the clouds: what the air leaves of it, half way to the hour's own colour; their undersides also get what
     // the ground throws back
-    const warm = sun.map((v, i) => v * (0.5 + 0.5 * tint.toArray()[i] / all));
-    light.sunlight.value.fromArray(warm).multiplyScalar(0.105 * (p.sky.onClouds ?? exposure));
-    light.skylight.value.fromArray(average.map((v, i) => (1.25 * v + 0.03 * warm[i] * p.sunDir.y) * exposure));
-    light.disc.value.fromArray(warm).multiplyScalar(p.nightFactor > 0.5 ? 6 : 60);
+    const warm = sun.map((v, i) => v * (0.5 + 0.5 * tint.toArray()[i] / all)), { glow } = p.sky;
+    light.late.value = glow ? 1 : 0;
+    if (glow) light.sunlight.value.copy(tint).multiplyScalar(glow);
+    else light.sunlight.value.fromArray(warm).multiplyScalar(0.105 * (p.sky.onClouds ?? exposure));
+    light.skylight.value.fromArray(average.map((v, i) => (1.25 * v + 0.03 * warm[i] * Math.max(0, p.sunDir.y)) * exposure));
+    light.disc.value.fromArray(warm).multiplyScalar(p.moonlit ? 0 : 60); // (js/night-sky.js draws the moon)
     light.murk.value = p.sky.haze * (1 - 0.45 * w.crisp);
     light.night.value = p.nightFactor;
     // rain, fog and snow: one grey ceiling (dark rolls, nothing at all, pale and soft), as bright as the hour allows
@@ -292,6 +310,9 @@ class LightingSystem {
     const [x, z] = w.wind, a = 0.35;
     clouds.wind.set((x * Math.cos(a) - z * Math.sin(a)) * 0.003, (x * Math.sin(a) + z * Math.cos(a)) * 0.003);
     clouds.high.value = grey ? 0.9 : 1.75;
+    // (with the sun low, one looks through far more clouds towards it: it would be gone most of the time)
+    const h = Math.min(1, Math.max(0, (p.sunDir.y - 0.12) / 0.55));
+    clouds.shading.value = grey || p.moonlit || !p.sunIntensity ? 0 : 0.8 * h * h * (3 - 2 * h);
     clouds.redraw();
     // The picture of the sky lights the streets from all sides (bakeEnvironmentMap), so less has to come from the
     // hemisphere light. But it gives level ground in the shade too little: `above` adds the sky's own colour from above and
@@ -318,6 +339,7 @@ class LightingSystem {
     this.sunLight.intensity = p.sunIntensity * clear;
     this.sunLight.position.copy(p.sunDir);
     this.sunLight.updateMatrixWorld();
+    this.shadows();
 
     this.hemiLight.color.setHex(p.hemiSky);
     this.hemiLight.groundColor.setHex(p.hemiGround);
@@ -330,7 +352,7 @@ class LightingSystem {
 
     this.paintSky(p, w);
 
-    cityUniforms.uSunColor.value.setHex(p.sunColor);
+    cityUniforms.uSunColor.value.setHex(p.sunColor).multiplyScalar(p.sunIntensity ? 1 : 0.25);
     cityUniforms.uSkyTopColor.value.setHex(p.skyTop);
     cityUniforms.uSkyHorizonColor.value.setHex(p.skyHorizon);
     cityUniforms.uSkySunDir.value.copy(p.sunDir);
@@ -344,6 +366,13 @@ class LightingSystem {
     this.bakeEnvironmentMap();
     setGlassLight(p, clear);
     if (this.envRenderTarget) setGlassSky(this.envRenderTarget.texture);
+  }
+
+  /** Draws the shadow maps only while something throws a shadow: not without sun or moon, and not on Low */
+  shadows() {
+    const { shadow, intensity } = this.sunLight, on = tuning.shadows && intensity > 0;
+    shadow.autoUpdate = on;
+    shadow.intensity = on ? 1 : 0;
   }
 
   update(focusPos, dt = 0) {

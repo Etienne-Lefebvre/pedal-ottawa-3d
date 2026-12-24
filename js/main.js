@@ -495,8 +495,7 @@ async function initApp() {
     if (quality.shadows) {
       // (the shaders still look the shadows up: without them, in an empty map that is no longer drawn)
       const shadow = lightingSystem.sunLight.shadow, tile = tuning.shadows ? lightingSystem.shadowTile(tuning.shadowTile) : 16;
-      shadow.autoUpdate = tuning.shadows;
-      shadow.intensity = tuning.shadows ? 1 : 0;
+      lightingSystem.shadows();
       shadow.mapSize.set(tile, tile);
       shadow.needsUpdate = true;
     }

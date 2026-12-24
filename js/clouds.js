@@ -168,9 +168,10 @@ export function createClouds(renderer, { size = 768, steps = 48, strips = 96, ce
   /** Draws the whole sky at once, after the light or the weather has changed */
   function redraw() {
     draw(shown, 0, size);
-    strip = 0; fade = -1;
+    strip = 0; fade = -1; wait = 0;
     second.value = shown;
     place();
+    drawShade();
   }
   const place = () => { drift.value.set(carried.x % 62, carried.y % 62); for (const p of pictures) p.shift.value.copy(carried).sub(p.at).divideScalar(high.value); };
 
@@ -189,6 +190,7 @@ export function createClouds(renderer, { size = 768, steps = 48, strips = 96, ce
       if (fade === 1) { shown = 1 - shown; fade = -1; }
     }
     place();
+    drawShade();
   }
 
   /** The clouds in a direction (`up` at least a little): sunlight and skylight on them, veils, how much of the sky they hide */
@@ -202,5 +204,32 @@ export function createClouds(renderer, { size = 768, steps = 48, strips = 96, ce
     return vec4(light.rg.mul(same).mul(grain.mul(0.11).add(1)), light.b, hides);
   };
 
-  return { sky, wind, high, noise, volume, redraw, update, cloudsAt, pictures, layer: { FLOOR, CEILING } };
+  // --- Their shadows on the city -----------------------------------------------------------------------------------------
+  // A small map of the city, drawn again every few frames: for each spot, whether a cloud stands between it and the sun in
+  // the pictures of the sky. So the sun goes behind the very cloud that throws the shadow
+  const SPAN = 3.2, MIDDLE = FLOOR + 0.5; // km across, and how high the clouds are for this
+  const shading = uniform(0); // how dark the shadows are, 0 for none
+  let shade = null, wait = 0;
+  function drawShade() {
+    if (!shade || !shading.value || wait-- > 0) return;
+    wait = 4;
+    state = THREE.RendererUtils.resetRendererState(renderer, state);
+    renderer.setRenderTarget(shade.target);
+    shade.quad.render(renderer);
+    THREE.RendererUtils.restoreRendererState(renderer, state);
+  }
+  /** How much of the sunlight the clouds let through at a place of the city (m) */
+  function sunThrough(place) {
+    if (!shade) {
+      const target = new THREE.RenderTarget(192, 192, { depthBuffer: false, type: THREE.UnsignedByteType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false });
+      target.texture.name = 'CloudShadows';
+      const m = new THREE.NodeMaterial(), at = uv().sub(0.5).mul(SPAN), toCloud = sky.sunDir.mul(float(MIDDLE).div(max(sky.sunDir.y, 0.1)));
+      m.fragmentNode = Fn(() => { const seen = cloudsAt(normalize(vec3(at.x.add(toCloud.x), MIDDLE, at.y.add(toCloud.z)))); return vec4(vec3(float(1).sub(smoothstep(0.05, 0.8, seen.a)).mul(float(1).sub(seen.b.mul(0.3)))), 1); })();
+      m.depthTest = m.depthWrite = false;
+      shade = { target, quad: new THREE.QuadMesh(m) };
+    }
+    return mix(float(1), texture(shade.target.texture, place.div(SPAN * 1000).add(0.5), 0).r, shading);
+  }
+
+  return { sky, wind, high, shading, sunThrough, noise, volume, redraw, update, cloudsAt, pictures, layer: { FLOOR, CEILING } };
 }

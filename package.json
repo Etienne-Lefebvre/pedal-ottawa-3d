@@ -8,6 +8,7 @@
     "data:osm": "bash tools/overpass.sh tools/data/cache/osm_geneva.json tools/data/q_ottawa.overpassql && bash tools/overpass.sh tools/data/cache/osm_shops.json tools/data/q_shops.overpassql && bash tools/overpass.sh tools/data/cache/osm_winter.json tools/data/q_winter.overpassql && bash tools/overpass.sh tools/data/cache/osm_parts.json tools/data/q_parts.overpassql && bash tools/overpass.sh tools/data/cache/osm_post.json tools/data/q_post.overpassql",
     "data:terrain": "node tools/build-ottawa-terrain.mjs",
     "data:geo": "node tools/build-ottawa-geodata.mjs",
+    "data:stars": "node tools/build-stars.mjs",
     "site": "node tools/assemble-site.mjs",
     "serve": "node tools/serve.mjs",
     "test": "node --test tests/*.cjs tests/*.mjs",

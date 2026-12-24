@@ -30,6 +30,7 @@ export function createSky(renderer, { clouds: cloudSettings } = {}) {
     sunlight: uniform(new THREE.Color(1, 1, 1)), // on the clouds
     skylight: uniform(new THREE.Color(0.1, 0.1, 0.2)), // the sky's own light on them
     disc: uniform(new THREE.Color(1, 1, 1)), showDisc: uniform(1),
+    late: uniform(0), // 1 after sunset: only the clouds on that side still glow
     murk: uniform(1), // how fast distant clouds fade into the haze
     deck: clouds.sky.deck, deckLight: uniform(new THREE.Color(0.5, 0.5, 0.5)), deckEdge: uniform(new THREE.Color(0.5, 0.5, 0.5)),
     night: uniform(0), nightTop: uniform(new THREE.Color(0x101d38)), nightEdge: uniform(new THREE.Color(0x2a3450)) // (the town's light in the haze over the roofs)
@@ -46,9 +47,10 @@ export function createSky(renderer, { clouds: cloudSettings } = {}) {
     // the further away, the more a cloud looks like the haze in front of it
     const near = exp(float(-0.035).mul(u.murk).div(up.add(0.01))).mul(smoothstep(0.015, 0.09, up)).toVar();
     const veil = cloud.b.mul(near).mul(smoothstep(0.02, 0.2, up));
-    const light = u.sunlight.mul(float(0.5).add(glow.mul(0.9))).add(u.skylight.mul(0.5));
+    const lit = u.sunlight.mul(mix(float(1), smoothstep(-0.7, 1, beside).mul(0.85).add(0.15), u.late)).toVar();
+    const light = lit.mul(float(0.5).add(glow.mul(0.9))).add(u.skylight.mul(0.5));
     const behind = mix(clear, light, veil).add(u.disc.mul(smoothstep(SUN, EDGE, toSun)).mul(u.showDisc).mul(float(1).sub(cloud.a).pow(2)).mul(float(1).sub(cloud.b.mul(0.6))));
-    const heaped = u.sunlight.mul(cloud.r).add(u.skylight.mul(cloud.g));
+    const heaped = lit.mul(cloud.r).add(u.skylight.mul(cloud.g));
     const fair = behind.mul(float(1).sub(cloud.a)).add(mix(clear.mul(cloud.a), heaped, near));
 
     // one grey ceiling: brighter overhead, paler and even towards the horizon

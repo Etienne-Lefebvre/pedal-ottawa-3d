@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { clockShift, hourOf, sinksTo, sunAt } from '../js/sun.js';
+import { clockShift, hourOf, moonAt, sinksTo, skyTurn, starAt, sunAt } from '../js/sun.js';
+import { STARS } from '../js/stars.js';
 
 const day = (month, date) => Math.round((Date.UTC(2026, month - 1, date) - Date.UTC(2026, 0, 1)) / 86400000);
 const clock = (h) => `${Math.floor(h)}:${String(Math.floor(h * 60) % 60).padStart(2, '0')}`;
@@ -39,9 +40,26 @@ test('each light of the menu has its sun, on every day of the year', () => {
   for (let d = 0; d < 366; d += 5) {
     const height = (light) => sunAt(d, hourOf(light, d)).height;
     assert.ok(height('midday') > 18, `midday on day ${d}`);
-    assert.ok(height('golden') > 5 && height('golden') < 22, `golden hour on day ${d}: ${height('golden')}`);
+    assert.ok(height('golden') > 12 && height('golden') < 21, `golden hour on day ${d}: ${height('golden')}`);
     near(height('twilight'), -4, 0.05, `blue hour on day ${d}`);
     assert.ok(height('midnight') < -10, `night on day ${d}`);
     assert.ok(hourOf('golden', d) > hourOf('midday', d) && hourOf('twilight', d) > hourOf('golden', d), `the order on day ${d}`);
   }
+});
+
+test('the full moon stands high on winter nights and low on summer ones', () => {
+  const height = (d) => Math.asin(moonAt(d, 23)[1]) * 180 / Math.PI;
+  assert.ok(height(day(1, 15)) > 50 && height(day(7, 15)) > 10 && height(day(7, 15)) < 25, `${height(day(1, 15))}, ${height(day(7, 15))}`);
+});
+
+test('the stars are where they should be', () => {
+  const at = (hundredths, turn) => starAt(hundredths[0] / 100, hundredths[1] / 100, turn), up = (dir) => Math.asin(dir[1]) * 180 / Math.PI;
+  const find = (ra, dec) => { for (let i = 0; i < STARS.length; i += 4) if (Math.abs(STARS[i] / 100 - ra) < 0.1 && Math.abs(STARS[i + 1] / 100 - dec) < 0.1) return STARS.slice(i, i + 4); return assert.fail(`no star at ${ra}, ${dec}`); };
+  // Polaris stands in the north, as high as the latitude, at any hour
+  for (const h of [0, 7, 23]) { const p = at(find(37.95, 89.26), skyTurn(day(3, 3), h)); near(up(p), 45.42, 0.8, 'Polaris'); assert.ok(p[2] < 0 && Math.abs(p[0]) < 0.02, 'in the north'); }
+  // Sirius is due south around midnight at the start of January, Vega nearly overhead on a July night
+  const sirius = at(find(101.29, -16.72), skyTurn(day(1, 2), 0)); near(up(sirius), 90 - 45.42 - 16.72, 1, 'Sirius'); near(sirius[0], 0, 0.06, 'Sirius in the south');
+  assert.ok(up(at(find(279.23, 38.78), skyTurn(day(7, 15), 23))) > 70, 'Vega');
+  // where the sun is, seen by the stars: at the March equinox its right ascension is 0
+  near(((skyTurn(day(3, 20), 13.12) + 180) % 360) - 180, 0, 1.5, 'the equinox');
 });

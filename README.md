@@ -93,6 +93,8 @@ The code is under the [MIT License](LICENSE).
 - Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada).
 - Photos of asphalt, concrete, granite, stone and brick from [Poly Haven](https://polyhaven.com/license), CC0: `asphalt_04`,
   `concrete_floor_worn_001`, `granite_tile`, `sandstone_blocks_05` and `red_bricks_04`.
+- The stars come from the catalogue of [d3-celestial](https://github.com/ofrohn/d3-celestial), © 2015 Olaf Frohn, BSD 3-Clause.
+  Its licence is in `js/stars.js`.
 
 This is an unofficial project, not affiliated with the City of Ottawa, OC Transpo, the National Capital Commission or the
 Government of Canada, and not endorsed by them.
