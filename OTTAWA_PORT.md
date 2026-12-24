@@ -423,6 +423,10 @@ Tried and dropped: render bundles (less work for the processor, more for the gra
 
 **Known gap:** the OpenGL drivers that some phones use couldn't be checked, because they don't run reliably in Chrome on this computer. The user confirmed on 23 December 2026 that the ride now works on their Android phone.
 
+### Phone layout (after that)
+
+At the user's request (23 December 2026): the joystick is at the right on touch screens, with Jump, Ascend and Descend at the left. On phones the toolbar is three buttons (Teleport, Map, Menu), and Menu opens the others with their names. The vehicles are a row of icons at the bottom left, without names, so the cargo bike got an icon of its own. The street names moved to the top left. The captions of the touch controls fade after 12 seconds. The "after Slop Geneva" link is only on larger screens; on a phone the credit is under "Data & credits". Menus used to line up with their button even when that put them off the screen: now they stay on it. Not yet tested by the user.
+
 ### What to remove from Geneva
 
 Start with `js/main.js`. These calls build things Ottawa doesn't have. Remove each one, its import, and its later uses, mostly in the update loop near line 900 and in `createDataPanel`:
