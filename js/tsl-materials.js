@@ -65,6 +65,7 @@ import {
 import { iceCover, seasonDay } from './seasons.js';
 import { alongStreets, blendPhoto, groundPlace, groundSlope, photo, photoPatches, photoPlace, photoShare, slabJoints, tilt, tiltWall } from './photo-surfaces.js';
 import { OFFICE, SHOP, lookInside, paneLight } from './glass.js';
+import { lampShine, wetGloss } from './lamp-shine.js';
 
 // js/tsl-materials.js
 // Photorealistic TSL (Three.js Shading Language) procedural shaders for Three.js r186 WebGPURenderer
@@ -1884,7 +1885,8 @@ function createRoadSurfaceMaterial() {
     const neonCol = mix(color(0xff2a85), color(0x2ad4ff), neonPatch).mul(0.32);
     const reflectCol = mix(skyMirror, neonCol, tsDist.mul(0.65));
 
-    return reflectCol.mul(max(puddle, film.mul(0.35))).mul(roadFresnel).mul(cityUniforms.uInteriorGlow).mul(0.07);
+    return reflectCol.mul(max(puddle, film.mul(0.35))).mul(roadFresnel).mul(cityUniforms.uInteriorGlow).mul(0.07)
+      .add(lampShine(wetGloss(0.6, 0.3, film, puddle)));
   })();
 
   return mat;
@@ -1938,6 +1940,7 @@ function createRoadPaintMaterial() {
   const wet = roadWetMasks(roadPuddleField(positionWorld.x, positionWorld.z)); // same pools & film as the asphalt
   mat.colorNode = vec3(mix(float(1.0), float(0.72), wet.y).mul(mix(float(1.0), float(0.86), wet.z)));
   mat.roughnessNode = mix(mix(float(0.62), float(0.42), wet.z), float(0.2), wet.y);
+  mat.emissiveNode = lampShine(wetGloss(0.6, 0.3, wet.z, wet.y)); // (as on the asphalt: a streak runs on over the markings)
   mat.aoNode = canyonSkyAONode();
 
   return mat;
@@ -2008,6 +2011,7 @@ function createSidewalkMaterial() {
 
   // Water's Fresnel (F0 = 0.02) on pools & the wet film, as for the roadway
   mat.metalnessNode = clamp(swFresnel.mul(1.6), 0.0, 0.85).mul(max(swPuddle, swWet.z.mul(0.3)));
+  mat.emissiveNode = lampShine(wetGloss(0.72, 0.4, swWet.z, swPuddle));
 
   // Physical -12mm scored expansion joints + +3mm concrete aggregate grain via bumpNormal
   mat.normalNode = Fn(() => {

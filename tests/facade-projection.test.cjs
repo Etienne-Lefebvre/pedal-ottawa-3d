@@ -36,14 +36,15 @@ const frame = source.match(/const facadeNormalVertex =[\s\S]*?const facadeAlongZ
 assert.ok(frame, 'the shared camera-independent facade frame must exist');
 const projectionStart = source.indexOf('function facadeCell(');
 const projection = source.slice(source.indexOf('{', projectionStart) + 1, source.indexOf('let bayWidth', projectionStart));
-const interiorStart = source.indexOf('const rayWorld =', source.indexOf('const evaluateApartmentInterior'));
-const interior = source.slice(interiorStart, source.indexOf('// Slab intersection', interiorStart));
+const interiorStart = source.indexOf('{', source.indexOf('const intoFacade = Fn(')) + 1;
+const interior = source.slice(interiorStart, source.indexOf('\n});', interiorStart));
+assert.match(source.slice(source.indexOf('const evaluateApartmentInterior')), /const sight = intoFacade\(\)/, 'the rooms are seen along these directions');
 const buildFrame = vm.runInNewContext(`(function (normalLocal, modelNormalMatrix, normalWorldGeometry, cameraViewMatrix) {
   ${frame[0]}
   return {
     normal: facadeWorldNormal, axis: facadeAlongZ,
     project(boxLocal, normalGeometry, positionWorld) { ${projection} return { alongZ, uCoord, isRoof }; },
-    interior(positionWorld, cameraPosition) { ${interior} return { dirX, dirY, dirZ }; }
+    interior(positionWorld, cameraPosition) { const sight = (() => { ${interior} })(); return { dirX: sight.x, dirY: sight.y, dirZ: sight.z }; }
   };
 })`, {
   THREE: { InterpolationSamplingType: { FLAT: 'flat' }, InterpolationSamplingMode: { EITHER: 'either' } },

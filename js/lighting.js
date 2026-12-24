@@ -185,10 +185,11 @@ class LightingSystem {
     this.uNightSkyColor = uniform(new THREE.Color(0x101d38));
     this.uCityGlow = uniform(new THREE.Color(0x2a3450)); // the town's light in the haze over the roofs
     this.uOvercast = uniform(0.0); // js/weather.js: 0 clear .. 1 a low grey cloud deck
+    this.uCloudGlare = uniform(1000); // the brightest that the sky gets
     const rawSkyNode = this.sky.material.colorNode;
     this.sky.material.colorNode = Fn(() => {
       const raw = rawSkyNode;
-      const lit = raw.rgb.mul(this.uSkyExposure);
+      const lit = raw.rgb.mul(this.uSkyExposure).min(vec3(this.uCloudGlare));
       // overcast: the sky's brightness as a flat, slightly blue grey, a little dimmer
       const lum = dot(lit, vec3(0.2126, 0.7152, 0.0722));
       const dayCol = mix(lit, vec3(lum).mul(vec3(0.82, 0.86, 0.92)).mul(0.85), this.uOvercast.mul(0.9));
@@ -297,7 +298,10 @@ class LightingSystem {
     const lerp = (a, b, t) => a + (b - a) * t;
 
     this.sunLight.color.setHex(p.sunColor);
-    this.sunLight.intensity = p.sunIntensity * (1 - 0.8 * w.overcast) * (1 - 0.5 * w.fog);
+    // (in the evening the sun stands low in the street: no blaze through a rain cloud)
+    const evening = p.interiorGlow > 1, clear = (1 - (evening ? 0.96 : 0.8) * w.overcast) * (1 - 0.5 * w.fog);
+    this.uCloudGlare.value = evening && w.overcast > 0.5 ? 0.3 : 1000;
+    this.sunLight.intensity = p.sunIntensity * clear;
     this.sunLight.position.copy(p.sunDir);
     this.sunLight.updateMatrixWorld();
 
@@ -335,7 +339,7 @@ class LightingSystem {
 
     this.scene.environmentIntensity = p.envIntensity * (1 - 0.2 * w.overcast);
     this.bakeEnvironmentMap();
-    setGlassLight(p, (1 - 0.8 * w.overcast) * (1 - 0.5 * w.fog));
+    setGlassLight(p, clear);
     if (this.envRenderTarget) setGlassSky(this.envRenderTarget.texture);
   }
 

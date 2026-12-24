@@ -4,11 +4,11 @@ import * as THREE from 'three/webgpu';
 // Keep these ordinary, unshadowed spots so they stay in the clustered lighting path.
 const HEADLIGHTS = {
   color: 0xfff8ec,
-  intensity: 700,
-  busIntensity: 900,
+  intensity: 330,
+  busIntensity: 420,
   distance: 36,
   angle: 0.14,
-  penumbra: 0.85,
+  penumbra: 1,
   decay: 2,
   pitch: 0.145,
   toeOut: 0.005,

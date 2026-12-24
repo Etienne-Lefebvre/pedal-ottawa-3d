@@ -26,6 +26,7 @@ import { buildStreetSigns } from './street-signs.js';
 import { buildBusStops } from './bus-stops.js';
 import { surfaceHeight } from './terrain.js';
 import { LampLight } from './lamp-field.js';
+import { mapLampsToMirror, setLampShine } from './lamp-shine.js';
 
 // js/street-details.js
 // Populates Manhattan streets with authentic NYC street furniture using InstancedMesh:
@@ -1444,14 +1445,16 @@ function buildStreetDetails(scene) {
   // =========================================================================
   for (const s of parkLampSites || []) streetPointSites.push({ x: s.x, y: s.y, z: s.z });
   // (the sites' heights are above the ground, which was flat when they were laid out)
-  const lampLight = new LampLight([...cobraLampSites, ...streetPointSites].map((s) => ({ x: s.x, y: surfaceHeight(s.x, s.z) + s.y, z: s.z })),
-    CITY_DATA.buildings, CITY_DATA.meta.bounds);
+  const lamps = [...cobraLampSites, ...streetPointSites].map((s) => ({ x: s.x, y: surfaceHeight(s.x, s.z) + s.y, z: s.z }));
+  const lampLight = new LampLight(lamps, CITY_DATA.buildings, CITY_DATA.meta.bounds);
   lampLight.name = 'StreetLamps';
   scene.add(lampLight);
+  mapLampsToMirror(lamps);
 
   // They come on as dusk falls, with the lamps' own glow (lampBulbGlow)
   function update() {
     lampLight.intensity = LAMP_POWER * Math.min(1.25, Math.max(0, (cityUniforms.uInteriorGlow.value - 0.36) * 1.15));
+    setLampShine(lampLight.intensity);
   }
 
   // Each vehicle head shows the phase of the approach it faces: the network edge whose traffic flows the way

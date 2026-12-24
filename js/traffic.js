@@ -1797,7 +1797,7 @@ function createTrafficSystem(scene, sidewalks, obstacles, signalIntersections) {
           const length = PATCH.length * maxReach / fullReach;
           patchMatrix.makeScale(PATCH.width, 1, length).setPosition(0, ROAD_BEAM_LIFT, spec.zFront + length / 2);
           patchInst.setMatrixAt(patches, patchMatrix.premultiply(dummy.matrix));
-          patchStrength.array[patches++] = 0.5 * beamScale * (1 - fade) * smoothDistFade(v._effDist, 70, MAX_LIGHT_DIST);
+          patchStrength.array[patches++] = 0.32 * beamScale * (1 - fade) * smoothDistFade(v._effDist, 70, MAX_LIGHT_DIST);
         }
         if (fade <= 0.001) continue;
         for (const side of v._effDist < TWO_BEAMS ? [-1, 1] : [0]) {

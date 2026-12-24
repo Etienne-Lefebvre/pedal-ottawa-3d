@@ -183,6 +183,12 @@ export function mapForGlass(list, ground) {
   return cells;
 }
 
+/** The height of the roof at a spot (world), or far below the ground where there is no building */
+export const roofUnder = (xz) => {
+  const flat = xz.sub(vec2(PILOT.x, PILOT.z)), at = vec2(flat.dot(vec2(...STREETS.u)), flat.dot(vec2(...STREETS.v))).div(CELL).add(COUNT / 2);
+  return textureLoad(map, ivec2(clamp(floor(at), 0, COUNT - 1))).a.mul(SPAN).add(LOW);
+};
+
 /** What is seen from `start` (world) in the direction `dir`: the sky, the street or a building */
 const streetInGlass = Fn(([start, dir]) => {
   const foot = now.ground;
