@@ -1,0 +1,65 @@
+// Gathers everything known about Ottawa in one file for next/tools/build_map.py: the current ride's city data (js/ottawa-geodata.js), the raw
+// OpenStreetMap ways behind it (their junctions, speeds and surfaces), the City's sidewalks and the mapped street furniture.
+//   node next/tools/gather.mjs      writes tools/data/cache/next/ottawa.json
+// Everything is in the ride's world: x east, z south, metres. Heights are above the street at Laurier and Elgin (zero metres above H0).
+import fs from 'node:fs'; import path from 'node:path'; import { ours, CACHE } from './ours.mjs';
+
+const read = f => JSON.parse(fs.readFileSync(path.join(CACHE, f), 'utf8'));
+const { CITY_DATA: C } = await ours('js/ottawa-geodata.js'), { lonLatToWorld, utmToWorld, FRAME } = await ours('js/ottawa-frame.js'), { wallsOf } = await ours('js/wall-colours.js');
+const { groundHeight, waterSurfaceHeight } = await ours('js/terrain.js'), { LOCKS, toLocks, fromLocks } = await ours('js/ottawa-locks.js'), { standBuilding } = await ours('js/terrain-grid.js');
+const { mainHeight } = await ours('js/building-shapes.js');
+const zero = Math.round(groundHeight(0, 0) * 100) / 100; // Laurier at Elgin counts as 0
+const r2 = v => Math.round(v * 100) / 100, [X0, Z0, X1, Z1] = C.meta.bounds, inside = (x, z, m = 0) => x > X0 + m && x < X1 - m && z > Z0 + m && z < Z1 - m, pairs = f => Array.from({ length: f.length / 2 }, (_, i) => [f[i * 2], f[i * 2 + 1]]);
+const world = (lon, lat) => { const p = lonLatToWorld(lon, lat); return [p.x, p.z]; }, num = v => { const m = /-?\d+(\.\d+)?/.exec(v ?? ''); return m ? +m[0] : undefined; };
+
+// ---------- streets and paths: the widths and names of the city data on the full points and junctions of OpenStreetMap
+const osm = read('osm_geneva.json').elements, tags = new Map(), at = new Map();
+for (const e of osm) if (e.type === 'way' && e.nodes && e.geometry) { tags.set('w' + e.id, e.tags || {}); e.nodes.forEach((n, i) => { const g = e.geometry[i]; if (g && !at.has(n)) at.set(n, world(g.lon, g.lat)); }); }
+const lost = [], ways = C.roads.map(r => {
+  const id = r.id.replace(/-\d+$/, ''), t = tags.get(id) || {}, ends = pairs(r.pts); let n = r.nodeIds, p = n.map((k, i) => at.get(k) ?? (i === 0 ? ends[0] : i === n.length - 1 ? ends[ends.length - 1] : null));
+  if (!n.length || p.some(q => !q)) { lost.push(r.id); p = ends; n = ends.map((_, i) => r.id + ':' + i); }
+  let one = r.oneway ? 1 : 0; if (r.reverse) { n = [...n].reverse(); p = [...p].reverse(); } const kind = r.kind.replace(/_link$/, '');
+  const speed = num(t.maxspeed) ?? ({ motorway: 100, primary: 50, secondary: 50, tertiary: 50, unclassified: 50, residential: 40, living_street: 20, pedestrian: 10 }[kind] ?? 20);
+  return { id: r.id, kind, link: /_link$/.test(r.kind) ? 1 : 0, name: r.name || '', w: r.width, one, lanes: r.lanes, speed, bridge: r.bridge ? 1 : 0, tunnel: r.tunnel ? 1 : 0, passage: t.tunnel === 'building_passage' ? 1 : 0, layer: r.layer, service: t.service || '', access: t.access || t.motor_vehicle || '', surface: t.surface || '', walk: t.footway || '',
+    cyc: r.reverse && r.cyc ? r.cyc[1] + r.cyc[0] : r.cyc || '', gate: r.gate ?? -1, inStreet: r.street ? 1 : 0, area: t.area === 'yes' ? 1 : 0, ys: (r.ys || []).map(y => r2(y - zero)), n: n.map(String), p: p.map(([x, z]) => [r2(x), r2(z)]) };
+});
+
+// ---------- water: every stretch at its own level; the flight of locks is cut into its chambers by the build
+const middle = ring => { const p = pairs(ring); return [p.reduce((s, q) => s + q[0], 0) / p.length, p.reduce((s, q) => s + q[1], 0) / p.length]; };
+const water = C.water.map(w => ({ id: w.id, name: w.name, ring: pairs(w.ring), holes: (w.holes || []).map(pairs), level: null, middle: middle(w.ring) }));
+// (the canal, and the river; what is left are the locks)
+const LEVEL = { water0: LOCKS.water[0], water2: LOCKS.water[0], water4: 0.1 }; for (const w of water) w.level = w.id in LEVEL ? r2(LEVEL[w.id] - zero) : null;
+const chambers = []; { const g = LOCKS.gates.map(([tip]) => tip), cut = [LOCKS.cover - 40, ...g, LOCKS.to + 60]; for (let i = 0; i + 1 < cut.length; i++) { const W = 40; chambers.push({ level: r2(LOCKS.water[i] - zero), ring: [[cut[i], -W], [cut[i + 1], -W], [cut[i + 1], W], [cut[i], W]].map(([s, q]) => fromLocks(s, q)) }); } }
+
+// ---------- buildings: their parts, roofs and walls, as the current ride has them
+const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const area = p => Math.abs(p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0)) / 2, shopNames = read('osm_shops.json').elements.map(e => { const g = e.type === 'node' ? e : e.center; if (!g) return null; const [x, z] = world(g.lon, g.lat); return { x, z, name: e.tags?.['name:en'] || e.tags?.name || '', kind: e.tags?.shop || e.tags?.amenity || e.tags?.tourism || '', level: e.tags?.level || '' }; }).filter(Boolean);
+const kinds = C.meta.shopKinds, buildings = C.buildings.filter(b => b.ring?.length >= 6).map(b => {
+  const ring = pairs(b.ring), A = area(ring), seed = (b.styleSeed || b.id).split('').reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) | 0, 701), rand = mulberry(seed); rand(); const height = Math.max(.15, b.h || (b.levels || 6) * 3.4), wall = wallsOf(b, height, A, rand);
+  const outline = ring.map((a, i) => ({ a: { x: a[0], z: a[1] }, b: { x: ring[(i + 1) % ring.length][0], z: ring[(i + 1) % ring.length][1] }, street: false })), tall = b.parts ? mainHeight(b.parts) : height, base = standBuilding(outline, { height: tall, storey: 3.5, groundAt: groundHeight }).top - tall;
+  const shops = []; for (let i = 0; i < (b.shops || []).length; i += 3) { const [x, z, k] = b.shops.slice(i, i + 3); let best = null, bd = .35; for (const s of shopNames) { const d = Math.hypot(s.x - x, s.z - z); if (d < bd) { bd = d; best = s; } } shops.push([x, z, kinds[k], best?.name || '', best?.kind || '']); }
+  return { id: b.id, name: b.name || '', kind: b.kind, seed: seed >>> 0 & 65535, base: r2(base - zero), h: height, levels: wall.levels ?? b.levels ?? 0, modelled: b.modelled ? 1 : 0, known: wall.source ? 1 : 0, style: wall.style, colour: wall.colour, glass: wall.glass ?? null, roof: wall.roof ?? (b.roofMaterial === 'copper' ? 'copper' : null), shopStreet: wall.shops || '', lobby: wall.lobby ? 1 : 0, material: b.material || '', shops,
+    parts: (b.parts || [{ r: b.ring, h: b.holes, p: [[height, 0, 0]] }]).map(p => ({ r: pairs(p.r), h: (p.h || []).map(pairs), y: p.y || 0, p: p.p, m: p.m || 0, n: p.n || 0, g: p.g || 0, w: typeof p.w === 'string' ? parseInt(p.w.replace('#', ''), 16) : p.w ?? null })) };
+});
+
+// ---------- the ground between the streets
+const ringOf = e => (e.geometry || []).map(g => world(g.lon, g.lat)).map(([x, z]) => [r2(x), r2(z)]), closed = p => p.length > 3, places = read('osm_places.json').elements;
+const lots = [], zones = [], hoods = []; for (const e of places) { const t = e.tags || {}; if (e.type === 'node' && t.place) { const [x, z] = world(e.lon, e.lat); if (/suburb|neighbourhood/.test(t.place)) hoods.push([r2(x), r2(z), t['name:en'] || t.name]); continue; } if (e.type !== 'way') continue; const p = ringOf(e); if (!closed(p)) continue;
+  if (t.place === 'suburb') hoods.push([...middle(p.flat()).map(r2), t.name]); else if (t.amenity === 'parking') { if ((t.parking || 'surface') === 'surface' || t.parking === 'street_side') lots.push({ ring: p, side: t.parking === 'street_side' ? 1 : 0, surface: t.surface || '' }); } else if (t.landuse || t.amenity) zones.push({ kind: t.landuse || t.amenity, ring: p }); }
+const parks = C.parks.map(p => { const t = tags.get(p.id.replace(/-\d+$/, '')) || {}; return { id: p.id, kind: p.kind, name: p.name || '', surface: t.surface || '', sport: t.sport || '', ring: pairs(p.ring), holes: (p.holes || []).map(pairs) }; });
+// (the City's rings come one after another: clockwise an outline, the other way round a hole in the last outline. A sidewalk round a whole block has one)
+const sidewalks = []; for (const ring of read('ottawa_sidewalks.json').sidewalks) { const p = ring.map(([E, N]) => { const q = utmToWorld(E, N); return [r2(q.x), r2(q.z)]; }); let s = 0; ring.forEach((q, i) => { const n = ring[(i + 1) % ring.length]; s += q[0] * n[1] - n[0] * q[1]; }); if (s < 0 || !sidewalks.length) sidewalks.push([p]); else sidewalks[sidewalks.length - 1].push(p); }
+
+// ---------- street furniture, only where it is mapped
+const things = { lamp: [], bench: [], rack: [], bin: [], bollard: [], stop: [], halt: [] }; for (const e of read('osm_street_things.json').elements) {
+  const t = e.tags || {}, g = e.type === 'node' ? e : e.center; if (!g) continue; const [x, z] = world(g.lon, g.lat).map(r2); if (!inside(x, z, 1)) continue; const dir = num(t.direction);
+  if (t.highway === 'street_lamp') things.lamp.push([x, z, t.lamp_mount || t.support || '', t.lamp_type || '']); else if (t.highway === 'bus_stop') things.stop.push([x, z, t['name:en'] || t.name || '', t.shelter === 'yes' ? 1 : 0, t.ref || '']);
+  else if (t.amenity === 'bench' && e.type === 'node') things.bench.push([x, z, dir ?? null, t.backrest === 'no' ? 0 : 1]); else if (t.amenity === 'bicycle_parking') things.rack.push([x, z, num(t.capacity) ?? 0, t.bicycle_parking || '', t.covered || t.indoor || '']);
+  else if (t.highway === 'stop' && e.type === 'node') things.halt.push([x, z, t.stop === 'all' ? 1 : 0, t.direction || '']); else if (t.amenity === 'waste_basket') things.bin.push([x, z]); else if (t.barrier === 'bollard' && e.type === 'node') things.bollard.push([x, z]); }
+
+const out = { bounds: C.meta.bounds, h0: FRAME.H0, zero, ways, water, chambers, buildings, parks, lots, zones, hoods, sidewalks, things, trees: C.trees, crossings: C.crossings, crossrides: C.crossrides, signals: C.signals.map(s => [s.x, s.z]), poles: Array.from({ length: C.signalPoles.length / 4 }, (_, i) => [...C.signalPoles.slice(i * 4, i * 4 + 4), C.signalHeads[i * 6 + 1]]), french: C.meta.french, rails: C.railways.map(r => ({ p: pairs(r.pts), bridge: r.bridge, tunnel: r.tunnel, kind: r.kind })) };
+fs.mkdirSync(path.join(CACHE, 'next'), { recursive: true }); fs.writeFileSync(path.join(CACHE, 'next/ottawa.json'), JSON.stringify(out));
+console.log(`ways ${ways.length} (${lost.length} without their junctions), buildings ${buildings.length} with ${buildings.reduce((s, b) => s + b.parts.length, 0)} parts, shops ${buildings.reduce((s, b) => s + b.shops.length, 0)}, ${buildings.reduce((s, b) => s + b.shops.filter(q => q[3]).length, 0)} with a name`);
+console.log('lots', lots.length, 'zones', zones.length, 'parks', parks.length, 'sidewalks', sidewalks.length, 'hoods', hoods.map(h => h[2]).join(', ')); console.log(Object.entries(things).map(([k, v]) => k + ' ' + v.length).join(', '), '| trees', C.trees.length, 'crossings', C.crossings.length, 'signals', C.signals.length);
+console.log('passages', ways.filter(w => w.passage).length, 'levels', water.map(w => w.id + ' ' + w.level + ' at ' + w.middle.map(Math.round)).join(', '), waterSurfaceHeight(50, -310)); void toLocks;
+const sf = {}; for (const w of ways) if (/foot|path|cycle/.test(w.kind)) sf[w.surface || '-'] = (sf[w.surface || '-'] || 0) + 1; console.log('surfaces of paths', sf);

@@ -1,0 +1,365 @@
+"""Ottawa's streets, sidewalks, lawns, water and buildings as the compact world files the engine reads.
+Adapted from tools/build_map.py of Boris Bikes (MIT, (c) 2026 Terminum Labs, see next/LICENSE-boris-bikes). What is new is where everything comes from
+(next/tools/gather.mjs), widths and sidewalks that were surveyed, and nothing that is not mapped.
+usage: .venv/Scripts/python.exe next/tools/build_map.py      reads tools/data/cache/next/ottawa.json, writes next/data/{ground,buildings,streets}.json
+World axes: x = metres east, z = metres south of Laurier and Elgin. Heights in these files are above the street, but water levels and building bases are above H0.
+"""
+import base64, json, math, os, re, sys, time
+from collections import Counter, defaultdict
+from multiprocessing import Pool
+import numpy as np, shapely
+from shapely.geometry import LineString, MultiLineString, Point, Polygon, box
+from shapely.ops import unary_union
+from shapely.strtree import STRtree
+import mapbox_earcut as earcut
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')); SRC = os.path.join(ROOT, 'tools/data/cache/next/ottawa.json'); OUT = os.path.join(ROOT, 'next/data')
+TILE, T0 = 256.0, time.time()
+def log(*a): print('%5.1fs' % (time.time() - T0), *a, flush=True)
+RANK = {k: i for i, k in enumerate(['motorway', 'primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street', 'service', 'pedestrian', 'cycleway', 'footway', 'path'])}
+DWELL = {'house', 'detached', 'semidetached_house', 'terrace', 'residential', 'residence', 'apartments', 'bungalow', 'duplex'}
+HARD = re.compile(r'^(paving_stones|concrete|asphalt|sett|paved|acrylic|tartan)')
+LOOSE = re.compile(r'^(gravel|fine_gravel|dirt|ground|unpaved|compacted|woodchips|earth|mud|sand|grass)')
+
+def polys(g):
+    if g.is_empty: return []
+    if g.geom_type == 'Polygon': return [g]
+    return [p for q in getattr(g, 'geoms', []) for p in polys(q)]
+def lines(g):
+    if g.is_empty: return []
+    if g.geom_type in ('LineString', 'LinearRing'): return [g]
+    return [p for q in getattr(g, 'geoms', []) for p in lines(q)]
+def poly(ring, holes=()):
+    p = Polygon(ring, [h for h in holes if len(h) > 2]); return p if p.is_valid else p.buffer(0)
+
+# ---------------------------------------------------------------- tile worker (as in the original, with real sidewalks and yards)
+G = {}
+def init(d): G.update(d)
+def tri(g, ox, oz):
+    vs, ix, base = [], [], 0
+    for p in polys(g):
+        if p.area < .02: continue
+        rings = [np.asarray(p.exterior.coords)[:-1, :2]] + [np.asarray(i.coords)[:-1, :2] for i in p.interiors]; v = np.concatenate(rings)
+        t = earcut.triangulate_float64(v, np.cumsum([len(r) for r in rings]).astype(np.uint32))
+        if not len(t): continue
+        t = np.asarray(t, np.uint32).reshape(-1, 3); a, b, c = v[t[:, 0]], v[t[:, 1]], v[t[:, 2]]
+        cr = (b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0]); t[cr > 0] = t[cr > 0][:, ::-1]     # face up in a y-up, z-south frame
+        vs.append(np.round((v - [ox, oz]) * 100 + 2000).clip(0, 65535).astype(np.uint16)); ix.append(t + base); base += len(v)
+    if not vs: return np.zeros((0, 2), np.uint16), np.zeros(0, np.uint32)
+    return np.concatenate(vs), np.concatenate(ix).ravel().astype(np.uint32)
+def near(key, b):
+    tr, gs = G[key]; return [gs[i] for i in tr.query(b)]
+GRID = [.01]
+def clean(g):
+    """snap to a 1 cm grid: keeps GEOS away from near-degenerate slivers"""
+    g = shapely.set_precision(g if g.is_valid else shapely.make_valid(g), GRID[0]); p = polys(g)
+    return Polygon() if not p else p[0] if len(p) == 1 else g if g.geom_type == 'MultiPolygon' else unary_union(p)
+def buf(g, d, **k):
+    for kw in (k, dict(join_style=1, quad_segs=2), dict(join_style=3)):
+        try: return g.buffer(d, **kw)
+        except shapely.errors.GEOSException: g = shapely.set_precision(g, .02)
+    return unary_union([p.buffer(d, quad_segs=1) for p in polys(g)])
+def tile(job):
+    tx, tz = job; b = box(tx * TILE, tz * TILE, (tx + 1) * TILE, (tz + 1) * TILE); big = b.buffer(12, join_style=2); b = b.intersection(G['edge'])
+    U = lambda k: clean(unary_union([g.intersection(big) for g in near(k, big)])) if G[k][1] else Polygon()
+    bld = U('bld'); water = U('water'); solid = clean(big.difference(water)); walk = U('walk')
+    lot = U('lots').difference(walk).difference(bld.buffer(.5, join_style=2)); street = U('roads').difference(bld.buffer(.9, join_style=2)).union(U('passages')).union(U('corners').difference(walk))
+    road = clean(street.union(lot).intersection(solid)); road = clean(buf(buf(buf(road, -.4, quad_segs=3), .9, quad_segs=3), -.5, quad_segs=3).simplify(.06))
+    pav = clean(solid.difference(road)); pav = clean(buf(buf(pav, -.4, join_style=2), .4, join_style=2)).intersection(solid); road = clean(solid.difference(pav))     # no slivers of sidewalk too thin for a curb
+    hard = clean(unary_union([walk, U('paths'), U('hard'), road.buffer(.35)])); loose = U('loose').difference(hard)
+    park = U('grass').difference(U('hard')); yard = clean(solid.difference(park).difference(U('town'))); grass = clean(park.union(yard).difference(hard).difference(loose).intersection(pav))
+    grass = clean(buf(buf(grass, -.25, join_style=2), .25, join_style=2).simplify(.08)); grass = clean(grass.intersection(pav)); gravel = clean(clean(loose.intersection(pav)).difference(grass)); pave = clean(clean(pav.difference(grass)).difference(gravel))
+    ox, oz = tx * TILE, tz * TILE; out = {k: tri(g.intersection(b), ox, oz) for k, g in dict(road=road, pave=pave, grass=grass, gravel=gravel).items()}
+    line = LineString() if road.is_empty else road.boundary.intersection(b); line = line if water.is_empty else line.difference(water.boundary.buffer(.3)); line = line.difference(G['edge'].boundary.buffer(.2))
+    kerb = [np.asarray(l.coords, np.float32) for l in lines(line) if l.length > .4]
+    pts = []; rb = road.boundary if not road.is_empty else None; pr = shapely.prepared.prep(road); pb = shapely.prepared.prep(bld.buffer(.12)); ps = shapely.prepared.prep(solid)
+    for i, (x, z, k) in G['pts'].get((tx, tz), []):
+        q = Point(x, z)
+        if pr.contains(q):   # slide to the curb
+            c = rb.interpolate(rb.project(q)); d = c.distance(q)
+            if d < 9 and d > 1e-6: x, z = c.x + (c.x - x) / d * .55, c.y + (c.y - z) / d * .55
+        q = Point(x, z)
+        if ps.contains(q) and not pb.contains(q) and not pr.contains(q): pts.append((i, x, z))
+    areas = {k: g.intersection(b).area for k, g in dict(road=road, pave=pave, grass=grass, gravel=gravel).items()}
+    return job, out, kerb, areas, pts
+def safe_tile(job):
+    import traceback
+    for grid in (.01, .02, .03, .05):       # a coarser snap settles the rare tile GEOS cannot close
+        GRID[0] = grid
+        try: return tile(job)
+        except Exception: bad = traceback.format_exc()
+        finally: GRID[0] = .01
+    return job, bad
+
+class Pack:
+    def __init__(s): s.head, s.data, s.off = {}, [], 0
+    def add(s, name, arr, dtype=None):
+        arr = np.ascontiguousarray(np.asarray(arr, dtype) if dtype else arr); b = arr.tobytes(); pad = -len(b) % 8
+        s.head[name] = [arr.dtype.name, s.off, int(arr.size)]; s.data.append(b + b'\0' * pad); s.off += len(b) + pad
+    def polylines(s, name, ls, dtype=np.float32):
+        s.add(name + '.at', np.cumsum([0] + [len(l) for l in ls]).astype(np.uint32)); s.add(name + '.xy', (np.concatenate(ls) if ls else np.zeros((0, 2))).astype(dtype).ravel())
+    def save(s, name, extra=None):
+        h = json.dumps(dict(sections=s.head, **(extra or {})), ensure_ascii=False, separators=(',', ':')).encode(); h += b' ' * (-(len(h) + 8) % 8)
+        raw = b'LDN1' + len(h).to_bytes(4, 'little') + h + b''.join(s.data); n = 786432; path = os.path.join(OUT, name)
+        open(path, 'w', newline='\n').write('[\n' + ',\n'.join('"' + base64.b64encode(raw[i:i + n]).decode() + '"' for i in range(0, len(raw), n)) + '\n]\n'); log(name, os.path.getsize(path) // 1024, 'KB')
+def mesh(g):
+    v, t, n = [], [], 0
+    for p in polys(g):
+        r = [np.asarray(p.exterior.coords)[:-1]] + [np.asarray(q.coords)[:-1] for q in p.interiors]; vv = np.concatenate(r); ii = np.asarray(earcut.triangulate_float64(vv, np.cumsum([len(q) for q in r]).astype(np.uint32)), np.uint32).reshape(-1, 3)
+        a, b, c = vv[ii[:, 0]], vv[ii[:, 1]], vv[ii[:, 2]]; cr = (b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0]); ii[cr > 0] = ii[cr > 0][:, ::-1]; v.append(vv); t.append(ii.ravel() + n); n += len(vv)
+    return (np.concatenate(v).astype(np.float32), np.concatenate(t).astype(np.uint32)) if v else (np.zeros((0, 2), np.float32), np.zeros(0, np.uint32))
+
+def main():
+    d = json.load(open(SRC, encoding='utf8')); X0, Z0, X1, Z1 = d['bounds']; AREA = box(X0, Z0, X1, Z1); log('read')
+    names, nameix = [], {}
+    def nm(s):
+        if not s: return 0
+        if s not in nameix: nameix[s] = len(names) + 1; names.append(s)
+        return nameix[s]
+    # ---- the Plaza Bridge (Wellington, Elgin and Rideau streets over the canal) is solid ground until bridges come; the other bridges are left out
+    PLUG = box(-198, -438, -98, -346); plug = []
+    for w in d['ways']:
+        w['line'] = LineString(w['p']) if len(w['p']) > 1 else None
+        w['on'] = w['line'] is not None and not w['tunnel'] and w['gate'] < 0 and (not w['bridge'] or PLUG.contains(w['line']))
+        if w['on'] and w['bridge']: plug.append(w['line'].buffer(w['w'] / 2 + .6, cap_style=2))
+    plug = unary_union(plug).buffer(4).buffer(-4) if plug else Polygon(); plug = max(polys(plug), key=lambda p: p.area); plug = Polygon(plug.exterior); log('Plaza Bridge as solid ground, %.0f m2' % plug.area)
+    # ---- water: stretches with a level each
+    stretches = []; chambers = [(poly(c['ring']), c['level']) for c in d['chambers']]
+    for w in d['water']:
+        g = poly(w['ring'], w['holes']).intersection(AREA).difference(plug)
+        for q, _ in stretches: g = g.difference(q)
+        if w['level'] is not None: stretches.append((g, w['level'])); continue
+        for c, level in chambers:
+            q = g.intersection(c)
+            if q.area > 1: stretches.append((q, level))
+    water = unary_union([g for g, _ in stretches]); log('water', len(stretches), 'stretches, %.0f m2' % water.area)
+    # ---- roads
+    DRIVE = {k for k, r in RANK.items() if r <= 7}; roads, passages, graph = [], [], []
+    for w in d['ways']:
+        if w['kind'] not in DRIVE or w['area']: continue
+        if w['passage'] and w['line'] is not None and not w['bridge']: w['on'] = True
+        if not w['on'] or w['line'].length < .5: continue
+        roads.append(w['line'].buffer(w['w'] / 2, cap_style=1, quad_segs=4))
+        if w['passage']: passages.append(w['line'].buffer(max(1.6, w['w'] / 2), cap_style=2))
+        if w['kind'] == 'motorway' or w['access'] == 'no' or w['service'] in ('parking_aisle', 'drive-through', 'emergency_access'): continue
+        graph.append(w)
+    # ---- the street network: ways cut where they meet
+    use = Counter(); byid = {}
+    for w in graph:
+        for i in w['n']: use[i] += 1
+        use[w['n'][0]] += 1; use[w['n'][-1]] += 1
+    gid, gxy, edges, epts, elanes = {}, [], [], [], []
+    def gn(i, p):
+        if i not in gid: gid[i] = len(gxy); gxy.append(p)
+        return gid[i]
+    for w in graph:
+        pts, ids, s = w['p'], w['n'], 0
+        for j in range(1, len(ids)):
+            if use[ids[j]] < 2 and j != len(ids) - 1: continue
+            seg = [p for k, p in enumerate(pts[s:j + 1]) if not k or p != pts[s + k - 1]]
+            if len(seg) > 1 and LineString(seg).length > .3:
+                edges.append((gn(ids[s], pts[s]), gn(ids[j], pts[j]), nm(w['name']), RANK[w['kind']], w['one'], int(round(w['w'] * 10)), 0, int(w['speed']))); epts.append(np.asarray(seg, np.float32)); elanes.append(min(9, w['lanes'] or 1))
+            s = j
+    deg = Counter(); arms = defaultdict(list)
+    for i, e in enumerate(edges): deg[e[0]] += 1; deg[e[1]] += 1; arms[e[0]].append((i, 0)); arms[e[1]].append((i, 1))
+    dl = [LineString(p) for p in epts]; dtree = STRtree(dl); log('network', len(gxy), 'nodes', len(edges), 'edges, %.1f km' % (sum(l.length for l in dl) / 1000))
+    def road_at(x, z, r=6, maxrank=7):
+        q = Point(x, z); best, bd = None, r
+        for i in dtree.query(q.buffer(r)):
+            if edges[i][3] > maxrank: continue
+            dd = dl[i].distance(q)
+            if dd < bd: best, bd = i, dd
+        if best is None: return None
+        l = dl[best]; s = l.project(q); a, b, c = l.interpolate(max(0, s - 1.5)), l.interpolate(min(l.length, s + 1.5)), l.interpolate(s); return best, math.atan2(b.y - a.y, b.x - a.x), c.x, c.y, bd, s
+    # round the corners between streets that meet, as curbs are laid; where the City surveyed the sidewalk its own corner wins (tile())
+    rtree = STRtree(roads); corners = []
+    for n, (x, z) in enumerate(gxy):
+        A = [edges[i] for i, _ in arms[n]]
+        if len(A) < 3: continue
+        rank = sorted(e[3] for e in A); r = 6 if rank[1] <= 3 else 4.5 if rank[1] <= 5 else 2.2; R = max(e[5] for e in A) / 20 + 2 * r + 3; c = Point(x, z).buffer(R); local = unary_union([roads[i].intersection(c) for i in rtree.query(c)])
+        corners += [p for p in polys(local.buffer(r).buffer(-r).difference(local.buffer(.02))) if .2 < p.area < 34 and p.centroid.distance(Point(x, z)) < R * .8]
+    # ---- the ground between the streets
+    bld = []; dwell, town = [], []
+    for b in d['buildings']:
+        for p in b['parts']:
+            g = poly(p['r'], p['h'])
+            if g.is_empty or p['y'] >= 2.4: continue
+            bld.append(g)
+        g = poly(b['parts'][0]['r']) if len(b['parts']) == 1 else unary_union([poly(p['r']) for p in b['parts']])
+        (dwell if b['kind'] in DWELL and b['h'] < 16 and not b['shops'] else town if g.area > 70 else []).append(g)
+    lots = [poly(l['ring']) for l in d['lots']]; walk = [poly(r[0], r[1:]) for r in d['sidewalks'] if len(r[0]) > 2]; grass, hard, loose, paths = [], [], [], []
+    for p in d['parks']:
+        g = poly(p['ring'], p['holes']); court = p['kind'] in ('pitch', 'recreation_ground') and (re.search('basketball|tennis|badminton|multi', p['sport']) or HARD.match(p['surface']))
+        (hard if p['kind'] == 'plaza' or court else loose if p['kind'] == 'playground' else grass).append(g)
+    for z in d['zones']:
+        if z['kind'] in ('construction', 'brownfield'): loose.append(poly(z['ring']))
+    for w in d['ways']:
+        if RANK.get(w['kind'], 11) < 8 or not w['on'] or w['inStreet'] or w['line'].length < .3: continue
+        (loose if LOOSE.match(w['surface']) else paths).append(w['line'].buffer(max(.7, w['w'] / 2), cap_style=1, quad_segs=2))
+    towny = unary_union([g.buffer(11, quad_segs=2) for g in town]).difference(unary_union([g.buffer(4.5, quad_segs=2) for g in dwell])); log('roads', len(roads), 'corners', len(corners), 'lots', len(lots), 'sidewalks', len(walk), 'paths', len(paths))
+    # ---- crosswalks, where they are mapped; signals and stop signs at the ends of streets
+    kinds = {'lines': 0, 'ladder': 1, 'zebra': 2}; hit = defaultdict(list); found = []
+    for c in d['crossings']:
+        l = LineString([c['pts'][i:i + 2] for i in range(0, len(c['pts']), 2)])
+        for i in dtree.query(l):
+            if edges[i][3] > 6: continue
+            for q in ([g for g in getattr(l.intersection(dl[i]), 'geoms', [l.intersection(dl[i])]) if g.geom_type == 'Point'] if l.intersects(dl[i]) else []):
+                s = dl[i].project(q); a, b = dl[i].interpolate(max(0, s - 1.5)), dl[i].interpolate(min(dl[i].length, s + 1.5)); y = math.atan2(b.y - a.y, b.x - a.x); u, v = dl[i].interpolate(s), l.coords
+                k = l.project(q); m, n = l.interpolate(max(0, k - 1)), l.interpolate(min(l.length, k + 1)); turn = math.atan2(n.y - m.y, n.x - m.x)
+                if any(abs(o[0] - q.x) + abs(o[1] - q.y) < 1.5 for o in found): continue
+                hit[i].append((s, abs(math.sin(turn - y)))); found.append((q.x, q.y, y, edges[i][5] / 10, i, kinds.get(c['style'], 0), turn))
+    ctl = np.zeros((len(edges), 2), np.uint8); nodes = STRtree([Point(p) for p in gxy]); lit = set()
+    for x, z in d['signals']:
+        for n in nodes.query(Point(x, z).buffer(15)):
+            if deg[n] >= 3 and math.hypot(gxy[n][0] - x, gxy[n][1] - z) < 15 and sum(edges[i][3] <= 6 for i, _ in arms[n]) >= 3: lit.add(int(n))
+        r = road_at(x, z, 2, 6)     # on an approach: the junction it stands before
+        if r:
+            i, s = r[0], r[5]; L = dl[i].length
+            for end, far in ((0, s), (1, L - s)):
+                n = edges[i][end]
+                if far < 24 and deg[n] >= 3: lit.add(n)
+    def close(a, b): return any(b in edges[i][:2] and dl[i].length < 27 for i, _ in arms[a])
+    for n in lit:
+        for i, end in arms[n]:
+            other = edges[i][1 - end]
+            if edges[i][3] > 6 or (edges[i][4] and end == 0) or (other in lit and close(n, other) and dl[i].length < 27): continue     # inside a junction with a median nobody stops twice
+            ctl[i][end] = 1
+    for x, z, every, way in d['things']['halt']:
+        n = next((int(n) for n in nodes.query(Point(x, z).buffer(3)) if deg[n] >= 3), None)
+        if n is not None: todo = [(i, end) for i, end in arms[n]] if every else []
+        else:
+            r = road_at(x, z, 2, 7); todo = []
+            if r: i, s = r[0], r[5]; end = 1 if (way == 'forward' if way in ('forward', 'backward') and edges[i][4] else dl[i].length - s < s) else 0; todo = [(i, end)] if (dl[i].length - s if end else s) < 26 and deg[edges[i][end]] >= 3 else []
+        for i, end in todo:
+            if not ctl[i][end] and not (edges[i][4] and end == 0): ctl[i][end] = 2
+    # how far from its ends a street's lines stop: at the stop line if there is one, else at the curb of the street it runs into
+    trim = np.zeros((len(edges), 2), np.float32); bars = []
+    for i, e in enumerate(edges):
+        L = dl[i].length
+        for end in (0, 1):
+            n = e[end]
+            if deg[n] < 3: continue
+            h = dl[i].interpolate(.5 if not end else L - .5); p = gxy[n]; ux, uz = h.x - p[0], h.y - p[1]; l = math.hypot(ux, uz) or 1; wide = 0
+            for j, oe in arms[n]:
+                if j == i or (edges[j][3] == 7 and e[3] < 7): continue
+                o = dl[j].interpolate(.5 if not oe else dl[j].length - .5); vx, vz = o.x - p[0], o.y - p[1]; m = math.hypot(vx, vz) or 1; sin = abs(ux * vz - uz * vx) / l / m
+                if sin > .4: wide = max(wide, edges[j][5] / 20 / sin)
+            t = min(wide + .8 if wide else 0, L * .45); cw = [(s if not end else L - s) + 1.6 + (1 / max(.5, si) - 1) * e[5] / 20 for s, si in hit[i] if (s if not end else L - s) < wide + 11]
+            if cw: t = max(t, min(max(cw), L * .8))
+            if ctl[i][end]: t = min(t + 1.1, L * .8); s = t if not end else L - t; a, b = dl[i].interpolate(s), dl[i].interpolate(s + (-.5 if not end else .5)); bars.append((a.x, a.y, math.atan2(b.y - a.y, b.x - a.x), e[5] / 10, i, end, ctl[i][end]))
+            trim[i][end] = t
+    cross = []; style = []
+    for x, z, y, w, i, st, turn in found:
+        L = dl[i].length; s = dl[i].project(Point(x, z)); lights = (ctl[i][0] == 1 and s < 30) or (ctl[i][1] == 1 and L - s < 30) or any(math.hypot(gxy[n][0] - x, gxy[n][1] - z) < 24 for n in lit); cross.append((x, z, y, w, 2 if lights else 1)); style.append((st, turn))
+    log('crosswalks', len(cross), 'with lights', sum(c[4] == 2 for c in cross), '| junctions with lights', len(lit), '| stop lines', len(bars), 'of them at signs', sum(b[6] == 2 for b in bars))
+    # ---- things that stand on the ground: only what is mapped
+    KIND = ['tree', 'lamp', 'phone', 'post', 'bollard', 'busstop', 'bench', 'tube', 'signal', 'dock', 'bin', 'belisha', 'cabinet', 'rack']; K = {k: i for i, k in enumerate(KIND)}; pts, more = [], []; ways = [w for w in d['ways'] if w['on'] and RANK.get(w['kind'], 11) >= 8]; wtree = STRtree([w['line'] for w in ways])
+    def facing(x, z, r=25, walkers=False):
+        q = Point(x, z); a = road_at(x, z, r, 7); best = (a[2], a[3], a[4] - edges[a[0]][5] / 20) if a else None
+        if walkers:
+            for i in wtree.query(q.buffer(9)):
+                l = ways[i]['line']; k = l.distance(q)
+                if .4 < k < (best[2] if best else 9): c = l.interpolate(l.project(q)); best = (c.x, c.y, k)
+        return math.atan2(best[1] - z, best[0] - x) if best else 0
+    def add(k, x, z, yaw, s=None, v=0, extra=None):
+        if AREA.buffer(-.5).contains(Point(x, z)): pts.append((K[k], x, z, yaw, nm(s), v)); more.append(extra)
+    T = d['things']
+    for t in d['trees']: add('tree', t[0], t[1], (t[0] * 12.9898 + t[1] * 78.233) % 6.283, None, int(t[2] * 10), (t[3], t[4], t[5]))
+    for x, z, mount, lamp in T['lamp']: add('lamp', x, z, facing(x, z, 25, True), None, 1 if mount == 'bent_mast' else 3 if mount == 'wall' else 2 if mount == 'straight_mast' else 0)
+    for x, z, way, back in T['bench']: add('bench', x, z, math.radians(way - 90) if way is not None else facing(x, z, 25, True), None, back)
+    for x, z in T['bin']: add('bin', x, z, facing(x, z))
+    for x, z in T['bollard']: add('bollard', x, z, facing(x, z))
+    for x, z, name, shelter, ref in T['stop']: add('busstop', x, z, facing(x, z), name, shelter)
+    for x, z, ax, az, yaw in d['poles']: add('signal', x, z, math.atan2(-math.cos(yaw), -math.sin(yaw)), None, 0)
+    for x, z, cap, form, roof in T['rack']:
+        if form in ('wall_loops', 'handlebar_holder', 'shed'): n = max(1, min(6, cap // 2)); v = 2
+        elif form == 'bollard' or form == 'post_hoop': n = max(1, min(6, cap // 2)); v = 1
+        else: n = max(1, min(10, (cap + 1) // 2)); v = 0
+        y = facing(x, z, 25, True); c, s = -math.sin(y), math.cos(y)     # a row along the curb, each stand across it
+        for i in range(n): k = (i - (n - 1) / 2) * (.85 if v != 1 else 1.6); add('rack', x + c * k, z + s * k, y, None, v)
+    log('things', {KIND[k]: n for k, n in sorted(Counter(p[0] for p in pts).items())})
+    # ---- tiles
+    def T_(gs): gs = [p for g in gs for p in polys(g)]; return (STRtree(gs), gs)
+    big = lambda g: [p for x in np.arange(X0 - 20, X1 + 20, 128) for z in np.arange(Z0 - 20, Z1 + 20, 128) for p in polys(g.intersection(box(x, z, x + 128.01, z + 128.01)))]; bypt = defaultdict(list)
+    for i, p in enumerate(pts): bypt[(math.floor(p[1] / TILE), math.floor(p[2] / TILE))].append((i, (p[1], p[2], p[0])))
+    btree = STRtree(bld)
+    for e, l in zip(edges, dl):     # streets that run under a building keep their lanes: the game opens an archway there
+        for i in btree.query(l):
+            for q in lines(l.intersection(bld[i])):
+                if q.length > .3 and e[3] <= 6: passages.append(l.intersection(q.buffer(2.6)).buffer(e[5] / 20, cap_style=2, join_style=2))
+    share = dict(edge=AREA, bld=T_(bld), water=T_(big(water)), roads=T_(roads), corners=T_(corners), lots=T_(lots), walk=T_(walk), passages=T_(passages), grass=T_(grass), hard=T_(hard), loose=T_(loose), paths=T_(paths), town=T_(big(towny)), pts=dict(bypt))
+    jobs = [(tx, tz) for tx in range(math.floor(X0 / TILE), math.ceil(X1 / TILE)) for tz in range(math.floor(Z0 / TILE), math.ceil(Z1 / TILE))]; log('tiles', len(jobs))
+    with Pool(8, init, (share,)) as pool: res = pool.map(safe_tile, jobs, chunksize=2)
+    bad = [r for r in res if len(r) == 2]
+    if bad: log(len(bad), 'tiles failed'); [print(j, t[-900:]) for j, t in bad[:3]]; sys.exit(1)
+    tot = Counter()
+    for r in res: tot.update(r[3])
+    log('ground m2', {k: round(v) for k, v in tot.items()})
+    g = Pack(); idx, V, I, kerbs, keep = [], [], [], [], {}; vo = io = 0
+    for job, out, kb, _, pp in sorted(res, key=lambda r: r[0]):
+        row = [*job]
+        for k in ('road', 'pave', 'grass', 'gravel'): v, i = out[k]; row += [vo, len(v), io, len(i)]; V.append(v); I.append(i); vo += len(v); io += len(i)
+        idx.append(row + [len(kerbs), len(kb), 0, 0]); kerbs += kb
+        for i, x, z in pp: keep[i] = (x, z)
+    g.add('v', np.concatenate(V).ravel()); g.add('i', np.concatenate(I)); g.polylines('kerb', kerbs); g.polylines('yellow', []); g.polylines('centre', []); g.add('ckind', [], np.uint8)
+    g.add('cross', [v for c in cross for v in c], np.float32); g.add('cstyle', [v for c in style for v in c], np.float32); g.add('stops', [v for b in bars for v in b], np.float32)
+    vs, ts, ys, n = [], [], [], 0
+    for q, level in stretches: a, b = mesh(q.simplify(.1)); vs.append(a); ts.append(b + n); ys.append(np.full(len(a), level, np.float32)); n += len(a)
+    g.add('river.v', np.concatenate(vs).ravel()); g.add('river.i', np.concatenate(ts)); g.add('river.y', np.concatenate(ys)); inb = AREA.buffer(-.3); bank, level_at = [], []
+    for q, level in stretches:
+        rest = unary_union([o for o, _ in stretches if o is not q]).buffer(.05)
+        for l in lines(q.simplify(.1).boundary.intersection(inb).difference(rest)):
+            if l.length > .3: bank.append(np.asarray(l.coords, np.float32)); level_at.append(level)
+    for k in ('pond', 'bridge', 'rail'): g.add(k + '.v', [], np.float32); g.add(k + '.i', [], np.uint32)
+    g.polylines('bank', bank); g.add('bank.y', level_at, np.float32)
+    for k in ('parapet', 'pondedge', 'railedge'): g.polylines(k, [])
+    g.save('ground.json', dict(tile=TILE, tiles=idx, bounds=[X0, Z0, X1, Z1], area=[[X0, Z0], [X1, Z0], [X1, Z1], [X0, Z1]], plug=[[round(a, 2), round(b, 2)] for a, b in plug.exterior.coords[:-1]]))
+    buildings(d, nm)
+    # ---- streets and points
+    s = Pack(); s.add('nodes', gxy, np.float32); s.head['nodes'][2] = len(gxy) * 2; s.add('edges', np.array(edges, np.int32).ravel()); s.polylines('edge', epts); s.add('lanes', elanes, np.uint8); s.add('ctl', ctl.ravel()); s.add('trim', trim.ravel())
+    named = [w for w in d['ways'] if RANK.get(w['kind'], 11) >= 8 and w['name'] and w['on']]; s.polylines('walk', [np.asarray(w['p'], np.float32) for w in named]); s.add('walkname', [nm(w['name']) for w in named], np.uint32)
+    q = [(p[0], *keep[i], *p[3:]) for i, p in enumerate(pts) if i in keep]; s.add('pts', np.array(q, np.float32).ravel()); s.add('tree', [v for i, m in enumerate(more) if m and i in keep for v in m], np.float32)
+    log('kept', {KIND[k]: n for k, n in sorted(Counter(p[0] for p in q).items())})
+    s.add('signals', [v for x, z, y, w, i, end, k in bars if k == 1 for v in (x, z, y, i)], np.float32)
+    s.save('streets.json', dict(names=names, hoods=d['hoods'], kinds=KIND))
+
+# ---------------------------------------------------------------- buildings
+# our kinds of walls (js/wall-colours.js) in the engine's materials: 0 stock brick, 1 red brick, 2 stucco, 3 stone, 4 glass, 5 concrete, 6 plain
+MAT = {0: 3, 1: 1, 2: 3, 3: 4, 6: 5, 7: 5, 8: 5, 9: 5, 10: 4, 11: 5, 12: 4, 13: 5}; GLASS = [0x6f8894, 0x7d9096, 0x5e7884, 0x8a979a, 0x566b78]
+def buildings(d, nm):
+    R, foot, at, abc, shops = [], [], [0], [], []
+    for b in d['buildings']:
+        church = bool(re.match('church|cathedral|chapel|synagogue|mosque', b['kind'] or '')); seed = b['seed']; colour = b['colour']; mat = MAT.get(b['style'], 5); main = -1; most = 0; first = len(R); recs = []
+        if colour is None: colour = GLASS[seed % 5] if mat == 4 else 0xc9c1b0 if mat == 3 else 0x8a4f42 if mat == 1 else 0xb8b2a6
+        if mat == 1:
+            r, g_, bl = colour >> 16, colour >> 8 & 255, colour & 255
+            if r - g_ < 38 or g_ - bl > 32: mat = 0     # buff and brown brick
+        if church: mat = 6
+        for p in b['parts']:
+            ring, hs = p['r'], p['h']; x0, z0 = ring[0]; g = Polygon(ring, [h for h in hs if len(h) > 2]); g = g if g.is_valid else g.buffer(0)
+            for q in polys(g):
+                if q.area < .8: continue
+                q = shapely.geometry.polygon.orient(q, 1); r = np.asarray(q.exterior.coords)[:-1]; planes = [(a + u * (r[0][0] - x0) + v * (r[0][1] - z0), u, v) for a, u, v in p['p']]; hh = [np.asarray(i.coords)[:-1] for i in q.interiors if Polygon(i).area > 1.5]
+                roof = lambda x, z: min(a + u * (x - r[0][0]) + v * (z - r[0][1]) for a, u, v in planes); tops = [roof(x, z) for x, z in r] + [roof(x, z) for h in hh for x, z in h]; flat = len(planes) == 1 and planes[0][1] == 0 and planes[0][2] == 0; low, high = min(tops), max(tops)
+                if not flat:
+                    for x in np.linspace(q.bounds[0], q.bounds[2], 14):
+                        for z in np.linspace(q.bounds[1], q.bounds[3], 14):
+                            if q.contains(Point(x, z)): high = max(high, roof(x, z))
+                m, c = mat, colour
+                if p['n'] or q.area < 14 and p['y'] > 2: m = 6
+                if p['g']: m, c = 4, GLASS[seed % 5]
+                if p['w'] is not None: c = p['w']
+                recs.append([high, p['y'], high - low if not flat else 0, m, c, seed, 1 if (church or p['n']) else 0, p['m'], q.area, 1 if p['n'] else 0]); foot.append([r] + hh); abc.extend(planes); at.append(len(abc))
+                size = q.area * low if not p['y'] and not p['n'] else 0
+                if size > most: most, main = size, len(recs) - 1
+        if not recs: continue
+        main = max(main, 0); open_ = [s for s in b['shops'] if s[2] != 'vacant']; polyg = [Polygon(f[0]) for f in foot[first:first + len(recs)]]; use = [0] * len(recs)
+        for x, z, kind, name, osm in b['shops']:
+            k = min((i for i in range(len(recs)) if recs[i][1] < 2.4 and not recs[i][9]), key=lambda i: polyg[i].boundary.distance(Point(x, z)), default=main); use[k] = max(use[k], 1 if kind != 'vacant' or not open_ else 0); shops.append((x, z, nm(name) if kind != 'vacant' else 0, first + k, ['vacant', 'restaurant', 'cafe', 'pub', 'bakery', 'grocery', 'pharmacy', 'bank', 'hair', 'books', 'boutique', 'other'].index(kind)))
+        rc = 0x6f8f7d if b['roof'] == 'copper' else b['roof'] if isinstance(b['roof'], int) else -1
+        for i, r in enumerate(recs): R.append((*r, first + main, b['base'], b['levels'] or 0, b['known'], rc, use[i], nm(b['name']) if i == main else 0, b['style'], nm(b['shopStreet']), b['lobby']))
+    p = Pack(); p.polylines('ring', [r for f in foot for r in f]); p.add('rings', np.cumsum([0] + [len(f) for f in foot]).astype(np.uint32)); col = lambda i, t: np.array([r[i] for r in R]).astype(t)
+    for k, i, t in (('h', 0, 'float32'), ('mh', 1, 'float32'), ('rh', 2, 'float32'), ('mat', 3, 'uint8'), ('col', 4, 'int32'), ('seed', 5, 'uint16'), ('lm', 6, 'uint8'), ('main', 10, 'uint32'), ('base', 11, 'float32'), ('levels', 12, 'uint8'), ('known', 13, 'uint8'), ('rcol', 14, 'int32'), ('use', 15, 'uint8'), ('name', 16, 'uint32'), ('style', 17, 'uint8'), ('shopst', 18, 'uint32'), ('lobby', 19, 'uint8')): p.add(k, col(i, t))
+    p.add('roof', np.array([7 if r[7] else 0 if not r[2] else 1 for r in R], np.uint8)); p.add('rdir', np.full(len(R), -1, np.float32)); p.add('plane.at', at, np.uint32); p.add('plane.abc', np.array(abc, np.float32).ravel()); p.add('shops', np.array(shops, np.float32).ravel())
+    log('buildings', len(d['buildings']), 'in', len(R), 'parts, materials', dict(Counter(r[3] for r in R)), 'shops', len(shops)); p.save('buildings.json')
+if __name__ == '__main__': main()

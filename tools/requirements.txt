@@ -1,4 +1,5 @@
 # Python packages for the Ottawa data tools (GDAL is bundled in rasterio and pyogrio)
+mapbox_earcut
 numpy
 pillow
 pyogrio
