@@ -56,7 +56,6 @@ import { createBalconies, createModernWallMaterial } from './modern-walls.js';
 import { standBuilding, spaceSigns } from './terrain-grid.js';
 import { isFlat, mainHeight, piecesOf, roofAt } from './building-shapes.js';
 import { mapForGlass } from './glass.js';
-import { PILOT } from './photo-surfaces.js';
 import { partRoof, wedgeGeometry } from './building-roofs.js';
 
 // js/buildings.js
@@ -2157,11 +2156,11 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
         if (far < best) { best = far; front = w; }
       }
       // One wall from `bottom` up to its roof: a box as high as its lower end, and wedges under the slopes
-      const raise = church ? () => ({}) : ({ part: index, a, dx, dz, length, x, z, nx, nz, top }, bottom, face) => {
+      const raise = church ? () => ({}) : ({ part: index, a, dx, dz, length, x, z, nx, nz, top }, bottom, face, storey = stand.storey) => {
         const part = parts?.[index], ry = -Math.atan2(dz, dx), blank = WALL_KINDS.blankStone;
         const bucket = part?.g ? 5 : matIndex, tint = part?.g ? null : part?.w ? new THREE.Color(part.w) : facadeColour;
         const box = (t0, t1, y0, y1, kind, into = buckets, turn = 0) => into[bucket].push({ x: x + dx * ((t0 + t1) / 2 - 0.5), y: (y0 + y1) / 2, z: z + dz * ((t0 + t1) / 2 - 0.5), w: length * (t1 - t0) + (into === buckets ? 0.06 : 0), h: y1 - y0, d: WALL,
-          ry: ry + turn, tone, facadeColour: tint, storey: stand.storey, faces: [blank, blank, kind, kind] });
+          ry: ry + turn, tone, facadeColour: tint, storey, faces: [blank, blank, kind, kind] });
         const ends = top.map(([, y]) => lift + y), low = Math.min(...ends), pitched = part && !isFlat(part);
         // (the outer face of a wall stands a little beyond its line, where the eaves are lower already)
         const under = pitched ? Math.max(0, Math.min(0.4, lift + roofAt(part, x, z) - (lift + roofAt(part, x + nx * WALL / 2, z + nz * WALL / 2)))) : 0;
@@ -2195,7 +2194,9 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
         const face = shed || part?.n ? WALL_KINDS.blankStone : court ? WALL_KINDS.rear : shop ? WALL_KINDS.shop : door ? WALL_KINDS.entry : WALL_KINDS.plain;
         // (a low part starts at its own ground, not at the floor of a high one)
         const bottom = Math.min(ground + base, lift + Math.min(...wall.top.map(([, y]) => y)) - 0.3), high = lift + Math.min(...wall.top.map(([, y]) => y));
-        if (!bag) raise(wall, bottom, face);
+        // (a shop's front may be lower than a storey of the building behind it: then that is its storey)
+        const low = shop && here.length > 0 && high - bottom > 3 && high < bottom + stand.storey * 0.87;
+        if (!bag) raise(wall, bottom, face, low ? high - bottom : stand.storey);
         // Where the ground falls away below the ground floor: the foundation, down into it
         if (!bag && !church && base < 0.5 && lowest < bottom - 0.02) {
           const foot = lowest - 0.3;
@@ -2219,7 +2220,8 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
         signs.at.forEach((at, i) => {
           const awning = rand() < 0.5, colorIdx = Math.floor(rand() * 5);
           const px = a.x + dx * at / length, pz = a.z + dz * at / length;
-          const y = bottom + stand.storey * 0.87, clear = y - groundAt(px + nx, pz + nz); // (y: the top of the shop window)
+          const y = low ? high - 0.8 : bottom + stand.storey * 0.87; // (the top of the shop window; on a low front, room for the sign under the roof)
+          const clear = y - groundAt(px + nx, pz + nz);
           if (clear < 2.2) return;
           // The upstream awning is long along local Z, unlike facade boxes.
           detail.awnings.push({ x: px, z: pz, y, clear, d: signs.width - 0.4, colorIdx, awning: awning && clear > 3.1, sign: open[i][1] - 1,
@@ -2271,7 +2273,7 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
     mapForGlass(CITY_DATA.buildings.filter((b) => b.ring?.length >= 6 && !b.part && !(b.minHeight > 2)).flatMap((b) => {
       const known = inGlass.get(b), lift = known?.lift ?? groundAt(b.ring[0], b.ring[1]), colour = known?.colour ?? new THREE.Color(0xc9bda6);
       return b.parts ? b.parts.map((p) => ({ ring: p.r, holes: p.h, colour, top: (x, z) => lift + roofAt(p, x, z) })) : [{ ring: b.ring, holes: b.holes, colour, top: () => lift + (b.h || 6) }];
-    }), groundAt(PILOT.x, PILOT.z));
+    }), groundAt);
     for (let materialIndex = 0; materialIndex < roofBuckets.length; materialIndex++) {
       let firstMesh;
       for (const cell of genevaGeometryGroups(roofBuckets[materialIndex])) for (let i = 0; i < cell.length; i += 250) {

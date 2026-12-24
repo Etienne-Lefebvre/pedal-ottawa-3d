@@ -1,10 +1,10 @@
 // js/glass.js
-// The windows around Elgin and Laurier (PILOT in js/photo-surfaces.js): the room behind the glass and the street in it.
+// The windows around Elgin and Laurier and along Elgin (js/photo-surfaces.js says where): the room behind the glass and the street in it.
 //
 // lookInside() follows the line of sight into a room of its own for every few windows: a home, an office or a shop, with
 // furniture, blinds and lamps that are on or off. It is all made up; only the kind of room follows from the building.
 //
-// streetInGlass() follows the reflected line of sight over a small map of the real buildings around the corner (how high
+// streetInGlass() follows the reflected line of sight over a small map of the real buildings there (how high
 // and what colour, every 3 m, laid along the downtown streets) until it meets one, the street or the sky. On Low, and so
 // on phones, it only knows the street and the sky; on Medium that goes for the windows in walls that aren't glass.
 //
@@ -17,7 +17,7 @@ import {
   pmremTexture, positionWorld, pow, reflect, select, sign, sin, smoothstep, step, texture, textureLoad, uniform, vec2, vec3
 } from 'three/tsl';
 import { eachCellIn } from './lamp-field.js';
-import { PILOT, STREETS } from './photo-surfaces.js';
+import { STREETS, alongStreets, fromStreets, lookGrid, toStreets } from './photo-surfaces.js';
 import { quality } from './quality.js';
 
 export const HOME = 0, OFFICE = 1, SHOP = 2;
@@ -27,7 +27,6 @@ const now = {
   lamps: uniform(0.4), // light in a lit room
   lit: uniform(new THREE.Vector3(0.1, 0.7, 1)), // the share of lit homes, offices and shops
   sun: uniform(new THREE.Color()), sunDir: uniform(new THREE.Vector3(0, 1, 0)), sky: uniform(new THREE.Color()), // on what is seen in the glass
-  ground: uniform(27), // the street's height (world)
   street: uniform(0), // the lamps' light on the street
   windows: uniform(0) // the lit windows across the street
 };
@@ -155,60 +154,64 @@ export const lookInside = Fn(([at, win, cell, size, seed, kind, warmth, pixel, r
 
 // --- The street in the glass -----------------------------------------------------------------------------------------
 
-const CELL = 3, COUNT = 256, LOW = -10, SPAN = 130; // m per cell, cells each way, and the heights the map holds (world)
+const CELL = 3, LOW = -10, SPAN = 130; // m per cell, and the heights the map holds (world)
 const STEPS = 20; // cells that a reflection is followed over
-const cells = new Uint8Array(COUNT * COUNT * 4), map = new THREE.DataTexture(cells, COUNT, COUNT);
+const { s0: S0, q0: Q0, cols: COLS, rows: ROWS } = lookGrid(CELL, 100); // (100 m: as far as a lamp is looked for behind a building)
+const cells = new Uint8Array(COLS * ROWS * 4), map = new THREE.DataTexture(cells, COLS, ROWS);
 map.name = 'buildings in the glass';
-// The same cells once more, only built on or not, and blended by the graphics card: for soft edges (builtOn)
-const taken = new Uint8Array(COUNT * COUNT), outlines = new THREE.DataTexture(taken, COUNT, COUNT, THREE.RedFormat);
+// The same cells once more, blended by the graphics card: built on or not, for soft edges (builtOn), and the height of the ground
+const EARTH = 64; // m from LOW up that the ground's height reaches
+const taken = new Uint8Array(COLS * ROWS * 2), outlines = new THREE.DataTexture(taken, COLS, ROWS, THREE.RGFormat);
 outlines.minFilter = outlines.magFilter = THREE.LinearFilter;
 outlines.name = 'outlines of the buildings';
 const TALL = 6; // m over the ground that a building needs to stand in the way of a street lamp
-const along = (x, z) => [(x - PILOT.x) * STREETS.u[0] + (z - PILOT.z) * STREETS.u[1], (x - PILOT.x) * STREETS.v[0] + (z - PILOT.z) * STREETS.v[1]];
 
 /**
  * Puts the buildings on the map: `list` of { ring, holes, top, colour }, where top(x, z) is the roof's height in the world
- * and colour a THREE.Color. Later ones go over earlier ones where they are higher
+ * and colour a THREE.Color. Later ones go over earlier ones where they are higher. ground(x, z): the ground's height
  */
 export function mapForGlass(list, ground) {
-  now.ground.value = ground;
-  const start = -COUNT * CELL / 2, turned = (ring) => { const out = []; for (let i = 0; i < ring.length; i += 2) out.push(...along(ring[i], ring[i + 1])); return out; };
+  const middle = (c, r) => fromStreets(S0 + (c + 0.5) * CELL, Q0 + (r + 0.5) * CELL);
+  const turned = (ring) => { const out = []; for (let i = 0; i < ring.length; i += 2) out.push(...toStreets(ring[i], ring[i + 1])); return out; };
   for (const { ring, holes = [], top, colour } of list) {
-    const [a, b] = along(ring[0], ring[1]);
-    if (Math.max(Math.abs(a), Math.abs(b)) > -start + 150) continue;
-    eachCellIn(turned(ring), holes.map(turned), start, start, COUNT, COUNT, CELL, (c, r) => {
-      const s = start + (c + 0.5) * CELL, q = start + (r + 0.5) * CELL, i = (r * COUNT + c) * 4;
-      const x = PILOT.x + s * STREETS.u[0] + q * STREETS.v[0], z = PILOT.z + s * STREETS.u[1] + q * STREETS.v[1];
+    const [a, b] = toStreets(ring[0], ring[1]);
+    if (a < S0 - 150 || b < Q0 - 150 || a > S0 + COLS * CELL + 150 || b > Q0 + ROWS * CELL + 150) continue;
+    eachCellIn(turned(ring), holes.map(turned), S0, Q0, COLS, ROWS, CELL, (c, r) => {
+      const i = (r * COLS + c) * 4, [x, z] = middle(c, r);
       const height = Math.max(1, Math.min(255, Math.round((top(x, z) - LOW) / SPAN * 255)));
       if (height < cells[i + 3]) return;
       cells[i] = Math.round(Math.sqrt(colour.r) * 255); cells[i + 1] = Math.round(Math.sqrt(colour.g) * 255); cells[i + 2] = Math.round(Math.sqrt(colour.b) * 255); cells[i + 3] = height;
     });
   }
-  for (let i = 0; i < taken.length; i++) taken[i] = cells[i * 4 + 3] / 255 * SPAN + LOW > ground + TALL ? 255 : 0;
+  for (let r = 0, i = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++, i++) {
+    const foot = ground(...middle(c, r));
+    taken[i * 2] = cells[i * 4 + 3] / 255 * SPAN + LOW > foot + TALL ? 255 : 0;
+    taken[i * 2 + 1] = Math.max(0, Math.min(255, Math.round((foot - LOW) / EARTH * 255)));
+  }
   map.needsUpdate = outlines.needsUpdate = true;
-  return cells;
+  return { cells, taken, s0: S0, q0: Q0, cols: COLS, rows: ROWS, cell: CELL };
 }
 
+const onMap = (xz) => texture(outlines, alongStreets(xz).sub(vec2(S0, Q0)).div(vec2(CELL * COLS, CELL * ROWS))).level(0);
 /** Whether a spot is inside a building: 0 to 1, over about 3 m at its walls */
-export const builtOn = (xz) => {
-  const flat = xz.sub(vec2(PILOT.x, PILOT.z));
-  return texture(outlines, vec2(flat.dot(vec2(...STREETS.u)), flat.dot(vec2(...STREETS.v))).div(CELL * COUNT).add(0.5)).level(0).r;
-};
+export const builtOn = (xz) => onMap(xz).r;
+/** The height of the ground there (world) */
+const groundUnder = (xz) => onMap(xz).g.mul(EARTH).add(LOW);
 
 /** What is seen from `start` (world) in the direction `dir`: the sky, the street or, from the setting `least` on, a building */
 const streetInGlass = (least) => Fn(([start, dir]) => {
-  const foot = now.ground;
+  const foot = groundUnder(start.xz).toVar();
   const u = vec2(...STREETS.u), v = vec2(...STREETS.v), out = vec3(0).toVar(), found = float(0).toVar();
   const run = vec2(dir.xz.dot(u), dir.xz.dot(v)).toVar(); // (metres along the streets for each metre of the way)
   const toGround = select(dir.y.lessThan(-0.01), start.y.sub(foot).div(dir.y.negate().max(0.01)), float(1e4)).toVar();
   if (quality.preset.mirror >= least) If(length(positionWorld.sub(cameraPosition)).lessThan(260), () => {
-    const flat = start.xz.sub(vec2(PILOT.x, PILOT.z)), p = vec2(flat.dot(u), flat.dot(v)).div(CELL).add(COUNT / 2).toVar();
+    const p = alongStreets(start.xz).sub(vec2(S0, Q0)).div(CELL).toVar();
     const inv = max(abs(run), 1e-4).reciprocal().toVar(), way = sign(run).toVar(), cell = floor(p).toVar();
     const next = way.mul(cell.sub(p)).add(way.mul(0.5).add(0.5)).mul(inv).toVar(); // (how far to the next border, in cells, each way)
     Loop({ start: int(0), end: int(STEPS), type: 'int', condition: '<' }, () => {
       const across = step(next.x, next.y).toVar(), gone = min(next.x, next.y).toVar(), y = start.y.add(dir.y.mul(gone).mul(CELL)).toVar();
       cell.addAssign(vec2(across, across.oneMinus()).mul(way)); next.addAssign(vec2(across, across.oneMinus()).mul(inv));
-      If(gone.mul(CELL).greaterThan(toGround).or(y.greaterThan(LOW + SPAN)).or(min(cell.x, cell.y).lessThan(0)).or(max(cell.x, cell.y).greaterThan(COUNT - 1)), () => { Break(); });
+      If(gone.mul(CELL).greaterThan(toGround).or(y.greaterThan(LOW + SPAN)).or(min(cell.x, cell.y).lessThan(0)).or(cell.x.greaterThan(COLS - 1)).or(cell.y.greaterThan(ROWS - 1)), () => { Break(); });
       const read = textureLoad(map, ivec2(cell)).toVar();
       If(read.a.mul(SPAN).add(LOW).greaterThan(y), () => {
         // A wall that faces along one of the streets, with windows of its own

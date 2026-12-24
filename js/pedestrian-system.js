@@ -1,6 +1,6 @@
 import { blockAt, CITY_DATA, ROADS } from './city-config.js';
 import { wallsNear } from './ottawa-geometry.js';
-import { PILOT } from './photo-surfaces.js';
+import { inLook } from './photo-surfaces.js';
 import { surfaceHeight, ROAD_TOP, SIDEWALK_TOP } from './terrain.js';
 import { createPedestrianRoutes } from './pedestrian-routes.js';
 import { PersonCrowd, PersonRig, PEDESTRIAN_DIVE_DURATION } from './pedestrians.js';
@@ -94,7 +94,7 @@ function createPedestrianSystem(network, { player, nearEdges, nearSignals, mayCr
 
   const KERB = 1.6; // how far along a crosswalk track pedestrians wait to cross (the curb is 2 m along)
   const pedRoutes = createPedestrianRoutes(network, blockAt, ROADS,
-    wallsNear(CITY_DATA.buildings, 0.5, (x, z) => Math.hypot(x - PILOT.x, z - PILOT.z) < PILOT.none));
+    wallsNear(CITY_DATA.buildings, 0.5, inLook));
   // The walkways around the focus (footways, pedestrian streets, quays, steps), weighted by length and kind
   const nearWays = { segs: [], cum: [], total: 0 };
   let waysX = Infinity, waysZ = Infinity;

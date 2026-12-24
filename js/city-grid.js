@@ -68,7 +68,7 @@ import {
 import { GEO } from './city-geodata.js';
 import { LANDMARK_EXCLUSIONS, LANDMARK_TREE_SITES } from './landmarks.js';
 import { genevaPoints, genevaBounds, genevaPolygonGeometry, genevaStrip, genevaRoadSegments, genevaGeometryGroups, besideLanes, nearestGenevaRoad } from './ottawa-geometry.js';
-import { PILOT } from './photo-surfaces.js';
+import { inLook } from './photo-surfaces.js';
 import { ARTS_CENTRE_PLATFORM, terraceHeight } from './landmark-arts-centre.js';
 import { CHATEAU_TERRACE } from './landmark-terrace.js';
 import { LOCKS, alongLocks, copingAt, fromLocks, lockPools, toLocks } from './ottawa-locks.js';
@@ -515,13 +515,13 @@ function buildGenevaCityGrid(scene) {
       }
     }
   }
-  // In the pilot area (js/photo-surfaces.js), no lamp post on the lanes: beside them, over the street next to it, unless
+  // Around Elgin and Laurier and along Elgin (js/photo-surfaces.js), no lamp post on the lanes: beside them, over the street next to it, unless
   // another one is already there
-  const inPilot = (p) => Math.hypot(p.x - PILOT.x, p.z - PILOT.z) < PILOT.none + 15;
+  const inPilot = (p) => inLook(p.x, p.z, 15);
   const outdoors = (x, z) => { const block = blockAt(x, z); return !block || !!block.park || !!block.sidewalk; };
   genevaStreetSites = genevaStreetSites.filter((site) => {
     const at = inPilot(site) && !site.road.bridge ? besideLanes(site.x, site.z, 1, outdoors) : site;
-    if (!at) return false;
+    if (!at || inPilot(at) && !outdoors(at.x, at.z)) return false; // (nor one in a building)
     if (at.x === site.x && at.z === site.z) return true;
     if (genevaStreetSites.some((other) => other !== site && Math.hypot(other.x - at.x, other.z - at.z) < 9)) return false;
     const street = nearestGenevaRoad(at.x, at.z);
