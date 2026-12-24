@@ -57,9 +57,10 @@ async function initApp() {
     loadingFill.style.transform = `scaleX(${Math.min(1, Math.max(0, p))})`;
   };
 
-  if (loadingStatus) {
-    loadingStatus.textContent = tr('Getting the city ready…', 'Préparation de la ville…');
-  }
+  // (nothing over the message once the graphics card is gone)
+  let lost = false;
+  const sayLoading = (text) => { if (loadingStatus && !lost && loadingStatus.textContent !== text) loadingStatus.textContent = text; };
+  sayLoading(tr('Getting the city ready…', 'Préparation de la ville…'));
 
   // 1. Initialize Three.js WebGPURenderer with 32-bit float reversedDepthBuffer
   // Quality switches & profiling: ?shadows=0 ?ssr=0 ?bloom=0 ?msaa=0 ?res=0.75 ?perf=1 (js/perf.js)
@@ -75,6 +76,7 @@ async function initApp() {
   let keepPlace = () => {};
   renderer.onDeviceLost = function (info) {
     onDeviceLost.call(this, info);
+    lost = true;
     if (window.startup && qualityLevel.fallBack()) { keepPlace(); window.startup.reopen(); }
     else window.startup?.fail('lost', [info.reason, info.message].filter((s) => s && s !== 'unknown').join(': '));
   };
@@ -103,6 +105,8 @@ async function initApp() {
   markInit('renderer');
   console.info(`[renderer] Three.js r${THREE.REVISION}; ${renderer.backend.isWebGPUBackend ? 'WebGPU' : 'WebGL fallback'}`);
   container.dataset.renderer = renderer.backend.isWebGPUBackend ? 'WebGPU' : 'WebGL fallback';
+  const engine = document.getElementById('hud-engine');
+  if (engine) engine.textContent = renderer.backend.isWebGPUBackend ? 'WebGPU' : 'WebGL';
   container.dataset.threeRevision = THREE.REVISION;
 
   // 2. Build Scene & Physical Atmospheric Sky / PMREM IBL / 4096x4096 Shadow Lighting
@@ -111,9 +115,7 @@ async function initApp() {
   if (!quality.shadows) lightingSystem.sunLight.castShadow = false;
   markInit('lighting');
 
-  if (loadingStatus) {
-    loadingStatus.textContent = tr('Opening the streets…', 'Ouverture des rues…');
-  }
+  sayLoading(tr('Opening the streets…', 'Ouverture des rues…'));
 
   // 3. Build Ottawa's ground, landmarks, blocks, street details & traffic. The engine builds them for a flat world: the
   // static scenery is laid onto the terrain once built (terrain.js); the ground is already in place.
@@ -783,9 +785,7 @@ async function initApp() {
 
   // The loading screen stays up while the shaders compile (precompileShaders() & the warm-up frame, see the loop) and
   // until the first frame is on screen
-  if (loadingStatus) {
-    loadingStatus.textContent = tr('Bringing Ottawa to life…', 'Ottawa prend vie…');
-  }
+  sayLoading(tr('Bringing Ottawa to life…', 'Ottawa prend vie…'));
 
   // 6b. Shader pre-compilation behind the loading screen. compileAsync() builds the node graphs in slices and has the GPU
   //     process compile the pipelines in parallel, but after every 8 ms slice it waits for a rendered frame, which
@@ -853,10 +853,7 @@ async function initApp() {
         const job = jobs[next++];
         for (const object of job) await compile(object);
         done++;
-        if (loadingStatus) {
-          const message = done < jobs.length * 0.75 ? tr('Bringing Ottawa to life…', 'Ottawa prend vie…') : tr('Your ride is almost ready…', 'Votre balade est presque prête…');
-          if (loadingStatus.textContent !== message) loadingStatus.textContent = message;
-        }
+        sayLoading(done < jobs.length * 0.75 ? tr('Bringing Ottawa to life…', 'Ottawa prend vie…') : tr('Your ride is almost ready…', 'Votre balade est presque prête…'));
         setLoadingProgress(done / jobs.length);
       }
     };
@@ -968,6 +965,7 @@ async function initApp() {
       // compiled), i.e. until the city is actually on screen
       const device = renderer.backend.device;
       Promise.resolve(device && device.queue.onSubmittedWorkDone()).catch(() => {}).then(() => {
+        if (lost) return; // (while loading: the message stays, instead of an empty page)
         markInit('gpu');
         selectWeather(WEATHER_PRESETS[meteo] ? meteo : 'beau');
         console.log(`[init] ${initTimings.join(', ')}`);
