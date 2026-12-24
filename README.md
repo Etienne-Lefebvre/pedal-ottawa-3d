@@ -90,6 +90,9 @@ The generated files are in the repository. To rebuild them, see the commands in 
 
 The code is under the [MIT License](LICENSE).
 
+The new ride being built in [next/](next/README.md) runs on the engine of [Boris Bikes](https://github.com/terminum-labs/boris-bikes)
+by the Boris Bikes contributors, under the [MIT License](next/LICENSE-boris-bikes). They have no part in this project.
+
 - © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), Open Database License (ODbL).
 - Contains information licensed under the [Open Government Licence – City of Ottawa](https://open.ottawa.ca/pages/open-data-licence).
 - Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada).

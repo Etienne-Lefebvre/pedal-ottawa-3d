@@ -5,7 +5,7 @@ A 3D bike ride through central Ottawa in the browser, ported from [Slop Geneva](
 
 ## Current scope
 
-Milestones 1 to 7 are done, which completes the plan: Geneva ran unmodified, then Ottawa's terrain, streets and buildings loaded and you can ride from Laurier and Elgin. Milestone 3 added real street widths, bridge heights, a clean map edge and plazas. Milestone 4 added protected bike lanes, lane markings, rideable pathways and level bridge decks. Milestone 5 added the landmarks: Centre Block, Château Laurier, National Arts Centre and Ottawa Locks. Milestone 6 added red brick, OC Transpo buses, winter with a skateable canal, and English and French. Milestone 7 published the ride at https://etienne-lefebvre.github.io/slop-ottawa/ (22 December 2026). The user decided not to enlarge the map. After that, at the user's request, buildings got their real shape and churches their towers (22 December 2026). Then, also at the user's request, the endless loading screen was fixed, the towers got walls of their own, and the landmarks got more detail (23 December 2026). The buildings on Elgin were then corrected with photographs, and after that those on Bank and Lisgar, with City Hall as a new landmark. Then the ride was made lighter, with a quality setting (23 December 2026). On 23 December 2026 the user approved a pilot to bring the look closer to [Toronto Explorer](https://toronto-explorer.vercel.app/), only around Elgin and Laurier: see "The pilot" below. The same day they approved extending that look along Elgin, in two parts: see "Along Elgin". On 24 December 2026 they approved batch 3, the sky and the daylight, in two parts: see "The sky". The same day they approved batch 4, trees and grass, in two parts: see "Trees and grass". Nothing else is planned: ask the user before starting anything new. On 24 December 2026 the user approved `ENGINE_PLAN.md`: a new ride on the engine of Boris Bikes, beside the current one. It is on the local branch `next` in `next/` (see `next/README.md`). Step 1, the proof, is done; ask before step 2, and don't push the branch without an OK.
+Milestones 1 to 7 are done, which completes the plan: Geneva ran unmodified, then Ottawa's terrain, streets and buildings loaded and you can ride from Laurier and Elgin. Milestone 3 added real street widths, bridge heights, a clean map edge and plazas. Milestone 4 added protected bike lanes, lane markings, rideable pathways and level bridge decks. Milestone 5 added the landmarks: Centre Block, Château Laurier, National Arts Centre and Ottawa Locks. Milestone 6 added red brick, OC Transpo buses, winter with a skateable canal, and English and French. Milestone 7 published the ride at https://etienne-lefebvre.github.io/slop-ottawa/ (22 December 2026). The user decided not to enlarge the map. After that, at the user's request, buildings got their real shape and churches their towers (22 December 2026). Then, also at the user's request, the endless loading screen was fixed, the towers got walls of their own, and the landmarks got more detail (23 December 2026). The buildings on Elgin were then corrected with photographs, and after that those on Bank and Lisgar, with City Hall as a new landmark. Then the ride was made lighter, with a quality setting (23 December 2026). On 23 December 2026 the user approved a pilot to bring the look closer to [Toronto Explorer](https://toronto-explorer.vercel.app/), only around Elgin and Laurier: see "The pilot" below. The same day they approved extending that look along Elgin, in two parts: see "Along Elgin". On 24 December 2026 they approved batch 3, the sky and the daylight, in two parts: see "The sky". The same day they approved batch 4, trees and grass, in two parts: see "Trees and grass". Nothing else is planned: ask the user before starting anything new. On 24 December 2026 the user approved `ENGINE_PLAN.md`: a new ride on the engine of Boris Bikes, beside the current one. It is on the local branch `next` in `next/` (see `next/README.md`). Steps 1 and 2 are built; ask before step 3, and don't push the branch without an OK.
 
 Checkpoints, all confirmed by the user:
 
@@ -37,7 +37,7 @@ Checkpoints, all confirmed by the user:
 26. [x] Trees and grass, part 1 (the trees): the user says they look right; not tried on a phone yet. (Confirmed and published 24 December 2026.)
 27. [ ] Trees and grass, part 2 (the lawns and the blades of grass): built on 24 December 2026, waiting for the user to look at it. Not pushed or published.
 28. [x] The proof of `ENGINE_PLAN.md` (London on Ottawa's hills, a bridge, speed): tested by the user, who approved step 2 (24 December 2026). Only on the local branch `next`.
-29. [ ] Step 2 of `ENGINE_PLAN.md`, Ottawa's map on the new engine: under way since 24 December 2026, on the local branch `next`.
+29. [ ] Step 2 of `ENGINE_PLAN.md`, Ottawa's map on the new engine: built and measured on 24 December 2026, waiting for the user to ride it. Only on the local branch `next`.
 
 ## The pilot
 
@@ -96,6 +96,15 @@ npm run data:geo                                                                
 - `core.autocrlf` is off for this repo, because CRLF line endings break the bash scripts. Set it again after a fresh clone.
 
 - History starts at Slop Geneva commit `94f8819` without its Swiss data. `git diff 60d88f2` shows everything changed for Ottawa.
+
+## The new ride (branch `next`)
+
+- `next/README.md` has its commands, checks and how it works. `node next/serve.mjs` shows it at http://127.0.0.1:8777/. It needs two untouched copies in `tools/data/cache/` (engine and three.js), as the README says.
+- `next/src/` holds only the files that differ from the engine. Never change the copy in the cache: copy a file into `next/src/` first. Their lines are very long: read them with `fold -s -w 240`.
+- After changing `js/ottawa-geodata.js`, `js/known-walls.js` or the map tools, run the four commands under "The map" there. `tests/next-map.test.mjs` then checks the result, with all 183 researched buildings.
+- Heights in the game's logic mean "above the street here". Add the ground (`land(x, z)`) once, where something is drawn, never in the logic.
+- Bridges over the canal and Highway 417 are left out until step 3: the streets end there. Walls stay London-style until step 4, landmarks plain until step 5.
+- Measure speed only with `next/measure.mjs`: at the usual 60 pictures a second the graphics card slows down, and every picture seems to take 16 ms.
 
 ## Coordinates
 
