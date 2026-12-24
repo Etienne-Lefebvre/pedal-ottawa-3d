@@ -54,7 +54,8 @@ are not photos of Ottawa's own: they give the surfaces their grain, and the colo
 
 Some other things are assumptions too. Street name signs stand at the usual corners. Snow and ice come and go on typical dates, and the
 skateway opens on the dates of its 2025 season. Its stairs and changing huts are where OpenStreetMap has them, but their look
-is typical, not surveyed.
+is typical, not surveyed. A tree that no survey measured is as high as others with its trunk, OpenStreetMap's trees get a likely
+species, and leaves come, turn and fall on usual dates for each species.
 
 ## Run it
 
@@ -69,7 +70,8 @@ There is no build step. You need Node.js 18 or later for the local server, and a
 
 | What | Source |
 | --- | --- |
-| Streets and their French names, building footprints, shops, parks, water, trees, signals, the skateway and its stairs | OpenStreetMap, 22 December 2026 (UTC) |
+| Streets and their French names, building footprints, shops, parks, water, signals, the skateway and its stairs | OpenStreetMap, 22 December 2026 (UTC) |
+| Trees | The City of Ottawa's tree inventory, with species, for 3,849. OpenStreetMap for 1,967 more. Heights and widths measured in HRDEM for 4,453 of them |
 | Terrain | Natural Resources Canada, HRDEM Mosaic, 1 m bare-ground model averaged to 4 m |
 | Building and landmark heights | HRDEM Mosaic (surface minus ground), or the City of Ottawa's 3D Buildings LOD1 where that has no answer |
 | Roof shapes, wings and towers | OpenStreetMap's 3D parts for 12 buildings, corrected with HRDEM. Measured in HRDEM for 2,401 more |
@@ -93,6 +95,8 @@ The code is under the [MIT License](LICENSE).
 - Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada).
 - Photos of asphalt, concrete, granite, stone and brick from [Poly Haven](https://polyhaven.com/license), CC0: `asphalt_04`,
   `concrete_floor_worn_001`, `granite_tile`, `sandstone_blocks_05` and `red_bricks_04`.
+- Photos of leaves and bark from [ambientCG](https://docs.ambientcg.com/license/), CC0: `LeafSet002`, `010`, `014`, `016`, `019`, `023`
+  and `030`, and `Bark001`, `003`, `012` and `014`.
 - The stars come from the catalogue of [d3-celestial](https://github.com/ofrohn/d3-celestial), © 2015 Olaf Frohn, BSD 3-Clause.
   Its licence is in `js/stars.js`.
 

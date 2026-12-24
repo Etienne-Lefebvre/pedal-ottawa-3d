@@ -27,6 +27,7 @@ import {
   cameraProjectionMatrix,
   cameraViewMatrix,
   screenSize,
+  screenCoordinate,
   uv,
   time,
   sin,
@@ -66,6 +67,7 @@ import {
 import { iceCover, seasonDay } from './seasons.js';
 import { FLOWERS } from './phenology.js';
 import { BARE } from './tree-shapes.js';
+import { quality } from './quality.js';
 import { alongStreets, blendPhoto, groundPlace, groundSlope, photo, photoPatches, photoPlace, photoShare, slabJoints, tilt, tiltWall } from './photo-surfaces.js';
 import { OFFICE, SHOP, lookInside, paneLight } from './glass.js';
 import { lampShine, wetGloss } from './lamp-shine.js';
@@ -1352,7 +1354,7 @@ const TREE_WIND = vec2(0.86, 0.51);
  * Leaves let sunlight through (FoliageLightingModel), and gusts sway the crowns.
  */
 function createTreeMaterial(leafPicture, barkPicture) {
-  // The alpha test is given as nodes (alphaTestNode on the scene pass, maskShadowNode in the shadow maps) rather than
+  // The alpha test is given as nodes (maskNode on the scene pass, maskShadowNode in the shadow maps) rather than
   // `alphaTest`: the shadow passes copy each caster's `alphaTest` onto one shared shadow material, and every switch
   // between 0 and > 0 bumps its version, which made three.js re-hash the node graphs of all the casters' shadow render
   // objects every frame (~10 ms of CPU). The trees were the only alpha-tested casters.
@@ -1369,6 +1371,8 @@ function createTreeMaterial(leafPicture, barkPicture) {
   const isLeaf = aTree.x;
   const crownAO = aTree.y;
   const rnd = fract(aData.w);
+  // Without shadows (Low) the crown gets its depth from here alone, and its trunk the shade it stands in
+  const deep = quality.preset.shadows ? 0.5 : 0.78, shade = quality.preset.shadows ? [0.4, 0.6] : [0.45, 0.4];
 
   // Each card's leaves appear, turn and fall on a day of their own around the tree's. A bare card shows twigs instead, from
   // a spot of the picture that all kinds share
@@ -1412,9 +1416,13 @@ function createTreeMaterial(leafPicture, barkPicture) {
   })();
 
   // Bark is solid from outside only (its back faces are dropped). Of the bare twigs a third is left out: they lie in layers
-  const alpha = mix(float(frontFacing), leaf.g.mul(max(hasLeaf, step(cardRnd, BARE))), isLeaf);
-  mat.alphaTestNode = float(0.5);
-  mat.maskShadowNode = alpha.greaterThan(0.5);
+  const cover = mix(float(frontFacing), leaf.g.mul(max(hasLeaf, step(cardRnd, BARE))), isLeaf).toVar();
+  // Leaves have a sharp edge. Bare twigs further away are thinner than a pixel: there the picture says how much of it they
+  // cover, and they get that many of its four samples (by a pattern where it lies in between), or they'd be black dots
+  const bare = isLeaf.mul(hasLeaf.oneMinus()), pattern = fract(fract(dot(screenCoordinate.xy, vec2(0.06711056, 0.00583715))).mul(52.9829189).add(cardRnd.mul(7.7)));
+  const alpha = mix(smoothstep(0.5, fwidth(cover).add(0.5), cover), floor(cover.mul(4.0 * 1.2).add(pattern)).mul(0.25).min(1.0), bare).toVar();
+  mat.maskNode = alpha.greaterThan(0.01);
+  mat.maskShadowNode = cover.greaterThan(mix(float(0.5), pattern.mul(0.8).add(0.1), bare));
 
   mat.colorNode = Fn(() => {
     // Every card a little warmer or cooler than the tree, and leaves deep inside darker and bluer
@@ -1425,13 +1433,13 @@ function createTreeMaterial(leafPicture, barkPicture) {
     const fall = autumn.mul(light).mul(mix(float(0.72), float(1.25), fract(cardRnd.mul(13.7))));
     const flower = mix(color(FLOWERS[0]), mix(color(FLOWERS[1]), color(FLOWERS[2]), step(2.5, flowers)), step(1.5, flowers));
     const leafCol = mix(mix(spring, fall, turned), flower.mul(bright.mul(0.7).add(0.5)), bloom.mul(step(cardRnd, 0.8)));
-    const foliage = mix(leafCol, color(0x5b4c3e), max(twig, float(1.0).sub(hasLeaf))).mul(crownAO.mul(0.5).add(0.5));
+    const foliage = mix(leafCol, color(0x5b4c3e), max(twig, float(1.0).sub(hasLeaf))).mul(crownAO.mul(deep).add(1 - deep));
 
     // The bark's own colour, times how light the photo is there
     const kind = aTree.w, picks = vec4(0.0, 1.0, 2.0, 3.0).sub(kind).abs().min(1.0).oneMinus();
     const grain = dot(texture(barkPicture, uv()), picks).mul(2.0);
     const own = color(0x6b6257).mul(picks.x).add(color(0x5f564a).mul(picks.y)).add(color(0x6e655b).mul(picks.z)).add(color(0x65503f).mul(picks.w));
-    const bark = own.mul(grain.mul(grain).mul(0.6).add(0.4)).mul(rnd.mul(0.3).add(0.85)).mul(crownAO.mul(0.4).add(0.6));
+    const bark = own.mul(grain.mul(grain).mul(0.6).add(0.4)).mul(rnd.mul(0.3).add(0.85)).mul(crownAO.mul(shade[0]).add(shade[1]));
 
     return vec4(mix(bark, foliage, isLeaf), alpha);
   })();
@@ -1454,7 +1462,7 @@ function createTreeMaterial(leafPicture, barkPicture) {
   depth.name = 'tree depth';
   depth.userData.snow = 'none';
   depth.positionNode = mat.positionNode.add(mat.positionNode.sub(cameraPosition).mul(0.0004));
-  depth.alphaTestNode = mat.alphaTestNode;
+  depth.maskNode = mat.maskNode;
   depth.colorNode = vec4(0.0, 0.0, 0.0, alpha);
   mat.userData.depth = depth;
 

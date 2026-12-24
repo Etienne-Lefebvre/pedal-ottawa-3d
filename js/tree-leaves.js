@@ -51,11 +51,7 @@ export function leafMips(first, width, height) {
     for (const k of Object.keys(LEAF_TILES)) {
       const [x, y, size] = LEAF_TILES[k].map((v) => v * nw / 2048);
       if (size < 2) continue;
-      if (k === 'bare') {
-        // twigs: one of the four instead of their average, or the densest spots run together into blots that look like dry leaves
-        for (let j = y; j < y + size; j++) for (let i = x; i < x + size; i++) { const one = (Math.imul(i * 73856093 ^ j * 19349663, 0x5bd1e995) >>> 13) & 3; dst[(j * nw + i) * 2 + 1] = src[((j * 2 + (one >> 1)) * w + i * 2 + (one & 1)) * 2 + 1]; }
-        continue;
-      }
+      if (k === 'bare') continue; // (twigs stay an average: the material spreads it over the samples of a pixel)
       const counts = new Uint32Array(256);
       for (let j = y; j < y + size; j++) for (let i = x; i < x + size; i++) counts[dst[(j * nw + i) * 2 + 1]]++;
       let level = 255;

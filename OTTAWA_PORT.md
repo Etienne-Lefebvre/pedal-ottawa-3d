@@ -572,6 +572,14 @@ Approved on 24 December 2026, in two parts, on the whole map: first the trees, t
 - **Assumption:** when leaves appear, turn and fall, and when a tree flowers (`js/phenology.js`), is an estimate per species.
 - 104 trees stood in a building's outline and moved out of it, 8 were left out. No tree stands on a street's lanes any more.
 
+**The trees' look.** Eight shapes, each young and grown: maple, linden, honey locust, elm, oak, small flowering trees, spruce and pine (`js/tree-shapes.js`). Leaves and bark come from ambientCG's photos (CC0, `tools/fetch-tree-photos.py`). The needles of pines and the bare twigs are drawn.
+
+- **Not in the plan:** crab apples, lilacs and other flowering trees bloom in May and June.
+- **Assumption:** a species without a shape of its own gets the most similar one: birches and ashes look like lindens, and hackberries like elms, for example.
+- **Cost** at 2560 × 1440 (published version before it): under the trees in Confederation Park 13.4 ms on High (15.7), 10.6 on Medium (13.1) and 5.4 on Low (6.9). On Elgin 14.5 ms on High (14.8). Drawing the depth of the nearest trees first made that possible: without it the park took 17.7 ms.
+- **Memory** on High is 562 MB of the 562.35 allowed, so part 2 has to save what it adds.
+- **For part 2:** on the phone's drawing (WebGL) the park's lawn shows fine dashed lines, on snow too. They were there before the trees.
+
 ### What to remove from Geneva
 
 Start with `js/main.js`. These calls build things Ottawa doesn't have. Remove each one, its import, and its later uses, mostly in the update loop near line 900 and in `createDataPanel`:
