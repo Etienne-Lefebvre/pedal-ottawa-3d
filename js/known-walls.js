@@ -24,7 +24,7 @@ export const KNOWN_WALLS = new Map(Object.entries({
   w264237280: { style: 'wide', colour: 0x894f3f, source: `${PHOTO}Central_Chambers,_Ottawa.jpg` }, // Central Chambers: brick around wide windows
   w167410239: { style: 'stone', colour: 0xc6bda9, roof: 'copper', source: `${PHOTO}Lord_Elgin_Hotel,_100_Elgin_St.jpg` },
   w264223338: { style: 'brick', colour: 0xb5a88c, roof: '#5c6672', mansard: [3.8, 1.6], source: `${PHOTO}150_Elgin.jpg` }, // Grant House
-  w68588529: { style: 'strips', colour: 0x7c7973, source: `${PHOTO}Ottawa,_Canada_(19469660541).jpg` }, // the Court House: limestone, few windows
+  w68588529: { style: 'strips', colour: 0x7c7973, lobby: true, source: `${PHOTO}Ottawa,_Canada_(19469660541).jpg` }, // the Court House: limestone, few windows
   w131639532: { style: 'brick', colour: 0x8f4f3c, source: `${PHOTO}Elgin_Street,_Ottawa_20130907_112944.jpg` }, // The Elgin
   w131639531: { style: 'brick', colour: 0x8f4f3c, source: `${PHOTO}Elgin_Street,_Ottawa_20130907_112944.jpg` },
   w257697575: { style: 'brick', colour: 0x4f3e35, source: `${WALK}0082_(4980792953).jpg` }, // the bank at Somerset
