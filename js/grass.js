@@ -73,7 +73,7 @@ function createBladeMaterial(map, reach, pixel) {
   // Lit like the lawn they stand on, a little by the way they lean. Dark at the root, light at the tip, some yellower
   const lean = heading.mul(up.mul(kind.z).mul(0.45));
   mat.normalNode = varying(cameraViewMatrix.mul(vec4(normalize(vec3(lean.x, 1, lean.y)), 0)).xyz).normalize();
-  const shade = mix(float(0.55), float(1.5), up).mul(own.mul(0.6).add(0.7)), hue = mix(vec3(0.94, 1, 0.92), vec3(1.2, 1.04, 0.85), sin(own.mul(97)).mul(0.5).add(0.5));
+  const shade = mix(float(0.55), float(1.5), up).mul(own.mul(0.6).add(0.7)), hue = mix(vec3(0.92, 1, 0.92), vec3(1.14, 1.03, 0.86), sin(own.mul(97)).mul(0.5).add(0.5));
   const green = varying(lawnGreen(root).mul(shade).mul(hue));
   mat.colorNode = green;
   mat.translucencyNode = green.mul(vec3(0.5, 0.48, 0.16)); // (against the light they glow)

@@ -1332,7 +1332,7 @@ class FoliageLightingModel extends THREE.PhysicalLightingModel {
 
 // Grass is a canopy of blades that shade each other, not a flat surface: it doesn't mirror the sky, or lawns turn teal seen
 // from the side. In the shade its light has been through other blades, so the blue of the sky is mostly gone. (Snow keeps it)
-const THROUGH_GRASS = vec3(1.13, 1.04, 0.72);
+const THROUGH_GRASS = vec3(1.22, 1.2, 0.95);
 class LawnLightingModel extends FoliageLightingModel {
   fromAround(builder, light) {
     const { reflectedLight } = builder.context, translucency = builder.material.translucencyNode;
@@ -2926,7 +2926,7 @@ function createWaterMaterial() {
 /** The green of a lawn at a world position (x, z), without its blades: patches, and straw while it is too cold to grow. js/grass.js uses it too */
 const lawnGreen = Fn(([xz]) => {
   const wide = noise2D(xz.mul(0.045)).toVar(), patch = noise2D(xz.mul(0.31)).toVar();
-  const green = mix(mix(color(0x364223), color(0x4d5a30), wide.mul(0.6).add(patch.mul(0.4))), color(0x727b49), smoothstep(0.45, 1.0, patch.mul(0.7).add(wide.mul(0.3))).mul(0.35));
+  const green = mix(mix(color(0x314321), color(0x465c2f), wide.mul(0.6).add(patch.mul(0.4))), color(0x627b46), smoothstep(0.45, 1.0, patch.mul(0.7).add(wide.mul(0.3))).mul(0.35));
   return mix(green, color(0x766d50), lawnStraw.mul(mix(float(0.55), float(1.0), patch)).mul(0.85));
 });
 
