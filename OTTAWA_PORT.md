@@ -444,7 +444,7 @@ The user likes [Toronto Explorer](https://toronto-explorer.vercel.app/) and aske
 |---|---|
 | 0 | Fixed picture spots, speed limits, object check (done) |
 | 1 | Photo textures for roads, sidewalks, plazas and walls (done) |
-| 2 | Windows, reflections and night light (built, waiting for the user) |
+| 2 | Windows, reflections and night light (done) |
 | 3 | Sky, clouds and daylight |
 | 4 | Trees and grass, with the City's tree inventory |
 | 5 | Benches, lamps, planters and signs, one place at a time |
@@ -471,7 +471,7 @@ The user likes [Toronto Explorer](https://toronto-explorer.vercel.app/) and aske
 
 High has 19 MB of its memory limit left, so batch 2 can't add pictures of this size without taking something away.
 
-**Batch 2** (23 December 2026, not published yet). Around the corner, by day and by night: rooms behind the glass, with offices in the glass towers and shelves, counters and lamps in the shops; lit windows that differ in brightness and colour, some with blinds; glass that mirrors the sky and the real buildings; a faint shine of the lamps on dry streets and long streaks in the rain; and people who no longer walk through the walls (40 to 47 of about 690 did). On the whole map, in the evening and at night: a dark blue sky instead of a black one, walls and lawns that stay visible, wider and softer lamplight at the right height everywhere, and no sun shining through rain clouds.
+**Batch 2** (23 December 2026). Around the corner, by day and by night: rooms behind the glass, with offices in the glass towers and shelves, counters and lamps in the shops; lit windows that differ in brightness and colour, some with blinds; glass that mirrors the sky and the real buildings; a faint shine of the lamps on dry streets and long streaks in the rain; and people who no longer walk through the walls (40 to 47 of about 690 did). On the whole map, in the evening and at night: a dark blue sky instead of a black one, walls and lawns that stay visible, wider and softer lamplight at the right height everywhere, and no sun shining through rain clouds.
 
 - **Assumption:** what is in the rooms and shops is made up. Only the kind of room follows from the building.
 - **Different from the approved plan:** the glass was to mirror one picture taken at the corner. It follows a map of the real buildings instead, which is right from every spot. It still has no cars or people.
