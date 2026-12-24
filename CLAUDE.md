@@ -28,10 +28,11 @@ Checkpoints, all confirmed by the user:
 17. [x] Phone layout: joystick at the right, smaller bars, menus that fit. (Confirmed by the user on the phone and published 23 December 2026.)
 18. [x] Black flicker on the phone, gone since the resolution changes before the frame is drawn. (Confirmed by the user on the phone and published 23 December 2026.)
 19. [ ] iPhone: the display was lost on a friend's iPhone 15 Pro. WebGL first and a second try with the other way to draw are published (23 December 2026). Waiting for the friend to try again: if it still fails, the message now says which way stopped and when.
+20. [x] Batch 1 of the pilot: photos on the ground and the walls around Elgin and Laurier, and Canada Post's letterboxes. Tested by the user on the computer, not on a phone yet. (Confirmed and published 23 December 2026.)
 
 ## The pilot
 
-Batches: 0 the checks (done), 1 photo textures for the ground and the walls (built on 23 December 2026, waiting for the user to judge it; not pushed), 2 windows, reflections and night light. Then the user judges the corner of Elgin and Laurier before anything else changes. `OTTAWA_PORT.md` has the later batches. For each batch:
+Batches: 0 the checks (done), 1 photo textures for the ground and the walls (done: confirmed by the user on the computer and published, 23 December 2026), 2 windows, reflections and night light. Then the user judges the corner of Elgin and Laurier before anything else changes. `OTTAWA_PORT.md` has the later batches. For each batch:
 
 1. Write a one-page plan: what changes, what must not change, the speed limit. The user approves it before anything looks different.
 2. Build it locally, in small commits.

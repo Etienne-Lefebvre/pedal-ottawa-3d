@@ -443,7 +443,7 @@ The user likes [Toronto Explorer](https://toronto-explorer.vercel.app/) and aske
 | Batch | Work |
 |---|---|
 | 0 | Fixed picture spots, speed limits, object check (done) |
-| 1 | Photo textures for roads, sidewalks, plazas and walls (built, the user hasn't judged it yet) |
+| 1 | Photo textures for roads, sidewalks, plazas and walls (done) |
 | 2 | Windows, reflections and night light |
 | 3 | Sky, clouds and daylight |
 | 4 | Trees and grass, with the City's tree inventory |
