@@ -59,6 +59,23 @@ def buf(g, d, **k):
         try: return g.buffer(d, **kw)
         except shapely.errors.GEOSException: g = shapely.set_precision(g, .02)
     return unary_union([p.buffer(d, quad_segs=1) for p in polys(g)])
+def split_walks(walk, trails):
+    """The City outlines sidewalks and asphalt pathways alike. Where a pathway of asphalt runs along inside an outline, that part is asphalt; where it only crosses one, the sidewalk goes on."""
+    along, wide = STRtree([l for l, _ in trails]), [l.buffer(h + 1.8, quad_segs=2) for l, h in trails]; stay, black = [], []
+    for g in walk:
+        close = [i for i in along.query(g.buffer(.5)) if wide[i].intersects(g)]; mine = []
+        for p in polys(g.intersection(unary_union([wide[i] for i in close]))) if close else []:
+            room = p.buffer(.5); run = sum(trails[i][0].intersection(room).length for i in close)      # metres of pathway inside this piece
+            if run > 9 and p.buffer(-.6).area > .2 * p.area: mine.append(p)
+        if not mine: stay.append(g); continue
+        m = unary_union(mine); rest = g.difference(m); thick = rest.buffer(-.45).buffer(.5).intersection(rest); black += polys(g.difference(thick)); stay += [p for p in polys(thick) if p.area > 1]
+    done = STRtree(black) if black else None
+    for l, h in trails:
+        p = l.buffer(h, cap_style=1, quad_segs=2); hit = [black[i] for i in done.query(p.buffer(4)) if black[i].intersects(p.buffer(4))] if done is not None else []
+        if hit:     # the City's outline shows it better: no second strip beside it
+            u = unary_union(hit); p = p.difference(u); beside = p.intersection(u.buffer(4, quad_segs=2)); p = p.difference(u.buffer(4, quad_segs=2)).union(beside.buffer(-.62 * h).buffer(.62 * h + .03))
+        black += [q for q in polys(p) if q.area > .3]
+    return stay, black
 def tile(job):
     tx, tz = job; b = box(tx * TILE, tz * TILE, (tx + 1) * TILE, (tz + 1) * TILE); big = b.buffer(12, join_style=2); b = b.intersection(G['edge'])
     U = lambda k: clean(unary_union([g.intersection(big) for g in near(k, big)])) if G[k][1] else Polygon()
@@ -200,7 +217,7 @@ def main():
             bld.append(g)
         g = poly(b['parts'][0]['r']) if len(b['parts']) == 1 else unary_union([poly(p['r']) for p in b['parts']])
         (dwell if b['kind'] in DWELL and b['h'] < 16 and not b['shops'] else town if g.area > 70 else []).append(g)
-    lots = [poly(l['ring']) for l in d['lots']]; walk = [poly(r[0], r[1:]) for r in d['sidewalks'] if len(r[0]) > 2]; grass, hard, loose, paths, tar = [], [], [], [], []     # tar: the paths of asphalt, or named ones nobody recorded the surface of
+    lots = [poly(l['ring']) for l in d['lots']]; walk = [poly(r[0], r[1:]) for r in d['sidewalks'] if len(r[0]) > 2]; grass, hard, loose, paths, trails = [], [], [], [], []     # trails: the paths of asphalt, or named ones nobody recorded the surface of
     for p in d['parks']:
         g = poly(p['ring'], p['holes']); court = p['kind'] in ('pitch', 'recreation_ground') and (re.search('basketball|tennis|badminton|multi', p['sport']) or HARD.match(p['surface']))
         (hard if p['kind'] == 'plaza' or court else loose if p['kind'] == 'playground' else grass).append(g)
@@ -208,7 +225,10 @@ def main():
         if z['kind'] in ('construction', 'brownfield'): loose.append(poly(z['ring']))
     for w in d['ways']:
         if RANK.get(w['kind'], 11) < 8 or not w['on'] or w['inStreet'] or w['line'].length < .3: continue
-        (loose if LOOSE.match(w['surface']) else tar if w['surface'] == 'asphalt' or not w['surface'] and w['name'] and w['kind'] != 'steps' else paths).append(w['line'].buffer(max(.7, w['w'] / 2), cap_style=1, quad_segs=2))
+        half = max(.7, w['w'] / 2); black = w['surface'] == 'asphalt' or not w['surface'] and w['name'] and w['kind'] != 'steps'
+        if black and not LOOSE.match(w['surface']): trails.append((w['line'], half)); continue
+        (loose if LOOSE.match(w['surface']) else paths).append(w['line'].buffer(half, cap_style=1, quad_segs=2))
+    walk, tar = split_walks(walk, trails); log('pathways in the City\'s outlines', round(sum(g.area for g in tar)), 'm2')
     towny = unary_union([g.buffer(11, quad_segs=2) for g in town]).difference(unary_union([g.buffer(4.5, quad_segs=2) for g in dwell])); log('roads', len(roads), 'corners', len(corners), 'lots', len(lots), 'sidewalks', len(walk), 'paths', len(paths))
     # ---- crosswalks, where they are mapped; signals and stop signs at the ends of streets
     kinds = {'lines': 0, 'ladder': 1, 'zebra': 2}; hit = defaultdict(list); found = []
