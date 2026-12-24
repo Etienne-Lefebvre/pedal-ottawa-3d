@@ -17,28 +17,33 @@ const RANGE = 2.5; // the most light the picture holds: 1 is right under a singl
 const LOW = -10, SPAN = 80; // m, the heights of the lamps that it holds (world)
 const SECTORS = 48, INTO_WALL = 3; // directions in which buildings are looked for, and how deep the light goes into one, m
 
-/** Marks the cells inside the buildings ({ ring, holes, minHeight }), on a grid of `cols` × `rows` from (x0, z0) */
+/** Calls visit(column, row) for the cells of a grid of `cols` × `rows` from (x0, z0) whose middle is inside `ring` and outside `holes` ([x, z, x, z…]) */
+export function eachCellIn(ring, holes, x0, z0, cols, rows, cell, visit) {
+  const rings = [ring, ...holes], cuts = [];
+  let top = Infinity, bottom = -Infinity;
+  for (let i = 1; i < ring.length; i += 2) { top = Math.min(top, ring[i]); bottom = Math.max(bottom, ring[i]); }
+  for (let r = Math.max(0, Math.ceil((top - z0) / cell - 0.5)); r < rows; r++) {
+    const z = z0 + (r + 0.5) * cell;
+    if (z > bottom) break;
+    cuts.length = 0;
+    for (const line of rings) for (let i = 0, j = line.length - 2; i < line.length; j = i, i += 2) {
+      const az = line[j + 1], bz = line[i + 1];
+      if (az > z !== bz > z) cuts.push(line[j] + (z - az) / (bz - az) * (line[i] - line[j]));
+    }
+    cuts.sort((a, b) => a - b);
+    for (let i = 0; i + 1 < cuts.length; i += 2) {
+      const last = Math.min(cols - 1, Math.floor((cuts[i + 1] - x0) / cell - 0.5));
+      for (let c = Math.max(0, Math.ceil((cuts[i] - x0) / cell - 0.5)); c <= last; c++) visit(c, r);
+    }
+  }
+}
+
+/** Marks the cells inside the buildings ({ ring, holes, minHeight }) */
 export function buildingCells(buildings, x0, z0, cols, rows, cell = CELL) {
-  const cells = new Uint8Array(cols * rows), cuts = [];
+  const cells = new Uint8Array(cols * rows);
   for (const b of buildings) {
     if (!b.ring || b.part || (b.minHeight || 0) > 2) continue; // (you can pass under those)
-    const rings = [b.ring, ...(b.holes || [])];
-    let top = Infinity, bottom = -Infinity;
-    for (let i = 1; i < b.ring.length; i += 2) { top = Math.min(top, b.ring[i]); bottom = Math.max(bottom, b.ring[i]); }
-    for (let r = Math.max(0, Math.ceil((top - z0) / cell - 0.5)); r < rows; r++) {
-      const z = z0 + (r + 0.5) * cell;
-      if (z > bottom) break;
-      cuts.length = 0;
-      for (const ring of rings) for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) {
-        const az = ring[j + 1], bz = ring[i + 1];
-        if (az > z !== bz > z) cuts.push(ring[j] + (z - az) / (bz - az) * (ring[i] - ring[j]));
-      }
-      cuts.sort((a, b) => a - b);
-      for (let i = 0; i + 1 < cuts.length; i += 2) {
-        const from = Math.max(0, Math.ceil((cuts[i] - x0) / cell - 0.5)), to = Math.min(cols - 1, Math.floor((cuts[i + 1] - x0) / cell - 0.5));
-        for (let c = from; c <= to; c++) cells[r * cols + c] = 1;
-      }
-    }
+    eachCellIn(b.ring, b.holes || [], x0, z0, cols, rows, cell, (c, r) => { cells[r * cols + c] = 1; });
   }
   return cells;
 }

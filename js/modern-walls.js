@@ -5,9 +5,10 @@ import {
 } from 'three/tsl';
 import { BALCONY } from './balconies.js';
 import {
-  bumpNormal, canyonSkyAONode, cityUniforms, evaluateApartmentInterior, facadeCell, filteredPulse, hash2D, noise2D
+  bumpNormal, canyonSkyAONode, cityUniforms, facadeCell, filteredPulse, hash2D, noise2D, windowLight
 } from './tsl-materials.js';
 import { photo, photoPlace } from './photo-surfaces.js';
+import { OFFICE, SHOP } from './glass.js';
 
 // js/modern-walls.js
 // The walls of Ottawa's office and apartment towers of the 1960s and later: concrete, precast panels and smooth brick with
@@ -72,7 +73,11 @@ export function createModernWallMaterial(opts = {}) {
     .mul(one.sub(filteredPulse(winUV.y, 0.76, 0.785, fw.y.div(y1.sub(y0))).mul(atStreet)));
   const pane = glazing.mul(inLight);
 
-  const room = evaluateApartmentInterior(uCoord, vCoord, winUV, cellId, bayWidth, storey, uSeed, uWarmth, uLit.mul(0.62), fw);
+  // (homes have balconies here, and offices none)
+  const { seen: room, near } = windowLight({
+    facade: cell, winUV, glass: pane, seed: uSeed, warmth: uWarmth, lit: uLit.mul(0.62), kind: mix(max(uBalconies.oneMinus(), door).mul(OFFICE), float(SHOP), isGroundFloor),
+    strength: float(0.13), tint: vec3(0.8, 0.86, 0.83)
+  });
   const shopLit = step(0.24, hash2D(cellId.add(vec2(uSeed, 19.4))));
 
   const viewDir = normalize(cameraPosition.sub(positionWorld));
@@ -117,7 +122,7 @@ export function createModernWallMaterial(opts = {}) {
     const glassCol = mix(behind, sky, fresnel.mul(0.62).add(0.16).add(atStreet.mul(0.06))).mul(one.sub(max(shadow, sheltered.mul(1.4))));
 
     const withOpening = mix(plain, sides, opening);
-    const withGlass = mix(withOpening, mix(frames, glassCol, inLight), glazing);
+    const withGlass = mix(withOpening, mix(frames, mix(glassCol, vec3(0.015), near), inLight), glazing); // (around the corner the glass is all in emissiveNode)
     const capped = mix(withGlass, mix(cWall, color(0x9a9da0), 0.5).mul(0.8), coping);
     return mix(capped, color(0x5c5a56), isRoof);
   })();
@@ -136,7 +141,8 @@ export function createModernWallMaterial(opts = {}) {
   mat.emissiveNode = Fn(() => {
     const shelves = one.sub(step(0.78, fract(winUV.y.mul(3))).mul(0.32));
     const glow = mix(room.xyz.mul(room.w), cWarmLight.mul(shopLit).mul(shelves).mul(smoothstep(0.3, 1.2, cityUniforms.uInteriorGlow).mul(0.28).add(0.08)).mul(winUV.y.mul(0.9).add(0.35)), atStreet);
-    return glow.mul(one.sub(fresnel.mul(0.7))).mul(pane).mul(cityUniforms.uInteriorGlow).mul(0.72);
+    const shaded = one.sub(max(smoothstep(y1.sub(revealY).sub(uReveal.mul(1.3).div(storey)), y1.sub(revealY), cellUV.y).mul(min(uReveal.mul(2.2), 0.6)), balcony.mul(smoothstep(0.35, 1, cellUV.y)).mul(0.4)));
+    return mix(glow.mul(one.sub(fresnel.mul(0.7))).mul(cityUniforms.uInteriorGlow).mul(0.72), room.xyz.mul(shaded), near).mul(pane);
   })();
 
   cache.set(key, mat);

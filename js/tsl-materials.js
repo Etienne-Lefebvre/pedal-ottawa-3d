@@ -64,6 +64,7 @@ import {
 } from './city-config.js';
 import { iceCover, seasonDay } from './seasons.js';
 import { alongStreets, blendPhoto, groundPlace, groundSlope, photo, photoPatches, photoPlace, photoShare, slabJoints, tilt, tiltWall } from './photo-surfaces.js';
+import { OFFICE, SHOP, lookInside, paneLight } from './glass.js';
 
 // js/tsl-materials.js
 // Photorealistic TSL (Three.js Shading Language) procedural shaders for Three.js r186 WebGPURenderer
@@ -197,6 +198,38 @@ const facadeAlongZ = varying(
   'vFacadeAlongZ'
 ).setInterpolation(THREE.InterpolationSamplingType.FLAT, THREE.InterpolationSamplingMode.EITHER);
 
+/** The line of sight in a facade's own directions: along the wall, up and inwards */
+const intoFacade = Fn(() => {
+  const ray = normalize(positionWorld.sub(cameraPosition)).toVar();
+  const way = mix(sign(facadeWorldNormal.z).negate(), sign(facadeWorldNormal.x), facadeAlongZ);
+  return vec3(dot(ray, vec3(facadeWorldNormal.z.negate(), 0, facadeWorldNormal.x).mul(way)), ray.y, max(abs(dot(ray, facadeWorldNormal)), 0.05));
+});
+
+/**
+ * What is in a window, worked out only where `glass` (0..1) is: around Elgin and Laurier the light of js/glass.js, further
+ * away the room of evaluateApartmentInterior() as vec4(colour, how much it is lit). `near` is 1 for the first kind. In
+ * between, single windows change from one to the other.
+ * `kind`, `strength` and `tint`: js/glass.js. `lit`: the share of lit rooms further away
+ */
+function windowLight({ facade, winUV, glass, seed, warmth, lit, kind, strength, tint }) {
+  const { uCoord, vCoord, cellId, cellUV, bayWidth, storey, fw } = facade, share = photoShare();
+  const near = step(hash2D(cellId.add(vec2(seed, 3.1))).mul(0.999).add(0.001), share).toVar();
+  const sight = intoFacade().toVar(), drapeFw = fwidth(clamp(winUV.x.add(sight.x.div(sight.z).mul(0.06)), 0, 1)).toVar(), shown = glass.greaterThan(0.001).toVar();
+  const seen = Fn(() => {
+    const out = vec4(0).toVar();
+    If(shown, () => {
+      If(near.greaterThan(0.5), () => {
+        const inside = lookInside(vec2(uCoord, vCoord), winUV, cellId, vec2(bayWidth, storey), seed, kind, warmth, max(fw.x.mul(bayWidth), fw.y.mul(storey)), sight);
+        // Every pane stands a little askew and is not quite flat
+        const askew = vec2(hash2D(cellId.add(vec2(seed, 3.7))), hash2D(cellId.add(vec2(11.3, seed)))).sub(0.5).mul(0.022).add(cellUV.sub(0.5).mul(vec2(0.018, 0.012)));
+        out.assign(vec4(paneLight(inside, facadeWorldNormal, strength, tint, askew), 1));
+      }).Else(() => { out.assign(evaluateApartmentInterior(uCoord, vCoord, winUV, cellId, bayWidth, storey, seed, warmth, lit, fw, drapeFw)); });
+    });
+    return out;
+  })().toVar();
+  return { seen, near };
+}
+
 /**
  * Lightweight, Fast-Compiling 3D Parallax Apartment Interior Mapping (Upper Floors Only)
  * Modelled directly after `interior()` in `three/addons/generators/city/SkyscraperGenerator.js`:
@@ -210,7 +243,7 @@ const facadeAlongZ = varying(
  *   a lit room's tint), drapes at their mean coverage & lamps fade out, so distant towers don't twinkle in motion.
  * - Returns `vec4(roomColor, litEmit)`.
  */
-const evaluateApartmentInterior = Fn(([uCoord, vCoord, winUV, cellId, winWNode, floorHNode, seedNode, warmthNode, litProbNode, fwNode]) => {
+const evaluateApartmentInterior = Fn(([uCoord, vCoord, winUV, cellId, winWNode, floorHNode, seedNode, warmthNode, litProbNode, fwNode, drapeFw]) => {
   const u = float(uCoord).toVar();
   const v = float(vCoord).toVar();
   const wUV = vec2(winUV).toVar();
@@ -244,11 +277,8 @@ const evaluateApartmentInterior = Fn(([uCoord, vCoord, winUV, cellId, winWNode, 
 
   // View ray `dir` in world meters in the room's (across, up, depth) frame. `across` runs along the wall's tangent
   // (+x on walls facing ±z, +z on walls facing ±x, turning with walls that follow a non-grid street)
-  const rayWorld = normalize(positionWorld.sub(cameraPosition)).toVar();
-  const tSign = mix(sign(facadeWorldNormal.z).negate(), sign(facadeWorldNormal.x), facadeAlongZ);
-  const dirX = dot(rayWorld, vec3(facadeWorldNormal.z.negate(), 0.0, facadeWorldNormal.x).mul(tSign)).toVar();
-  const dirY = rayWorld.y.toVar();
-  const dirZ = max(abs(dot(rayWorld, facadeWorldNormal)), 0.05).toVar();
+  const sight = intoFacade().toVar();
+  const dirX = sight.x, dirY = sight.y, dirZ = sight.z;
 
   // Slab intersection with the far planes of the room box:
   // [-halfW .. +halfW] x [-halfH .. +halfH] x [setback .. setback + depth]
@@ -335,7 +365,7 @@ const evaluateApartmentInterior = Fn(([uCoord, vCoord, winUV, cellId, winWNode, 
   const lw = sL.mul(sL).mul(0.48); // Left drape width (0..48% of window width)
   const rw = sR.mul(sR).mul(0.48); // Right drape width (0..48% of window width)
   // Drape edges widen to the pixel footprint & pleats fade to their mean shade once they'd shrink below a few pixels
-  const cFw = fwidth(cUVx).toVar();
+  const cFw = float(drapeFw).toVar();
   const drapeAA = cFw.add(0.015).toVar();
   const inLeftDrape = smoothstep(lw.add(drapeAA), lw.sub(drapeAA), cUVx).mul(step(0.03, lw));
   const inRightDrape = smoothstep(float(1.0).sub(rw).sub(drapeAA), float(1.0).sub(rw).add(drapeAA), cUVx).mul(step(0.03, rw));
@@ -548,10 +578,15 @@ function createCurtainWallMaterial(opts = {}) {
     vec2(0.0),
     vec2(1.0)
   );
-  const aptRoom = evaluateApartmentInterior(uCoord, vCoord, winUV, cellId, bayWidth, facade.storey, uSeed, uWarmth, uLitProbability.mul(0.65), fw);
   const shopLit = step(0.24, hash2D(cellId.add(vec2(uSeed, 19.4))));
   const floorIdx = floor(gridV);
   const isMechFloor = float(1.0).sub(step(1.0, mod(floorIdx.add(uSeed), 16.0))).mul(step(4.0, floorIdx));
+  const { seen: aptRoom, near: inPilot } = windowLight({
+    facade, winUV, seed: uSeed, warmth: uWarmth, lit: uLitProbability.mul(0.65), kind: isGroundFloor.add(OFFICE),
+    strength: uReflectivity.mul(0.3), tint: mix(vec3(1), cGlass.div(max(max(cGlass.r, cGlass.g), cGlass.b)), 0.3).mul(0.72),
+    glass: filteredPulse(cellUV.x, mullionThickness * 0.5, 1.0 - mullionThickness * 0.5, fw.x).mul(filteredPulse(cellUV.y, spandrelRatio + 0.015, 1.0 - mullionThickness * 0.5, fw.y))
+      .mul(max(max(isRoof, blank), max(partial, isMechFloor)).oneMinus())
+  });
 
   mat.colorNode = Fn(() => {
     // No glass in a storey the box cuts short (solid spandrel instead) nor behind the coping
@@ -604,8 +639,8 @@ function createCurtainWallMaterial(opts = {}) {
     const upperGlazed = mix(aptRoom.xyz.mul(color(0xb6c6bf)), cGlass, grime);
     const glazedBase = mix(upperGlazed, shopBase, isGroundFloor);
 
-    const glassColor = mix(glazedBase, envReflection, fresnel.mul(uReflectivity).add(0.18))
-      .add(cityUniforms.uSunColor.mul(sunSpec));
+    const glassColor = mix(mix(glazedBase, envReflection, fresnel.mul(uReflectivity).add(0.18))
+      .add(cityUniforms.uSunColor.mul(sunSpec)), vec3(0.015), inPilot); // (around the corner all of its light is in emissiveNode)
 
     const spandrelDark = cFrame.mul(0.52);
     const frameBase = mix(cFrame, spandrelDark, filteredPulse(cellUV.y, 0.0, spandrelRatio, fw.y));
@@ -641,7 +676,8 @@ function createCurtainWallMaterial(opts = {}) {
   })();
 
   // Glass & metal, but the concrete lot-line walls aren't
-  mat.metalnessNode = mix(float(0.72), float(0.0), blank);
+  // (nor are the panes around the corner: they mirror the street themselves, js/glass.js)
+  mat.metalnessNode = mix(float(0.72), float(0.0), max(blank, inPilot.mul(aptRoom.w)));
 
   // Hardware derivative bumpNormal for raised curtain-wall mullions & spandrel channels (ramps >= 2px, see pre-war)
   mat.normalNode = Fn(() => {
@@ -672,11 +708,7 @@ function createCurtainWallMaterial(opts = {}) {
     const fresnel = pow(clamp(float(1.0).sub(abs(dot(viewDir, normalWorldGeometry))), 0.0, 1.0), 2.0);
     const transmission = float(1.0).sub(fresnel.mul(0.75));
 
-    return emitCol
-      .mul(transmission)
-      .mul(paneMask)
-      .mul(cityUniforms.uInteriorGlow)
-      .mul(0.72);
+    return mix(emitCol.mul(transmission).mul(cityUniforms.uInteriorGlow).mul(0.72), aptRoom.xyz, inPilot).mul(paneMask);
   })();
 
   _curtainWallCache.set(cacheKey, mat);
@@ -769,7 +801,11 @@ function createPreWarBuildingMaterial(opts = {}) {
     vec2(0.0),
     vec2(1.0)
   );
-  const aptRoom = evaluateApartmentInterior(uCoord, vCoord, winUV, cellId, bayWidth, facade.storey, uSeed, uWarmth, uLitProbability.mul(0.62), fw);
+  const { seen: aptRoom, near: inPilot } = windowLight({
+    facade, winUV, seed: uSeed, warmth: uWarmth, lit: uLitProbability.mul(0.62), kind: mix(step(0.5, tone).mul(OFFICE), float(SHOP), isGroundFloor),
+    strength: float(0.1), tint: vec3(0.84, 0.88, 0.85),
+    glass: filteredPulse(cellUV.x, effHalfX, effHalfX.oneMinus(), fw.x).mul(filteredPulse(cellUV.y, effHalfY, effHalfY.oneMinus(), fw.y)).mul(open).mul(isRoof.oneMinus())
+  });
   const shopLit = step(0.24, hash2D(cellId.add(vec2(uSeed, 19.4))));
   const bulbCol = mix(cCoolWindow, cWarmWindow, step(float(1.0).sub(uWarmth), hash2D(cellId.add(vec2(uSeed.mul(1.9), 83.1)))));
   // Window AC units (a share of the upper-floor windows), none in the floor the band course covers
@@ -954,7 +990,7 @@ function createPreWarBuildingMaterial(opts = {}) {
     const shopInterior = bulbCol.mul(smoothstep(0.05, 0.92, winUV.y).mul(0.48).add(0.24)).mul(shopShelves).mul(shopLit);
     const shopGlassBase = mix(cGlass, shopInterior, float(0.62).mul(float(1.0).sub(pooledDirt)));
     const glassBase = mix(upperGlassBase, shopGlassBase, isGroundFloor);
-    const glassCol = mix(glassBase, cityUniforms.uSkyHorizonColor, fresnel.mul(0.52).add(0.08)).mul(recessShade);
+    const glassCol = mix(mix(glassBase, cityUniforms.uSkyHorizonColor, fresnel.mul(0.52).add(0.08)).mul(recessShade), vec3(0.015), inPilot);
 
     const frameCol = mix(masonryTint.mul(0.46), cTrim.mul(1.25), uPaintedFrames).mul(recessShade);
     const roofNoise = noise2D(positionWorld.xz.mul(0.35));
@@ -1080,10 +1116,8 @@ function createPreWarBuildingMaterial(opts = {}) {
     const fresnel = pow(clamp(float(1.0).sub(abs(dot(viewDir, normalWorldGeometry))), 0.0, 1.0), 1.8);
     const transmission = float(1.0).sub(fresnel.mul(0.82));
 
-    const winEmit = mix(aptRoom.xyz.mul(aptRoom.w).mul(0.76), shopEmit, isGroundFloor)
-      .mul(transmission)
-      .mul(isWindow)
-      .mul(cityUniforms.uInteriorGlow);
+    const underLintel = smoothstep(glowHalfY.oneMinus().sub(0.13), glowHalfY.oneMinus(), cellUV.y).mul(0.5).oneMinus();
+    const winEmit = mix(mix(aptRoom.xyz.mul(aptRoom.w).mul(0.76), shopEmit, isGroundFloor).mul(transmission).mul(cityUniforms.uInteriorGlow), aptRoom.xyz.mul(underLintel), inPilot).mul(isWindow);
 
     const crownMask = smoothstep(uCrownGlowHeight, uCrownGlowHeight.add(26.0), vCoord).mul(float(1.0).sub(isRoof.mul(0.5)));
     const crownFlood = cCrown.mul(crownMask).mul(cityUniforms.uInteriorGlow).mul(0.55);
@@ -3264,7 +3298,7 @@ export {
   filteredPulse,
   facadeCell,
   canyonSkyAONode,
-  evaluateApartmentInterior,
+  windowLight,
   createCurtainWallMaterial,
   createPreWarBuildingMaterial,
   createFacadeBoxes,

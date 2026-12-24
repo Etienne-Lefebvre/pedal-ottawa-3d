@@ -55,6 +55,8 @@ import { BARS, GLAZED, PANELS, balconyBays, balconyStoreys } from './balconies.j
 import { createBalconies, createModernWallMaterial } from './modern-walls.js';
 import { standBuilding, spaceSigns } from './terrain-grid.js';
 import { isFlat, mainHeight, piecesOf, roofAt } from './building-shapes.js';
+import { mapForGlass } from './glass.js';
+import { PILOT } from './photo-surfaces.js';
 import { partRoof, wedgeGeometry } from './building-roofs.js';
 
 // js/buildings.js
@@ -2073,6 +2075,7 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
       return { slab, look: BARS, railing: new THREE.Color((tone * 31.1) % 1 < 0.5 ? 0x2c2d2e : 0xc9c8c3) };
     };
     let built = 0;
+    const inGlass = new Map(); // what the windows around the corner mirror (js/glass.js)
     for (const source of CITY_DATA.buildings || []) {
       if ((LANDMARK_SOURCE_EXCLUSIONS.has(source.id) || LANDMARK_SOURCE_EXCLUSIONS.has(source.osmId))) continue;
       if (!source.ring || source.ring.length < 6) continue;
@@ -2145,6 +2148,7 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
       const stand = standBuilding(walls, { height: wallHeight, storey: storeys[matIndex], groundAt,
         levels: (walls0.levels ?? source.levels) - (parts?.some((p) => p.m) ? 1 : 0), tallest: walls0.levels ? 7 : 5 }); // (the top storey is in the mansard)
       const lift = stand.top - wallHeight; // (from heights above the building's average ground to the world's)
+      inGlass.set(source, { lift, colour: facadeColour ?? new THREE.Color(glassy ? 0x5f7888 : facades[matIndex][1].stoneColor ?? facades[matIndex][1].wallColor ?? 0xbfb7a8) });
       // One front door, towards the nearest street, and one more in every long street front
       let front = null, best = Infinity;
       for (const w of walls) {
@@ -2263,6 +2267,11 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
       }
       quadtree.insert(detail); allBlocks.push(detail); built++;
     }
+    // (the landmarks have models of their own: their outline, in the colour of limestone)
+    mapForGlass(CITY_DATA.buildings.filter((b) => b.ring?.length >= 6 && !b.part && !(b.minHeight > 2)).flatMap((b) => {
+      const known = inGlass.get(b), lift = known?.lift ?? groundAt(b.ring[0], b.ring[1]), colour = known?.colour ?? new THREE.Color(0xc9bda6);
+      return b.parts ? b.parts.map((p) => ({ ring: p.r, holes: p.h, colour, top: (x, z) => lift + roofAt(p, x, z) })) : [{ ring: b.ring, holes: b.holes, colour, top: () => lift + (b.h || 6) }];
+    }), groundAt(PILOT.x, PILOT.z));
     for (let materialIndex = 0; materialIndex < roofBuckets.length; materialIndex++) {
       let firstMesh;
       for (const cell of genevaGeometryGroups(roofBuckets[materialIndex])) for (let i = 0; i < cell.length; i += 250) {

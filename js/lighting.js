@@ -29,6 +29,7 @@ import { SunLight } from 'three/addons/lights/SunLight.js';
 import { SunLightNode } from 'three/addons/lights/SunLightNode.js';
 import { tuning } from './quality.js';
 import { cityUniforms } from './tsl-materials.js';
+import { setGlassLight, setGlassSky } from './glass.js';
 
 // js/lighting.js
 // Physically-Based Atmospheric Sky (Preetham SkyMesh + Beer-Powder Clouds),
@@ -334,6 +335,8 @@ class LightingSystem {
 
     this.scene.environmentIntensity = p.envIntensity * (1 - 0.2 * w.overcast);
     this.bakeEnvironmentMap();
+    setGlassLight(p, (1 - 0.8 * w.overcast) * (1 - 0.5 * w.fog));
+    if (this.envRenderTarget) setGlassSky(this.envRenderTarget.texture);
   }
 
   update(focusPos) {
