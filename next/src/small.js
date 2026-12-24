@@ -1,4 +1,5 @@
 // The proof only: London cut down to Ottawa's size (?small), without its landmarks and its horizon, to see what a town of 4.7 km² costs.
+import { BRIDGE, spot, HALF, EDGES } from './dip.js';
 export const small = typeof location !== 'undefined' && /[?&]small/.test(location.search);
 export const BOX = [-1792, -1792, 256, 512]; // 2.0 x 2.3 km from Marylebone to Whitehall, without the Thames; whole squares of 256 m
 export const inside = (x, z) => !small || x > BOX[0] && z > BOX[1] && x < BOX[2] && z < BOX[3];
@@ -23,7 +24,8 @@ export function cutBuildings(bp) {
 }
 /** The open land between the houses. */
 export const cutOpen = o => !small || !o ? o : { ...o, lawns: o.lawns.filter(r => near(r[0])), gravel: o.gravel.filter(r => near(r[0])), fields: o.fields.filter(f => inside(f[0], f[1])), trees: o.trees.filter(q => inside(q[0], q[1])), plants: o.plants.filter(q => inside(q[1], q[2])), beds: o.beds.filter(q => inside(q[0], q[1])), things: Object.fromEntries(Object.entries(o.things).map(([k, L]) => [k, L.filter(q => inside(q[0], q[1]))])) };
+const out = q => BRIDGE && !!spot(q.x, q.z, HALF + 1);
 /** Lists of places in the layout; rows of parked cars go by the middle of their street. */
 export function cutLayout(L, S) {
-  if (!small) return L; const f = l => l.filter(q => inside(q.x, q.z)); const o = {}; for (const k in L) o[k] = k === 'docks' ? L.docks : k === 'rows' ? L.rows.filter(r => { const q = S.at(r[0], S.len[r[0]] / 2); return inside(q.x, q.z); }) : k === 'things' ? Object.fromEntries(Object.entries(L.things).map(([i, l]) => [i, f(l)])) : k === 'plaque' ? L.plaque : f(L[k]); return o;
+  if (!small) return L; const f = l => l.filter(q => inside(q.x, q.z) && !out(q)); const o = {}; for (const k in L) o[k] = k === 'docks' ? L.docks : k === 'rows' ? L.rows.filter(r => { if (BRIDGE && EDGES.includes(r[0])) return false; const q = S.at(r[0], S.len[r[0]] / 2); return inside(q.x, q.z); }) : k === 'things' ? Object.fromEntries(Object.entries(L.things).map(([i, l]) => [i, f(l)])) : k === 'plaque' ? L.plaque : f(L[k]); return o;
 }

@@ -1,7 +1,7 @@
 // The shared light rules. three.js builds every lit shader from the same few text blocks, so changing the blocks here changes how light falls on everything,
 // and no material or model has to know. Read docs/LIGHT.md first.
 import * as THREE from 'three';
-import { LAND_F, HILLS } from '../land.js';
+import { LAND_F, HILLS, DIP_F } from '../land.js';
 
 const open = new THREE.DataArrayTexture(new Uint8Array([255, 255, 128, 128, 255, 255, 128, 128, 0, 0, 0, 0, 0, 0, 0, 0, 90, 90, 90, 0, ...HILLS ? [128, 0, 128, 128] : []]), 1, 1, HILLS ? 6 : 5); open.minFilter = open.magFilter = THREE.LinearFilter; open.needsUpdate = true;
 const dark = new THREE.DepthTexture(1, 1, THREE.UnsignedShortType); dark.compareFunction = THREE.LessEqualCompare; dark.needsUpdate = true;
@@ -31,6 +31,7 @@ ${HAZE}
 vec3 lUv(vec2 p, float k) { return vec3((p - lMap.xy) * lMap.zw, k); }
 // how high the ground lies there, and its rise per metre east and south
 ${LAND_F}
+${DIP_F}
 // how much of the sky a surface sees over the roofs around it: 1 in an open square, about .3 at the foot of a narrow street
 float skySeen(vec3 p, vec3 n) { vec3 q = lUv(p.xz + n.xz * 3.2, 0.); vec4 a = texture(lTown, q), b = texture(lTown, vec3(q.xy, 1.)); float t = (p.y + n.y - 1.5) / 12.5; a = mix(a, b, clamp(t, 0., 1.)); float side = clamp(a.g + dot(n.xz, a.ba * 2. - 1.) * 1.15, 0., 1.), v = mix(side, a.r, clamp(n.y * n.y + .12, 0., 1.)); return 1. - (1. - v) * exp(-max(t - 1., 0.) * 1.15); }
 // what a shiny surface mirrors: the sky, unless a building stands in the way (found by walking over the town map)
@@ -62,7 +63,7 @@ float sunShade(sampler2DShadow m, vec4 sc, float bias, vec2 size, vec3 w, vec3 n
   vec2 o = 1. - 2. * floor(fract(gl_FragCoord.xy * .5) * 2.); float sx = s + dFdx(s) * o.x * .5; return clamp(sx + dFdy(sx) * o.y * .5, 0., 1.); } // each block of four pixels shares its findings, so that the scatter does not show as a weave
 #endif`;
 { const at = C.lights_fragment_begin, a = at.indexOf('getShadow( directionalShadowMap'), b = at.indexOf(': 1.0;', a); if (a < 0) throw new Error('light: three.js changed the sun'); C.lights_fragment_begin = at.slice(0, a) + 'sunShade( directionalShadowMap[ i ], vDirectionalShadowCoord[ i ], directionalLightShadow.shadowBias, directionalLightShadow.shadowMapSize, lW, lN ) ' + at.slice(b); }
-C.lights_fragment_begin = `vec3 lW = cameraPosition - vViewPosition * mat3( viewMatrix ), lN = normal * mat3( viewMatrix ), lG = vec3( lW.x, lW.y - landY( lW.xz ), lW.z ); float lV = 1.;\n` + C.lights_fragment_begin;
+C.lights_fragment_begin = `vec3 lW = cameraPosition - vViewPosition * mat3( viewMatrix ), lN = normal * mat3( viewMatrix ), lG = vec3( lW.x, lW.y - landY( lW.xz ), lW.z ); float lU = under( lG ), lV = 1.;\n` + C.lights_fragment_begin;
 // the few real lamp lights share the work with the lamps in the town map
 // (a true loop instead of six written-out copies: every shader builds faster, and by day no lamp is worked out at all; lamps never cast shadows here)
 { const s = C.lights_fragment_begin, a = s.indexOf('#pragma unroll_loop_start'), e = '#pragma unroll_loop_end', b = s.indexOf(e, a) + e.length; if (a < 0 || !s.slice(a, b).includes('getPointLightInfo')) throw new Error('light: three.js changed the lamps'); C.lights_fragment_begin = s.slice(0, a) + `if ( lSh.z > .5 ) for ( int i = 0; i < NUM_POINT_LIGHTS; i ++ ) { pointLight = pointLights[ i ]; getPointLightInfo( pointLight, geometryPosition, directLight ); directLight.color *= .55; RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight ); }` + s.slice(b); }
@@ -72,9 +73,9 @@ swap('lights_pars_begin', 'return smoothstep( coneCosine, penumbraCosine, angleC
 
 // ---- light from the sky, from sunlit walls and paving, and from lamps
 swap('lights_fragment_maps', 'irradiance += getIBLIrradiance( geometryNormal );', /* glsl */`
-  { lV = skySeen(lG, lN); /* lG: as lW, but its height counts from the street */ vec4 lB = texture(lTown, lUv(lW.xz + lN.xz * 3.2, 2.)); float hi = exp(-max(lG.y - 5., 0.) * .035);
+  { lV = skySeen(lG, lN) * lU; /* lG: as lW, but its height counts from the street */ vec4 lB = texture(lTown, lUv(lW.xz + lN.xz * 3.2, 2.)); float hi = exp(-max(lG.y - 5., 0.) * .035);
     irradiance = irradiance * mix(.3, 1., lV) + getIBLIrradiance(geometryNormal) * lV + lSky * (1. - lV) * lQ.w * vec3(1., .95, .87) + mix(vec3(dot(lB.rgb * lB.rgb, vec3(.3, .59, .11))), lB.rgb * lB.rgb, .55) * lSunC * hi * (1. - .45 * max(lN.y, 0.));
-    if (lAir.y > .05) { vec3 g = texture(lTown, lUv(lW.xz + lN.xz * 2.4, 3.)).rgb, o = texture(lTown, lUv(lW.xz - lN.xz * 2.4, 3.)).rgb; float y = max(lG.y - 4., 0.) / 4.5, f = dot(g, g), side = f / (f + dot(o, o) + .002); irradiance += g * g * 5. * lAir.y * (.62 + .38 * lN.y) * (.24 + 1.52 * side * side * (3. - 2. * side)) / (1. + y * y); } }`); // side: which way the light lies, so that faces, coats and cars have a bright and a dark side at night
+    if (lAir.y > .05) { vec3 g = texture(lTown, lUv(lW.xz + lN.xz * 2.4, 3.)).rgb, o = texture(lTown, lUv(lW.xz - lN.xz * 2.4, 3.)).rgb; float y = max(lG.y - 4., 0.) / 4.5, f = dot(g, g), side = f / (f + dot(o, o) + .002); irradiance += g * g * 5. * lAir.y * (.62 + .38 * lN.y) * (.24 + 1.52 * side * side * (3. - 2. * side)) / (1. + y * y); } irradiance *= mix(.3, 1., lU); }`); // side: which way the light lies, so that faces, coats and cars have a bright and a dark side at night
 swap('lights_fragment_maps', 'radiance += iblRadiance;', /* glsl */`
   #ifdef STANDARD
   #ifdef USE_CLEARCOAT

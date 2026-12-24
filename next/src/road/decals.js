@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { drop } from '../lean.js';
 import { hash } from '../data.js';
 import { decalMat } from './shade.js';
+import { gone } from '../dip.js';
 import { KINDS } from './decals/index.js';
 import { follow } from './paint.js';
 const PX = 256, MAX = 7000, T = 256, F = 12, STEP = 12; // picture size; most decals at once; square size; numbers per decal; metres between refreshes
@@ -30,7 +31,7 @@ export class Decals {
     const m = this.mesh = new THREE.Mesh(q, decalMat(tex(A, true), tex(B, false))); m.frustumCulled = false; m.receiveShadow = true; m.renderOrder = 2; m.matrixAutoUpdate = false; this.scene.add(m); return this;
   }
   /** Lays one decal for good; a square already set out is set out again with it. o: {y, length, width, tilt, wear, seed}. y is the height of the ground there: 0 on the road, KERB on the paving. */
-  add(id, x, z, yaw, o = {}, list) { const k = this.kinds.get(id); if (!k) return; const l = o.length ?? k.size[0], w = o.width ?? k.size[1]; if (!list) { const q = Math.floor(x / T) + ',' + Math.floor(z / T); list = this.fixed.get(q); if (!list) this.fixed.set(q, list = []); this.squares.delete(q); } list.push(...this.pack(k, x, z, yaw, l, w, o)); }
+  add(id, x, z, yaw, o = {}, list) { const k = this.kinds.get(id); if (!k || gone(x, z, 1)) return; const l = o.length ?? k.size[0], w = o.width ?? k.size[1]; if (!list) { const q = Math.floor(x / T) + ',' + Math.floor(z / T); list = this.fixed.get(q); if (!list) this.fixed.set(q, list = []); this.squares.delete(q); } list.push(...this.pack(k, x, z, yaw, l, w, o)); }
   pack(k, x, z, yaw, l, w, o) { return [x, (o.y ?? 0) + .006, z, yaw, l, w, k.n + (k.paint ? .5 : 0), o.seed ?? 0, k.tile ? Math.round(l / k.tile[0]) || 1 : 1, k.tile ? Math.round(w / k.tile[1]) || 1 : 1, o.tilt ?? 0, o.wear ?? .3]; }
   /** Decides what lies in one square of the map. A few milliseconds at most, once. */
   square(key) {
