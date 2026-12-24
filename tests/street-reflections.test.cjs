@@ -11,7 +11,7 @@ const anything = new Proxy(function () {}, { get: (_, key) => (key === Symbol.to
 const three = { DataUtils: { toHalfFloat: (v) => v }, DataTexture: class { constructor(data) { this.data = data; } }, Color: class { setHex() { return this; } }, Vector3: class {}, Light: class { static registerNode() {} }, AnalyticLightNode: class {}, Vector2: class {} };
 const lampField = loadModule(read('lamp-field.js'), { imports: { 'three/webgpu': three, 'three/tsl': anything } });
 const surfaces = loadModule(read('photo-surfaces.js').replaceAll('import.meta.url', "'file:///js/'"), { imports: { 'three/webgpu': three, 'three/tsl': anything, './quality.js': { quality: { preset: {} } } } });
-const { ELGIN, PILOT, fromStreets, inLook, toStreets } = surfaces;
+const { ELGIN, PILOT, SQUARE, fromStreets, inLook, toStreets } = surfaces;
 const glass = loadModule(read('glass.js'), { imports: { 'three/webgpu': three, 'three/tsl': anything, './lamp-field.js': lampField, './photo-surfaces.js': surfaces, './quality.js': { quality: { preset: {} } } } });
 const { mapLampsToMirror } = loadModule(read('lamp-shine.js'), { imports: { 'three/webgpu': three, 'three/tsl': anything, './glass.js': glass, './photo-surfaces.js': surfaces, './seasons.js': { snowCover: anything } } });
 
@@ -21,13 +21,14 @@ const cellAt = ({ s0, q0, cols, cell }, x, z) => { const [s, q] = toStreets(x, z
 const roofAt = (map, x, z) => { const a = map.cells[cellAt(map, x, z) * 4 + 3]; return a ? a / 255 * 130 - 10 : null; };
 const box = (x, z, s) => [x - s, z - s, x + s, z - s, x + s, z + s, x - s, z + s], colour = { r: 0.25, g: 0.25, b: 0.25 };
 
-test('the look is a circle around Elgin and Laurier and a strip down Elgin, and both maps reach past it', () => {
+test('the look is a circle around Elgin and Laurier, one around Confederation Square and a strip along Elgin, and both maps reach past it', () => {
   assert.ok(inLook(0, 0) && inLook(-240, 0) && !inLook(-260, 0) && inLook(-260, 0, 15));
-  const gladstone = fromStreets(ELGIN.across, ELGIN.to), beside = (side, down) => fromStreets(ELGIN.across + side, down);
-  assert.ok(Math.hypot(gladstone[0] - 423, gladstone[1] - 713) < 5, `Gladstone is at (423, 713), not ${gladstone}`);
-  assert.ok(inLook(...gladstone) && inLook(...beside(80, 500)) && inLook(...beside(-80, 500)) && !inLook(...beside(100, 500)) && !inLook(...beside(0, ELGIN.to + 100)));
+  const highway = fromStreets(ELGIN.across, ELGIN.to), beside = (side, down) => fromStreets(ELGIN.across + side, down);
+  assert.ok(Math.hypot(highway[0] - 622, highway[1] - 1061) < 8, `Elgin ends at Highway 417, (622, 1061), not ${highway}`);
+  assert.ok(inLook(423, 713) && inLook(-262, -339) && inLook(-131, -391) && !inLook(-330, -307), 'Gladstone and both arms around the War Memorial, not Metcalfe');
+  assert.ok(inLook(...highway) && inLook(...beside(80, 500)) && inLook(...beside(-80, 500)) && !inLook(...beside(100, 500)) && !inLook(...beside(0, ELGIN.to + 100)));
   const glassMap = glass.mapForGlass([], () => 0), lampMap = mapLampsToMirror([]);
-  for (const { s0, q0, cols, rows, cell } of [glassMap, lampMap]) for (const [x, z] of [[-PILOT.none, 0], [0, -PILOT.none], beside(ELGIN.none, ELGIN.to), beside(0, ELGIN.to + ELGIN.none)]) {
+  for (const { s0, q0, cols, rows, cell } of [glassMap, lampMap]) for (const [x, z] of [[-PILOT.none, 0], [0, -PILOT.none], [SQUARE.x - SQUARE.none, SQUARE.z], [SQUARE.x, SQUARE.z - SQUARE.none], beside(ELGIN.none, ELGIN.to), beside(0, ELGIN.to + ELGIN.none)]) {
     const [s, q] = toStreets(x, z);
     assert.ok(s - s0 > 60 && q - q0 > 60 && s0 + cols * cell - s > 60 && q0 + rows * cell - q > 60);
   }

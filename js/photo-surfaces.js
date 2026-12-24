@@ -16,8 +16,11 @@ import { quality } from './quality.js';
 /** Where the photos show: all of them within `full` metres of (x, z), none beyond `none`. The rest of the map is as before */
 export const PILOT = { x: 0, z: 0, full: 215, none: 250 };
 /** And along Elgin, which runs straight: `full` and `none` metres to the side of its middle, `from` … `to` metres down the
- *  street from Laurier (Gladstone is at 829), `across` metres east of (0, 0) */
-export const ELGIN = { across: 8, from: 0, to: 829, full: 60, none: 90 };
+ *  street from Laurier (Wellington is at -430, Gladstone at 829, Highway 417 at 1200), `across` metres east of (0, 0) */
+export const ELGIN = { across: 8, from: -430, to: 1230, full: 60, none: 90 };
+/** And around Confederation Square, where Elgin splits in two around the War Memorial */
+export const SQUARE = { x: -186, z: -343, full: 90, none: 120 };
+const CIRCLES = [PILOT, SQUARE];
 /** Metres that one picture covers */
 export const TILES = { asphalt: 4, concrete: 3, slabs: 2.3, blocks: 2.1, bricks: 3 };
 /** Along Laurier (towards the canal) and along Elgin (towards Gladstone), in the world's x and z: the downtown streets */
@@ -81,21 +84,22 @@ export const fromStreets = (s, q) => [s * STREETS.u[0] + q * STREETS.v[0], s * S
 /** How much of the photo shows here: 1 around Elgin and Laurier and along Elgin, 0 further away */
 export const photoShare = () => {
   const at = alongStreets(positionWorld.xz), side = length(vec2(at.x.sub(ELGIN.across), at.y.sub(clamp(at.y, ELGIN.from, ELGIN.to))));
-  return max(smoothstep(PILOT.full, PILOT.none, length(positionWorld.xz.sub(vec2(PILOT.x, PILOT.z)))).oneMinus(), smoothstep(ELGIN.full, ELGIN.none, side).oneMinus());
+  return CIRCLES.reduce((most, c) => max(most, smoothstep(c.full, c.none, length(positionWorld.xz.sub(vec2(c.x, c.z)))).oneMinus()), smoothstep(ELGIN.full, ELGIN.none, side).oneMinus());
 };
 
 /** Whether anything of it shows at (x, z), or within `more` metres of it */
 export function inLook(x, z, more = 0) {
   const [s, q] = toStreets(x, z);
-  return Math.hypot(x - PILOT.x, z - PILOT.z) < PILOT.none + more
+  return CIRCLES.some((c) => Math.hypot(x - c.x, z - c.z) < c.none + more)
     || Math.hypot(s - ELGIN.across, q - Math.max(ELGIN.from, Math.min(ELGIN.to, q))) < ELGIN.none + more;
 }
 
 /** A grid of cells of `cell` metres, laid along the streets, over all of that and `more` metres around it: its corner (m along the streets) and its size */
 export function lookGrid(cell, more) {
-  const [s, q] = toStreets(PILOT.x, PILOT.z), corner = PILOT.none + more, strip = ELGIN.none + more, down = (v) => Math.floor(v / cell) * cell;
-  const s0 = down(Math.min(s - corner, ELGIN.across - strip)), q0 = down(Math.min(q - corner, ELGIN.from - strip));
-  return { s0, q0, cols: Math.ceil((Math.max(s + corner, ELGIN.across + strip) - s0) / cell), rows: Math.ceil((Math.max(q + corner, ELGIN.to + strip) - q0) / cell) };
+  const spots = [...CIRCLES.map((c) => [...toStreets(c.x, c.z), c.none]), [ELGIN.across, ELGIN.from, ELGIN.none], [ELGIN.across, ELGIN.to, ELGIN.none]];
+  const reach = (i, way) => way * Math.max(...spots.map((p) => way * p[i] + p[2] + more)), down = (v) => Math.floor(v / cell) * cell;
+  const s0 = down(reach(0, -1)), q0 = down(reach(1, -1));
+  return { s0, q0, cols: Math.ceil((reach(0, 1) - s0) / cell), rows: Math.ceil((reach(1, 1) - q0) / cell) };
 }
 
 /**
