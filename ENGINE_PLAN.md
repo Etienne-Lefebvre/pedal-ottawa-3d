@@ -1,6 +1,6 @@
 # A new Ottawa, built on the Boris Bikes engine
 
-**Approved by the user on 24 December 2026. Step 1, the proof, is built and measured: see its results below. Step 2 waits for the user.**
+**Approved by the user on 24 December 2026. Step 1, the proof, is done. Step 2, the map, is built and measured and waits for the user to ride it: see its results below.**
 
 [Boris Bikes](https://github.com/terminum-labs/boris-bikes) is a bike ride through London, published the same day under the MIT licence. The "engine" below is everything in it that isn't London: how light, walls, streets, people, cars, sound and riding work.
 
@@ -94,6 +94,40 @@ Each step ends the way you approved for the pilot: tests, speed check, pictures 
 - **Everything passes:** on to step 2.
 - **Only the bridges fail:** you decide whether the paths under bridges may be closed.
 - **Hills or speed fail:** the fallback below.
+
+## Step 2, the map
+
+### Results, 24 December 2026
+
+On your computer at 2560 × 1440:
+
+| Question | Result |
+|---|---|
+| Speed on High | 75 to 92 pictures a second by day and at night, 61 to 68 in the rain |
+| Speed on Medium | 83 to 99, 61 to 75 in the rain |
+| Speed on Low | 139 to 200 |
+| Start | Ready in 10 to 13 s, everything in place after 15 to 19 s, without the download |
+| Graphics memory | 1.5 GB right after the start, 1.1 GB when it has settled. The limit was 2 GB, so the memory question of step 1 is solved without compressing the photos |
+| Ground | Drawn ground and riding height differ by 0.6 cm at most. Each street has a smooth surface of its own |
+| Robot rider | 89 km of streets: no post, lamp or tree on a street lane. Four spots on small private streets still touch a wall |
+| Researched buildings | All 183 keep their storeys and colour (`tests/next-map.test.mjs`) |
+
+What is real: streets with their widths and lanes, 4,083 buildings with measured heights and roofs, the City's trees, lamps, benches, bike racks, bus stops, crosswalks, signals, stop signs, and the names of the shops, all where the data has them.
+
+What is assumed, because no data says it:
+
+- Around houses the ground is grass, around commercial buildings paving, where nothing is mapped.
+- A lamp without a recorded kind is tall along a street and low on a path. 68 lamps on walls aren't drawn.
+- About 30 % of the bike racks have bikes. How busy the sidewalks are is a guess too.
+- Meadow and river beyond the edge of the map are only there so that it doesn't end in a cliff. Nobody can ride there.
+- Slopes steeper than 36 % are grass.
+
+What is still missing:
+
+- **Step 3:** the bridges of Laurier, Mackenzie King, Alexandra, Corktown and Highway 417. The streets end there. To reach the east side, take Wellington and Rideau: Plaza Bridge is solid ground for now. Under the end of Laurier's bridge, Colonel By Drive has a bump of 59 cm. Bike lanes, railway, stairs and retaining walls come with this step too.
+- **Step 4:** the walls are London's styles, chosen by material, height and size. Shop fronts nobody mapped are offices.
+- **Step 5:** Parliament, the churches and the other landmarks have their real shape but plain walls.
+- **Step 6:** traffic lights and number plates are still British. No buses, no parked cars, no letterboxes.
 
 ## What changes in the way we work
 
