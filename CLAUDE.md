@@ -5,7 +5,7 @@ A 3D bike ride through central Ottawa in the browser, ported from [Slop Geneva](
 
 ## Current scope
 
-Milestones 1 to 7 are done, which completes the plan: Geneva ran unmodified, then Ottawa's terrain, streets and buildings loaded and you can ride from Laurier and Elgin. Milestone 3 added real street widths, bridge heights, a clean map edge and plazas. Milestone 4 added protected bike lanes, lane markings, rideable pathways and level bridge decks. Milestone 5 added the landmarks: Centre Block, Château Laurier, National Arts Centre and Ottawa Locks. Milestone 6 added red brick, OC Transpo buses, winter with a skateable canal, and English and French. Milestone 7 published the ride at https://etienne-lefebvre.github.io/slop-ottawa/ (22 December 2026). The user decided not to enlarge the map. After that, at the user's request, buildings got their real shape and churches their towers (22 December 2026). Then, also at the user's request, the endless loading screen was fixed, the towers got walls of their own, and the landmarks got more detail (23 December 2026). The buildings on Elgin were then corrected with photographs, and after that those on Bank and Lisgar, with City Hall as a new landmark. Then the ride was made lighter, with a quality setting (23 December 2026). On 23 December 2026 the user approved a pilot to bring the look closer to [Toronto Explorer](https://toronto-explorer.vercel.app/), only around Elgin and Laurier: see "The pilot" below. Nothing else is planned: ask the user before starting anything new.
+Milestones 1 to 7 are done, which completes the plan: Geneva ran unmodified, then Ottawa's terrain, streets and buildings loaded and you can ride from Laurier and Elgin. Milestone 3 added real street widths, bridge heights, a clean map edge and plazas. Milestone 4 added protected bike lanes, lane markings, rideable pathways and level bridge decks. Milestone 5 added the landmarks: Centre Block, Château Laurier, National Arts Centre and Ottawa Locks. Milestone 6 added red brick, OC Transpo buses, winter with a skateable canal, and English and French. Milestone 7 published the ride at https://etienne-lefebvre.github.io/slop-ottawa/ (22 December 2026). The user decided not to enlarge the map. After that, at the user's request, buildings got their real shape and churches their towers (22 December 2026). Then, also at the user's request, the endless loading screen was fixed, the towers got walls of their own, and the landmarks got more detail (23 December 2026). The buildings on Elgin were then corrected with photographs, and after that those on Bank and Lisgar, with City Hall as a new landmark. Then the ride was made lighter, with a quality setting (23 December 2026). On 23 December 2026 the user approved a pilot to bring the look closer to [Toronto Explorer](https://toronto-explorer.vercel.app/), only around Elgin and Laurier: see "The pilot" below. The same day they approved extending that look along Elgin, in two parts: see "Along Elgin". Nothing else is planned: ask the user before starting anything new.
 
 Checkpoints, all confirmed by the user:
 
@@ -29,20 +29,25 @@ Checkpoints, all confirmed by the user:
 18. [x] Black flicker on the phone, gone since the resolution changes before the frame is drawn. (Confirmed by the user on the phone and published 23 December 2026.)
 19. [ ] iPhone: the display was lost on a friend's iPhone 15 Pro. WebGL first and a second try with the other way to draw are published (23 December 2026). Waiting for the friend to try again: if it still fails, the message now says which way stopped and when.
 20. [x] Batch 1 of the pilot: photos on the ground and the walls around Elgin and Laurier, and Canada Post's letterboxes. Tested by the user on the computer, not on a phone yet. (Confirmed and published 23 December 2026.)
-21. [x] Batch 2 of the pilot: windows, reflections, wet streets and night light. The user says the corner looks right; not tried on a phone yet. (Confirmed and published 23 December 2026.) They haven't said yet whether to extend this look to the rest of the map: ask before starting anything.
+21. [x] Batch 2 of the pilot: windows, reflections, wet streets and night light. The user says the corner looks right; not tried on a phone yet. (Confirmed and published 23 December 2026.)
+22. [ ] Along Elgin, part 1 (Laurier to Gladstone): built and checked by Claude on 23 December 2026, not pushed or published. Waiting for the user to ride it.
 
 ## The pilot
 
-Batches: 0 the checks (done), 1 photo textures for the ground and the walls (done: confirmed by the user on the computer and published, 23 December 2026), 2 windows, reflections and night light (done: confirmed and published, 23 December 2026). That completes the pilot: the user decides what comes next. `OTTAWA_PORT.md` has the later batches. For each batch:
+Batches: 0 the checks (done), 1 photo textures for the ground and the walls (done: confirmed by the user on the computer and published, 23 December 2026), 2 windows, reflections and night light (done: confirmed and published, 23 December 2026). That completes the pilot. `OTTAWA_PORT.md` has the later batches. For each batch:
 
 1. Write a one-page plan: what changes, what must not change, the speed limit. The user approves it before anything looks different.
 2. Build it locally, in small commits.
 3. Run `npm test`, `npm run check:objects` and `npm run check:speed`, one after the other.
-4. Take the pictures again: `npm run views -- after`, the same with `--phone`, then `npm run views -- --compare=before,after`. The same code differs by up to about 4 % (leaves, clouds). More than that in a picture outside the pilot area is a mistake, unless the plan says so.
+4. Take the pictures again: `npm run views -- after`, the same with `--phone`, then `npm run views -- --compare=before,after`. The same code differs by up to about 4 % (leaves, clouds). More than that in a picture outside the pilot area is a mistake, unless the plan says so. The clouds drift from the moment the ride opens, so compare two folders taken with the same `--spots` and `--lights`. For the published version, serve a worktree of it (`node tools/serve.mjs 8799 <folder>`) and pass `--url=`: then nothing but the change differs (1 % at most).
 5. The user looks at the pictures and rides. Fix it or drop it.
 6. Push and publish only when the user says so.
 
 Use free textures (CC0) and credit them. Don't copy Toronto Explorer's code or images: no licence was found.
+
+### Along Elgin
+
+Approved on 23 December 2026: the look follows Elgin as a strip, 60 m on each side of the street and fading out by 90 m. Part 1 goes south to Gladstone. Part 2, once the user has ridden part 1: on to Highway 417, and north to Wellington. The corner, the landmarks' own walls and everything off Elgin stay as they are, and so do the speed limits.
 
 ## Commands
 
@@ -66,7 +71,7 @@ npm run data:geo                                                                
 ```
 
 - The three checks and the pictures open the ride by themselves, without a server (`tools/open-ride.mjs`). Never run two at once. Pictures go to `screenshots/`, which Git ignores: `before` is the look before the pilot, `batch1` and `batch2` the look after each batch. The pictures without people are also how a mistake far from the corner shows: compare every light.
-- `tools/known-objects.json` lists 579 things that were already wrong or are false alarms. A fix takes them off the list with `--accept`. `tools/speed-limits.json` belongs to the user's computer.
+- `tools/known-objects.json` lists 571 things that were already wrong or are false alarms. A fix takes them off the list with `--accept`. `tools/speed-limits.json` belongs to the user's computer.
 - Tests: `overpass.test.mjs` always fails on Windows, because its fake `curl` never runs there. The script itself works. Everything else passes.
 - To check for console errors without a person, open the app in headless Chrome with Playwright (`npm install`, then `channel: 'chrome'`). `window.__slopottawa` has `ready`, `teleport(key)`, `mode(id)`, `weather(id)`, `camera(id)`, `quality(id)` and `skate()`. `?perf=1` measures the frames. Measure at the user's 2560 × 1440, not in a small window.
 - `npm run serve` (`tools/serve.mjs`) has the browser ask again for every file. Don't go back to `python -m http.server`: browsers then reuse old modules among new ones, and the page says "Ottawa couldn’t open this time" (23 December 2026). The checks read the files from disk, so they don't see such mistakes: open the local address too before the user does.
@@ -93,7 +98,7 @@ npm run data:geo                                                                
 
 ## Photo surfaces
 
-- `js/photo-surfaces.js` loads the photos and says where they show: `PILOT`, 250 m around Elgin and Laurier. Outside it every surface looks as before.
+- `js/photo-surfaces.js` loads the photos and says where they show: `PILOT`, 250 m around Elgin and Laurier, and `ELGIN`, the strip down Elgin. Outside them every surface looks as before. `photoShare()` (shaders) and `inLook(x, z)` (numbers) answer for both, and `lookGrid` lays a map over them: to change the area, change only `ELGIN`.
 - A photo only gives grain (1 on average) and relief. The material multiplies its own colour by it, so change colours in the material, not in the picture.
 - In a material, `blendPhoto` works out the old look and the photo in two branches. Nothing in a branch may use `fwidth`, `dFdx` or `bumpNormal`: WebGPU refuses it. Work those out before (`groundPlace`, `photoPlace`).
 - Landmarks keep their own stone. The churches have a copy with photos (`createChurchStone`).
@@ -101,7 +106,8 @@ npm run data:geo                                                                
 
 ## Windows and night light
 
-- `js/glass.js`: the windows in the pilot area. `lookInside` makes up the rooms, shops and goods, `streetInGlass` mirrors the real buildings from a small map of their heights and colours (`mapForGlass`), `setGlassLight` holds the light of the hour. `windowLight` in `js/tsl-materials.js` picks these near the corner and the old windows elsewhere. `mirror` in `js/quality.js` says which windows mirror buildings.
+- "The pilot area" below means the corner and the strip along Elgin.
+- `js/glass.js`: the windows in the pilot area. `lookInside` makes up the rooms, shops and goods, `streetInGlass` mirrors the real buildings from a small map of their heights and colours and the ground's height (`mapForGlass`), `setGlassLight` holds the light of the hour. `windowLight` in `js/tsl-materials.js` picks these near the corner and the old windows elsewhere. `mirror` in `js/quality.js` says which windows mirror buildings.
 - `js/lamp-field.js`: one map of the lamplight for the whole city, worked out while loading, instead of lights that follow the camera. A new lamp has to be in the list that `js/street-details.js` gives it.
 - `js/lamp-shine.js`: the streaks of the lamps on the ground, in the pilot area only. The buildings and lamps in both maps are the real ones; cars and people aren't in them.
 - Only the five cars nearest to you have real headlights; the others get a patch of light (`RoadBeams` in `js/traffic.js`). Every real light costs all pixels near it.

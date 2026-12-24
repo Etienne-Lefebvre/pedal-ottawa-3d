@@ -487,7 +487,28 @@ What a frame costs at the corner, before and after, on the user's computer at 25
 
 So High still misses 60 frames a second in the evening, by less than before. In the rain it takes 17.7 ms by day (17.3 before) and 19.9 ms in the evening (20.7 before). Opening the ride takes about 1 second longer (13.4 instead of 12.5 s), mostly because the shaders of the windows are longer. High has 10 MB of its memory limit left. By day Medium and Low sit right at their limits, so the check can fail there when the computer has other work: `check:speed` on an idle computer, or the old and the new version by turns, tells which it is.
 
-**Found by the object check, not fixed yet:** 214 lamp posts and 216 trees stand on a street's lanes, on Albert, Slater and Laurier among others. Shop signs and awnings stick out above the roof of a low building at (152, 242), on Elgin.
+### The look along Elgin (after that)
+
+The user approved it on 23 December 2026, in two parts. The strip reaches 60 m to each side of Elgin and fades out by 90 m.
+
+**Part 1, Laurier to Gladstone** (23 December 2026, built, not published): photos on the ground and the walls, rooms and shops behind the glass, reflections and lamp streaks now follow the street for another 600 m. Beside Elgin around Somerset, 45 to 51 of about 370 people walked inside buildings; now none do. Four trees left the lanes, and a lamp post that stood in a building at Jack Purcell Lane is gone. The shop front at (152, 242) is lower than one storey of the building behind it: its signs floated above the roof, over a wall without windows. Such a front now counts as a storey of its own, with shop windows and signs that fit. That goes for one more, at (-423, 264).
+
+- **Assumption:** the strip changes nothing about what is a guess. 33 of the 88 buildings on Elgin have no photograph, and rooms and goods are made up.
+- The maps of buildings and lamps lie along the streets now and cover the strip as well, in the same memory. The glass knows the height of the ground everywhere, not only at the corner.
+
+What a frame costs, published and new, on the user's computer at 2560 × 1440:
+
+| | By day | Evening | Night | Graphics memory |
+|---|---|---|---|---|
+| High | 15.1 → 15.3 ms | 17.5 to 18.2 → 17.8 to 18.7 ms | 16.8 to 17.3 → 17.1 to 18 ms | 552 → 552 MB |
+| Medium | 12 to 12.1 → 12.1 to 12.3 ms | 13.9 → 13.8 ms | 13.7 → 13.7 ms | 378 → 378 MB |
+| Low | 6.3 → 6.3 to 6.4 ms | 6.9 → 7 ms | 7 → 7.1 ms | 250 → 250 MB |
+
+By day Low measured 6.38 ms against a limit of 6.32, where the published version measured 6.25. The strip itself costs nothing measurable there, and leaving out the relief of the photos, shorter reflections or the height of the ground saves at most 0.02 ms, so nothing was cut. Opening the ride takes as long as before (13 to 15 s).
+
+**Part 2**, once the user has ridden part 1: Gladstone to Highway 417, and north to Wellington.
+
+**Found by the object check, not fixed yet:** 214 lamp posts and 212 trees stand on a street's lanes, on Albert, Slater and Laurier among others.
 
 ### What to remove from Geneva
 
