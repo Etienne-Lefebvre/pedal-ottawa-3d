@@ -22,6 +22,7 @@ import { SEASON_PRESETS, setSeason, initSeasonFromURL, seasonDay, updateWinter, 
 import { buildSkateway } from './skateway.js';
 import { CANAL_TRACK, along, onCanal } from './ice.js';
 import { laySnow } from './snow.js';
+import { createGrass } from './grass.js';
 import { buildStreetDetails } from './street-details.js';
 import { loadTreeLeaves } from './tree-leaves.js';
 import { createTrafficSystem, createHighwayTraffic } from './traffic.js';
@@ -293,6 +294,8 @@ async function initApp() {
   ];
   scene.updateMatrixWorld(true);
   scene.matrixWorldAutoUpdate = false;
+  const grass = createGrass(renderer, cityGrid.group, (CITY_DATA.parks || []).filter((p) => p.ring?.length >= 6 && !['square', 'pedestrian', 'plaza'].includes(p.kind)));
+  scene.add(grass.group);
   markInit('culling');
 
   // On WebGPU, small InstancedMeshes (<= 1000 instances) keep their matrices in uniform buffers that three.js
@@ -978,6 +981,8 @@ async function initApp() {
     if (warmedUp) updateSceneCulling(cameraSystem.camera.position); // the warm-up frame draws every chunk
     // Traffic collisions can move the player after controller updates; finalize moving hierarchies here.
     for (const root of dynamicRoots) root.updateMatrixWorld();
+
+    if (perf.run('grass')) grass.update(cameraSystem.camera, groundHeight(cameraSystem.camera.position.x, cameraSystem.camera.position.z));
 
     // Render frame via TSL RenderPipeline (SSR + Bloom)
     if (!warmedUp) {

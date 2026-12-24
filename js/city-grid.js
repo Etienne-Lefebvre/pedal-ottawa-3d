@@ -217,6 +217,7 @@ function buildGenevaCityGrid(scene) {
   const waterMat = createWaterMaterial();
   waterMat.name = 'CityWater'; // (stays detailed from the helicopter: city-far-ground.js)
   const lawnMat = createParkLawnMaterial(false);
+  lawnMat.userData.lawn = true; // (blades of grass stand on it: js/grass.js)
   const pavingMat = createParkPavingMaterial();
   // Every ground layer takes the SWISSIMAGE orthophoto's colour (fadeToOrtho)
   for (const mat of [roadMat, sidewalkMat, lawnMat, pavingMat]) fadeToOrtho(mat);

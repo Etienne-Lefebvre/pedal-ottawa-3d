@@ -50,7 +50,7 @@ async function inspect() {
   for (const root of roots) root.traverse((o) => {
     if (!o.isMesh || !o.geometry?.attributes?.position) return;
     if (/^Trees_farShadow/.test(o.name)) { const e = o.instanceMatrix.array; for (let i = 0; i < o.count; i++) trees.push([e[i * 16 + 12], e[i * 16 + 13], e[i * 16 + 14]]); return; }
-    if (o.userData.shadowProxy || !(o.layers.mask & 1 || o.layers.mask & 16) || /^terrain /.test(o.name) || /^(Trees_|FireEscapes)/.test(o.name) || o.parent?.name?.startsWith('TreeCell')) return;
+    if (o.userData.shadowProxy || !(o.layers.mask & 1 || o.layers.mask & 16) || /^terrain /.test(o.name) || /^(Trees_|FireEscapes|Grass )/.test(o.name) || o.parent?.name?.startsWith('TreeCell')) return;
     if (/Water/.test(o.material?.name || '')) return;
     const p = o.geometry.attributes.position, index = o.geometry.index?.array, n = index ? index.length : p.count, w = o.matrixWorld.elements;
     if (!p.array.length) return;
