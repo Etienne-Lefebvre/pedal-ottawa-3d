@@ -7,13 +7,13 @@
 // grass. Further out the blades get shorter until only the lawn's own photo is left (createParkLawnMaterial).
 
 import * as THREE from 'three/webgpu';
-import { Fn, attribute, cameraPosition, cameraViewMatrix, clamp, cos, float, length, max, mix, normalize, positionWorld, sin, smoothstep, step, texture, time, uniform, varying, vec2, vec3, vec4 } from 'three/tsl';
+import { Fn, abs, attribute, cameraPosition, cameraViewMatrix, clamp, cos, float, length, max, mix, normalize, positionWorld, sin, smoothstep, step, texture, time, uniform, varying, vec2, vec3, vec4 } from 'three/tsl';
 import { PLOT, lawnPlots, plotOfBlades } from './grass-plots.js';
 import { quality, tuning } from './quality.js';
 import { snowCover } from './seasons.js';
 import { LawnNodeMaterial, TREE_WIND, cityUniforms, lawnGreen, noise2D } from './tsl-materials.js';
 
-const CLOSE = 6.5; // m within which the blades bend, further away they are plain triangles
+const CLOSE = 6.5; // m within which plots have more blades, and rounder ones; further away they are plain triangles
 const MOVE = 4, MAP = 352; // m to ride before the map is drawn again, and its pixels
 const HIGHEST = 9; // m above the ground from which no blade can be seen
 
@@ -60,8 +60,8 @@ function createBladeMaterial(map, reach, pixel) {
   mat.positionNode = Fn(() => {
     const at = root.toVar(), ground = map.at(at).toVar(), away = at.sub(cameraPosition.xz).toVar(), far = length(away).toVar();
     // Shorter towards the end of their reach, none on snow, and none where anything lies over the lawn or beside its edge
-    const grown = smoothstep(reach, reach.mul(0.55), far.add(own.mul(2))).mul(step(0.98, ground.y)).mul(clamp(snowCover.mul(1.4), 0, 1).oneMinus()).toVar();
-    const height = kind.y.mul(grown).mul(noise2D(at.mul(0.9)).mul(0.5).add(0.75)).toVar();
+    const grown = smoothstep(reach, reach.mul(0.55), far.add(own.mul(2))).mul(mix(smoothstep(CLOSE - 1.5, CLOSE - 3.5, far), float(1), step(0, kind.y))).mul(step(0.98, ground.y)).mul(clamp(snowCover.mul(1.4), 0, 1).oneMinus()).toVar();
+    const height = abs(kind.y).mul(grown).mul(noise2D(at.mul(0.9)).mul(0.5).add(0.75)).toVar();
     // Never thinner than a pixel, or they would flicker; they turn half towards you, so that none is seen from its edge
     const side = normalize(vec2(away.y.negate(), away.x).div(max(far, 0.01)).add(vec2(heading.y.negate(), heading.x).mul(0.8))), wide = max(float(0.0032), length(vec3(away.x, cameraPosition.y.sub(ground.x.add(map.floor)), away.y)).mul(pixel).mul(0.55));
     const gust = sin(time.mul(0.9).sub(at.dot(TREE_WIND).mul(0.5))).mul(0.5).add(0.5).mul(sin(time.mul(3.1).add(own.mul(6.28))).mul(0.25).add(0.75)).mul(cityUniforms.uWindStrength);
@@ -81,7 +81,7 @@ function createBladeMaterial(map, reach, pixel) {
 }
 
 /**
- * The blades: { group, update(camera, groundY) }. `ground`: the group with every layer of the ground, whose lawns have a
+ * The blades: { group, update(camera, groundY, loading) }. `ground`: the group with every layer of the ground, whose lawns have a
  * material with userData.lawn. `lawns`: their outlines, for lawnPlots
  */
 export function createGrass(renderer, ground, lawns) {
@@ -90,8 +90,8 @@ export function createGrass(renderer, ground, lawns) {
   if (!most) return { group, update() {} };
   const plots = lawnPlots(lawns), span = (most + MOVE) * 2 + 1, map = createGroundMap(renderer, ground, span), reach = uniform(most), pixel = uniform(0.0005);
   const material = createBladeMaterial(map, reach, pixel);
-  const rings = [[1700, 1], [1200, 0]].map(([count, joints], k) => {
-    const { blade, kind, index } = plotOfBlades(count, joints), g = new THREE.InstancedBufferGeometry(), room = Math.ceil(((k ? most : CLOSE) * 2) / PLOT + 2) ** 2;
+  const rings = [[1800, 1], [1200, 0]].map(([count, joints], k) => { // (the first 1200 are the same: a plot doesn't change as you come close, the others grow in)
+    const { blade, kind, index } = plotOfBlades(count, joints, { steady: 1200 }), g = new THREE.InstancedBufferGeometry(), room = Math.ceil(((k ? most : CLOSE) * 2) / PLOT + 2) ** 2;
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((blade.length / 4) * 3), 3)); // (three.js counts these; the places come from aBlade)
     g.setAttribute('aBlade', new THREE.BufferAttribute(blade, 4));
     g.setAttribute('aKind', new THREE.BufferAttribute(kind, 4));
@@ -110,7 +110,9 @@ export function createGrass(renderer, ground, lawns) {
   });
   const view = new THREE.Vector3(), drawnAt = new THREE.Vector3(Infinity, 0, Infinity), size = new THREE.Vector2();
 
-  function update(camera, groundY) {
+  function update(camera, groundY, loading = false) {
+    // (behind the loading screen: draw the map once, so that nothing has to be made ready at the first lawn you reach)
+    if (loading) return map.draw(camera.position.x, groundY, camera.position.z);
     const far = Math.min(tuning.grass, most), { x, y, z } = camera.position, eye = y - groundY;
     group.visible = far > 0 && snowCover.value < 0.7 && eye < HIGHEST;
     if (!group.visible) return;

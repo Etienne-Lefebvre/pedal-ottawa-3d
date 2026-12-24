@@ -28,6 +28,15 @@ test('every blade of grass in a park starts in a plot that counts as lawn', () =
   assert.ok(plots.size * PLOT * PLOT > Math.abs(area / 2) * 0.98 && plots.size * PLOT * PLOT < Math.abs(area / 2) * 1.12);
 });
 
+test('a plot close by has the blades of one further away, and extra ones after them', () => {
+  const far = plotOfBlades(1200, 0), close = plotOfBlades(1800, 1, { steady: 1200 });
+  for (let b = 0; b < 1800; b++) {
+    const [x, z] = close.blade.subarray(b * 20), [turn, high] = close.kind.subarray(b * 20);
+    if (b < 1200) assert.deepEqual([x, z, turn, high], [...far.blade.subarray(b * 12, b * 12 + 2), ...far.kind.subarray(b * 12, b * 12 + 2)]);
+    else assert.ok(high < 0);
+  }
+});
+
 test('one plot of blades is filled evenly, and the blades are as high as a mown lawn', () => {
   for (const joints of [0, 1]) {
     const { blade, kind, index } = plotOfBlades(900, joints), corners = joints ? 5 : 3, quarters = [0, 0, 0, 0];

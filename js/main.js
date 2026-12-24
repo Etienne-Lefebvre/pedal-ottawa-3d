@@ -982,7 +982,7 @@ async function initApp() {
     // Traffic collisions can move the player after controller updates; finalize moving hierarchies here.
     for (const root of dynamicRoots) root.updateMatrixWorld();
 
-    if (perf.run('grass')) grass.update(cameraSystem.camera, groundHeight(cameraSystem.camera.position.x, cameraSystem.camera.position.z));
+    if (perf.run('grass')) grass.update(cameraSystem.camera, groundHeight(cameraSystem.camera.position.x, cameraSystem.camera.position.z), !warmedUp);
 
     // Render frame via TSL RenderPipeline (SSR + Bloom)
     if (!warmedUp) {
