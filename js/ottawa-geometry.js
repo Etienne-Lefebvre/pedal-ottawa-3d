@@ -137,3 +137,38 @@ export function nearestGenevaRoad(x, z, reach = 40, walking = false) {
   }
   return best;
 }
+
+/**
+ * A test for places on foot: is (x, z) in one of `buildings`, or less than `gap` metres from its wall? `within(x, z)`
+ * says where it matters; everywhere else the answer is no
+ */
+export function wallsNear(buildings, gap, within) {
+  const CELL = 24, cells = new Map(), key = (x, z) => Math.floor(x / CELL) * 100000 + Math.floor(z / CELL);
+  for (const { ring, part, minHeight = 0 } of buildings) {
+    if (!ring || part || minHeight > 2) continue; // (you can walk under those)
+    const xs = ring.filter((_, i) => !(i % 2)), zs = ring.filter((_, i) => i % 2);
+    for (let x = Math.min(...xs) - gap; ; x = Math.min(x + CELL, Math.max(...xs) + gap)) {
+      for (let z = Math.min(...zs) - gap; ; z = Math.min(z + CELL, Math.max(...zs) + gap)) {
+        const k = key(x, z);
+        if (!cells.has(k)) cells.set(k, new Set());
+        cells.get(k).add(ring);
+        if (z >= Math.max(...zs) + gap) break;
+      }
+      if (x >= Math.max(...xs) + gap) break;
+    }
+  }
+  return (x, z) => {
+    if (!within(x, z)) return false;
+    for (const ring of cells.get(key(x, z)) || []) {
+      let inside = false;
+      for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) {
+        const ax = ring[j], az = ring[j + 1], dx = ring[i] - ax, dz = ring[i + 1] - az;
+        const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+        if (Math.hypot(x - ax - dx * t, z - az - dz * t) < gap) return true;
+        if (az > z !== az + dz > z && x < ax + (z - az) / dz * dx) inside = !inside;
+      }
+      if (inside) return true;
+    }
+    return false;
+  };
+}

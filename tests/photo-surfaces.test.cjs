@@ -54,3 +54,15 @@ test('the letterboxes come from OpenStreetMap', () => {
   assert.ok(boxes.length > 50);
   assert.match(read('js/street-details.js'), /for \(const box of CITY_DATA\.postBoxes/);
 });
+
+test('a place in a building or against its wall is found, but not under an arch or where it does not matter', () => {
+  const { wallsNear } = loadModule(read('js/ottawa-geometry.js'), { imports: { 'three/webgpu': {}, './city-config.js': { CITY_DATA: { roads: [] } } } });
+  const house = [0, 0, 60, 0, 60, 30, 0, 30], arch = { ring: [100, 0, 110, 0, 110, 10, 100, 10], minHeight: 4 };
+  const atWall = wallsNear([{ ring: house }, arch], 0.5, (x) => x < 200);
+  assert.equal(atWall(30, 15), true);
+  assert.equal(atWall(30, -0.4), true);
+  assert.equal(atWall(30, -0.6), false);
+  assert.equal(atWall(60.4, 29), true);
+  assert.equal(atWall(105, 5), false);
+  assert.equal(wallsNear([{ ring: house }], 0.5, () => false)(30, 15), false);
+});

@@ -10,7 +10,8 @@ const WAY_CELL = 64;
 const LINE_GAP = 1.5; // m between walking lines across a wide pedestrian street
 const TRAM_CLEAR = 1.9; // m kept clear either side of a tram track (half the car's width and a step)
 
-function createPedestrianRoutes({ walkable, onSidewalk }, blockAt, roads = []) {
+// `atWall(x, z)`: in a building or against its wall, for a person (js/ottawa-geometry.js)
+function createPedestrianRoutes({ walkable, onSidewalk }, blockAt, roads = [], atWall = () => false) {
   const sidewalks = new Map(), crossings = new Map(), junctions = new Map(), connections = new WeakMap();
   const point = (track, end) => ({ x: track.ax + track.ux * track.len * end, z: track.az + track.uz * track.len * end });
   const segment = (a, b, extra = {}) => {
@@ -19,13 +20,16 @@ function createPedestrianRoutes({ walkable, onSidewalk }, blockAt, roads = []) {
       len, node: null, side: 0, line: 0, ...extra };
   };
 
+  let metWall = false; // by the last clear()
   function clear(a, b, onFoot = false) {
+    metWall = false;
     const steps = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z)));
     let x = a.x, z = a.z;
     for (let i = 0; i <= steps; i++) {
       const nx = a.x + (b.x - a.x) * i / steps, nz = a.z + (b.z - a.z) * i / steps;
       if (!walkable(Math.min(x, nx) - 0.4, Math.max(x, nx) + 0.4, Math.min(z, nz) - 0.4, Math.max(z, nz) + 0.4)) return false;
       if (onFoot && !blockAt(nx, nz)) return false;
+      if (onFoot && atWall(nx, nz)) { metWall = true; return false; }
       x = nx; z = nz;
     }
     return true;
@@ -37,13 +41,18 @@ function createPedestrianRoutes({ walkable, onSidewalk }, blockAt, roads = []) {
     sidewalks.set(e, result);
     // Two walking lines on each side leave room for people to pass or stop together.
     for (const sign of [-1, 1]) {
-      for (const inset of [1.7, 2.8]) {
+      let lines = 0, walls = 0;
+      // (and where a wall is in the way of both, one closer to the curb)
+      for (const inset of [1.7, 2.8, 1.1, 0.7]) {
+        if (inset < 1.7 && (lines || !walls)) break;
         const off = sign * (e.half + inset);
         const a = { x: e.sx + e.rx * off, z: e.sz + e.rz * off };
         const b = { x: a.x + e.dx * e.len, z: a.z + e.dz * e.len };
         const block = blockAt(a.x, a.z);
-        if (!block || !clear(a, b, true)) continue;
+        if (!block) continue;
+        if (!clear(a, b, true)) { if (metWall) walls++; continue; }
         if (!e.general && (!onSidewalk(a.x, a.z) || !onSidewalk(b.x, b.z))) continue;
+        lines++;
         result.push(segment(a, b, { edge: e, from: e.from, to: e.to, block }));
       }
     }

@@ -46,3 +46,11 @@ test('a wide pedestrian street is walked across its width, clear of the tram tra
   assert.deepEqual(offs, [-8.2, -6.7, -5.2, 5.2, 6.7, 8.2]);
   assert.equal(seg.weight, 60 * 4 * 3, 'four times a footway per metre, three times for its width');
 });
+
+test('nobody walks through a wall, and a narrow sidewalk gets a line closer to the curb', () => {
+  // A street along x, 8 m wide; the wall of a building stands 2 m from its south curb over part of its length
+  const e = { sx: 0, sz: 0, dx: 1, dz: 0, rx: 0, rz: 1, len: 60, half: 4, general: true, from: {}, to: {} };
+  const lines = (atWall) => createPedestrianRoutes({ walkable: () => true, onSidewalk: () => true }, () => ground, [], atWall).along(e).map((line) => line.az);
+  assert.deepEqual(lines(), [-5.7, -6.8, 5.7, 6.8]);
+  assert.deepEqual(lines((x, z) => z > 6 - 0.5 && x > 20 && x < 40), [-5.7, -6.8, 5.1]);
+});
