@@ -35,7 +35,7 @@ test('every spot of the road finds the lamps nearest to its mirrored line of sig
   const lamps = [];
   for (let x = -300; x <= 300; x += 27) for (let z = -300; z <= 300; z += 31) lamps.push({ x: x + 0.3, y: 9 + x / 100, z: z - 0.2 });
   lamps.push({ x: 2000, y: 9, z: 0 });
-  const data = mapLampsToMirror(lamps), LAMPS = 4, COUNT = 168, CELL = 4;
+  const data = mapLampsToMirror(lamps), LAMPS = 7, COUNT = 168, CELL = 4;
   assert.equal(data.length, COUNT * COUNT * LAMPS * 4);
   for (const [c, r] of [[0, 0], [84, 84], [100, 31], [167, 167]]) {
     const x = (c + 0.5) * CELL - COUNT * CELL / 2, z = (r + 0.5) * CELL - COUNT * CELL / 2;

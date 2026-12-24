@@ -14,7 +14,7 @@
 import * as THREE from 'three/webgpu';
 import {
   Break, Fn, If, Loop, abs, cameraPosition, clamp, color, dot, float, floor, fract, int, ivec2, length, max, min, mix, normalize,
-  pmremTexture, positionWorld, pow, reflect, select, sign, sin, smoothstep, step, textureLoad, uniform, vec2, vec3
+  pmremTexture, positionWorld, pow, reflect, select, sign, sin, smoothstep, step, texture, textureLoad, uniform, vec2, vec3
 } from 'three/tsl';
 import { eachCellIn } from './lamp-field.js';
 import { PILOT, STREETS } from './photo-surfaces.js';
@@ -159,6 +159,11 @@ const CELL = 3, COUNT = 256, LOW = -10, SPAN = 130; // m per cell, cells each wa
 const STEPS = 20; // cells that a reflection is followed over
 const cells = new Uint8Array(COUNT * COUNT * 4), map = new THREE.DataTexture(cells, COUNT, COUNT);
 map.name = 'buildings in the glass';
+// The same cells once more, only built on or not, and blended by the graphics card: for soft edges (builtOn)
+const taken = new Uint8Array(COUNT * COUNT), outlines = new THREE.DataTexture(taken, COUNT, COUNT, THREE.RedFormat);
+outlines.minFilter = outlines.magFilter = THREE.LinearFilter;
+outlines.name = 'outlines of the buildings';
+const TALL = 6; // m over the ground that a building needs to stand in the way of a street lamp
 const along = (x, z) => [(x - PILOT.x) * STREETS.u[0] + (z - PILOT.z) * STREETS.u[1], (x - PILOT.x) * STREETS.v[0] + (z - PILOT.z) * STREETS.v[1]];
 
 /**
@@ -179,14 +184,15 @@ export function mapForGlass(list, ground) {
       cells[i] = Math.round(Math.sqrt(colour.r) * 255); cells[i + 1] = Math.round(Math.sqrt(colour.g) * 255); cells[i + 2] = Math.round(Math.sqrt(colour.b) * 255); cells[i + 3] = height;
     });
   }
-  map.needsUpdate = true;
+  for (let i = 0; i < taken.length; i++) taken[i] = cells[i * 4 + 3] / 255 * SPAN + LOW > ground + TALL ? 255 : 0;
+  map.needsUpdate = outlines.needsUpdate = true;
   return cells;
 }
 
-/** The height of the roof at a spot (world), or far below the ground where there is no building */
-export const roofUnder = (xz) => {
-  const flat = xz.sub(vec2(PILOT.x, PILOT.z)), at = vec2(flat.dot(vec2(...STREETS.u)), flat.dot(vec2(...STREETS.v))).div(CELL).add(COUNT / 2);
-  return textureLoad(map, ivec2(clamp(floor(at), 0, COUNT - 1))).a.mul(SPAN).add(LOW);
+/** Whether a spot is inside a building: 0 to 1, over about 3 m at its walls */
+export const builtOn = (xz) => {
+  const flat = xz.sub(vec2(PILOT.x, PILOT.z));
+  return texture(outlines, vec2(flat.dot(vec2(...STREETS.u)), flat.dot(vec2(...STREETS.v))).div(CELL * COUNT).add(0.5)).level(0).r;
 };
 
 /** What is seen from `start` (world) in the direction `dir`: the sky, the street or, from the setting `least` on, a building */
