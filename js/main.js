@@ -36,6 +36,7 @@ import { perf } from './perf.js';
 import { createDynamicResolution } from './dynamic-resolution.js';
 import { quality as qualityLevel, tuning, pixelRatios, createGovernor } from './quality.js';
 import { shareVertices, releaseUploaded } from './geometry-memory.js';
+import { loadPhotoSurfaces } from './photo-surfaces.js';
 
 // Saved player state (localStorage 'slopottawa-player-state'); older versions are ignored
 const SAVE_VERSION = 3;
@@ -107,8 +108,8 @@ async function initApp() {
     initMark = now;
   };
 
-  // (the street name signs are drawn with the web font: wait for it, though not long)
-  await Promise.all([renderer.init(), Promise.race([document.fonts?.load('700 44px Overpass'), new Promise((done) => setTimeout(done, 2000))]).catch(() => {})]);
+  // (the street name signs are drawn with the web font: wait for it, though not long. And for the photos of the ground and the walls)
+  await Promise.all([renderer.init(), loadPhotoSurfaces(), Promise.race([document.fonts?.load('700 44px Overpass'), new Promise((done) => setTimeout(done, 2000))]).catch(() => {})]);
   // On Apple's devices WebGL makes a new list of triangles for every shape with a value of its own per triangle (the
   // buildings, the people), and can lose the graphics card over it (WebKit bug 286297), unless each triangle's first corner
   // carries that value. Ours have the same one in all three

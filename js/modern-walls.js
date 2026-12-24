@@ -1,12 +1,13 @@
 import * as THREE from 'three/webgpu';
 import {
-  Fn, float, vec2, vec3, attribute, color, uniform, positionWorld, positionGeometry, normalWorldGeometry, normalGeometry, cameraPosition,
+  Fn, If, float, vec2, vec3, attribute, color, uniform, positionWorld, positionGeometry, normalWorldGeometry, normalGeometry, cameraPosition,
   abs, clamp, dot, floor, fract, fwidth, length, max, min, mix, mod, normalize, pow, reflect, smoothstep, step
 } from 'three/tsl';
 import { BALCONY } from './balconies.js';
 import {
   bumpNormal, canyonSkyAONode, cityUniforms, evaluateApartmentInterior, facadeCell, filteredPulse, hash2D, noise2D
 } from './tsl-materials.js';
+import { photo, photoPlace } from './photo-surfaces.js';
 
 // js/modern-walls.js
 // The walls of Ottawa's office and apartment towers of the 1960s and later: concrete, precast panels and smooth brick with
@@ -82,7 +83,9 @@ export function createModernWallMaterial(opts = {}) {
     const near = one.sub(smoothstep(0.3, 0.9, max(fw.x, fw.y)));
     const shade = hash2D(cellId.add(vec2(uSeed, 5.3))).sub(0.5).mul(0.06).mul(near);
     const streaks = noise2D(vec2(uCoord.mul(1.3), vCoord.mul(0.06))).sub(0.5).mul(one.sub(smoothstep(0.4, 1.2, fwidth(uCoord)))).mul(0.12);
-    const grain = noise2D(vec2(uCoord, vCoord).mul(6)).sub(0.5).mul(one.sub(smoothstep(0.05, 0.2, fwidth(uCoord)))).mul(0.07);
+    const grain = noise2D(vec2(uCoord, vCoord).mul(6)).sub(0.5).mul(one.sub(smoothstep(0.05, 0.2, fwidth(uCoord)))).mul(0.07).toVar();
+    const place = photoPlace(vec2(uCoord, vCoord.negate())); // (around Elgin and Laurier, real concrete)
+    If(place.share.greaterThan(0), () => { grain.assign(mix(grain, photo('concrete', place.at, place.dx, place.dy).grain().g.sub(1), place.share)); });
     const jointX = float(0.012).div(bayWidth), jointY = float(0.014).div(storey);
     const joint = max(
       one.sub(filteredPulse(cellUV.x, jointX, one.sub(jointX), fw.x)),

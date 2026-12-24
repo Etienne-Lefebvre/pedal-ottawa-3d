@@ -18,13 +18,14 @@ import urllib.request
 import numpy as np
 from PIL import Image
 
-# name here: (name at Poly Haven, how much of its large blotches to even out, how much of its own hues to keep)
+# name here: (name at Poly Haven, how much of its large blotches to even out, how much of its own hues to keep, its contrast
+# (1: as it is), which of its rows becomes the top one: a joint, so that every repeat up a wall can start somewhere else)
 TEXTURES = {
-    "asphalt": ("asphalt_04", 0.8, 0.5),
-    "concrete": ("concrete_floor_worn_001", 0.75, 0.5),
-    "slabs": ("granite_tile", 0.4, 0.6),
-    "blocks": ("sandstone_blocks_05", 0.5, 0.6),
-    "bricks": ("red_bricks_04", 0.7, 0.5),
+    "asphalt": ("asphalt_04", 0.8, 0.5, 1, 0),
+    "concrete": ("concrete_floor_worn_001", 0.75, 0.5, 1, 0),
+    "slabs": ("granite_tile", 0.4, 0.6, 1, 0),
+    "blocks": ("sandstone_blocks_05", 0.8, 0.35, 1, 13),
+    "bricks": ("red_bricks_04", 0.8, 0.15, 0.6, 2),
 }
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 CACHE, OUT = os.path.join(ROOT, "tools", "data", "cache", "textures"), os.path.join(ROOT, "data", "textures")
@@ -55,14 +56,15 @@ def smooth(channel, radius):
 
 
 def make(name):
-    asset, even, hue = TEXTURES[name]
+    asset, even, hue, contrast, top = TEXTURES[name]
     files = json.loads(get(f"https://api.polyhaven.com/files/{asset}"))
-    photo, normal, rough = (picture(asset, files, kind) for kind in ("Diffuse", "nor_gl", "Rough"))
+    photo, normal, rough = (np.roll(picture(asset, files, kind), -top, axis=0) for kind in ("Diffuse", "nor_gl", "Rough"))
     light = np.where(photo <= 0.04045, photo / 12.92, ((photo + 0.055) / 1.055) ** 2.4)
     grey = light @ [0.2126, 0.7152, 0.0722]
     ratio = light / light.mean(axis=(0, 1)) * hue + (grey / grey.mean())[..., None] * (1 - hue)
     blotches = np.maximum(smooth(grey / grey.mean(), 90), 0.2)
     ratio /= blotches[..., None] ** even
+    ratio = np.maximum(ratio, 0) ** contrast
     ratio /= ratio.mean(axis=(0, 1))
     grain = np.sqrt(np.clip(ratio / 2.5, 0, 1))
     relief = np.dstack([normal[..., 0], normal[..., 1], rough[..., 0]])

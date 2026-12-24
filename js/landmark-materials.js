@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
-import { abs, atan, attribute, clamp, cos, float, floor, fract, fwidth, length, max, min, mix, mx_noise_float, positionLocal, positionWorld, sign, sin, smoothstep, sqrt, step, texture, time, uniform, uv, vec2, vec3 } from 'three/tsl';
+import { Fn, If, abs, atan, attribute, clamp, cos, float, floor, fract, fwidth, length, max, min, mix, mx_noise_float, normalView, positionLocal, positionWorld, sign, sin, smoothstep, sqrt, step, texture, time, uniform, uv, vec2, vec3 } from 'three/tsl';
 import { cityUniforms } from './tsl-materials.js';
+import { blendPhoto, photo, photoPatches, photoPlace, tiltWall } from './photo-surfaces.js';
 
 // The landmarks' surfaces. Their colours and sizes come with the vertices (aColor, aData: see landmark-kit.js), so
 // each landmark needs one mesh per material.
@@ -9,8 +10,9 @@ const night = () => smoothstep(0.7, 1.45, cityUniforms.uInteriorGlow);
 const hash = (p) => fract(sin(p.dot(vec2(127.1, 311.7))).mul(43758.5453));
 const is = (value, k) => step(abs(value.sub(k)), 0.5); // 1 where value (a whole number) is k
 
-// Cut stone in courses: every block a little different, darker joints that fade out before they flicker
-function stoneMaterial() {
+// Cut stone in courses: every block a little different, darker joints that fade out before they flicker.
+// `photos`: rough stone from a photograph around Elgin and Laurier (js/photo-surfaces.js)
+function stoneMaterial(photos = false) {
   const m = new THREE.MeshStandardNodeMaterial({ roughness: 0.92, metalness: 0 });
   const base = attribute('aColor', 'vec3'), d = attribute('aData', 'vec4'), p = uv();
   const row = floor(p.y.div(d.x)), along = p.x.div(d.y).add(hash(vec2(row, 3.7)));
@@ -23,7 +25,19 @@ function stoneMaterial() {
   const rough = clamp(d.w.oneMinus(), 0, 1), wild = clamp(d.w.negate(), 0, 1); // (below zero: rubble, dark stones among light ones)
   const tone = mix(float(1), block.mul(wild.mul(0.75).add(0.3)).add(wild.mul(-0.4).add(0.85)), near.mul(0.8).add(0.2).mul(rough));
   const col = base.mul(tone).mul(weather).mul(mix(vec3(1), vec3(1.05, 1, 0.93), hash(vec2(row, floor(along).add(9))).mul(near).mul(rough)));
-  m.colorNode = mix(col, col.mul(0.62), joint.mul(rough.mul(0.6).add(0.4)).mul(ribbed.oneMinus())).mul(mix(float(1), ribs, ribbed));
+  const drawn = mix(col, col.mul(0.62), joint.mul(rough.mul(0.6).add(0.4)).mul(ribbed.oneMinus())).mul(mix(float(1), ribs, ribbed));
+  if (photos) {
+    const down = vec2(p.x, p.y.negate());
+    m.colorNode = Fn(() => {
+      const place = photoPlace(down), before = drawn.toVar();
+      return blendPhoto(place.share, () => before, () => base.mul(mix(vec3(1), photo('blocks', place.at, place.dx, place.dy).grain(), rough)).mul(photoPatches('concrete', place.at)));
+    })();
+    m.normalNode = Fn(() => {
+      const place = photoPlace(down), lean = vec2(0).toVar();
+      If(place.share.greaterThan(0), () => { lean.assign(photo('blocks', place.at, place.dx, place.dy).relief().xy.mul(place.share).mul(rough).mul(0.8)); });
+      return tiltWall(normalView, p.x, lean);
+    })();
+  } else m.colorNode = drawn;
   m.emissiveNode = base.mul(vec3(1, 0.86, 0.62)).mul(d.z).mul(night()).mul(tone).mul(0.55);
   return m;
 }
@@ -188,6 +202,13 @@ function flagMaterial() {
   m.positionNode = positionLocal.add(attribute('normal', 'vec3').mul(swing)).sub(vec3(0, u.mul(u).mul(0.5), 0));
   m.colorNode = texture(map).rgb;
   m.emissiveNode = texture(map).rgb.mul(night()).mul(0.25);
+  return m;
+}
+
+/** The churches' stone: the landmarks' own, with the photo of it where photos show */
+export function createChurchStone() {
+  const m = stoneMaterial(true);
+  m.name = 'church.stone';
   return m;
 }
 

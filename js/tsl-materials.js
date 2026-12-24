@@ -63,6 +63,7 @@ import {
   waterAt
 } from './city-config.js';
 import { iceCover, seasonDay } from './seasons.js';
+import { alongStreets, blendPhoto, groundPlace, groundSlope, photo, photoPatches, photoPlace, photoShare, slabJoints, tilt, tiltWall } from './photo-surfaces.js';
 
 // js/tsl-materials.js
 // Photorealistic TSL (Three.js Shading Language) procedural shaders for Three.js r186 WebGPURenderer
@@ -709,10 +710,11 @@ function createPreWarBuildingMaterial(opts = {}) {
     cornerPier = 1.2, // solid masonry at both ends of every wall above the shopfronts (box-local mode)
     course = [0.56, 0.24, 0.016], // length and height of a block, half the width of its joints, m
     paintedFrames = 0, // 1: window frames painted in the trim's colour, not a shade of the wall
-    acShare = 0.12 // of the windows have an air conditioner in them
+    acShare = 0.12, // of the windows have an air conditioner in them
+    photoOf = 'concrete' // what the photo on the wall shows (js/photo-surfaces.js): 'bricks', or an even stone for the blocks drawn here
   } = opts;
 
-  const cacheKey = `${stoneColor}_${trimColor}_${windowWidth}_${floorHeight}_${litProbability}_${warmth}_${crownGlowHeight}_${seed}_${boxLocal}_${cornerPier}_${course}_${paintedFrames}_${acShare}`;
+  const cacheKey = `${stoneColor}_${trimColor}_${windowWidth}_${floorHeight}_${litProbability}_${warmth}_${crownGlowHeight}_${seed}_${boxLocal}_${cornerPier}_${course}_${paintedFrames}_${acShare}_${photoOf}`;
   if (_preWarCache.has(cacheKey)) {
     return _preWarCache.get(cacheKey);
   }
@@ -738,6 +740,7 @@ function createPreWarBuildingMaterial(opts = {}) {
   const uCourse = uniform(new THREE.Vector3(...course));
   const uPaintedFrames = uniform(paintedFrames);
   const uWithoutAC = uniform(1 - acShare);
+  const uBricks = uniform(photoOf === 'bricks' ? 1 : 0);
   const cSoot = color(0x4a4236);
   const cWarmWindow = color(0xffcf86);
   const cCoolWindow = color(0xcfe2ff);
@@ -919,9 +922,18 @@ function createPreWarBuildingMaterial(opts = {}) {
     const masonryTint = mix(wallTint, cTrim, trimMix)
       .mul(brickRnd.mul(0.14).add(1.0))
       .mul(brickShiftVec);
-    const masonryWithMortar = mix(masonryTint, masonryTint.mul(0.62), mortarJoint);
-    const masonryWeathered = mix(masonryWithMortar, cSoot, sootDirt)
-      .mul(float(1.0).sub(corniceShadow))
+    const masonryWithMortar = mix(masonryTint, masonryTint.mul(0.62), mortarJoint).toVar();
+    // The photo: bricks with their joints (not on the smooth bands), or stone in the blocks drawn above, their joints finer
+    const place = photoPlace(vec2(uCoord, vCoord.negate()), photoShare().mul(float(1.0).sub(isRoof)));
+    const smoothBand = max(max(isCornice, coping), parged).mul(uBricks).toVar(), blockTone = brickRnd.mul(uBricks.oneMinus()).mul(0.16).add(1).toVar();
+    // (on stone the bands are cut from the same stone: hardly darker)
+    const plainMasonry = mix(wallTint, cTrim, trimMix.mul(uBricks.oneMinus().mul(0.75).oneMinus())).mul(mortarJoint.mul(uBricks.oneMinus()).mul(0.22).oneMinus()).toVar();
+    If(place.share.greaterThan(0), () => {
+      const real = plainMasonry.mul(mix(photo(photoOf, place.at, place.dx, place.dy).grain(), vec3(1), smoothBand)).mul(photoPatches('concrete', place.at)).mul(blockTone);
+      masonryWithMortar.assign(mix(masonryWithMortar, real, place.share));
+    });
+    const masonryWeathered = mix(masonryWithMortar, cSoot, sootDirt.mul(place.share.mul(0.6).oneMinus()))
+      .mul(float(1.0).sub(corniceShadow.mul(place.share.mul(uBricks.oneMinus()).mul(0.7).oneMinus())))
       .mul(float(1.0).sub(isSillUnderShadow.mul(0.42)))
       .mul(float(1.0).sub(acUnderShadow))
       .add(cityUniforms.uSunColor.mul(isSillTop.mul(0.24)))
@@ -1022,10 +1034,14 @@ function createPreWarBuildingMaterial(opts = {}) {
     const acLouverHeight = fract(cellUV.y.sub(effHalfY).div(0.22).mul(6.0)).mul(0.012)
       .mul(float(1.0).sub(smoothstep(0.012, 0.025, footprint)));
 
-    const wallHeight = brickDome.mul(float(1.0).sub(coping)).add(sillLedge).add(corniceLedge).add(coping.mul(0.024));
+    const place = photoPlace(vec2(uCoord, vCoord.negate()), photoShare().mul(float(1.0).sub(isRoof))), lean = vec2(0).toVar();
+    If(place.share.greaterThan(0), () => {
+      lean.assign(photo(photoOf, place.at, place.dx, place.dy).relief().xy.mul(place.share).mul(isWindow.oneMinus()).mul(coping.oneMinus()));
+    });
+    const wallHeight = brickDome.mul(float(1.0).sub(coping)).mul(place.share.mul(uBricks).oneMinus()).add(sillLedge).add(corniceLedge).add(coping.mul(0.024));
     const totalHeight = mix(wallHeight, acLouverHeight.mul(inACBox), isWindow);
 
-    return bumpNormal(totalHeight.mul(detailFade));
+    return tiltWall(bumpNormal(totalHeight.mul(detailFade)), uCoord, lean);
   })();
 
   mat.emissiveNode = Fn(() => {
@@ -1426,6 +1442,7 @@ const pavingJoints = Fn(([style, wx, wz]) => {
  * - 1: Light-grey granite plaza pavers in running bond with scattered dark pavers (Times Sq, Herald Sq, Flatiron)
  * - 2: Bluestone & granite square slabs (fountain & monument plazas)
  * - 3: Asphalt (the pathways and cycle tracks)
+ * uv.y = 1 on the squares, which are granite slabs where the photos show (js/photo-surfaces.js)
  */
 function createParkPavingMaterial() {
   const mat = new THREE.MeshStandardNodeMaterial({
@@ -1444,7 +1461,7 @@ function createParkPavingMaterial() {
     const detail = smoothstep(170.0, 12.0, camDist);
     const grime = noise2D(vec2(wx.mul(0.35), wz.mul(0.35)));
     const grit = noise2D(vec2(wx.mul(13.0), wz.mul(13.0))).sub(0.5).mul(0.06).mul(detail);
-    const joints = pavingJoints(style, wx, wz).mul(detail);
+    const joints = pavingJoints(style, wx, wz).mul(detail).toVar(), place = groundPlace(), slabs = uv().y;
 
     // 0: charcoal hex asphalt pavers with per-block tone
     const hexTone = hash2D(hexCell(vec2(wx, wz).div(0.21)).yz);
@@ -1466,7 +1483,15 @@ function createParkPavingMaterial() {
     // 3: worn asphalt
     const asphalt = mix(color(0x3f3f3e), color(0x4d4d4b), noise2D(vec2(wx.mul(1.7), wz.mul(1.7))));
     const base = mix(mix(mix(hexCol, granCol, isGranite), blueCol, step(1.5, style)), asphalt, step(2.5, style));
-    return base.mul(grime.mul(0.18).add(0.91)).add(grit).mul(float(1.0).sub(joints.mul(0.42)));
+    const drawn = base.mul(grime.mul(0.18).add(0.91)).add(grit).mul(float(1.0).sub(joints.mul(0.42)));
+    // Around Elgin and Laurier (js/photo-surfaces.js): asphalt, granite slabs on the squares, concrete on the other paths
+    return blendPhoto(place.share, () => drawn, () => {
+      const out = vec3(0).toVar();
+      If(style.greaterThan(2.5), () => { out.assign(color(0x55544f).mul(photo('asphalt', place.at, place.dx, place.dy).grain()).mul(photoPatches('asphalt', place.at))); })
+        .ElseIf(slabs.greaterThan(0.5), () => { out.assign(color(0x75736d).mul(photo('slabs', place.at, place.dx, place.dy).grain()).mul(photoPatches('concrete', place.at))); })
+        .Else(() => { out.assign(photoFlags(color(0x7d7b74), place)); });
+      return out;
+    });
   })();
 
   mat.roughnessNode = Fn(() => {
@@ -1479,8 +1504,15 @@ function createParkPavingMaterial() {
     const wz = positionWorld.z;
     const camDist = length(positionWorld.sub(cameraPosition));
     const detail = smoothstep(110.0, 10.0, camDist);
-    const grain = noise2D(vec2(wx.mul(5.0), wz.mul(5.0))).sub(0.5).mul(0.0025);
-    return bumpNormal(grain.sub(pavingJoints(uv().x, wx, wz).mul(0.006)).mul(detail));
+    const joints = pavingJoints(uv().x, wx, wz).toVar(), place = groundPlace(), style = uv().x, slabs = uv().y;
+    const relief = blendPhoto(place.share, () => vec3(noise2D(vec2(wx.mul(5.0), wz.mul(5.0))).sub(0.5).mul(0.0025).sub(joints.mul(0.006)).mul(detail), 0, 0), () => {
+      const lean = vec2(0).toVar();
+      If(style.greaterThan(2.5), () => { lean.assign(photo('asphalt', place.at, place.dx, place.dy).relief().xy); })
+        .ElseIf(slabs.greaterThan(0.5), () => { lean.assign(photo('slabs', place.at, place.dx, place.dy).relief().xy); })
+        .Else(() => { lean.assign(photo('concrete', place.at, place.dx, place.dy).relief().xy.add(slabJoints(place.at, 1.5, 0.016, place.pixel).xy)); });
+      return vec3(0, lean);
+    }).toVar();
+    return tilt(bumpNormal(relief.x), groundSlope(relief.yz));
   })();
 
   return mat;
@@ -1727,6 +1759,7 @@ function createRoadSurfaceMaterial() {
   const cAsphaltDark = color(0x2b2e33);
   const cAsphaltLight = color(0x464a51);
   const cManhole = color(0x4a433c);
+  const cPhotoAsphalt = color(0x565552); // (around Elgin and Laurier: js/photo-surfaces.js)
 
   // Puddle field & wetness masks shared by every channel below (each node is generated once per fragment)
   const puddleField = roadPuddleField(positionWorld.x, positionWorld.z);
@@ -1747,20 +1780,23 @@ function createRoadSurfaceMaterial() {
     const camDist = length(positionWorld.sub(cameraPosition));
     const detail = smoothstep(240.0, 22.0, camDist);
 
-    // Two-scale aggregate grit, patchwork pours, oily wear stains & tar crack seams
-    const microAggregate = mix(float(0.5), noise2D(vec2(wx.mul(16.0), wz.mul(16.0))), smoothstep(0.06, 0.02, pixelSize));
-    const fineGrain = mix(float(0.5), noise2D(vec2(wx.mul(3.2), wz.mul(3.2))), smoothstep(0.4, 0.12, pixelSize));
-    const patchNoise = noise2D(vec2(wx.mul(0.18), wz.mul(0.18)));
-    const oilyStain = smoothstep(0.52, 0.84, noise2D(vec2(wx.mul(0.42), wz.mul(0.42)))).mul(detail);
-    const tarSeam = float(1.0).sub(smoothstep(0.0, 0.04, abs(patchNoise.sub(0.52)))).mul(0.42).mul(detail);
+    const pixel = pixelSize.toVar(), place = groundPlace();
+    const baseAsphalt = blendPhoto(place.share, () => {
+      // Two-scale aggregate grit, patchwork pours, oily wear stains & tar crack seams
+      const microAggregate = mix(float(0.5), noise2D(vec2(wx.mul(16.0), wz.mul(16.0))), smoothstep(0.06, 0.02, pixel));
+      const fineGrain = mix(float(0.5), noise2D(vec2(wx.mul(3.2), wz.mul(3.2))), smoothstep(0.4, 0.12, pixel));
+      const patchNoise = noise2D(vec2(wx.mul(0.18), wz.mul(0.18)));
+      const oilyStain = smoothstep(0.52, 0.84, noise2D(vec2(wx.mul(0.42), wz.mul(0.42)))).mul(detail);
+      const tarSeam = float(1.0).sub(smoothstep(0.0, 0.04, abs(patchNoise.sub(0.52)))).mul(0.42).mul(detail);
 
-    const baseAsphalt = mix(
-      cAsphaltDark,
-      cAsphaltLight,
-      fineGrain.mul(0.36).add(microAggregate.mul(0.22)).add(patchNoise.mul(0.26))
-    )
-      .mul(float(1.0).sub(oilyStain.mul(0.32)))
-      .mul(float(1.0).sub(tarSeam));
+      return mix(
+        cAsphaltDark,
+        cAsphaltLight,
+        fineGrain.mul(0.36).add(microAggregate.mul(0.22)).add(patchNoise.mul(0.26))
+      )
+        .mul(float(1.0).sub(oilyStain.mul(0.32)))
+        .mul(float(1.0).sub(tarSeam));
+    }, () => cPhotoAsphalt.mul(photo('asphalt', place.at, place.dx, place.dy).grain()).mul(photoPatches('asphalt', place.at)));
 
     // Circular cast-iron ConEd / NYC Sewer manhole covers scattered over the roadway (one 14 m cell in three)
     const mhCell = floor(vec2(wx, wz).div(14.0));
@@ -1788,12 +1824,17 @@ function createRoadSurfaceMaterial() {
   mat.normalNode = Fn(() => {
     const wx = positionWorld.x;
     const wz = positionWorld.z;
-    const coarseFade = smoothstep(0.08, 0.025, pixelSize);
-    const fineFade = smoothstep(0.02, 0.006, pixelSize).mul(float(1.0).sub(film.mul(0.6)));
+    const coarseFade = smoothstep(0.08, 0.025, pixelSize).toVar();
+    const fineFade = smoothstep(0.02, 0.006, pixelSize).mul(float(1.0).sub(film.mul(0.6))).toVar();
+    const dry = float(1.0).sub(puddle).toVar(), place = groundPlace();
 
-    const coarseGrit = noise2D(vec2(wx.mul(8.5), wz.mul(8.5))).sub(0.5).mul(0.0032).mul(coarseFade);
-    const fineGrit = noise2D(vec2(wx.mul(36.0), wz.mul(36.0))).sub(0.5).mul(0.0016).mul(fineFade);
-    return bumpNormal(coarseGrit.add(fineGrit).mul(float(1.0).sub(puddle)));
+    // (x: a height, for bumpNormal; y and z: how the photo leans)
+    const relief = blendPhoto(place.share, () => {
+      const coarseGrit = noise2D(vec2(wx.mul(8.5), wz.mul(8.5))).sub(0.5).mul(0.0032).mul(coarseFade);
+      const fineGrit = noise2D(vec2(wx.mul(36.0), wz.mul(36.0))).sub(0.5).mul(0.0016).mul(fineFade);
+      return vec3(coarseGrit.add(fineGrit), 0, 0);
+    }, () => vec3(0, photo('asphalt', place.at, place.dx, place.dy).relief().xy)).mul(dry).toVar();
+    return tilt(bumpNormal(relief.x), groundSlope(relief.yz));
   })();
 
   mat.emissiveNode = Fn(() => {
@@ -1804,7 +1845,7 @@ function createRoadSurfaceMaterial() {
 
     const skyMirror = mix(cityUniforms.uSkyHorizonColor, cityUniforms.uSkyTopColor, 0.40).mul(0.10);
 
-    const tsDist = clamp(float(1.0).sub(length(vec2(wx.add(212.0), wz.add(45.0))).div(145.0)), 0.0, 1.0);
+    const tsDist = clamp(float(1.0).sub(length(vec2(wx.add(212.0), wz.add(45.0))).div(145.0)), 0.0, 1.0).mul(photoShare().oneMinus());
     const neonPatch = noise2D(vec2(wx.mul(0.15), wz.mul(0.15)));
     const neonCol = mix(color(0xff2a85), color(0x2ad4ff), neonPatch).mul(0.32);
     const reflectCol = mix(skyMirror, neonCol, tsDist.mul(0.65));
@@ -1868,6 +1909,11 @@ function createRoadPaintMaterial() {
   return mat;
 }
 
+// The photo of concrete in flags of 1.5 m, square to the downtown streets, each cast a little lighter or darker
+const photoFlags = (tone, { at, dx, dy, pixel }) => tone.mul(photo('concrete', at, dx, dy).grain()).mul(photoPatches('concrete', at))
+  .mul(hash2D(floor(at.div(1.5).add(0.001))).sub(0.5).mul(0.14).add(1))
+  .mul(slabJoints(at, 1.5, 0.016, pixel).z.mul(0.55).oneMinus());
+
 /**
  * NYC Concrete Sidewalk Flagstones with Filter-Width Anti-Aliased 1.5m Scored Expansion Joints,
  * -12mm `bumpNormal` Groove Relief, Per-Flag Tone Variation & Post-Rain Damp Patches
@@ -1883,6 +1929,8 @@ function createSidewalkMaterial() {
 
   const cConcreteA = color(0x8e8d85);
   const cConcreteB = color(0x73726b);
+  const cPhotoConcrete = color(0x7d7b74); // (around Elgin and Laurier: js/photo-surfaces.js)
+  const FLAG = 1.5; // m
 
   // Damp patches & pools on the flags, shared by every channel below (own field; drains better than the roadway)
   const swField = noise2D(vec2(positionWorld.x.mul(0.14).add(7.4), positionWorld.z.mul(0.14).sub(13.1))).mul(0.65)
@@ -1900,22 +1948,22 @@ function createSidewalkMaterial() {
     const camDist = length(positionWorld.sub(cameraPosition));
     const detail = smoothstep(190.0, 16.0, camDist);
 
-    const panel = 1.5; // 5 ft NYC concrete sidewalk flags
-    const panelHash = hash2D(floor(vec2(wx.div(panel), wz.div(panel))));
-    const tone = noise2D(vec2(wx.mul(0.48), wz.mul(0.48)));
-    const grit = noise2D(vec2(wx.mul(14.0), wz.mul(14.0))).sub(0.5).mul(0.08).mul(detail).mul(smoothstep(0.07, 0.02, pixelSize));
-
+    const panel = FLAG; // 5 ft NYC concrete sidewalk flags
+    const pixel = pixelSize.toVar(), place = groundPlace();
     // Filter-width anti-aliased 1.5m scored joints
-    const joints = max(gridLine(wx, panel, 0.042), gridLine(wz, panel, 0.042)).mul(detail);
+    const joints = max(gridLine(wx, panel, 0.042), gridLine(wz, panel, 0.042)).mul(detail).toVar();
+
+    const baseConcrete = blendPhoto(place.share, () => {
+      const panelHash = hash2D(floor(vec2(wx.div(panel), wz.div(panel))));
+      const tone = noise2D(vec2(wx.mul(0.48), wz.mul(0.48)));
+      const grit = noise2D(vec2(wx.mul(14.0), wz.mul(14.0))).sub(0.5).mul(0.08).mul(detail).mul(smoothstep(0.07, 0.02, pixel));
+      return mix(cConcreteB, cConcreteA, tone).mul(panelHash.sub(0.5).mul(0.16).add(1.0)).add(grit).mul(float(1.0).sub(joints.mul(0.45)));
+    }, () => photoFlags(cPhotoConcrete, place));
 
     // Post-rain damp patches, pools & the overall wet film darken the flags
-    const baseConcrete = mix(cConcreteB, cConcreteA, tone)
-      .mul(panelHash.sub(0.5).mul(0.16).add(1.0))
-      .add(grit)
+    return baseConcrete
       .mul(mix(float(1.0), float(0.72), max(swWet.x, swPuddle)))
       .mul(mix(float(1.0), float(0.8), swWet.z));
-
-    return baseConcrete.mul(float(1.0).sub(joints.mul(0.45)));
   })();
 
   mat.roughnessNode = Fn(() => {
@@ -1934,10 +1982,13 @@ function createSidewalkMaterial() {
     const camDist = length(positionWorld.sub(cameraPosition));
     const detail = smoothstep(140.0, 14.0, camDist);
 
-    const joints = max(gridLine(wx, 1.5, 0.042), gridLine(wz, 1.5, 0.042));
-    const grain = noise2D(vec2(wx.mul(4.5), wz.mul(4.5))).sub(0.5).mul(0.003);
-    const height = grain.sub(joints.mul(0.012)).mul(detail).mul(float(1.0).sub(swPuddle));
-    return bumpNormal(height);
+    const joints = max(gridLine(wx, 1.5, 0.042), gridLine(wz, 1.5, 0.042)).toVar(), place = groundPlace();
+    const relief = blendPhoto(place.share, () => {
+      const grain = noise2D(vec2(wx.mul(4.5), wz.mul(4.5))).sub(0.5).mul(0.003);
+      return vec3(grain.sub(joints.mul(0.012)).mul(detail), 0, 0);
+    }, () => vec3(0, photo('concrete', place.at, place.dx, place.dy).relief().xy.add(slabJoints(place.at, FLAG, 0.016, place.pixel).xy)))
+      .mul(float(1.0).sub(swPuddle)).toVar();
+    return tilt(bumpNormal(relief.x), groundSlope(relief.yz));
   })();
 
   return mat;
@@ -1985,10 +2036,17 @@ function createCurbMaterial() {
     const speckle = noise2D(vec2(wx.mul(18.0), wz.mul(18.0))).sub(0.5).mul(0.06).mul(detail);
     const stone = mix(color(0x4c4c45), color(0x63635a), tone).add(speckle);
 
-    const joints = max(gridLine(wx, 1.5, 0.038), gridLine(wz, 1.5, 0.038)).mul(detail);
-    const topFace = smoothstep(0.5, 0.85, normalWorldGeometry.y);
+    const joints = max(gridLine(wx, 1.5, 0.038), gridLine(wz, 1.5, 0.038)).mul(detail).toVar();
+    const topFace = smoothstep(0.5, 0.85, normalWorldGeometry.y).toVar();
     const wetFilm = smoothstep(0.2, 0.8, cityUniforms.uRoadWetness); // rain-darkened granite, like the roadway's film
-    return mix(stone.mul(0.68), stone, topFace).mul(float(1.0).sub(joints.mul(0.42))).mul(mix(float(1.0), float(0.78), wetFilm));
+    // Around Elgin and Laurier: cast concrete, on the upright faces along the curb and down it
+    const n = normalWorldGeometry, onTop = step(0.5, abs(n.y)), along = positionWorld.xz.dot(normalize(vec2(n.z.negate(), n.x).add(vec2(0.0001, 0))));
+    const at = mix(vec2(along, positionWorld.y.negate()), alongStreets(positionWorld.xz), onTop).toVar();
+    const dx = at.dFdx().toVar(), dy = at.dFdy().toVar(), pixel = fwidth(at).toVar();
+    const faces = blendPhoto(photoShare().toVar(), () => mix(stone.mul(0.68), stone, topFace).mul(float(1.0).sub(joints.mul(0.42))),
+      () => color(0x726f69).mul(photo('concrete', at, dx, dy).grain()).mul(mix(float(0.8), 1, topFace))
+        .mul(slabJoints(at, 3, 0.012, pixel).z.mul(onTop.oneMinus()).mul(0.5).oneMinus()));
+    return faces.mul(mix(float(1.0), float(0.78), wetFilm));
   })();
 
   mat.roughnessNode = mix(float(0.72), float(0.5), smoothstep(0.2, 0.8, cityUniforms.uRoadWetness));

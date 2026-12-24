@@ -48,7 +48,7 @@ import { fdrViaduct, pavedPlazaRects, parkTreeSites, sidewalkBlocks } from './ci
 import { genevaPoints, genevaBounds, genevaPolygonGeometry, nearestGenevaRoad, genevaSpatialGroups, genevaGeometryGroups, CITY_RENDER_CELL } from './ottawa-geometry.js';
 import { LANDMARK_EXCLUSIONS, LANDMARK_SOURCE_EXCLUSIONS, partMesh } from './landmarks.js';
 import { LandmarkModel } from './landmark-kit.js';
-import { createLandmarkMaterials } from './landmark-materials.js';
+import { createChurchStone, createLandmarkMaterials } from './landmark-materials.js';
 import { besideTowers, buildChurch, churchLook, isChurch } from './churches.js';
 import { CONDO, GLASS, HOMES, wallsOf } from './wall-colours.js';
 import { BARS, GLAZED, PANELS, balconyBays, balconyStoreys } from './balconies.js';
@@ -342,6 +342,7 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
       trimColor: CITY_DATA ? 0xbdb09b : 0xcab9a0,
       course: CITY_DATA ? [0.22, 0.076, 0.005] : undefined, // bricks, three courses to 23 cm, not blocks
       paintedFrames: CITY_DATA ? 1 : 0,
+      photoOf: 'bricks',
       windowGlassColor: 0x16222e,
       windowWidth: 2.4,
       floorHeight: 3.5,
@@ -2277,7 +2278,7 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
       }
     }
     if (balconies.length) group.add(createBalconies(balconies));
-    const churchMaterials = churches.size ? createLandmarkMaterials() : null;
+    const churchMaterials = churches.size ? { ...createLandmarkMaterials(), stone: createChurchStone() } : null;
     for (const model of churches.values()) for (const [kind, part] of model.parts) group.add(partMesh(part, churchMaterials[kind], `Churches ${kind}`));
     // (at their heights in the world already, not above a flat street: terrain.js leaves them alone)
     group.userData = { city: 'Ottawa', buildings: built, originalFacadeShaders: true, originalDetailStreaming: true, terrain: 'absolute' };
