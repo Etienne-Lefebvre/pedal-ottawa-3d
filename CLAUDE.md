@@ -32,6 +32,7 @@ Checkpoints, all confirmed by the user:
 21. [x] Batch 2 of the pilot: windows, reflections, wet streets and night light. The user says the corner looks right; not tried on a phone yet. (Confirmed and published 23 December 2026.)
 22. [x] Along Elgin, part 1 (Laurier to Gladstone): tested by the user. (Confirmed and published 24 December 2026.)
 23. [x] Along Elgin, part 2 (Gladstone to Highway 417, and north to Wellington): tested by the user on the computer, not on a phone yet. (Confirmed and published 24 December 2026.) After that, at the user's request, the Court House got an office behind its glass instead of shop shelves (24 December 2026, not pushed or published yet).
+24. [ ] The sky, part 1 (clouds, sky colours, sun disc, rain, fog and snow): built locally on 24 December 2026, waiting for the user to look at it and ride. Not pushed or published, and not tried on a phone. Part 2 only after that.
 
 ## The pilot
 
@@ -99,7 +100,7 @@ npm run data:geo                                                                
 - Outlines and heights are data. Details follow the photographs in `tools/data/landmark-photos.md`: add any new one there. `js/landmark-gothic.js` holds what Parliament's buildings share. `raiseInside` in `js/terrain-grid.js` levels the ground under a terrace.
 - Other buildings: `parts` in the data (format in `js/building-shapes.js`), found by `tools/shape-buildings.mjs` and drawn by `js/buildings.js` and `js/building-roofs.js`. Churches: `js/churches.js`, a table by OpenStreetMap id. Their towers are measured, their windows assumed.
 - Walls: `js/known-walls.js` has the 183 buildings that were looked up, each with its source. `mansard` there gives a building a steep roof, so run `npm run data:geo` after changing one. `levels` sets its storeys, `shops` names the street where it has shop windows, and `lobby` puts an office behind the glass at street level instead of a shop. `js/wall-colours.js` guesses the rest. The kinds of walls are the `facades` list in `js/buildings.js`; the modern ones are in `js/modern-walls.js`. The balconies (`js/balconies.js`) and that shader share one rule for which bays have one: change both.
-- Every module sits flat in `js/` and is preloaded in `index.html`. `tests/boot.test.cjs` checks the count (88).
+- Every module sits flat in `js/` and is preloaded in `index.html`. `tests/boot.test.cjs` checks the count (92).
 
 ## Photo surfaces
 
@@ -108,6 +109,13 @@ npm run data:geo                                                                
 - In a material, `blendPhoto` works out the old look and the photo in two branches. Nothing in a branch may use `fwidth`, `dFdx` or `bumpNormal`: WebGPU refuses it. Work those out before (`groundPlace`, `photoPlace`).
 - Landmarks keep their own stone. The churches have a copy with photos (`createChurchStone`).
 - `besideLanes` in `js/ottawa-geometry.js` moves what stands on a street's lanes to the curb. Lamps and trees use it in the pilot area only.
+
+## Sky and daylight
+
+- `js/atmosphere.js` works out the colours of the air from the sun's height, haze and ozone, also below the horizon. `js/cloud-noise.js` makes the noise of the clouds. Both are plain numbers, tested in `tests/sky.test.mjs`.
+- `js/clouds.js` draws the clouds into one of two small pictures of the whole sky, a strip per frame, and fades from one to the other. `js/sky.js` is the dome that puts it all together.
+- `js/lighting.js` holds the hours (`TIME_PRESETS`) and `paintSky`. The sky there is also what the fog, the windows and the shade take their light from. After changing it, compare walls and level ground, in the sun and in the shade, with the version before: pictures from above hide mistakes in the shade.
+- Names in a shader must not be reserved words of GLSL (`half` was): WebGPU takes them, phones don't.
 
 ## Windows and night light
 

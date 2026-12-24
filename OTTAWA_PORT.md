@@ -515,6 +515,27 @@ By day Low measured 6.38 ms against a limit of 6.32, where the published version
 
 **Found by the object check, not fixed yet:** 198 lamp posts and 206 trees stand on a street's lanes, on Albert, Slater and Laurier among others.
 
+### The sky (after that)
+
+Approved on 24 December 2026, in two parts, on the whole map.
+
+**Part 1, clouds and sky colours** (24 December 2026, waiting for the user's test). Heaped clouds with lit tops and flat, shaded floors, thin veils high above, a sky whose colours follow from air, haze and ozone, a sun disc instead of a white blob, and a sky of its own for rain (dark rolls), fog (nothing but light) and snow (pale and soft). The clouds drift with the wind of the chosen weather. three.js' own sky is gone: it made the blob, and it has no useful colours for a sun near the horizon, which part 2 needs.
+
+- **Assumption:** the clouds are made up, and so is the speed of the wind up there (three times that at street level).
+- **Different from the approved plan:** two small pictures of the sky instead of one, because one fades into the other.
+- The streets keep the light they had. Measured on a grey ball: walls in the sun within about 5 %, the shade a little lighter. In rain, fog and snow the light now comes evenly from all sides, where the old sky still had a bright side.
+- Golden Hour and Blue Hour still have their sun too high: that is part 2.
+
+What a frame costs, before and after, on the user's computer at 2560 × 1440:
+
+| | By day | Evening | Night | Graphics memory |
+|---|---|---|---|---|
+| High | 15.3 → 15.1 ms | 18 → 17.8 ms | 17.6 → 17.1 ms | 554 → 559 MB |
+| Medium | 12.3 → 12 ms | 13.9 → 13.4 ms | 14 → 13.5 ms | 383 MB |
+| Low | 6.3 → 6.1 ms | 7 → 6.7 ms | 7.1 → 6.7 ms | 254 MB |
+
+Looking up at much sky, High takes 16 ms instead of 16.5. High has 3 MB of its memory limit left, the phone 2 MB.
+
 ### What to remove from Geneva
 
 Start with `js/main.js`. These calls build things Ottawa doesn't have. Remove each one, its import, and its later uses, mostly in the update loop near line 900 and in `createDataPanel`:
