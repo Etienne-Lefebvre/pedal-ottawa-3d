@@ -67,7 +67,8 @@ import {
 } from './tsl-materials.js';
 import { GEO } from './city-geodata.js';
 import { LANDMARK_EXCLUSIONS, LANDMARK_TREE_SITES } from './landmarks.js';
-import { genevaPoints, genevaBounds, genevaPolygonGeometry, genevaStrip, genevaRoadSegments, genevaGeometryGroups } from './ottawa-geometry.js';
+import { genevaPoints, genevaBounds, genevaPolygonGeometry, genevaStrip, genevaRoadSegments, genevaGeometryGroups, besideLanes, nearestGenevaRoad } from './ottawa-geometry.js';
+import { PILOT } from './photo-surfaces.js';
 import { ARTS_CENTRE_PLATFORM, terraceHeight } from './landmark-arts-centre.js';
 import { CHATEAU_TERRACE } from './landmark-terrace.js';
 import { LOCKS, alongLocks, copingAt, fromLocks, lockPools, toLocks } from './ottawa-locks.js';
@@ -293,7 +294,7 @@ function buildGenevaCityGrid(scene) {
     const ring = genevaPoints(park.ring), holes = (park.holes || []).map(genevaPoints);
     const paved = ['square', 'pedestrian', 'plaza'].includes(park.kind);
     const geometry = genevaPolygonGeometry(ring, holes, paved ? 0.035 : 0.045); // (plazas lie a little under the paths across them)
-    if (paved) setPavingStyle(geometry, 2);
+    if (paved) setPavingStyle(geometry, 2, true);
     collect(geometry, paved ? pavingMat : lawnMat);
     if (paved) pavedPlazaRects.push(genevaBounds(ring));
   }
@@ -514,6 +515,20 @@ function buildGenevaCityGrid(scene) {
       }
     }
   }
+  // In the pilot area (js/photo-surfaces.js), no lamp post on the lanes: beside them, over the street next to it, unless
+  // another one is already there
+  const inPilot = (p) => Math.hypot(p.x - PILOT.x, p.z - PILOT.z) < PILOT.none + 15;
+  const outdoors = (x, z) => { const block = blockAt(x, z); return !block || !!block.park || !!block.sidewalk; };
+  genevaStreetSites = genevaStreetSites.filter((site) => {
+    const at = inPilot(site) && !site.road.bridge ? besideLanes(site.x, site.z, 1, outdoors) : site;
+    if (!at) return false;
+    if (at.x === site.x && at.z === site.z) return true;
+    if (genevaStreetSites.some((other) => other !== site && Math.hypot(other.x - at.x, other.z - at.z) < 9)) return false;
+    const street = nearestGenevaRoad(at.x, at.z);
+    if (street) { site.nx = (street.x - at.x) / street.distance; site.nz = (street.z - at.z) / street.distance; site.ux = street.ux; site.uz = street.uz; site.road = street.road; site.name = street.road.name || ''; }
+    site.x = at.x; site.z = at.z;
+    return true;
+  });
   // The outside of the bends: two straight pieces that meet at an angle leave a wedge open between their corners
   const ends = new Map();
   for (const s of roadSegments) for (const [p, away] of [[s.a, 1], [s.b, -1]]) {
@@ -644,7 +659,11 @@ function buildGenevaCityGrid(scene) {
       }
     }
   }
-  for (const tree of CITY_DATA.trees || []) {
+  for (const mapped of CITY_DATA.trees || []) {
+    // (a tree on the lanes of the pilot area stands beside them, where the street is drawn wider than it is there)
+    const place = inPilot(mapped) ? besideLanes(mapped.x, mapped.z, 0.7, outdoors) : mapped;
+    if (!place) continue;
+    const tree = { ...mapped, x: place.x, z: place.z };
     const h = Math.abs(Math.sin(tree.x * 1.9 + tree.z * 8.1));
     // Inventory trees: their genus picks the crown shape and the seasonal calendar (js/phenology.js)
     const pheno = tree.g ?? 0;
@@ -1160,9 +1179,9 @@ function offsetPolygon(pts, d) {
   return out;
 }
 
-function setPavingStyle(geo, style) {
+function setPavingStyle(geo, style, square = false) {
   const uvAttr = geo.attributes.uv;
-  for (let i = 0; i < uvAttr.count; i++) uvAttr.setXY(i, style, 0);
+  for (let i = 0; i < uvAttr.count; i++) uvAttr.setXY(i, style, square ? 1 : 0);
   uvAttr.needsUpdate = true;
   return geo;
 }

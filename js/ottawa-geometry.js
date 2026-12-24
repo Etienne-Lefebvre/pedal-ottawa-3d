@@ -88,6 +88,38 @@ export function genevaRoadSegments() {
   return segments;
 }
 
+const LANES = /^(trunk|primary|secondary|tertiary|residential|unclassified|living_street)/;
+/** The street on the ground whose lanes (x, z) is on, or closer than `gap` metres to: how far it reaches past the lanes' edge, or null */
+function onLanes(x, z, gap) {
+  genevaRoadSegments();
+  let deepest = null;
+  for (let gx = Math.floor((x - 14) / 64); gx <= Math.floor((x + 14) / 64); gx++) for (let gz = Math.floor((z - 14) / 64); gz <= Math.floor((z + 14) / 64); gz++) {
+    for (const s of roadIndex.get(`${gx}/${gz}`) || []) {
+      if (s.bridge || !LANES.test(s.road.kind)) continue;
+      const t = Math.max(0, Math.min(s.len, (x - s.a.x) * s.ux + (z - s.a.z) * s.uz));
+      const past = s.width / 2 + gap - Math.hypot(s.a.x + s.ux * t - x, s.a.z + s.uz * t - z);
+      if (past > 0 && past > (deepest ?? 0)) deepest = past;
+    }
+  }
+  return deepest;
+}
+
+/**
+ * Where something put at (x, z) can stand: there, or if that is on a street's lanes the nearest place beside them that is
+ * `free(x, z)`, such as outside every building. null: there is none within 9 m
+ */
+export function besideLanes(x, z, gap = 0.7, free = () => true) {
+  if (onLanes(x, z, -0.6) === null) return { x, z };
+  for (let r = 0.75; r <= 9; r += 0.75) {
+    const around = Math.ceil(r * 8);
+    for (let k = 0; k < around; k++) {
+      const a = (k / around) * Math.PI * 2, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r;
+      if (onLanes(px, pz, gap) === null && free(px, pz)) return { x: px, z: pz };
+    }
+  }
+  return null;
+}
+
 /** The nearest street with traffic; with `walking`, also the pedestrian streets, such as Sparks Street */
 export function nearestGenevaRoad(x, z, reach = 40, walking = false) {
   genevaRoadSegments();

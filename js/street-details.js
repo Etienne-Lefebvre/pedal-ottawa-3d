@@ -20,7 +20,7 @@ import { cityUniforms, createSteamMaterial, createTreeGrateMaterial, createGodRa
 import { createTreeField } from './trees.js';
 import { pavedPlazaRects, centralParkClearings, parkTreeSites, sidewalkBlocks, parkLampSites, genevaStreetSites } from './city-grid.js';
 import { bryantParkLawn } from './landmarks.js';
-import { nearestGenevaRoad } from './ottawa-geometry.js';
+import { nearestGenevaRoad, besideLanes } from './ottawa-geometry.js';
 import { STREETLIGHTS } from './streetlights.js';
 import { buildStreetSigns } from './street-signs.js';
 import { buildBusStops } from './bus-stops.js';
@@ -181,6 +181,24 @@ function createSwissWalkMaterial(clock, isAvenue, figures) {
     return mix(color(0x0b0c0e), hue.mul(1.6), shape.mul(lit));
   })();
   return mat;
+}
+
+// A Canada Post street letterbox, its foot at y = 0 and its slot towards +z: a red box on short legs, its lid sloping
+// down to the front, a dark slot under it and a pale label on the door
+function letterboxGeometry() {
+  const paint = (geometry, hex) => {
+    const g = geometry.index ? geometry.toNonIndexed() : geometry, c = new THREE.Color(hex), n = g.attributes.position.count;
+    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(Array.from({ length: n }, () => [c.r, c.g, c.b]).flat()), 3));
+    return g;
+  };
+  const box = (w, h, d, x, y, z, hex) => paint(new THREE.BoxGeometry(w, h, d).translate(x, y, z), hex);
+  const body = new THREE.BoxGeometry(0.56, 1.06, 0.52).translate(0, 0.63, 0), p = body.attributes.position;
+  for (let i = 0; i < p.count; i++) if (p.getY(i) > 1 && p.getZ(i) > 0) p.setY(i, 1.02);
+  body.computeVertexNormals();
+  return mergeGeometries([
+    paint(body, 0xc8102e), box(0.5, 0.1, 0.46, 0, 0.05, 0, 0x26282a),
+    box(0.4, 0.05, 0.02, 0, 0.94, 0.262, 0x1a1a1b), box(0.34, 0.2, 0.012, 0, 0.66, 0.264, 0xe9e7e2), box(0.34, 0.045, 0.014, 0, 0.6, 0.266, 0x1d3f7d)
+  ], false);
 }
 
 function buildStreetDetails(scene) {
@@ -1129,13 +1147,14 @@ function buildStreetDetails(scene) {
   addMatrixArrayInstanced(new THREE.ConeGeometry(1, 1, 8), umbrellaMat, umbrellaMatrices);
 
   // =========================================================================
-  // 6. FIRE HYDRANTS & USPS BLUE MAILBOXES ALONG CURBS (INSTANCED)
+  // 6. FIRE HYDRANTS & USPS BLUE MAILBOXES ALONG CURBS (INSTANCED); IN OTTAWA, CANADA POST'S RED ONES
   // =========================================================================
   const hydrantPositions = [];
   const mailboxPositions = [];
-  if (CITY_DATA) for (let i = 5; i < genevaStreetSites.length; i += 23) {
-    const s = genevaStreetSites[i];
-    if (!waterAt(s.x, s.z)) mailboxPositions.push([s.x - s.ux * 2, s.z - s.uz * 2]);
+  // Where OpenStreetMap has one, its slot towards the street
+  if (CITY_DATA) for (const box of CITY_DATA.postBoxes || []) {
+    const at = besideLanes(box.x, box.z, 0.6, (x, z) => { const block = blockAt(x, z); return !block || !!block.park || !!block.sidewalk; }), street = at && nearestGenevaRoad(at.x, at.z);
+    if (at) mailboxPositions.push([at.x, at.z, street ? Math.atan2(street.x - at.x, street.z - at.z) : 0]);
   }
   for (const ave of AVENUES) {
     for (let row = 0; row < STREETS.length - 1; row++) {
@@ -1162,11 +1181,13 @@ function buildStreetDetails(scene) {
   hydrantInst.instanceMatrix.needsUpdate = true;
   if (hydrantPositions.length) group.add(hydrantInst);
 
-  const uspsMat = new THREE.MeshStandardNodeMaterial({ color: CITY_DATA ? 0xe4b92e : 0x183c7a, roughness: 0.45, metalness: 0.35 });
-  const mailboxInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.65, 1.25, 0.65), uspsMat, Math.max(1, mailboxPositions.length));
+  const uspsMat = new THREE.MeshStandardNodeMaterial({ color: CITY_DATA ? 0xffffff : 0x183c7a, vertexColors: !!CITY_DATA, roughness: 0.45, metalness: CITY_DATA ? 0.05 : 0.35 });
+  const mailboxInst = new THREE.InstancedMesh(CITY_DATA ? letterboxGeometry() : new THREE.BoxGeometry(0.65, 1.25, 0.65), uspsMat, Math.max(1, mailboxPositions.length));
+  mailboxInst.name = 'Letterboxes';
   mailboxInst.count = mailboxPositions.length;
-  mailboxPositions.forEach(([mx, mz], i) => {
-    dummy.position.set(mx, 0.84, mz);
+  mailboxPositions.forEach(([mx, mz, yaw = 0], i) => {
+    dummy.position.set(mx, CITY_DATA ? 0.18 : 0.84, mz);
+    dummy.rotation.set(0, yaw, 0);
     dummy.scale.set(1, 1, 1);
     dummy.updateMatrix();
     mailboxInst.setMatrixAt(i, dummy.matrix);
