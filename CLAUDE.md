@@ -27,7 +27,7 @@ Checkpoints, all confirmed by the user:
 16. [x] A lighter ride, with a quality setting, and the fix for the huge flat shapes on phones (WebGL, below): works on the user's Android phone. The friend's iPhone still fails: see 19. (Confirmed and published 23 December 2026.)
 17. [x] Phone layout: joystick at the right, smaller bars, menus that fit. (Confirmed by the user on the phone and published 23 December 2026.)
 18. [x] Black flicker on the phone, gone since the resolution changes before the frame is drawn. (Confirmed by the user on the phone and published 23 December 2026.)
-19. [ ] iPhone: the display was lost on a friend's iPhone 15 Pro. WebGL first and a second try with the other way to draw are built, but not published or tried on an iPhone yet.
+19. [ ] iPhone: the display was lost on a friend's iPhone 15 Pro. WebGL first and a second try with the other way to draw are published (23 December 2026). Waiting for the friend to try again: if it still fails, the message now says which way stopped and when.
 
 ## The pilot
 
