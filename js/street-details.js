@@ -1453,7 +1453,7 @@ function buildStreetDetails(scene) {
 
   // They come on as dusk falls, with the lamps' own glow (lampBulbGlow)
   function update() {
-    lampLight.intensity = LAMP_POWER * Math.min(1.25, Math.max(0, (cityUniforms.uInteriorGlow.value - 0.36) * 1.15));
+    lampLight.intensity = LAMP_POWER * Math.min(1.25, Math.max(0, (cityUniforms.uInteriorGlow.value - 0.43) * 1.25)); // (hardly any at golden hour)
     setLampShine(lampLight.intensity);
   }
 
