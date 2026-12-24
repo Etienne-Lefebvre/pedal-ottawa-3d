@@ -524,7 +524,7 @@ Approved on 24 December 2026, in two parts, on the whole map.
 - **Assumption:** the clouds are made up, and so is the speed of the wind up there (three times that at street level).
 - **Different from the approved plan:** two small pictures of the sky instead of one, because one fades into the other.
 - The streets keep the light they had. Measured on a grey ball: walls in the sun within about 5 %, the shade a little lighter. In rain, fog and snow the light now comes evenly from all sides, where the old sky still had a bright side.
-- Golden Hour and Blue Hour still have their sun too high: that is part 2.
+- In part 1, Golden Hour and Blue Hour still have their sun too high: that is part 2.
 
 What a frame costs, before and after, on the user's computer at 2560 × 1440:
 
@@ -535,6 +535,12 @@ What a frame costs, before and after, on the user's computer at 2560 × 1440:
 | Low | 6.3 → 6.1 ms | 7 → 6.7 ms | 7.1 → 6.7 ms | 254 MB |
 
 Looking up at much sky, High takes 16 ms instead of 16.5. High has 3 MB of its memory limit left, the phone 2 MB.
+
+**Part 2, sun and night** (started 24 December 2026, not finished). By day the sun now stands where it does over Ottawa: 66° up at half past one in July, 21° in January. Its colour follows from its height. Golden Hour is a fixed time before sunset, so the clock and the buses start at another hour in each season.
+
+- One or two hours before sunset is the user's choice, from pictures of both. At one hour the sun is 7 to 9° up and nearly every street lies in the shade; at two hours it is 14 to 19° up.
+- The formulas are NOAA's short ones, good to about half a degree. The map's north is half a degree off the real one, which is left out.
+- **Different from the approved plan:** Midday starts the clock at 13:30, not 12:30, because that is the hour the plan gave for its sun.
 
 ### What to remove from Geneva
 

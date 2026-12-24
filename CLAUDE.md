@@ -32,7 +32,8 @@ Checkpoints, all confirmed by the user:
 21. [x] Batch 2 of the pilot: windows, reflections, wet streets and night light. The user says the corner looks right; not tried on a phone yet. (Confirmed and published 23 December 2026.)
 22. [x] Along Elgin, part 1 (Laurier to Gladstone): tested by the user. (Confirmed and published 24 December 2026.)
 23. [x] Along Elgin, part 2 (Gladstone to Highway 417, and north to Wellington): tested by the user on the computer, not on a phone yet. (Confirmed and published 24 December 2026.) After that, at the user's request, the Court House got an office behind its glass instead of shop shelves (published with the sky, 24 December 2026).
-24. [x] The sky, part 1 (clouds, sky colours, sun disc, rain, fog and snow): tested by the user on the computer, not on a phone yet. (Confirmed and published 24 December 2026.) Part 2 only when the user says so.
+24. [x] The sky, part 1 (clouds, sky colours, sun disc, rain, fog and snow): tested by the user on the computer, not on a phone yet. (Confirmed and published 24 December 2026.)
+25. [ ] The sky, part 2 (real sun, blue hour, moon and stars, cloud shadows): approved and started on 24 December 2026. The sun by day is built locally. The user still has to choose Golden Hour, one or two hours before sunset (`?golden=1` and `?golden=2`); the rest comes after that. Not pushed or published.
 
 ## The pilot
 
@@ -100,7 +101,7 @@ npm run data:geo                                                                
 - Outlines and heights are data. Details follow the photographs in `tools/data/landmark-photos.md`: add any new one there. `js/landmark-gothic.js` holds what Parliament's buildings share. `raiseInside` in `js/terrain-grid.js` levels the ground under a terrace.
 - Other buildings: `parts` in the data (format in `js/building-shapes.js`), found by `tools/shape-buildings.mjs` and drawn by `js/buildings.js` and `js/building-roofs.js`. Churches: `js/churches.js`, a table by OpenStreetMap id. Their towers are measured, their windows assumed.
 - Walls: `js/known-walls.js` has the 183 buildings that were looked up, each with its source. `mansard` there gives a building a steep roof, so run `npm run data:geo` after changing one. `levels` sets its storeys, `shops` names the street where it has shop windows, and `lobby` puts an office behind the glass at street level instead of a shop. `js/wall-colours.js` guesses the rest. The kinds of walls are the `facades` list in `js/buildings.js`; the modern ones are in `js/modern-walls.js`. The balconies (`js/balconies.js`) and that shader share one rule for which bays have one: change both.
-- Every module sits flat in `js/` and is preloaded in `index.html`. `tests/boot.test.cjs` checks the count (92).
+- Every module sits flat in `js/` and is preloaded in `index.html`. `tests/boot.test.cjs` checks the count (93).
 
 ## Photo surfaces
 
@@ -114,6 +115,7 @@ npm run data:geo                                                                
 
 - `js/atmosphere.js` works out the colours of the air from the sun's height, haze and ozone, also below the horizon. `js/cloud-noise.js` makes the noise of the clouds. Both are plain numbers, tested in `tests/sky.test.mjs`.
 - `js/clouds.js` draws the clouds into one of two small pictures of the whole sky, a strip per frame, and fades from one to the other. `js/sky.js` is the dome that puts it all together.
+- `js/sun.js` works out where the sun stands over Ottawa by the day of the year and the hour, and which hour each light of the menu stands for (`hourOf`): the clock and the buses' timetable follow it. `reachTowardsSun` in `js/lighting.js` lets far towers throw their long shadows.
 - `js/lighting.js` holds the hours (`TIME_PRESETS`) and `paintSky`. The sky there is also what the fog, the windows and the shade take their light from. After changing it, compare walls and level ground, in the sun and in the shade, with the version before: pictures from above hide mistakes in the shade.
 - Names in a shader must not be reserved words of GLSL (`half` was): WebGPU takes them, phones don't.
 
