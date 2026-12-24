@@ -66,6 +66,7 @@ import {
 } from './tsl-materials.js';
 import { GEO } from './city-geodata.js';
 import { LANDMARK_EXCLUSIONS, LANDMARK_TREE_SITES } from './landmarks.js';
+import { TREE_SHAPES, TREE_YEARS } from './phenology.js';
 import { genevaPoints, genevaBounds, genevaPolygonGeometry, genevaStrip, genevaRoadSegments, genevaGeometryGroups, besideLanes, nearestGenevaRoad } from './ottawa-geometry.js';
 import { inLook } from './photo-surfaces.js';
 import { ARTS_CENTRE_PLATFORM, terraceHeight } from './landmark-arts-centre.js';
@@ -663,8 +664,7 @@ function buildGenevaCityGrid(scene) {
     // (one on a street's lanes stands beside them: the street is drawn wider than it is there)
     const place = besideLanes(x, z, 0.7, outdoors);
     if (!place) continue;
-    parkTreeSites.push({ x: place.x, z: place.z, y: 0.09 + Math.max(0, terraceHeight(place.x, place.z) - groundHeight(place.x, place.z)), scale: Math.max(0.45, Math.min(1.8, height / 13)),
-      species: [0, 0, 1, 2, 2, 2, 0, 0][shape], yaw: Math.abs(Math.sin(x * 1.9 + z * 8.1)) * Math.PI * 2, pheno: year });
+    parkTreeSites.push({ x: place.x, z: place.z, y: 0.09 + Math.max(0, terraceHeight(place.x, place.z) - groundHeight(place.x, place.z)), h: height, w: width, shape, year });
   }
   // OSM often maps a wooded area without mapping each individual tree. Fill
   // those patches procedurally, preserving mapped trees and clear paths.
@@ -690,6 +690,8 @@ function buildGenevaCityGrid(scene) {
     parkTreeSites.push(tree); indexTree(tree);
   }
   const landmarkTrees = parkTreeSites.length - mappedTreeCount;
+  const kind = (shape, year, ...more) => [TREE_SHAPES.indexOf(shape), TREE_YEARS.findIndex((y) => y.name === year), ...more];
+  const WOOD = [kind('maple', 'sugar maple'), kind('maple', 'red maple'), kind('maple', 'sugar maple'), kind('linden', 'linden'), kind('elm', 'elm'), kind('oak', 'red oak'), kind('linden', 'birch', 0.9, 0.5), kind('spruce', 'evergreen', 1, 0.4), kind('pine', 'evergreen', 1.1, 0.55)];
   const hash = (x, z, seed) => { const n = Math.sin(x * 12.9898 + z * 78.233 + seed) * 43758.5453; return n - Math.floor(n); };
   for (const park of CITY_DATA.parks || []) {
     if (!['wood', 'forest'].includes(park.kind) && park.name !== 'Viktoriapark') continue;
@@ -701,7 +703,8 @@ function buildGenevaCityGrid(scene) {
         if (LANDMARK_EXCLUSIONS.some(b => x > b.minX - 4 && x < b.maxX + 4 && z > b.minZ - 4 && z < b.maxZ + 4)) continue;
         if (nearestRoads(x, z, 20).some(q => q.dist < q.road.w / 2 + 3)) continue;
         const block = blockAt(x, z); if (block && !block.park && !block.sidewalk) continue;
-        const h = hash(gx, gz, 3), tree = { x, z, y: 0.09, scale: 0.7 + h * 0.5, species: h < 0.5 ? 0 : h < 0.8 ? 1 : 2, yaw: h * Math.PI * 2 };
+        // (a wood of maples, lindens, elms, oaks and a few spruces and pines, 9 to 17 m high)
+        const k = Math.floor(hash(gx, gz, 4) * WOOD.length), h = (9 + hash(gx, gz, 3) * 8) * (WOOD[k][2] ?? 1), tree = { x, z, y: 0.09, h, w: h * (WOOD[k][3] ?? 0.72), shape: WOOD[k][0], year: WOOD[k][1] };
         parkTreeSites.push(tree); indexTree(tree);
       }
     }

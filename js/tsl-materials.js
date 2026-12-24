@@ -22,6 +22,7 @@ import {
   normalViewGeometry,
   modelNormalMatrix,
   frontFacing,
+  diffuseColor,
   cameraPosition,
   cameraProjectionMatrix,
   cameraViewMatrix,
@@ -63,6 +64,8 @@ import {
   waterAt
 } from './city-config.js';
 import { iceCover, seasonDay } from './seasons.js';
+import { FLOWERS } from './phenology.js';
+import { BARE } from './tree-shapes.js';
 import { alongStreets, blendPhoto, groundPlace, groundSlope, photo, photoPatches, photoPlace, photoShare, slabJoints, tilt, tiltWall } from './photo-surfaces.js';
 import { OFFICE, SHOP, lookInside, paneLight } from './glass.js';
 import { lampShine, wetGloss } from './lamp-shine.js';
@@ -1288,6 +1291,7 @@ function createCarPaintMaterial(baseHex = 0xffc218) {
 // Sunlight shining through leaves (Barré-Brisebois & Bouchard's fast translucency approximation): looking against
 // the light, a leaf glows with the light it lets through. It takes the direct light's colour, so shadows (the crown's
 // own included) dim it like the sunlit side. Materials set `translucencyNode` (vec3, 0 where nothing shines through).
+const SKY_THROUGH_LEAVES = 0.25;
 class FoliageLightingModel extends THREE.PhysicalLightingModel {
   direct(lightData, builder) {
     const { lightDirection, lightColor, reflectedLight } = lightData;
@@ -1298,6 +1302,20 @@ class FoliageLightingModel extends THREE.PhysicalLightingModel {
       reflectedLight.directDiffuse.addAssign(lightColor.mul(translucency).mul(through));
     }
     super.direct(lightData, builder);
+  }
+
+  // The light of the sky comes through too, from all sides: without it the shade under a crown is nearly black
+  indirectDiffuse(builder) {
+    super.indirectDiffuse(builder);
+    const { irradiance, reflectedLight } = builder.context, translucency = builder.material.translucencyNode;
+    if (translucency) reflectedLight.indirectDiffuse.addAssign(irradiance.mul(translucency).mul(SKY_THROUGH_LEAVES));
+  }
+
+  // three.js adds the sky's diffuse light here (iblIrradiance) and what a surface mirrors of the sky. Leaves get only the
+  // first: those in front hide the sky that a leaf would mirror, and with it crowns in the shade turn grey and blue
+  indirectSpecular(builder) {
+    const { iblIrradiance, reflectedLight } = builder.context, translucency = builder.material.translucencyNode;
+    reflectedLight.indirectDiffuse.addAssign(iblIrradiance.mul(diffuseColor.rgb.div(Math.PI).add(translucency ? translucency.mul(SKY_THROUGH_LEAVES) : 0)));
   }
 }
 
@@ -1322,23 +1340,18 @@ class TreeNodeMaterial extends THREE.MeshStandardNodeMaterial {
 const TREE_WIND = vec2(0.86, 0.51);
 
 /**
- * Instanced street & park tree material (js/trees.js): bark tubes and alpha-tested leaf cards in ONE draw per mesh.
- * Geometry attributes:
- * - uv: leaf-atlas coordinates on the cards; on the bark (metres round the stem, metres along it)
- * - normal: on the cards, crown-shell normals (out from the crown centre, blended with the card face), so a crown
- *   shades as one leafy volume and both sides of a card light alike (the back faces keep them unflipped)
- * - aTree (vec4): x = 1 on leaf cards / 0 on bark, y = crown occlusion (0 deep inside .. 1 on the outer shell),
- *   z = sway weight (0 on the trunk .. 1 at the twig tips & cards), w = per-card random (leaf flutter phase)
- * - aTreeData (instanced vec4): rgb = per-tree linear foliage tint, w = species index + per-tree random fraction
- *   (species 0 London plane: flaking camouflage bark, 1 honey locust & 2 elm: dark furrowed bark)
- * Leaf atlas texels: r = leaf brightness, g = per-leaf hue jitter, b = twig / stalk mask, a = coverage (its mipmaps
- * keep the coverage, so distant crowns stay full).
- * Shading: per-tree tint with sun-yellowed & cooler leaves, deep leaves darker and occluded from the sky, sunlight
- * shining through the leaves toward the camera (FoliageLightingModel), alpha-to-coverage leaf edges on the MSAA scene
- * pass (alpha-tested in the shadow maps: dappled shadows). Wind: gusts rolling across the city sway the crowns
- * (shadows follow), branches bob and leaves flutter.
+ * The trees (js/trees.js): bark and cards with leaves in one draw per mesh.
+ * Of the shape (js/tree-shapes.js):
+ * - uv: on a card its place in the picture of leaves, on bark metres around and up, in pictures
+ * - normal: on a card outwards from the crown and from its lump, so that a crown is lit as heaps and hollows
+ * - aTree (vec4): x = 1 on a card, 0 on bark; y = how open to the light, 0 deep inside to 1; z = how much it sways;
+ *   w = on a card its own number, 1 more on a heap of leaves (further away), on bark which of the four barks
+ * Of each tree: aTreeData (vec4): the colour of its leaves (linear) and its own number; aTreePheno (vec4): the days its
+ * leaves appear (plus 1000 times which of FLOWERS it bears, plus 10000 times how many days later), turn and fall, and the turned colour as
+ * 0xRRGGBB, or -1 for an evergreen.
+ * Leaves let sunlight through (FoliageLightingModel), and gusts sway the crowns.
  */
-function createTreeMaterial(leafAtlas) {
+function createTreeMaterial(leafPicture, barkPicture) {
   // The alpha test is given as nodes (alphaTestNode on the scene pass, maskShadowNode in the shadow maps) rather than
   // `alphaTest`: the shadow passes copy each caster's `alphaTest` onto one shared shadow material, and every switch
   // between 0 and > 0 bumps its version, which made three.js re-hash the node graphs of all the casters' shadow render
@@ -1356,27 +1369,26 @@ function createTreeMaterial(leafAtlas) {
   const isLeaf = aTree.x;
   const crownAO = aTree.y;
   const rnd = fract(aData.w);
-  const species = floor(aData.w);
-  const leaf = texture(leafAtlas, uv());
 
-  // Seasons (js/seasons.js): aTreePheno = leaf-out, turning & leaf-fall mid-days of this tree, its autumn colour packed
-  // as 0xRRGGBB (-1: evergreen). Each card turns and drops on its own day around the tree's (its random), the coarse
-  // levels keep a sparse grey-brown twig haze for the bare crowns of winter (their cards carry the level: aTree.w).
+  // Each card's leaves appear, turn and fall on a day of their own around the tree's. A bare card shows twigs instead, from
+  // a spot of the picture that all kinds share
   const aPheno = attribute('aTreePheno', 'vec4');
   const evergreen = step(aPheno.w, -0.5);
-  const cardRnd = fract(aTree.w);
-  const coarse = step(0.5, floor(aTree.w));
+  const later = floor(aPheno.x.div(10000.0)), flowers = floor(mod(aPheno.x, 10000.0).div(1000.0)), leafDay = mod(aPheno.x, 1000.0), flowerDay = leafDay.add(later);
+  const cardRnd = fract(aTree.w), heap = step(1.0, aTree.w);
   const dayCard = seasonDay.add(cardRnd.sub(0.5).mul(8.0));
-  const leaves = mix(smoothstep(aPheno.x.sub(11.0), aPheno.x.add(11.0), dayCard)
+  const bloom = smoothstep(flowerDay.sub(11.0), flowerDay.sub(5.0), seasonDay).mul(float(1.0).sub(smoothstep(flowerDay.add(5.0), flowerDay.add(11.0), seasonDay))).mul(step(0.5, flowers));
+  const leaves = mix(max(smoothstep(leafDay.sub(11.0), leafDay.add(11.0), dayCard), bloom)
     .mul(float(1.0).sub(smoothstep(aPheno.z.sub(14.0), aPheno.z.add(14.0), dayCard))), float(1.0), evergreen);
   const turned = smoothstep(aPheno.y.sub(13.0), aPheno.y.add(13.0), dayCard.add(cardRnd.mul(10.0))).mul(float(1.0).sub(evergreen));
-  const fresh = float(1.0).sub(smoothstep(aPheno.x, aPheno.x.add(30.0), seasonDay)).mul(float(1.0).sub(evergreen));
+  const fresh = float(1.0).sub(smoothstep(leafDay, leafDay.add(30.0), seasonDay)).mul(float(1.0).sub(evergreen));
   const hasLeaf = step(cardRnd, leaves.mul(1.001));
-  // (lod 1 still draws its branches: a thinner haze there)
-  const haze = float(1.0).sub(hasLeaf).mul(coarse).mul(step(cardRnd, mix(float(0.14), float(0.3), step(1.5, floor(aTree.w)))));
   const packed = aPheno.w.max(0.0);
   const autumnSRGB = vec3(floor(packed.div(65536.0)), mod(floor(packed.div(256.0)), 256.0), mod(packed, 256.0)).div(255.0);
   const autumn = pow(autumnSRGB, vec3(2.2));
+  const bareSpot = fract(uv().mul(mix(vec2(4.0, 2.0), vec2(8.0, 4.0), heap))).mul(vec2(0.125, 0.25)).add(vec2(0.75, 0.75));
+  const leaf = texture(leafPicture, mix(bareSpot, uv(), hasLeaf));
+  const bright = leaf.r.sub(0.28).div(0.72).max(0.0), twig = smoothstep(0.26, 0.17, leaf.r); // (js/tree-leaves.js)
 
   // Wind. positionLocal is already instanced (world space); positionGeometry is the tree's own frame (metres)
   mat.positionNode = Fn(() => {
@@ -1399,48 +1411,52 @@ function createTreeMaterial(leafAtlas) {
     return p.add(sway).add(vec3(0.0, bob, 0.0)).add(normalLocal.mul(flutter));
   })();
 
-  // Coverage: leaf cards from the atlas; bark is opaque from outside (its back faces are dropped)
-  const alpha = mix(float(frontFacing), leaf.a.mul(max(hasLeaf, haze.mul(0.82))), isLeaf);
+  // Bark is solid from outside only (its back faces are dropped). Of the bare twigs a third is left out: they lie in layers
+  const alpha = mix(float(frontFacing), leaf.g.mul(max(hasLeaf, step(cardRnd, BARE))), isLeaf);
   mat.alphaTestNode = float(0.5);
   mat.maskShadowNode = alpha.greaterThan(0.5);
 
   mat.colorNode = Fn(() => {
-    // Leaves: per-tree tint x atlas brightness, a share of sun-yellowed and of cooler leaves, brown twigs & stalks,
-    // darker deep in the crown
-    const tint = aData.xyz;
-    const base = tint.mul(leaf.r.mul(1.4));
-    const warm = smoothstep(0.62, 1.0, leaf.g).mul(0.55);
-    const cool = smoothstep(0.38, 0.0, leaf.g).mul(0.45);
-    const summer = mix(mix(base, base.mul(vec3(1.25, 1.08, 0.5)), warm), base.mul(vec3(0.8, 0.92, 1.05)), cool);
-    // spring: young leaves light and yellow-green; autumn: the genus colour, some leaves darker, some brighter
-    const spring = mix(summer, summer.mul(vec3(1.2, 1.28, 0.62)), fresh.mul(0.75));
-    const fall = autumn.mul(leaf.r.mul(1.25)).mul(mix(float(0.7), float(1.18), leaf.g));
-    const leafCol = mix(spring, fall, turned);
-    const twigs = color(0x7a6e66).mul(leaf.r.mul(0.4).add(0.7));
-    const foliage = mix(mix(leafCol, color(0x4a3b2c), leaf.b), twigs, float(1.0).sub(hasLeaf)).mul(crownAO.mul(0.45).add(0.55));
+    // Every card a little warmer or cooler than the tree, and leaves deep inside darker and bluer
+    const tint = aData.xyz, light = bright.mul(1.65).add(0.22);
+    const summer = tint.mul(light).mul(mix(vec3(0.92, 0.98, 1.0), vec3(1.16, 1.05, 0.78), fract(cardRnd.mul(7.31))));
+    // spring: young leaves light and yellow-green; autumn: the species' colour, some leaves darker, some still green
+    const spring = mix(summer, summer.mul(vec3(1.3, 1.32, 0.62)), fresh.mul(0.8));
+    const fall = autumn.mul(light).mul(mix(float(0.72), float(1.25), fract(cardRnd.mul(13.7))));
+    const flower = mix(color(FLOWERS[0]), mix(color(FLOWERS[1]), color(FLOWERS[2]), step(2.5, flowers)), step(1.5, flowers));
+    const leafCol = mix(mix(spring, fall, turned), flower.mul(bright.mul(0.7).add(0.5)), bloom.mul(step(cardRnd, 0.8)));
+    const foliage = mix(leafCol, color(0x5b4c3e), max(twig, float(1.0).sub(hasLeaf))).mul(crownAO.mul(0.5).add(0.5));
 
-    // Bark (uv in metres): furrowed grey-brown ridges, or the London plane's olive bark flaking to cream & tan
-    const bu = uv();
-    const n1 = noise2D(vec2(bu.x.mul(5.0), bu.y.mul(1.1)).add(rnd.mul(17.0)));
-    const n2 = noise2D(bu.mul(vec2(3.2, 1.9)).add(rnd.mul(31.0)));
-    const ridge = float(1.0).sub(abs(n1.sub(0.5).mul(2.0)));
-    const furrowed = mix(color(0x2e261f), color(0x5c5043), smoothstep(0.35, 0.9, ridge));
-    const planeBark = mix(mix(color(0x645e4b), color(0x948c73), smoothstep(0.56, 0.66, n2)), color(0x4a3f31), smoothstep(0.3, 0.22, n2));
-    const bark = mix(furrowed, planeBark, step(species, 0.5)).mul(crownAO.mul(0.4).add(0.6));
+    // The bark's own colour, times how light the photo is there
+    const kind = aTree.w, picks = vec4(0.0, 1.0, 2.0, 3.0).sub(kind).abs().min(1.0).oneMinus();
+    const grain = dot(texture(barkPicture, uv()), picks).mul(2.0);
+    const own = color(0x6b6257).mul(picks.x).add(color(0x5f564a).mul(picks.y)).add(color(0x6e655b).mul(picks.z)).add(color(0x65503f).mul(picks.w));
+    const bark = own.mul(grain.mul(grain).mul(0.6).add(0.4)).mul(rnd.mul(0.3).add(0.85)).mul(crownAO.mul(0.4).add(0.6));
 
     return vec4(mix(bark, foliage, isLeaf), alpha);
   })();
 
-  mat.roughnessNode = mix(float(0.93), float(0.72).sub(leaf.r.mul(0.1)), isLeaf);
+  mat.roughnessNode = mix(float(0.93), float(0.7).sub(bright.mul(0.1)), isLeaf);
 
   // Card normals are crown-shell normals on both faces: no back-face flip
   mat.normalNode = normalViewGeometry;
 
   // Sky light: street-canyon occlusion, deep inside the crown far less
-  mat.aoNode = canyonSkyAONode().mul(crownAO.mul(0.75).add(0.25));
+  mat.aoNode = canyonSkyAONode().mul(crownAO.mul(0.6).add(0.4));
 
   // Light through the leaves: yellow-green, strongest out on the thin shell
-  mat.translucencyNode = mix(aData.xyz.mul(vec3(1.0, 1.2, 0.45)), autumn.mul(0.6), turned).mul(leaf.r.mul(1.5)).mul(crownAO.mul(0.8).add(0.2)).mul(isLeaf).mul(hasLeaf);
+  mat.translucencyNode = mix(aData.xyz.mul(vec3(1.0, 1.2, 0.45)), autumn.mul(0.6), turned).mul(bright.mul(1.8)).mul(twig.oneMinus()).mul(crownAO.mul(0.8).add(0.2)).mul(isLeaf).mul(hasLeaf);
+
+  // Only the depth, with the very same outlines: drawn before the trees close by, so that of the many leaves behind each
+  // other only the front one is worked out in full (js/trees.js). A hair further away than the leaves themselves: two
+  // shaders don't always place a point at exactly the same depth
+  const depth = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide, alphaToCoverage: true, colorWrite: false, fog: false });
+  depth.name = 'tree depth';
+  depth.userData.snow = 'none';
+  depth.positionNode = mat.positionNode.add(mat.positionNode.sub(cameraPosition).mul(0.0004));
+  depth.alphaTestNode = mat.alphaTestNode;
+  depth.colorNode = vec4(0.0, 0.0, 0.0, alpha);
+  mat.userData.depth = depth;
 
   return mat;
 }

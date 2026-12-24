@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { Fn, attribute, color, diffuseColor, faceDirection, float, fwidth, length, materialMetalness, materialRoughness, mix, normalWorldGeometry, normalize, positionWorld, smoothstep } from 'three/tsl';
+import { Fn, attribute, color, diffuseColor, faceDirection, float, fwidth, length, materialMetalness, materialRoughness, mix, normalWorldGeometry, normalize, positionWorld, smoothstep, step } from 'three/tsl';
 import { snowCover } from './seasons.js';
 import { bumpNormal, noise2D } from './tsl-materials.js';
 
@@ -29,11 +29,11 @@ function coverOf(kind) {
   })();
 }
 
-// The trees (js/tsl-materials.js createTreeMaterial): white along the tops of the boughs, frosted needles and twigs
+// The trees (js/tsl-materials.js createTreeMaterial): white along the tops of the boughs, laden needles, frosted twigs
 function coverOfTrees() {
-  const leaf = attribute('aTree', 'vec4').x;
+  const leaf = attribute('aTree', 'vec4').x, evergreen = step(attribute('aTreePheno', 'vec4').w, -0.5);
   const up = normalWorldGeometry.y;
-  return snowCover.mul(mix(smoothstep(0.1, 0.6, up).mul(0.92), smoothstep(-0.5, 0.8, up).mul(0.6), leaf));
+  return snowCover.mul(mix(smoothstep(0.1, 0.6, up).mul(0.92), mix(float(0.22), smoothstep(-0.2, 0.85, up).mul(0.7), evergreen), leaf));
 }
 
 // A soft surface over the joints and grain of the ground beneath, trodden or drifted

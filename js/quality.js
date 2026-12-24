@@ -21,13 +21,14 @@ const ENGINES = ['webgpu', 'webgl'];
 // pixels: how many to draw at most; minScale: how far the automatic resolution may go down
 // people, traffic: share of the full crowd and of the cars and bicycles
 // photo: pixels across the photos of the ground and the walls (js/photo-surfaces.js)
+// leaves: pixels down the picture of the trees' leaves (js/tree-leaves.js)
 // clouds, cloudSteps, cloudEdges: pixels across their picture, how finely it is worked out, and finer edges on screen (js/clouds.js)
 // cloudShadows: whether they throw shadows on the city
 // mirror: which windows around Elgin and Laurier reflect the buildings: 2 all, 1 those of glass towers (js/glass.js)
 export const PRESETS = {
-  high: { shadows: true, ssr: true, bloom: true, msaa: true, shadowTile: 3072, shadowFar: 300, treeNear: 80, treeMid: 420, cull: 1, cullMin: 300, pixels: Infinity, minScale: 0.85, people: 1, traffic: 1, photo: 1024, mirror: 2, clouds: 768, cloudSteps: 88, cloudEdges: true, cloudShadows: true },
-  medium: { shadows: true, ssr: false, bloom: true, msaa: true, shadowTile: 2048, shadowFar: 220, treeNear: 55, treeMid: 260, cull: 0.7, cullMin: 220, pixels: 3.7e6, minScale: 0.7, people: 0.7, traffic: 0.75, photo: 512, mirror: 1, clouds: 640, cloudSteps: 72, cloudEdges: true, cloudShadows: true },
-  low: { shadows: false, ssr: false, bloom: false, msaa: true, shadowTile: 1024, shadowFar: 220, treeNear: 40, treeMid: 140, cull: 0.45, cullMin: 130, pixels: 2.1e6, minScale: 0.6, people: 0.4, traffic: 0.5, photo: 512, mirror: 0, clouds: 512, cloudSteps: 56, cloudEdges: false, cloudShadows: false }
+  high: { shadows: true, ssr: true, bloom: true, msaa: true, shadowTile: 3072, shadowFar: 300, treeNear: 80, treeMid: 420, cull: 1, cullMin: 300, pixels: Infinity, minScale: 0.85, people: 1, traffic: 1, photo: 1024, leaves: 1024, mirror: 2, clouds: 768, cloudSteps: 88, cloudEdges: true, cloudShadows: true },
+  medium: { shadows: true, ssr: false, bloom: true, msaa: true, shadowTile: 2048, shadowFar: 220, treeNear: 55, treeMid: 260, cull: 0.7, cullMin: 220, pixels: 3.7e6, minScale: 0.7, people: 0.7, traffic: 0.75, photo: 512, leaves: 1024, mirror: 1, clouds: 640, cloudSteps: 72, cloudEdges: true, cloudShadows: true },
+  low: { shadows: false, ssr: false, bloom: false, msaa: true, shadowTile: 1024, shadowFar: 220, treeNear: 40, treeMid: 140, cull: 0.45, cullMin: 130, pixels: 2.1e6, minScale: 0.6, people: 0.4, traffic: 0.5, photo: 512, leaves: 512, mirror: 0, clouds: 512, cloudSteps: 56, cloudEdges: false, cloudShadows: false }
 };
 
 const CHOICE = 'slopottawa.quality'; // localStorage: 'low' | 'medium' | 'high', absent for automatic

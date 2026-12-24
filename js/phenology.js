@@ -28,8 +28,10 @@ export const TREE_YEARS = [
   { name: 'crabapple', out: [124, 146], turn: [272, 294], fall: [288, 312], autumn: 0xa8822e, bloom: [131, 149], flower: 0xf0b8cc },
   { name: 'Japanese lilac', out: [120, 142], turn: [272, 294], fall: [288, 312], autumn: 0xa89a3c, bloom: [166, 188], flower: 0xefe8cc },
   { name: 'purple chokecherry', out: [122, 142], turn: [268, 290], fall: [284, 308], autumn: 0x8a3226, tint: 0x4a2a30, bloom: [131, 146], flower: 0xf4f1ea },
-  { name: 'horse chestnut', out: [118, 138], turn: [258, 282], fall: [276, 300], autumn: 0x8a5a24, bloom: [138, 156], flower: 0xf2eee0 }
+  { name: 'horse chestnut', out: [118, 138], turn: [258, 282], fall: [276, 300], autumn: 0x8a5a24, bloom: [138, 156], flower: 0xf4f1ea }
 ];
+/** The colours of the flowers, each once: js/trees.js gives a tree the place of its own in here */
+export const FLOWERS = [...new Set(TREE_YEARS.filter((y) => y.bloom).map((y) => y.flower))];
 
 /** Day-of-year to { leaves 0..1, turned 0..1, bloom 0..1 } for a year above (what the shader does, for tests and tools) */
 export function yearOf(id, day) {
