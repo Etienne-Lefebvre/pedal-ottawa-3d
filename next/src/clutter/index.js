@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { hash } from '../data.js';
 import { compile, FINISH } from '../kit.js';
 import { Grid } from '../streets.js';
+import { land, tilt } from '../land.js';
 import { VIEW } from '../still.js';
 import { aged, wear } from './age.js';
 import * as bikes from './bikes.js'; import * as waste from './waste.js'; import * as shop from './shop.js'; import * as works from './works.js'; import * as wall from './wall.js';
@@ -56,6 +57,6 @@ export class Clutter {
     const n = Math.min(L.length, m === this.a ? NEAR : m === this.b ? FAR : INK); for (let i = 0; i < n; i++) { const q = L[i]; m.setGeometryIdAt(i, this.geo.get(q.K.id + q.v)[key]); m.setMatrixAt(i, M.fromArray(q.m ??= stand(q))); if (key !== 'c') m.setColorAt(i, q.color === undefined ? white : col.set(q.color)); if (i >= m.shown) m.setVisibleAt(i, true); } for (let i = n; i < m.shown; i++) m.setVisibleAt(i, false); m.shown = n; m.visible = n > 0; }
 }
 /** Turned by its compass yaw and leaning lx east, lz south for each metre of height. */
-const stand = q => { const c = Math.cos(q.yaw), s = Math.sin(q.yaw); return new Float32Array([c, 0, s, 0, q.lx, 1, q.lz, 0, -s, 0, c, 0, q.x, q.y ?? 0, q.z, 1]); };
+const TL = [0, 0], stand = q => { const c = Math.cos(q.yaw), s = Math.sin(q.yaw), [e, f] = tilt(q.x, q.z, .6, TL); return new Float32Array([c, e * c + f * s, s, 0, q.lx, 1, q.lz, 0, -s, f * c - e * s, c, 0, q.x, (q.y ?? 0) + land(q.x, q.z), q.z, 1]); };
 /** What people tie to street lamps. */
 export function notices(lamps) { return lamps.filter((o, i) => hash(i, 911) < .34).map((o, i) => ({ x: o.x, y: o.y, z: o.z, yaw: o.yaw + Math.floor(hash(i, 912) * 4) * Math.PI / 2 })); }

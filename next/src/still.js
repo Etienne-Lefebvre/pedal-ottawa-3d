@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Fleet, model } from './world.js';
 import { Crowd, coat } from './kit.js';
+import { land, tilt } from './land.js';
 export const VIEW = { x: 0, z: -1, d: new THREE.Vector3() }; // which way the camera looks; props.js keeps it fresh
 
 /** One shape per material: joints are set where they rest. want(part) false drops a part. */
@@ -35,5 +36,6 @@ export class Still extends Fleet {
   }
   draw() {} tick() {}
 }
-/** Where a copy stands: turned by its compass yaw, sized by scale (a number, or [x, y, z]). */
-export function matrix(q) { const s = q.scale ?? 1, [sx, sy, sz] = Array.isArray(s) ? s : [s, s, s], c = Math.cos(q.yaw), n = Math.sin(q.yaw); return M.set(c * sx, (q.lx || 0) * sy, -n * sz, q.x, 0, sy, 0, q.y ?? 0, n * sx, (q.lz || 0) * sy, c * sz, q.z, 0, 0, 0, 1).toArray(new Float32Array(16)); }
+const T = [0, 0];
+/** Where a copy stands: turned by its compass yaw, sized by scale (a number, or [x, y, z]). On a slope it stays upright and its foot follows the ground. */
+export function matrix(q) { const s = q.scale ?? 1, [e, f] = tilt(q.x, q.z, 1, T), [sx, sy, sz] = Array.isArray(s) ? s : [s, s, s], c = Math.cos(q.yaw), n = Math.sin(q.yaw); return M.set(c * sx, (q.lx || 0) * sy, -n * sz, q.x, (e * c + f * n) * sx, sy, (f * c - e * n) * sz, (q.y ?? 0) + land(q.x, q.z), n * sx, (q.lz || 0) * sy, c * sz, q.z, 0, 0, 0, 1).toArray(new Float32Array(16)); }

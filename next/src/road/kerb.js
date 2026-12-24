@@ -1,6 +1,7 @@
 // Kerbstones with a rounded front edge, and the places where the kerb drops for a crossing: the paving is cut there and a ramp put in.
 import * as THREE from 'three';
 import { hash } from '../data.js';
+import { land, bendLine } from '../land.js';
 export const DROP = { half: 1.3, flare: .75, from: .15, to: 1.15, low: .016 }; // metres: half the level part, the sloping sides, where the ramp starts and ends behind the kerb, height at the road
 
 /** Finds the kerb on both sides of every crossing: {x, z} on the kerb line, (tx, tz) along it, (nx, nz) towards the paving, and whether there is room for a ramp. */
@@ -33,7 +34,8 @@ export function cutRamps(P, I, ramps, ox, oz, top) {
 /** All kerb lines of some tiles as one shape. lines: list of flat x, z arrays with the paving on the left-hand normal. */
 export class Kerbs {
   constructor() { this.L = []; this.n = 0; }
-  add(l, ramps) { // extra points where a dropped kerb starts and ends
+  add(l, ramps) { // extra points where a dropped kerb starts and ends, and where the ground folds
+    l = bendLine(l);
     let pts = l, h = null; for (const r of ramps) { let hit = false; for (let k = 0; k < l.length; k += 2) if (Math.abs(l[k] - r.x) < 60 && Math.abs(l[k + 1] - r.z) < 60) { hit = true; break; } if (!hit) continue; const W = DROP.half + DROP.flare, q = []; let any = false; const U = (x, z) => (x - r.x) * r.tx + (z - r.z) * r.tz, D = (x, z) => (x - r.x) * r.nx + (z - r.z) * r.nz;
       for (let k = 0; k < pts.length; k += 2) { q.push(pts[k], pts[k + 1]); if (k + 2 >= pts.length) break; const x = pts[k], z = pts[k + 1], X = pts[k + 2], Z = pts[k + 3], a = U(x, z), b = U(X, Z); if (Math.abs(b - a) < 1e-6) continue; const cut = [-W, -DROP.half, DROP.half, W].map(u => (u - a) / (b - a)).filter(t => t > .001 && t < .999 && Math.abs(D(x + (X - x) * t, z + (Z - z) * t)) < .4).sort((m, n) => m - n); for (const t of cut) { q.push(x + (X - x) * t, z + (Z - z) * t); any = true; } }
       if (any) { pts = q; (h ??= []).push(r); } }
@@ -46,7 +48,7 @@ export class Kerbs {
     for (const [l, drop] of this.L) { const m = l.length / 2, closed = Math.hypot(l[0] - l[m * 2 - 2], l[1] - l[m * 2 - 1]) < .01; let s = Math.floor(hash(id, 17) * 400) * .915; id++;
       for (let k = 0; k < m; k++) { let a = k - 1, b = k + 1; if (closed) { if (a < 0) a = m - 2; if (b > m - 1) b = 1; } else { a = Math.max(0, a); b = Math.min(m - 1, b); } let x1 = l[k * 2] - l[a * 2], z1 = l[k * 2 + 1] - l[a * 2 + 1], x2 = l[b * 2] - l[k * 2], z2 = l[b * 2 + 1] - l[k * 2 + 1]; const l1 = Math.hypot(x1, z1), l2 = Math.hypot(x2, z2); if (l1 < 1e-6) { x1 = x2; z1 = z2; } if (l2 < 1e-6) { x2 = x1; z2 = z1; } const e1 = Math.hypot(x1, z1) || 1, e2 = Math.hypot(x2, z2) || 1; x1 /= e1; z1 /= e1; x2 /= e2; z2 /= e2; let nx = -(z1 + z2), nz = x1 + x2; const q = Math.hypot(nx, nz) || 1; nx /= q; nz /= q; const c = 1 / Math.max(.5, nx * -z1 + nz * x1);
         if (k) s += Math.hypot(l[k * 2] - l[k * 2 - 2], l[k * 2 + 1] - l[k * 2 - 1]); let h = top; if (drop) for (const r of drop) { const u = (l[k * 2] - r.x) * r.tx + (l[k * 2 + 1] - r.z) * r.tz, d = (l[k * 2] - r.x) * r.nx + (l[k * 2 + 1] - r.z) * r.nz; if (Math.abs(d) < .4) h = Math.min(h, DROP.low + (top - DROP.low) * lift(r, u)); }
-        for (let j = 0; j < 5; j++) { const [o, y, side, kp] = prof[j], w = v * 3; P[w] = l[k * 2] + nx * o * c; P[w + 1] = h + y; P[w + 2] = l[k * 2 + 1] + nz * o * c; N[v * 4] = -nx * side * 127; N[v * 4 + 1] = Math.sqrt(1 - side * side) * 127; N[v * 4 + 2] = -nz * side * 127; K[v * 2] = s; K[v * 2 + 1] = kp + (j ? .055 : 0); v++; }
+        for (let j = 0; j < 5; j++) { const [o, y, side, kp] = prof[j], w = v * 3; P[w] = l[k * 2] + nx * o * c; P[w + 2] = l[k * 2 + 1] + nz * o * c; P[w + 1] = h + y + land(P[w], P[w + 2]); N[v * 4] = -nx * side * 127; N[v * 4 + 1] = Math.sqrt(1 - side * side) * 127; N[v * 4 + 2] = -nz * side * 127; K[v * 2] = s; K[v * 2 + 1] = kp + (j ? .055 : 0); v++; }
         if (k) for (let j = 0; j < 4; j++) { const p = v - 10 + j, t = v - 5 + j; I[i++] = p; I[i++] = t; I[i++] = p + 1; I[i++] = p + 1; I[i++] = t; I[i++] = t + 1; } } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 4, true)); g.setAttribute('aK', new THREE.BufferAttribute(K, 2)); g.setIndex(new THREE.BufferAttribute(I, 1)); const o = new THREE.Mesh(g, mat); o.receiveShadow = true; o.matrixAutoUpdate = false; this.L = null; return o;
   }

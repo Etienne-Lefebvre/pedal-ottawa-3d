@@ -5,6 +5,7 @@ import { phone } from '../lean.js';
 import { U, clamp, hash } from '../data.js';
 import { rimAt } from '../outline.js';
 import { Grid } from '../streets.js';
+import { land, tilt } from '../land.js';
 import { L } from '../light/chunks.js';
 import { mat, depthMat, load, G, FAR, LIGHT, NOISE, TINT } from './mat.js';
 const VIEWS = 8, PX = phone ? 128 : 256, COLS = 16, ROWS = 10, SHADE = 178; // pictures per tree, their size, the sheet; how far trees still throw a shadow
@@ -13,7 +14,7 @@ const view = (geo, [s, n]) => { const g = new THREE.BufferGeometry(); for (const
 export class Copies { // one InstancedMesh with a tint, a reach and a wind phase for each copy
   constructor(scene, geo, range, max, name) { const g = this.g = view(geo, range); this.max = max; this.I = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4); this.I.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aI', this.I); const m = this.m = new THREE.InstancedMesh(g, mat, max); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.customDepthMaterial = depthMat; m.name = 'green:' + name; m.frustumCulled = false; m.receiveShadow = m.castShadow = true; m.count = 0; m.visible = false; m.renderOrder = 2; scene.add(m); this.n = 0; }
   begin() { this.n = 0; this.items = []; }
-  add(o, tree, reach) { const i = this.n; if (i >= this.max) return false; const M = this.m.instanceMatrix.array, k = i * 16, c = Math.cos(o.yaw), s = Math.sin(o.yaw), w = o.sx, h = o.sy; M[k] = c * w; M[k + 1] = 0; M[k + 2] = s * w; M[k + 4] = 0; M[k + 5] = h; M[k + 6] = 0; M[k + 8] = -s * w; M[k + 9] = 0; M[k + 10] = c * w; M[k + 12] = o.x; M[k + 13] = o.y; M[k + 14] = o.z; M[k + 15] = 1; const A = this.I.array; A[i * 4] = o.tint; A[i * 4 + 1] = reach; A[i * 4 + 2] = tree; A[i * 4 + 3] = o.phase; this.items.push(o); this.n++; return true; }
+  add(o, tree, reach) { const i = this.n; if (i >= this.max) return false; const M = this.m.instanceMatrix.array, k = i * 16, c = Math.cos(o.yaw), s = Math.sin(o.yaw), w = o.sx, h = o.sy, g = o.land ??= [land(o.x, o.z), ...tilt(o.x, o.z, 1, [0, 0])]; M[k] = c * w; M[k + 1] = (g[1] * c + g[2] * s) * w; M[k + 2] = s * w; M[k + 4] = 0; M[k + 5] = h; M[k + 6] = 0; M[k + 8] = -s * w; M[k + 9] = (g[2] * c - g[1] * s) * w; M[k + 10] = c * w; M[k + 12] = o.x; M[k + 13] = o.y + g[0]; M[k + 14] = o.z; M[k + 15] = 1; const A = this.I.array; A[i * 4] = o.tint; A[i * 4 + 1] = reach; A[i * 4 + 2] = tree; A[i * 4 + 3] = o.phase; this.items.push(o); this.n++; return true; }
   end() { const m = this.m; m.count = this.n; m.visible = this.n > 0; if (this.n) { m.instanceMatrix.clearUpdateRanges(); m.instanceMatrix.addUpdateRange(0, this.n * 16); m.instanceMatrix.needsUpdate = true; this.I.clearUpdateRanges(); this.I.addUpdateRange(0, this.n * 4); this.I.needsUpdate = true; } }
 }
 
@@ -57,7 +58,7 @@ export class Forest {
   /** Grows the shapes of one model file. Returns its kinds, one for each variant. */
   add(id, mod) { if (this.by.has(id)) return this.by.get(id); const g = mod.green, L = []; for (let v = 0; v < (g.variants || 1); v++) { const k = new Kind(this.scene, id, v, g.make(v), g); if (g.pic) { k.row = this.rows = (this.rows ?? -1) + 1; } this.kinds.push(k); L.push(k); } this.by.set(id, L); return L; }
   /** list: {x, y, z, yaw, sx, sy, tint 0..1, phase 0..1, kind: Kind} */
-  plant(list) { this.items = list; const near = this.grid = new Grid(48); for (const o of list) near.add(o, o.x, o.z, o.x, o.z); const T = list.filter(o => o.kind.o.pic), n = T.length, P = new Float32Array(n * 4), Q = new Float32Array(n * 4), R = new Float32Array(n * 3); T.forEach((o, i) => { P.set([o.x, o.y, o.z, o.yaw], i * 4); Q.set([o.sx, o.sy, o.kind.row, o.tint], i * 4); R.set([o.kind.size ?? 20, o.kind.geo.userData.crown?.r ?? 4, 0], i * 3); }); this.T = T;
+  plant(list) { this.items = list; const near = this.grid = new Grid(48); for (const o of list) near.add(o, o.x, o.z, o.x, o.z); const T = list.filter(o => o.kind.o.pic), n = T.length, P = new Float32Array(n * 4), Q = new Float32Array(n * 4), R = new Float32Array(n * 3); T.forEach((o, i) => { P.set([o.x, o.y + land(o.x, o.z), o.z, o.yaw], i * 4); Q.set([o.sx, o.sy, o.kind.row, o.tint], i * 4); R.set([o.kind.size ?? 20, o.kind.geo.userData.crown?.r ?? 4, 0], i * 3); }); this.T = T;
     const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-.5, 0, 0, .5, 0, 0, .5, 1, 0, -.5, 1, 0], 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.setAttribute('aP', new THREE.InstancedBufferAttribute(P, 4)); g.setAttribute('aQ', new THREE.InstancedBufferAttribute(Q, 4)); g.setAttribute('aR', new THREE.InstancedBufferAttribute(R, 3)); g.instanceCount = n; const m = this.far = new THREE.Mesh(g, farMat); m.name = 'green:far'; m.frustumCulled = false; this.quad = g; m.receiveShadow = true; m.renderOrder = 1; this.scene.add(m); }
   /** Photographs every kind of tree. Called once, while the loading screen is up. */
   bake(r) {

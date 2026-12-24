@@ -2,14 +2,15 @@
 // The patch multiplies what is already in the picture, so the grain of the road and its painted lines stay. No real lights: those would rebuild every shader.
 import * as THREE from 'three';
 import { U } from '../data.js';
-const MAX = 80;
+import { HILLS, LAND_V, lLand } from '../land.js';
+const MAX = 80, CUT = HILLS ? 9 : 1; // a patch is cut across so that it can bend over the ground
 export class Beams {
   constructor(scene) {
-    const g = this.g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 0, 1, -1, 0, 1], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
+    const g = this.g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(Array.from({ length: CUT + 1 }, (_, i) => [-1, 0, i / CUT, 1, 0, i / CUT]).flat(), 3)); g.setIndex(Array.from({ length: CUT }, (_, i) => [0, 1, 3, 0, 3, 2].map(k => i * 2 + k)).flat());
     this.a = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 4), 4); this.b = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 4), 4); this.a.setUsage(THREE.DynamicDrawUsage); this.b.setUsage(THREE.DynamicDrawUsage); g.setAttribute('a', this.a); g.setAttribute('b', this.b); g.instanceCount = 0;
     // a: x, z, sine and cosine of the heading. b: how far ahead the lamps are, half the space between them, brake, 1 front or -1 back
-    const m = this.m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, uniforms: { n: U.uNight, w: U.uWet },
-      vertexShader: 'attribute vec4 a, b; varying vec2 v; varying vec3 k; void main() { bool f = b.w > 0.; v = vec2(position.x * (f ? 5.5 : 3.), position.z * (f ? 21. : 5.)); k = b.yzw; float s = (b.x + v.y) * b.w; vec3 p = vec3(a.x + a.z * s + a.w * v.x, .055, a.y - a.w * s + a.z * v.x); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }',
+    const m = this.m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, uniforms: { n: U.uNight, w: U.uWet, ...HILLS ? { lLand } : {} },
+      vertexShader: LAND_V + 'attribute vec4 a, b; varying vec2 v; varying vec3 k; void main() { bool f = b.w > 0.; v = vec2(position.x * (f ? 5.5 : 3.), position.z * (f ? 21. : 5.)); k = b.yzw; float s = (b.x + v.y) * b.w; vec3 p = vec3(a.x + a.z * s + a.w * v.x, .055, a.y - a.w * s + a.z * v.x); p.y += landY(p.xz); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }',
       // two dipped beams that widen and merge, cut off sharply at the far end and leaning to the kerb (the left); behind, a soft red patch
       fragmentShader: `varying vec2 v; varying vec3 k; uniform float n, w; void main() { vec3 c; if (k.z > 0.) { float y = v.y, r = .42 + y * .17, e = 0.; for (int i = 0; i < 2; i++) { float x = (v.x + (i == 0 ? k.x : -k.x) + y * .035) / r; e += exp(-x * x); } e *= smoothstep(.1, 3.2, y) * smoothstep(21., 9., y) / (1. + y * y * .012); c = vec3(1., .95, .84) * e * 2.3; }
         else { float d = length(vec2(max(abs(v.x) - k.x * .8, 0.) * 1.5, v.y)) / 3.6; c = vec3(1., .03, .015) * pow(max(1. - d, 0.), 2.) * (.55 + k.y * 1.1) * smoothstep(-.05, 1.1, v.y); } c *= smoothstep(5.5, 3.5, abs(v.x)); gl_FragColor = vec4(c * n * (1. - w * .55), 0.); }` }));

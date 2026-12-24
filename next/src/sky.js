@@ -5,6 +5,7 @@ import { L, HAZE } from './light/chunks.js';
 import { Town, FarShade } from './light/town.js';
 import { Finish, LOOK } from './light/finish.js';
 import { Beams } from './light/beams.js';
+import { land } from './land.js';
 export { Finish };
 
 // az is measured clockwise from north, like a compass. si: sun, amb: skylight, exp: exposure, fog: haze per metre, pg: brightness of the photograph, eg: how strongly it lights the town
@@ -81,7 +82,7 @@ export class Sky {
   }
   /** The glow in the air round every street lamp, one draw for all; far lamps stay visible as points of light. */
   halos(lamps) {
-    const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); const [tx, tz] = project(51.50775, -.12795), q = []; lamps.forEach((o, i) => { const h = hash(i, 71); if (Math.hypot(o.x - tx, o.z - tz) > 95) q.push([o.x, 3.62, o.z, h]); else for (let k = 0; k < 3; k++) { const t = (o.yaw || 0) + k * 2.0944; q.push([o.x + Math.sin(t) * .84, 5.5, o.z - Math.cos(t) * .84, h * .55]); } }); const n = q.length, a = new Float32Array(n * 3), c = new Float32Array(n); q.forEach((o, i) => { a.set(o.slice(0, 3), i * 3); c[i] = o[3]; }); // the lamps of Trafalgar Square have three arms
+    const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); const [tx, tz] = project(51.50775, -.12795), q = []; lamps.forEach((o, i) => { const h = hash(i, 71); if (Math.hypot(o.x - tx, o.z - tz) > 95) q.push([o.x, 3.62 + land(o.x, o.z), o.z, h]); else for (let k = 0; k < 3; k++) { const t = (o.yaw || 0) + k * 2.0944; q.push([o.x + Math.sin(t) * .84, 5.5 + land(o.x, o.z), o.z - Math.cos(t) * .84, h * .55]); } }); const n = q.length, a = new Float32Array(n * 3), c = new Float32Array(n); q.forEach((o, i) => { a.set(o.slice(0, 3), i * 3); c[i] = o[3]; }); // the lamps of Trafalgar Square have three arms
     g.setAttribute('a', new THREE.InstancedBufferAttribute(a, 3)); g.setAttribute('c', new THREE.InstancedBufferAttribute(c, 1)); g.instanceCount = n;
     // alpha is a note to the finishing pass, so it is left alone
     const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, uniforms: { n: U.uNight, w: U.uWet }, vertexShader: 'attribute vec3 a; attribute float c; uniform float w; varying vec2 v; varying vec3 k; void main() { v = position.xy; k = c < .18 ? vec3(1., .42, .12) : c < .55 ? vec3(1., .6, .26) : vec3(1., .8, .56); vec4 p = viewMatrix * vec4(a, 1.); float d = -p.z; if (d < 1. || d > 600.) { gl_Position = vec4(0., 0., 2., 1.); return; } p.xyz *= 1. - .35 / d; float r = max(1.5 + w * .9, d * .014); p.xy += position.xy * r; k *= smoothstep(1.5, 7., d) * smoothstep(600., 350., d); gl_Position = projectionMatrix * p; }', fragmentShader: 'varying vec2 v; varying vec3 k; uniform float n, w; void main() { float d = length(v); if (d > 1.) discard; float e = 1. - d; gl_FragColor = vec4(k * n * (exp(-d * d * 90.) * 2. + e * e * e * (.2 + w * .08)), 0.); }' }));
@@ -95,9 +96,9 @@ export class Sky {
   }
   follow(at, fx, fz, high = 0) { // keep the shadow box on the rider, snapped to its own texels
     if (!this.asked) this.load(); if (this.at && this.show < 1) { this.show = Math.min(1, (performance.now() - this.at) / 900); this.u.pic.value = this.show * this.show * (3 - 2 * this.show); }
-    this.setReach(high > 60 ? 900 : high > 14 ? 260 : 82); const h = this.half, a = high > 14 ? 0 : h * .62, tx = at.x + fx * a, tz = at.z + fz * a, s = h * 2 / (this.res || 4096), d = this.dir; const r = new THREE.Vector3(0, 1, 0).cross(d).normalize(), u = new THREE.Vector3().crossVectors(d, r); const c = new THREE.Vector3(tx, 0, tz), cr = Math.round(c.dot(r) / s) * s, cu = Math.round(c.dot(u) / s) * s, cd = c.dot(d); c.copy(r).multiplyScalar(cr).addScaledVector(u, cu).addScaledVector(d, cd);
+    this.setReach(high > 60 ? 900 : high > 14 ? 260 : 82); const h = this.half, a = high > 14 ? 0 : h * .62, tx = at.x + fx * a, tz = at.z + fz * a, s = h * 2 / (this.res || 4096), d = this.dir; const r = new THREE.Vector3(0, 1, 0).cross(d).normalize(), u = new THREE.Vector3().crossVectors(d, r); const c = new THREE.Vector3(tx, land(tx, tz), tz), cr = Math.round(c.dot(r) / s) * s, cu = Math.round(c.dot(u) / s) * s, cd = c.dot(d); c.copy(r).multiplyScalar(cr).addScaledVector(u, cu).addScaledVector(d, cd);
     this.sun.target.position.copy(c); this.sun.position.copy(c).addScaledVector(d, h > 300 ? 800 : 420); const cam = this.sun.shadow.camera; const f = h > 300 ? 1900 : 900; if (cam.far !== f) { cam.far = f; cam.updateProjectionMatrix(); } if (high < 60) this.sun.shadow.autoUpdate = true; /* the horizon stops the shadow map high up, and starts it again only if a frame falls between 20 and 60 m: after a jump to the street all sun shadows stayed those of the air */
     this.sun.shadow.normalBias = h > 300 ? 1.3 : h > 100 ? .25 : .035; this.town?.tick(); this.beams.update(this.cars, at.x, at.z, this.t.night > .5 && high < 60); if (high < 200) this.far?.update(at.x + fx * 200, at.z + fz * 200, d); const q = this.res || 4096; L.lSh.value.x = .5 / h; L.lSh.value.y = 1 / (f - 1); L.lQ.value.set(q > 3500 ? 3 : 1, this.far && q > 2500 ? 1 : 0, q > 2500 ? 1 : 0, 1);
-    this.scene.fog.density = high > 60 ? Math.max(this.fog * .45, .00021) : this.fog;
+    L.lAir.value.w = land(at.x, at.z); this.scene.fog.density = high > 60 ? Math.max(this.fog * .45, .00021) : this.fog;
   }
 }

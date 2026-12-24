@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { R, SN, SM, WN, WM, REACH, KR, FIELD } from './map.js';
 import { HASH, LAYER, TILE } from './stone.js';
+import { LAND_V, lLand } from '../land.js';
 
 const f = (v, n = 3) => (+v).toFixed(n);
 /** Where am I? street(w) reads the four nearest texels and picks the street that owns this exact spot, so borders are sharp. */
@@ -36,7 +37,7 @@ export function patch(m, key, { head = '', vary = '', vhead = '', vert = '', col
   m.onBeforeCompile = s => { Object.assign(s.uniforms, R, uniforms);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vP; ${vary} ${vhead}`).replace('#include <begin_vertex>', `#include <begin_vertex>\n${vert}\nvP = (modelMatrix * vec4(transformed, 1.)).xyz;`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nprecision highp sampler2DArray; uniform sampler2DArray tStone, tStoneN; float gRough, gGloss = 0., gShut = 1.; vec3 gN = vec3(0., 1., 0.); ${vary}\n${WHERE}\n${RAIN}\n${head}`)
-      .replace('#include <map_fragment>', '').replace('#include <color_fragment>', `{ ${colour} }`).replace('#include <roughnessmap_fragment>', `float roughnessFactor = ${rough};`).replace('#include <normal_fragment_maps>', 'normal = normalize((viewMatrix * vec4(gN, 0.)).xyz);').replace('#include <lights_fragment_maps>', light); };
+      .replace('#include <map_fragment>', '').replace('#include <color_fragment>', `{ ${colour} }`).replace('#include <roughnessmap_fragment>', `float roughnessFactor = ${rough};`).replace('#include <normal_fragment_maps>', 'vec2 gT = landTilt(vP.xz); normal = normalize((viewMatrix * vec4(gN.x - gT.x * gN.y, gN.y, gN.z - gT.y * gN.y, 0.)).xyz);').replace('#include <lights_fragment_maps>', light); };
   m.customProgramCacheKey = () => 'road:' + key; return m;
 }
 /** Rain on a flat surface: colour goes dark, the relief drowns, and pools appear. `soak` is how much a dry stone darkens. */
@@ -143,7 +144,7 @@ const DECAL = `
   ${WETTEN('.72', '.24', '.03')}`;
 export function paintMat(T) { const m = new THREE.MeshStandardMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }); return patch(m, 'paint', { head: 'uniform sampler2D tAspN;', vary: 'varying vec3 vU; varying vec4 vPc;', vhead: 'attribute vec3 aU; attribute vec4 aP;', vert: 'vU = aU; vPc = aP;', colour: PAINT, uniforms: { tAspN: { value: T.asphalt.normal } } }); }
 export function decalMat(tex, nor) {
-  const m = new THREE.MeshStandardMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -9 }); patch(m, 'decal', { head: 'uniform sampler2DArray tDeco, tDecoN; float gMetal = 0.;', vary: 'varying vec3 vD; flat varying vec3 vK; flat varying vec2 vF;', vhead: 'attribute vec4 aA, aB, aC;', uniforms: { tDeco: { value: tex }, tDecoN: { value: nor } }, colour: DECAL,
-    vert: 'vF = vec2(sin(aA.w), -cos(aA.w)); vec2 lo = position.xy * aB.yx; transformed = vec3(aA.x + vF.x * lo.y - vF.y * lo.x, aA.y + lo.y * aC.z, aA.z + vF.y * lo.y + vF.x * lo.x); vD = vec3((position.xy + .5) * aC.yx, floor(aB.z + .01)); vK = vec3(aC.w, fract(aB.z) > .25 ? 1. : 0., aC.z);' });
+  const m = new THREE.MeshStandardMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -9 }); patch(m, 'decal', { head: 'uniform sampler2DArray tDeco, tDecoN; float gMetal = 0.;', vary: 'varying vec3 vD; flat varying vec3 vK; flat varying vec2 vF;', vhead: 'attribute vec4 aA, aB, aC; ' + LAND_V, uniforms: { lLand,  tDeco: { value: tex }, tDecoN: { value: nor } }, colour: DECAL,
+    vert: 'vF = vec2(sin(aA.w), -cos(aA.w)); vec2 lo = position.xy * aB.yx; transformed = vec3(aA.x + vF.x * lo.y - vF.y * lo.x, aA.y + lo.y * aC.z, aA.z + vF.y * lo.y + vF.x * lo.x); transformed.y += landY(transformed.xz); vD = vec3((position.xy + .5) * aC.yx, floor(aB.z + .01)); vK = vec3(aC.w, fract(aB.z) > .25 ? 1. : 0., aC.z);' });
   const f = m.onBeforeCompile; m.onBeforeCompile = s => { f(s); s.fragmentShader = s.fragmentShader.replace('#include <metalnessmap_fragment>', 'float metalnessFactor = gMetal;'); }; return m;
 }

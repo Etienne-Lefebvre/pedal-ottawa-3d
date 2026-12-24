@@ -7,6 +7,7 @@ import { single, materials, streetAt } from './kit.js';
 import { LOOK } from './light/finish.js'; import { wear } from './hero/finish.js'; import { hands, sleeves, shade, load as dressArms } from './rider.js';
 import { LIVERIES } from './jobs.js';
 import { Feel } from './feel.js';
+import { HILLS, land, lie } from './land.js';
 const FR = 0xb3151f, GR = 0x2a2d30, SV = 0xa9aeb1, TY = 0x101112;
 const wheel = (z, r = .33) => [torus(r, .028, TY, 0, r, z, 0, Math.PI / 2), torus(r - .03, .012, SV, 0, r, z, 0, Math.PI / 2), cyl(.035, .035, .1, GR, 12, 0, r, z, 0, 0, Math.PI / 2), ...Array.from({ length: 9 }, (_, i) => { const a = i / 9 * 6.283; return rod([.01, r, z], [0, r + Math.cos(a) * (r - .03), z + Math.sin(a) * (r - .03)], .0022, SV, .0022, 4); })];
 const frame = () => [rod([0, .92, -.34], [0, .36, -.02], .048, FR), rod([0, .36, -.02], [0, .42, .2], .05, FR), rod([0, .36, .02], [0, .86, .2], .034, FR), rod([0, .86, .2], [0, 1, .24], .016, SV), rod([.05, .36, .04], [.05, .33, .55], .017, FR), rod([-.05, .36, .04], [-.05, .33, .55], .017, FR), rod([.05, .7, .17], [.05, .33, .55], .013, FR), rod([-.05, .7, .17], [-.05, .33, .55], .013, FR), rbox(.2, .07, .27, .034, 0x17181a, 0, 1.02, .27), paint(new THREE.TorusGeometry(.375, .03, 6, 24, 2.5).scale(1, 1, 2.2), FR, 0, .33, .55, 0, Math.PI / 2, 0), rbox(.05, .26, .34, .02, 0x1b1d1f, .06, .36, .12), box(.05, .05, .03, 0xff2020, 0, .62, .93), rod([-.08, .02, .1], [-.02, .3, .05], .01, SV)];
@@ -17,6 +18,7 @@ const bars = () => [tube([[-.33, 1.1, -.19], [-.3, 1.105, -.27], [-.2, 1.1, -.36
   rbox(.115, .03, .085, .012, 0x17191b, 0, 1.092, -.37, .5), lathe([[0, 0], [.024, 0], [.03, .012], [.022, .026], [0, .031]], 0xc9a04a, 16, -.135, 1.092, -.372), box(.075, .075, .05, 0x17191b, 0, .86, -.71), cyl(.028, .028, .02, 0xfff6da, 12, 0, .86, -.74, Math.PI / 2)];
 export function hireBike(whole) { const g = merge([...wheel(-.56), ...wheel(.55), ...frame(), ...front(), ...bars()]); return g; }
 
+const UP = new THREE.Vector3(1, 0, 0), G = { y: 0, ahead: 0, side: 0 };
 const DOWN = new THREE.Vector3(-.3, .07, -.03), OFF = new THREE.Vector3(0, -.18, -.12); // at a stop: where the left ankle goes, and how far the rider slides down off the saddle, which is too high to reach the ground from
 export class Bike {
   constructor(scene, streets) {
@@ -54,7 +56,7 @@ export class Bike {
     this.pose(dt, surf, grass);
   }
   pose(dt, surf = 1, grass = false) {
-    const f = this.feel.frame(dt), turn = this.steer * 1.15 + f.fork; const R = this.root; R.position.set(this.pos.x, this.y + f.y, this.pos.z); R.rotation.set(this.pitch + f.pitch, -this.yaw - this.slip, -this.lean - f.roll); this.fork.rotation.y = -turn; this.fw.rotation.x -= this.v * dt / .33; this.rw.rotation.x -= this.skid > .5 ? 0 : this.v * dt / .33; this.cr.rotation.x = -this.crank; this.roll = (this.roll || 0) + (this.skid > .5 ? .4 : 1) * this.v * dt / .31; this.fine(); this.m?.tick(U.uTime.value, { steer: turn, roll: this.roll, crank: this.crank, brake: this.brake });
+    const f = this.feel.frame(dt), turn = this.steer * 1.15 + f.fork; const R = this.root; lie(this.pos.x, this.pos.z, this.yaw, .56, .3, G); R.position.set(this.pos.x, this.y + f.y + G.y, this.pos.z); R.rotation.set(this.pitch + f.pitch + Math.atan(G.ahead), -this.yaw - this.slip, -this.lean - f.roll); this.fork.rotation.y = -turn; this.fw.rotation.x -= this.v * dt / .33; this.rw.rotation.x -= this.skid > .5 ? 0 : this.v * dt / .33; this.cr.rotation.x = -this.crank; this.roll = (this.roll || 0) + (this.skid > .5 ? .4 : 1) * this.v * dt / .31; this.fine(); this.m?.tick(U.uTime.value, { steer: turn, roll: this.roll, crank: this.crank, brake: this.brake });
     this.fork.updateMatrix(); this.head.updateMatrix(); this.arms.turn.multiplyMatrices(this.fork.matrix, this.head.matrix); this.folds(dt, turn); streetAt(dt, this.pos.x, this.pos.z, this.s); // the cuffs follow the bars, the shoulders stay
     if (this.view) { const ft = this.feel.foot; this.body.position.copy(OFF).multiplyScalar(ft); this.far.scale.y = 1 - .55 * ft; this.far.position.y = 1.14 * .55 * ft; } if (this.view) for (const L of this.legs) { const a = -this.crank + (L.s > 0 ? 0 : Math.PI), px = -.17, fy = .3 - Math.sin(a) * px, fzz = .04 + Math.cos(a) * px, hx = L.s * .1, H = new THREE.Vector3(hx, 1.06, .22 - this.stand * .06), F = new THREE.Vector3(L.s * .15, fy + .075, fzz + .04).lerp(DOWN, L.s < 0 ? this.feel.foot : 0).sub(this.body.position), d = H.distanceTo(F), l = .43, cs = clamp(d / (2 * l), 0, .999), mid = H.clone().add(F).multiplyScalar(.5), dir = F.clone().sub(H).normalize(), out = new THREE.Vector3(0, .0, -1).addScaledVector(dir, dir.z).normalize(), K = mid.addScaledVector(out, l * Math.sqrt(1 - cs * cs)); const aim = (o, A, B) => { o.position.copy(A); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), B.clone().sub(A).normalize()); }; aim(L.t, H, K); aim(L.k, K, F); }
     // the lamp only dims, never hides: one light fewer would rebuild every shader
@@ -65,6 +67,11 @@ export class Bike {
   camera(cam, dt, I) {
     this.camYaw += angleTo(this.camYaw, this.yaw) * (1 - Math.exp(-dt * 9)); if (!I.looking) { this.look = damp(this.look, I.back ? 2.75 : 0, I.back ? 9 : 2.6, dt); this.camPitch = damp(this.camPitch, 0, 2.2, dt); }
     if (this.view === 0) this.feel.eyes(cam, dt); else this.feel.chase(cam, dt);
-    cam.updateProjectionMatrix();
+    if (HILLS) this.uphill(cam); cam.updateProjectionMatrix();
+  }
+  /** Everything above is worked out as on a flat street. Here the eyes turn with the bike up the slope, or the camera behind it is set over the ground it is above. */
+  uphill(cam) {
+    const p = this.pos, c = cam.position; if (this.view === 0) { lie(p.x, p.z, this.yaw, 1.1, .3, G); const a = Math.atan(G.ahead), V = this.V ??= new THREE.Vector3(), ax = this.ax ??= new THREE.Vector3(); V.set(c.x - p.x, c.y, c.z - p.z).applyAxisAngle(ax.set(Math.cos(this.yaw), 0, Math.sin(this.yaw)), a); c.set(p.x + V.x, V.y + G.y, p.z + V.z); cam.rotation.x += a * Math.cos(this.look); return; }
+    const x = p.x + Math.sin(this.yaw) * 2.6, z = p.z - Math.cos(this.yaw) * 2.6, y = land(c.x, c.z), d = Math.hypot(x - c.x, z - c.z) || 1; cam.rotation.x += Math.atan((land(x, z) - y) / d); c.y += y;
   }
 }
