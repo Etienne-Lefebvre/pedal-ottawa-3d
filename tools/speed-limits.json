@@ -1,11 +1,13 @@
 {
-  "about": "What a frame may cost (tools/check-speed.mjs), the worse of standing at Laurier and Elgin and riding on Elgin. room: how much more than before the pilot is allowed. Written by --set.",
+  "about": "What a frame may cost (tools/check-speed.mjs), the worse of standing at Laurier and Elgin and riding on Elgin at midday, and standing there in the evening and at night. room: how much more than before the pilot is allowed (evening and night: than before batch 2, and only what two measurements differ). Written by --set.",
   "room": {
     "gpuMs": 1.06,
     "cpuMs": 1.1,
     "draws": 1.05,
     "millionTriangles": 1.05,
-    "graphicsMB": 1.15
+    "graphicsMB": 1.15,
+    "nightGpuMs": 1.03,
+    "eveningGpuMs": 1.03
   },
   "levels": {
     "high": {
@@ -19,7 +21,9 @@
         "cpuMs": 15.14,
         "draws": 890.4,
         "millionTriangles": 8.38,
-        "graphicsMB": 562.35
+        "graphicsMB": 562.35,
+        "eveningGpuMs": 19.35,
+        "nightGpuMs": 18.92
       }
     },
     "medium": {
@@ -33,7 +37,9 @@
         "cpuMs": 12.9,
         "draws": 841.05,
         "millionTriangles": 7.29,
-        "graphicsMB": 408.25
+        "graphicsMB": 408.25,
+        "eveningGpuMs": 14.74,
+        "nightGpuMs": 14.92
       }
     },
     "low": {
@@ -48,7 +54,9 @@
         "cpuMs": 8.15,
         "draws": 504,
         "millionTriangles": 4.49,
-        "graphicsMB": 262.2
+        "graphicsMB": 262.2,
+        "eveningGpuMs": 7.67,
+        "nightGpuMs": 7.85
       }
     },
     "phone": {

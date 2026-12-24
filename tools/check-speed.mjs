@@ -4,6 +4,7 @@
 //   npm run check:speed                    # high, medium, low and the phone's drawing, one after the other (about two minutes)
 //   npm run check:speed -- --levels=high   # one of them
 //   npm run check:speed -- --set           # write the limits: what was measured plus the room given in the file
+//   npm run check:speed -- --set=nightGpuMs  # only the ones named, separated by commas
 //
 // The milliseconds belong to the computer the limits were written on: on another one, run --set on the old code first.
 // Close other programs, and don't run it next to another check. The phone's line uses this computer's graphics card, so
@@ -27,10 +28,17 @@ for (const id of levels) {
     const corner = await measure(5000);
     await page.evaluate(() => __slopottawa.teleport('elginsomerset')); await page.waitForTimeout(2000);
     await page.keyboard.down('KeyW'); const riding = await measure(8000); await page.keyboard.up('KeyW');
+    // The lamps, the lit windows and the long shadows make evening and night dearer than midday: the same corner once more
+    const later = {};
+    for (const [name, time] of level.webgl ? [] : [['eveningGpuMs', 'twilight'], ['nightGpuMs', 'midnight']]) {
+      await page.evaluate((t) => { __slopottawa.time(t); __slopottawa.teleport('laurierelgin'); }, time); await page.waitForTimeout(2500);
+      later[name] = (await measure(4000)).gpuMs?.total;
+    }
     const worst = (f) => { const v = [corner, riding].map(f).filter((n) => n != null); return v.length ? Math.max(...v) : null; };
-    m = { gpuMs: worst((w) => w.gpuMs?.total), cpuMs: worst((w) => w.cpuMs.total), frameMs: worst((w) => w.frameMs.p50), draws: worst((w) => Math.round(w.drawCallsTotal)), millionTriangles: worst((w) => Math.round(w.trianglesTotal / 1e4) / 100), graphicsMB: Math.round((await page.evaluate(() => __perf.memory())).total / 1048576) };
+    m = { gpuMs: worst((w) => w.gpuMs?.total), cpuMs: worst((w) => w.cpuMs.total), frameMs: worst((w) => w.frameMs.p50), draws: worst((w) => Math.round(w.drawCallsTotal)), millionTriangles: worst((w) => Math.round(w.trianglesTotal / 1e4) / 100), graphicsMB: Math.round((await page.evaluate(() => __perf.memory())).total / 1048576), ...later };
   } finally { await ride.close(); }
-  if (args.set) level.limits = Object.fromEntries(Object.entries(m).filter(([k, v]) => v != null && plan.room[k] != null && !(level.webgl && /Ms$/.test(k))).map(([k, v]) => [k, Math.round(v * plan.room[k] * 100) / 100]));
+  if (args.set) level.limits = { ...level.limits, ...Object.fromEntries(Object.entries(m).filter(([k, v]) => v != null && plan.room[k] != null && !(level.webgl && /Ms$/.test(k)) && (args.set === true || args.set.split(',').includes(k)))
+    .map(([k, v]) => [k, Math.round(v * plan.room[k] * 100) / 100])) };
   console.log(`\n${id} (${level.size.join(' × ')}${level.webgl ? ', WebGL' : ''})`);
   for (const [k, v] of Object.entries(m)) { if (v == null) continue; const limit = level.limits?.[k], bad = limit != null && v > limit; if (bad) over++; console.log(`  ${k.padEnd(17)} ${String(v).padStart(8)}${limit != null ? `   limit ${limit}${bad ? '   OVER' : ''}` : ''}`); }
   for (const e of ride.errors) { over++; console.log('  error in the page:', e); }
