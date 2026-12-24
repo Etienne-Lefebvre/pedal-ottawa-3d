@@ -60,7 +60,7 @@ npm run serve          # then open http://127.0.0.1:8766/
 npm test
 ```
 
-There is no build step. You need Python 3 for the local server, and a browser with WebGPU (recent Chrome, Edge or Safari).
+There is no build step. You need Node.js 18 or later for the local server, and a browser with WebGPU (recent Chrome, Edge or Safari).
 
 ## Data
 

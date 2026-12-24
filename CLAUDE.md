@@ -67,7 +67,7 @@ npm run data:geo                                                                
 - `tools/known-objects.json` lists 579 things that were already wrong or are false alarms. A fix takes them off the list with `--accept`. `tools/speed-limits.json` belongs to the user's computer.
 - Tests: `overpass.test.mjs` always fails on Windows, because its fake `curl` never runs there. The script itself works. Everything else passes.
 - To check for console errors without a person, open the app in headless Chrome with Playwright (`npm install`, then `channel: 'chrome'`). `window.__slopottawa` has `ready`, `teleport(key)`, `mode(id)`, `weather(id)`, `camera(id)`, `quality(id)` and `skate()`. `?perf=1` measures the frames. Measure at the user's 2560 × 1440, not in a small window.
-- If the app hangs on the loading screen with `ERR_CONNECTION_REFUSED` in the console, reload. The Python server queues only 5 connections and refuses more when the computer is busy.
+- `npm run serve` (`tools/serve.mjs`) has the browser ask again for every file. Don't go back to `python -m http.server`: browsers then reuse old modules among new ones, and the page says "Ottawa couldn’t open this time" (23 December 2026). The checks read the files from disk, so they don't see such mistakes: open the local address too before the user does.
 - `core.autocrlf` is off for this repo, because CRLF line endings break the bash scripts. Set it again after a fresh clone.
 
 - History starts at Slop Geneva commit `94f8819` without its Swiss data. `git diff 60d88f2` shows everything changed for Ottawa.

@@ -125,6 +125,14 @@
         const asked = new URLSearchParams(location.search).get('lang');
         try { return (asked || localStorage.getItem('slopottawa.lang')) === 'fr'; } catch { return asked === 'fr'; }
       };
+      // Once more. When the app never started, its files come from the server again instead of from what the browser kept:
+      // an old one among new ones is what usually stops it
+      const again = () => {
+        if (running) return location.reload();
+        const files = [...document.querySelectorAll('link[rel="modulepreload"]')].map((link) => link.href).filter((href) => href.startsWith(location.origin));
+        const fetched = Promise.all(files.map((href) => fetch(href, { cache: 'reload' }).then((answer) => answer.arrayBuffer()).catch(() => {})));
+        Promise.race([fetched, new Promise((done) => setTimeout(done, 15000))]).then(() => location.reload());
+      };
       const say = (what, button = true, why = '') => {
         const overlay = document.getElementById('loading-overlay'), status = document.getElementById('loading-status'), retry = document.getElementById('loading-retry'), i = french() ? 1 : 0;
         if (!overlay) return document.addEventListener('DOMContentLoaded', () => say(what, button, why), { once: true });
@@ -135,7 +143,7 @@
         if (why) { const reason = document.createElement('small'); reason.className = 'loading-reason'; reason.textContent = texts.why[i] + why; status.append(reason); }
         retry.textContent = texts.retry[i];
         retry.hidden = !button;
-        retry.onclick = () => location.reload();
+        retry.onclick = () => { retry.disabled = true; again(); };
       };
       const reopen = (what = 'lower') => { failed = true; say(what, false); setTimeout(() => location.reload(), 2500); };
       const fail = (what = 'failed', why = '') => {
@@ -144,7 +152,7 @@
         // (the app never started: a file is missing or out of date, and a second try may well get it)
         if (!running && store((s) => !s.getItem(KEY) && (s.setItem(KEY, '1'), s.getItem(KEY)))) {
           say('again', false);
-          setTimeout(() => location.reload(), 1500);
+          setTimeout(again, 1500);
         } else say(what, true, why);
       };
       addEventListener('error', (e) => { if (e.target === window ? !/^ResizeObserver/.test(e.message) : e.target.tagName === 'SCRIPT') fail(); }, true);
