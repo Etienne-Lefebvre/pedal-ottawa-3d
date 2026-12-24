@@ -19,6 +19,11 @@
     { "id": "parliament", "name": "Parliament Hill, Centre Block", "area": "rest", "x": -409, "z": -259, "eye": 1.8, "to": [-470, -365, 16] },
     { "id": "bank", "name": "Bank at Wellington", "area": "rest", "x": -690, "z": -91, "eye": 1.8, "to": [-640, -10, 6] },
     { "id": "canal", "name": "The canal and the Château Laurier", "area": "rest", "x": -60, "z": -330, "eye": 1.8, "to": [-180, -430, 10] },
-    { "id": "somerset", "name": "Elgin at Somerset, shops", "area": "rest", "x": 210, "z": 355, "eye": 1.8, "to": [175, 290, 4] }
+    { "id": "somerset", "name": "Elgin at Somerset, shops", "area": "pilot", "x": 210, "z": 355, "eye": 1.8, "to": [175, 290, 4] },
+    { "id": "somerset-south", "name": "Elgin at Somerset, looking south", "area": "pilot", "x": 205, "z": 350, "eye": 1.8, "to": [240, 412, 5] },
+    { "id": "frank", "name": "Elgin at Frank, looking north", "area": "pilot", "x": 380, "z": 652, "eye": 1.8, "to": [345, 590, 5] },
+    { "id": "mcleod", "name": "Elgin at McLeod, looking south", "area": "rest", "x": 450, "z": 770, "eye": 1.8, "to": [490, 835, 5] },
+    { "id": "argyle", "name": "Elgin at Argyle, looking north", "area": "rest", "x": 535, "z": 900, "eye": 1.8, "to": [500, 832, 5] },
+    { "id": "memorial", "name": "Elgin at the War Memorial", "area": "rest", "x": -121, "z": -331, "eye": 1.8, "to": [-190, -385, 5] }
   ]
 }
