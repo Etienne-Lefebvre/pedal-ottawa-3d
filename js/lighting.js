@@ -21,6 +21,7 @@ import {
   max,
   exp,
   abs,
+  smoothstep,
   select
 } from 'three/tsl';
 import { SkyMesh } from 'three/addons/objects/SkyMesh.js';
@@ -120,17 +121,17 @@ const TIME_PRESETS = {
     name: 'Manhattan Night · 23:00',
     sunDir: new THREE.Vector3(0.42, 0.68, 0.60).normalize(),
     sunColor: 0x8cb0e8,
-    sunIntensity: 1.45,
-    hemiSky: 0x263a62,
-    hemiGround: 0x382e36,
-    hemiIntensity: 0.72,
+    sunIntensity: 0.7, // (the moon: low, or its shadows cut the walls in two)
+    hemiSky: 0x3b4f7a,
+    hemiGround: 0x4a3f38,
+    hemiIntensity: 1.5,
     skyTop: 0x060c1a,
     skyHorizon: 0x182640,
     fogColor: 0x0c1424,
     fogDensity: 0.00036,
     interiorGlow: 1.55,
     roadWetness: 0.62,
-    envIntensity: 0.30,
+    envIntensity: 0.5,
     canyonBounce: 0.18,
     turbidity: 4.0,
     rayleigh: 1.5,
@@ -180,7 +181,8 @@ class LightingSystem {
     // Calibrate SkyMesh raw radiance (EE=1000 * 0.04) into standard exposure=1.0 HDR range
     this.uSkyExposure = uniform(0.148);
     this.uNightFactor = uniform(0.0);
-    this.uNightSkyColor = uniform(new THREE.Color(0x0b1528));
+    this.uNightSkyColor = uniform(new THREE.Color(0x101d38));
+    this.uCityGlow = uniform(new THREE.Color(0x2a3450)); // the town's light in the haze over the roofs
     this.uOvercast = uniform(0.0); // js/weather.js: 0 clear .. 1 a low grey cloud deck
     const rawSkyNode = this.sky.material.colorNode;
     this.sky.material.colorNode = Fn(() => {
@@ -189,7 +191,8 @@ class LightingSystem {
       // overcast: the sky's brightness as a flat, slightly blue grey, a little dimmer
       const lum = dot(lit, vec3(0.2126, 0.7152, 0.0722));
       const dayCol = mix(lit, vec3(lum).mul(vec3(0.82, 0.86, 0.92)).mul(0.85), this.uOvercast.mul(0.9));
-      const finalSky = mix(dayCol, this.uNightSkyColor, this.uNightFactor);
+      const up = normalize(positionWorld.sub(cameraPosition)).y, night = mix(this.uCityGlow, this.uNightSkyColor, smoothstep(-0.05, 0.45, up));
+      const finalSky = mix(dayCol, night, this.uNightFactor);
       return vec4(finalSky, float(1.0));
     })();
 

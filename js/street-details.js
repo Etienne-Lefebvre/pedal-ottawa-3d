@@ -25,6 +25,7 @@ import { STREETLIGHTS } from './streetlights.js';
 import { buildStreetSigns } from './street-signs.js';
 import { buildBusStops } from './bus-stops.js';
 import { surfaceHeight } from './terrain.js';
+import { LampLight } from './lamp-field.js';
 
 // js/street-details.js
 // Populates Manhattan streets with authentic NYC street furniture using InstancedMesh:
@@ -34,6 +35,8 @@ import { surfaceHeight } from './terrain.js';
 // - MTA Subway Stair Entrances with Glowing Green Globe Lamps
 // - NYC Hot Dog / Halal Street Carts with Blue & Yellow Umbrellas
 // - Fire Hydrants, USPS Mailboxes, Litter Baskets, and Park/Street Trees
+
+const LAMP_POWER = 3; // what the ground right under a lamp gets, next to a sun of 5 to 7 (js/lighting.js)
 
 function createStreetSignBladeTexture(label) {
   const c = document.createElement('canvas');
@@ -1437,141 +1440,18 @@ function buildStreetDetails(scene) {
   group.add(treeField.group);
 
   // =========================================================================
-  // 8. CLUSTERED STREETLIGHTS & STREET FURNITURE LIGHT POOLS
+  // 8. THE LAMPS' LIGHT (js/lamp-field.js)
   // =========================================================================
-  for (const s of parkLampSites || []) {
-    streetPointSites.push({ x: s.x, y: s.y, z: s.z, color: 0xffe4b4, intensity: 32, dist: 14.0 });
-  }
+  for (const s of parkLampSites || []) streetPointSites.push({ x: s.x, y: s.y, z: s.z });
+  // (the sites' heights are above the ground, which was flat when they were laid out)
+  const lampLight = new LampLight([...cobraLampSites, ...streetPointSites].map((s) => ({ x: s.x, y: surfaceHeight(s.x, s.z) + s.y, z: s.z })),
+    CITY_DATA.buildings, CITY_DATA.meta.bounds);
+  lampLight.name = 'StreetLamps';
+  scene.add(lampLight);
 
-  const STREETLIGHT_SPOT_POOL = 36;
-  const STREET_POINT_POOL = 48;
-  const STREETLIGHT_DIST = 115;
-  const STREET_POINT_DIST = 110;
-
-  const streetLightsGroup = new THREE.Group();
-  streetLightsGroup.name = 'StreetClusteredLights';
-  scene.add(streetLightsGroup);
-
-  const streetlightSpotPool = [];
-  for (let i = 0; i < STREETLIGHT_SPOT_POOL; i++) {
-    // Cobra-head LED luminaire: wide downward spread (0.96 rad half-angle) illuminating both road and sidewalk
-    const spot = new THREE.SpotLight(0xffe8c2, 0, 25, 0.96, 0.82, 1.25);
-    spot.position.set(0, -1000, 0);
-    spot.target.position.set(0, -1001, 0);
-    streetLightsGroup.add(spot, spot.target);
-    streetlightSpotPool.push(spot);
-  }
-
-  const streetPointPool = [];
-  for (let i = 0; i < STREET_POINT_POOL; i++) {
-    const pt = new THREE.PointLight(0xffe4b4, 0, 12, 1.35);
-    pt.position.set(0, -1000, 0);
-    streetLightsGroup.add(pt);
-    streetPointPool.push(pt);
-  }
-
-  // Source positions are static. Query nearby cells instead of scanning the island every frame.
-  const LIGHT_CELL = 128;
-  function indexLights(sites) {
-    const cells = new Map();
-    for (const s of sites) {
-      const key = Math.floor(s.x / LIGHT_CELL) + ',' + Math.floor(s.z / LIGHT_CELL);
-      let cell = cells.get(key);
-      if (!cell) cells.set(key, cell = []);
-      cell.push(s);
-    }
-    return cells;
-  }
-  const cobraCells = indexLights(cobraLampSites);
-  const pointCells = indexLights(streetPointSites);
-
-  function nearbyLights(cells, camera, range, active) {
-    const { x: cx, y: cy, z: cz } = camera.position;
-    const me = camera.matrixWorld.elements;
-    const fwdX = -me[8], fwdZ = -me[10];
-    let count = 0;
-    for (let ix = Math.floor((cx - range) / LIGHT_CELL); ix <= Math.floor((cx + range) / LIGHT_CELL); ix++) {
-      for (let iz = Math.floor((cz - range) / LIGHT_CELL); iz <= Math.floor((cz + range) / LIGHT_CELL); iz++) {
-        for (const s of cells.get(ix + ',' + iz) || []) {
-          const dx = s.x - cx, dz = s.z - cz;
-          const d2 = dx * dx + dz * dz + cy * cy;
-          if (d2 > range * range) continue;
-          const effDist = Math.sqrt(d2) + Math.max(0, 6.0 - dx * fwdX - dz * fwdZ) * 2.8;
-          if (effDist >= range) continue;
-          s._effDist = effDist;
-          active[count++] = s;
-        }
-      }
-    }
-    active.length = count;
-    if (count > 1) active.sort((a, b) => a._effDist - b._effDist);
-    return count;
-  }
-
-  const activeCobras = [];
-  const activePoints = [];
-
-  function smoothFade(d, start, end) {
-    const t = Math.min(1, Math.max(0, (end - d) / (end - start)));
-    return t * t * (3 - 2 * t);
-  }
-
-  function update(camera) {
-    if (!camera) return;
-    const glow = cityUniforms && cityUniforms.uInteriorGlow ? cityUniforms.uInteriorGlow.value : 0.48;
-    // Streetlights fade in smoothly as dusk approaches (matching lampBulbGlow smoothstep(0.4, 1.1, uInteriorGlow))
-    const lampScale = Math.min(1.25, Math.max(0.0, (glow - 0.36) * 1.15));
-    if (lampScale <= 0.001) {
-      for (let i = 0; i < STREETLIGHT_SPOT_POOL; i++) {
-        streetlightSpotPool[i].intensity = 0;
-        streetlightSpotPool[i].position.set(0, -1000, 0);
-      }
-      for (let i = 0; i < STREET_POINT_POOL; i++) {
-        streetPointPool[i].intensity = 0;
-        streetPointPool[i].position.set(0, -1000, 0);
-      }
-      return;
-    }
-
-    const cobraCount = nearbyLights(cobraCells, camera, STREETLIGHT_DIST, activeCobras);
-
-    const cobraCutoff = cobraCount > STREETLIGHT_SPOT_POOL
-      ? Math.min(STREETLIGHT_DIST, activeCobras[STREETLIGHT_SPOT_POOL]._effDist)
-      : STREETLIGHT_DIST;
-    const spotUsed = Math.min(cobraCount, STREETLIGHT_SPOT_POOL);
-    for (let i = 0; i < spotUsed; i++) {
-      const s = activeCobras[i];
-      const fade = smoothFade(s._effDist, cobraCutoff * 0.62, cobraCutoff);
-      const spot = streetlightSpotPool[i];
-      spot.position.set(s.x, s.y, s.z);
-      spot.target.position.set(s.tx, s.ty ?? 0.0, s.tz);
-      spot.target.updateMatrixWorld();
-      spot.intensity = 88.0 * lampScale * fade;
-    }
-    for (let i = spotUsed; i < STREETLIGHT_SPOT_POOL; i++) {
-      streetlightSpotPool[i].intensity = 0;
-      streetlightSpotPool[i].position.set(0, -1000, 0);
-    }
-
-    const ptCount = nearbyLights(pointCells, camera, STREET_POINT_DIST, activePoints);
-
-    const ptCutoff = ptCount > STREET_POINT_POOL
-      ? Math.min(STREET_POINT_DIST, activePoints[STREET_POINT_POOL]._effDist)
-      : STREET_POINT_DIST;
-    const ptUsed = Math.min(ptCount, STREET_POINT_POOL);
-    for (let i = 0; i < ptUsed; i++) {
-      const s = activePoints[i];
-      const fade = smoothFade(s._effDist, ptCutoff * 0.62, ptCutoff);
-      const pt = streetPointPool[i];
-      pt.color.setHex(s.color);
-      pt.position.set(s.x, s.y, s.z);
-      pt.distance = s.dist;
-      pt.intensity = s.intensity * lampScale * fade;
-    }
-    for (let i = ptUsed; i < STREET_POINT_POOL; i++) {
-      streetPointPool[i].intensity = 0;
-      streetPointPool[i].position.set(0, -1000, 0);
-    }
+  // They come on as dusk falls, with the lamps' own glow (lampBulbGlow)
+  function update() {
+    lampLight.intensity = LAMP_POWER * Math.min(1.25, Math.max(0, (cityUniforms.uInteriorGlow.value - 0.36) * 1.15));
   }
 
   // Each vehicle head shows the phase of the approach it faces: the network edge whose traffic flows the way

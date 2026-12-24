@@ -3,7 +3,7 @@ import { buildRoadNetwork } from './road-network.js';
 import { createPedestrianSystem } from './pedestrian-system.js';
 import { vehicleContact, resolveVehicleContact, sweptVehicleContact } from './vehicle-physics.js';
 import { signalPhase, walkSignal } from './city-config.js';
-import { cityUniforms, createContactShadowMaterial, createCarFlareMaterial } from './tsl-materials.js';
+import { cityUniforms, createContactShadowMaterial, createCarFlareMaterial, createRoadBeamMaterial } from './tsl-materials.js';
 import { HEADLIGHTS, createVehicleHeadlight, placeVehicleHeadlight } from './vehicle-lights.js';
 import { surfaceHeight, deckHeight, groundHeight, ROAD_TOP } from './terrain.js';
 import {
@@ -394,17 +394,26 @@ function createTrafficSystem(scene, sidewalks, obstacles, signalIntersections) {
   // Add vehicle contact shadows last + pre-allocated Clustered SpotLight / PointLight pools
   group.add(carShadowInst, busShadowInst);
 
-  const HEADLIGHT_POOL_SIZE = 96;
+  const HEADLIGHT_POOL_SIZE = 8;
   const POLICE_LIGHT_POOL_SIZE = 6;
   const MAX_LIGHT_DIST = 115;
   const MAX_LIGHT_DIST_SQ = MAX_LIGHT_DIST * MAX_LIGHT_DIST;
-  const DUAL_BEAM_DIST_SQ = 96 * 96;
-  const DUAL_BEAM_MAX_VEHICLES = 44;
+  // Every beam costs all pixels near it. So only the cars next to you have real ones (both headlights very close by, else
+  // one for the two); for the others a patch of light lies on the road
+  const TWO_BEAMS = 12, BEAM_DIST = 28, BEAM_CARS = 5, PATCH = { width: 5.5, length: 17 };
+  const patchGeometry = unitPlane.clone(), patchStrength = new THREE.InstancedBufferAttribute(new Float32Array(NUM_CARS + NUM_BUSES), 1);
+  patchGeometry.setAttribute('beam', patchStrength);
+  const patchInst = new THREE.InstancedMesh(patchGeometry, createRoadBeamMaterial(), NUM_CARS + NUM_BUSES);
+  patchInst.name = 'RoadBeams';
+  patchInst.renderOrder = 997;
+  patchInst.frustumCulled = false;
+  group.add(patchInst);
 
   const trafficLightsGroup = new THREE.Group();
   trafficLightsGroup.name = 'TrafficClusteredLights';
   group.add(trafficLightsGroup);
 
+  const patchMatrix = new THREE.Matrix4(), ROAD_BEAM_LIFT = 0.03;
   const headlightPool = [];
   for (let i = 0; i < HEADLIGHT_POOL_SIZE; i++) {
     const spot = createVehicleHeadlight();
@@ -1763,16 +1772,12 @@ function createTrafficSystem(scene, sidewalks, obstacles, signalIntersections) {
     const beamScale = clamp((glow - 0.60) * 1.45, 0.0, 1.28);
     const tailScale = clamp(0.18 + glow * 0.66, 0.24, 1.22);
 
-    const maxDualVehicles = HEADLIGHT_POOL_SIZE >> 1;
-    const vehCutoff = litVehicleCount > maxDualVehicles
-      ? Math.min(MAX_LIGHT_DIST, litVehicles[maxDualVehicles]._effDist)
-      : MAX_LIGHT_DIST;
-    let spotUsed = 0;
+    const vehCutoff = litVehicleCount > BEAM_CARS ? Math.min(BEAM_DIST, litVehicles[BEAM_CARS]._effDist) : BEAM_DIST;
+    let spotUsed = 0, patches = 0;
     if (beamScale > 0.001) {
-      for (let i = 0; i < litVehicleCount && spotUsed + 2 <= HEADLIGHT_POOL_SIZE; i++) {
+      for (let i = 0; i < litVehicleCount; i++) {
         const v = litVehicles[i];
-        const fade = smoothDistFade(v._effDist, vehCutoff * 0.62, vehCutoff);
-        if (fade <= 0.001) continue;
+        const fade = spotUsed + 2 <= HEADLIGHT_POOL_SIZE ? smoothDistFade(v._effDist, vehCutoff * 0.62, vehCutoff) : 0;
         const spec = v.bus ? BUS_SPEC : BODY_SPECS[v.bodyType];
         const fullReach = HEADLIGHTS.distance;
         let maxReach = fullReach;
@@ -1788,14 +1793,24 @@ function createTrafficSystem(scene, sidewalks, obstacles, signalIntersections) {
         dummy.rotation.set(v.pitch + v.slope, v.yaw + v.yawOffset, v.roll, 'YXZ');
         dummy.scale.set(1, 1, 1);
         dummy.updateMatrix();
-        for (let side = -1; side <= 1; side += 2) {
+        if (fade < 0.999) {
+          const length = PATCH.length * maxReach / fullReach;
+          patchMatrix.makeScale(PATCH.width, 1, length).setPosition(0, ROAD_BEAM_LIFT, spec.zFront + length / 2);
+          patchInst.setMatrixAt(patches, patchMatrix.premultiply(dummy.matrix));
+          patchStrength.array[patches++] = 0.5 * beamScale * (1 - fade) * smoothDistFade(v._effDist, 70, MAX_LIGHT_DIST);
+        }
+        if (fade <= 0.001) continue;
+        for (const side of v._effDist < TWO_BEAMS ? [-1, 1] : [0]) {
           const spot = headlightPool[spotUsed++];
           placeVehicleHeadlight(spot, spec, side, dummy.matrix);
           spot.distance = maxReach;
-          spot.intensity = baseInt;
+          spot.intensity = side ? baseInt : baseInt * 2;
         }
       }
     }
+    if (!patches && updates <= 2) patchInst.setMatrixAt(patches++, zero); // (drawn once at the start, so that its shader is ready by nightfall)
+    patchInst.visible = patches > 0;
+    if (patches) { patchInst.count = patches; flagRange(patchInst.instanceMatrix, patches); flagRange(patchStrength, patches); }
     for (let i = spotUsed; i < HEADLIGHT_POOL_SIZE; i++) {
       const spot = headlightPool[i];
       spot.intensity = 0;

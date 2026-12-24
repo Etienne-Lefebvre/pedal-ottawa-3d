@@ -286,7 +286,6 @@ async function initApp() {
     trafficSystem.group,
     highwayTraffic.group,
     scene.getObjectByName('StoreClusteredLights'),
-    scene.getObjectByName('StreetClusteredLights'),
     ...Object.values(controllerManager.entities).map((entity) => entity.mesh),
     controllerManager.entities.cyclist.helmet
   ];

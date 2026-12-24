@@ -5,6 +5,7 @@
   "lights": {
     "day": { "time": "midday", "season": "ete" },
     "golden": { "time": "golden", "season": "ete" },
+    "evening": { "time": "twilight", "season": "ete" },
     "night": { "time": "midnight", "season": "ete" },
     "winter": { "time": "midday", "season": "hiver" }
   },

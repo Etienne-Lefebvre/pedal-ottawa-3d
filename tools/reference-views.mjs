@@ -1,7 +1,7 @@
 // tools/reference-views.mjs
 // The same pictures of the same places every time (tools/reference-views.json), to compare the ride before and after a change.
 //
-//   npm run views -- before                    # every spot by day, at golden hour, at night and in winter: screenshots/before/
+//   npm run views -- before                    # every spot by day, at golden hour, in the evening, at night and in winter: screenshots/before/
 //   npm run views -- after --lights=day,night  # some lights only; --spots=ground,park for some spots only
 //   npm run views -- after --phone             # the phone's pictures: small, on Low, drawn with WebGL (added to the same folder)
 //   npm run views -- --compare=before,after    # screenshots/before-after.html, side by side, and how much each picture changed

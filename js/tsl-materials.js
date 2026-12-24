@@ -3239,7 +3239,22 @@ function createCarFlareMaterial() {
   return mat;
 }
 
+/**
+ * What the headlights of a car further away do to the road in front of it: a patch of light laid on the asphalt, from its
+ * bumper (v = 1) forward. `beam` is its strength, per instance.
+ */
+function createRoadBeamMaterial() {
+  const mat = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending });
+  mat.mrtNode = _transparentEffectMRT;
+  mat.colorNode = Fn(() => {
+    const ahead = uv().y.oneMinus(), side = abs(uv().x.sub(0.5)).mul(2).div(mix(float(0.45), 1, ahead));
+    return color(0xfff3dd).mul(smoothstep(1, 0, side)).mul(smoothstep(0, 0.1, ahead)).mul(pow(ahead.oneMinus(), 1.7)).mul(attribute('beam', 'float'));
+  })();
+  return mat;
+}
+
 export {
+  createRoadBeamMaterial,
   _transparentEffectMRT as transparentEffectMRT,
   cityUniforms,
   WALL_KINDS,
