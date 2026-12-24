@@ -31,7 +31,7 @@ Checkpoints, all confirmed by the user:
 
 ## The pilot
 
-Batches: 0 the checks (done), 1 photo textures for the ground and the walls, 2 windows, reflections and night light. Then the user judges the corner of Elgin and Laurier before anything else changes. `OTTAWA_PORT.md` has the later batches. For each batch:
+Batches: 0 the checks (done), 1 photo textures for the ground and the walls (built on 23 December 2026, waiting for the user to judge it; not pushed), 2 windows, reflections and night light. Then the user judges the corner of Elgin and Laurier before anything else changes. `OTTAWA_PORT.md` has the later batches. For each batch:
 
 1. Write a one-page plan: what changes, what must not change, the speed limit. The user approves it before anything looks different.
 2. Build it locally, in small commits.
@@ -49,7 +49,7 @@ Run these in Git Bash, not PowerShell or cmd. From those, `bash` is Windows' WSL
 ```sh
 npm run serve    # http://127.0.0.1:8766/ (static files, no build step, no npm install needed)
 npm test         # node --test
-bash tools/overpass.sh tools/data/cache/osm_geneva.json tools/data/q_ottawa.overpassql   # data:osm runs this, then the shops (q_shops), the winter features (q_winter) and the 3D parts (q_parts)
+bash tools/overpass.sh tools/data/cache/osm_geneva.json tools/data/q_ottawa.overpassql   # data:osm runs this, then the shops (q_shops), the winter features (q_winter), the 3D parts (q_parts) and the letterboxes (q_post)
 
 # Data, in this order. Everything downloads by itself into tools/data/cache/ (not in Git)
 python -m venv .venv && .venv/Scripts/python.exe -m pip install -r tools/requirements.txt   # once
@@ -59,11 +59,12 @@ python -m venv .venv && .venv/Scripts/python.exe -m pip install -r tools/require
 .venv/Scripts/python.exe -I tools/fetch-ottawa-sidewalks.py                                 # City sidewalks, for street widths
 .venv/Scripts/python.exe -I tools/fetch-ottawa-decks.py                                     # federal bridge deck heights
 npm run data:geo                                                                            # js/ottawa-geodata.js
+.venv/Scripts/python.exe -I tools/fetch-textures.py                                         # data/textures/, photos of surfaces from Poly Haven
 .venv/Scripts/python.exe -I tools/fetch-ottawa-buses.py [YYYY-MM-DD]                        # js/ottawa-buses.js, one day of OC Transpo's timetable
 ```
 
 - The three checks and the pictures open the ride by themselves, without a server (`tools/open-ride.mjs`). Never run two at once. Pictures go to `screenshots/`, which Git ignores: `before` is the look before the pilot.
-- `tools/known-objects.json` lists 604 things that were already wrong or are false alarms. A fix takes them off the list with `--accept`. `tools/speed-limits.json` belongs to the user's computer.
+- `tools/known-objects.json` lists 579 things that were already wrong or are false alarms. A fix takes them off the list with `--accept`. `tools/speed-limits.json` belongs to the user's computer.
 - Tests: `overpass.test.mjs` always fails on Windows, because its fake `curl` never runs there. The script itself works. Everything else passes.
 - To check for console errors without a person, open the app in headless Chrome with Playwright (`npm install`, then `channel: 'chrome'`). `window.__slopottawa` has `ready`, `teleport(key)`, `mode(id)`, `weather(id)`, `camera(id)`, `quality(id)` and `skate()`. `?perf=1` measures the frames. Measure at the user's 2560 × 1440, not in a small window.
 - If the app hangs on the loading screen with `ERR_CONNECTION_REFUSED` in the console, reload. The Python server queues only 5 connections and refuses more when the computer is busy.
@@ -86,7 +87,15 @@ npm run data:geo                                                                
 - Outlines and heights are data. Details follow the photographs in `tools/data/landmark-photos.md`: add any new one there. `js/landmark-gothic.js` holds what Parliament's buildings share. `raiseInside` in `js/terrain-grid.js` levels the ground under a terrace.
 - Other buildings: `parts` in the data (format in `js/building-shapes.js`), found by `tools/shape-buildings.mjs` and drawn by `js/buildings.js` and `js/building-roofs.js`. Churches: `js/churches.js`, a table by OpenStreetMap id. Their towers are measured, their windows assumed.
 - Walls: `js/known-walls.js` has the 183 buildings that were looked up, each with its source. `mansard` there gives a building a steep roof, so run `npm run data:geo` after changing one. `levels` sets its storeys, and `shops` names the street where it has shop windows. `js/wall-colours.js` guesses the rest. The kinds of walls are the `facades` list in `js/buildings.js`; the modern ones are in `js/modern-walls.js`. The balconies (`js/balconies.js`) and that shader share one rule for which bays have one: change both.
-- Every module sits flat in `js/` and is preloaded in `index.html`. `tests/boot.test.cjs` checks the count (84).
+- Every module sits flat in `js/` and is preloaded in `index.html`. `tests/boot.test.cjs` checks the count (85).
+
+## Photo surfaces
+
+- `js/photo-surfaces.js` loads the photos and says where they show: `PILOT`, 250 m around Elgin and Laurier. Outside it every surface looks as before.
+- A photo only gives grain (1 on average) and relief. The material multiplies its own colour by it, so change colours in the material, not in the picture.
+- In a material, `blendPhoto` works out the old look and the photo in two branches. Nothing in a branch may use `fwidth`, `dFdx` or `bumpNormal`: WebGPU refuses it. Work those out before (`groundPlace`, `photoPlace`).
+- Landmarks keep their own stone. The churches have a copy with photos (`createChurchStone`).
+- `besideLanes` in `js/ottawa-geometry.js` moves what stands on a street's lanes to the curb. Lamps and trees use it in the pilot area only.
 
 ## Quality and speed
 

@@ -46,6 +46,9 @@ Commons ([the list](tools/data/landmark-photos.md)). The shades are ours, and so
 patterns. For all other buildings without a mapped material, the walls are a guess from their height and use: small old
 ones are mostly red brick, office towers a mix of glass and concrete, and apartment towers have balconies.
 
+Within 250 m of Elgin and Laurier, roads, sidewalks and walls show photos of real asphalt, concrete, stone and brick. They
+are not photos of Ottawa's own: they give the surfaces their grain, and the colours are still ours.
+
 Some other things are assumptions too. Street name signs stand at the usual corners. Snow and ice come and go on typical dates, and the
 skateway opens on the dates of its 2025 season. Its stairs and changing huts are where OpenStreetMap has them, but their look
 is typical, not surveyed.
@@ -85,6 +88,8 @@ The code is under the [MIT License](LICENSE).
 - © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), Open Database License (ODbL).
 - Contains information licensed under the [Open Government Licence – City of Ottawa](https://open.ottawa.ca/pages/open-data-licence).
 - Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada).
+- Photos of asphalt, concrete, granite, stone and brick from [Poly Haven](https://polyhaven.com/license), CC0: `asphalt_04`,
+  `concrete_floor_worn_001`, `granite_tile`, `sandstone_blocks_05` and `red_bricks_04`.
 
 This is an unofficial project, not affiliated with the City of Ottawa, OC Transpo, the National Capital Commission or the
 Government of Canada, and not endorsed by them.

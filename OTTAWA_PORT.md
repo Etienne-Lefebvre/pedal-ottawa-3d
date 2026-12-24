@@ -443,7 +443,7 @@ The user likes [Toronto Explorer](https://toronto-explorer.vercel.app/) and aske
 | Batch | Work |
 |---|---|
 | 0 | Fixed picture spots, speed limits, object check (done) |
-| 1 | Photo textures for roads, sidewalks, plazas and walls |
+| 1 | Photo textures for roads, sidewalks, plazas and walls (built, the user hasn't judged it yet) |
 | 2 | Windows, reflections and night light |
 | 3 | Sky, clouds and daylight |
 | 4 | Trees and grass, with the City's tree inventory |
@@ -461,7 +461,17 @@ The user likes [Toronto Explorer](https://toronto-explorer.vercel.app/) and aske
 
 60 frames a second leave 16.7 ms, so High has almost no room.
 
-**Found by the object check, not fixed yet:** about 226 lamp posts and 221 trees stand on a street's lanes, on Albert, Slater, Laurier and Elgin among others. The yellow letterboxes are Swiss, are placed by a rule instead of data, and 8 of them stand on the road. Shop signs and awnings stick out above the roof of a low building at (152, 242), on Elgin.
+**Batch 1** (23 December 2026): within 215 m of the corner, fading out by 250 m, roads, sidewalks, squares, curbs, paths, brick, stone and concrete walls and the two churches show photos from Poly Haven (`js/photo-surfaces.js`, `tools/fetch-textures.py`). They only add grain: the colours stay the ride's own, except the asphalt, which is now a neutral grey instead of blue. The slabs lie square to the streets, and stone buildings lost the brown band under their top floor. City Hall, the Arts Centre and the other landmarks keep their old walls. In the same area, 12 lamp posts and 5 trees moved from the lanes to the curb, or went. The Swiss letterboxes are gone everywhere: 70 red ones stand where OpenStreetMap has them (76, of which 5 inside a building and 1 off the map).
+
+| | Graphics card | Processor | Graphics memory | Download |
+|---|---|---|---|---|
+| High | 14.9 ms | 12.1 ms | 543 MB | 2.1 MB |
+| Medium | 11.5 ms | 11 ms | 369 MB | 0.5 MB |
+| Low | 6 ms | 7.6 ms | 242 MB | 0.5 MB |
+
+High has 19 MB of its memory limit left, so batch 2 can't add pictures of this size without taking something away.
+
+**Found by the object check, not fixed yet:** 214 lamp posts and 216 trees stand on a street's lanes, on Albert, Slater and Laurier among others. Shop signs and awnings stick out above the roof of a low building at (152, 242), on Elgin.
 
 ### What to remove from Geneva
 
@@ -533,6 +543,7 @@ The area stays as it is: the user decided not to enlarge it (22 December 2026).
 | OpenStreetMap | ODbL. Credit "© OpenStreetMap contributors" |
 | City of Ottawa buildings, sidewalks and trees | Open Government Licence – City of Ottawa. Use its attribution sentence |
 | OC Transpo timetable (GTFS) | Open Government Licence – City of Ottawa. No emblems, no suggestion of endorsement |
+| Surface photos (Poly Haven) | CC0. No credit needed, given anyway |
 | Climate normals 1991–2020 (Environment and Climate Change Canada) | Twelve monthly means, as listed on Wikipedia |
 | HRDEM (Natural Resources Canada) | Open Government Licence – Canada. Confirm on the dataset page |
 | Code | MIT. Keep the original notice |
