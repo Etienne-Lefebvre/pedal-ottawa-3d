@@ -210,9 +210,9 @@ const intoFacade = Fn(() => {
  * What is in a window, worked out only where `glass` (0..1) is: around Elgin and Laurier the light of js/glass.js, further
  * away the room of evaluateApartmentInterior() as vec4(colour, how much it is lit). `near` is 1 for the first kind. In
  * between, single windows change from one to the other.
- * `kind`, `strength` and `tint`: js/glass.js. `lit`: the share of lit rooms further away
+ * `kind`, `strength`, `tint` and `wall` ('tower' of glass or 'wall'): js/glass.js. `lit`: the share of lit rooms further away
  */
-function windowLight({ facade, winUV, glass, seed, warmth, lit, kind, strength, tint }) {
+function windowLight({ facade, winUV, glass, seed, warmth, lit, kind, strength, tint, wall = 'wall' }) {
   const { uCoord, vCoord, cellId, cellUV, bayWidth, storey, fw } = facade, share = photoShare();
   const near = step(hash2D(cellId.add(vec2(seed, 3.1))).mul(0.999).add(0.001), share).toVar();
   const sight = intoFacade().toVar(), drapeFw = fwidth(clamp(winUV.x.add(sight.x.div(sight.z).mul(0.06)), 0, 1)).toVar(), shown = glass.greaterThan(0.001).toVar();
@@ -223,7 +223,7 @@ function windowLight({ facade, winUV, glass, seed, warmth, lit, kind, strength, 
         const inside = lookInside(vec2(uCoord, vCoord), winUV, cellId, vec2(bayWidth, storey), seed, kind, warmth, max(fw.x.mul(bayWidth), fw.y.mul(storey)), sight);
         // Every pane stands a little askew and is not quite flat
         const askew = vec2(hash2D(cellId.add(vec2(seed, 3.7))), hash2D(cellId.add(vec2(11.3, seed)))).sub(0.5).mul(0.022).add(cellUV.sub(0.5).mul(vec2(0.018, 0.012)));
-        out.assign(vec4(paneLight(inside, facadeWorldNormal, strength, tint, askew), 1));
+        out.assign(vec4(paneLight[wall](inside, facadeWorldNormal, strength, tint, askew), 1));
       }).Else(() => { out.assign(evaluateApartmentInterior(uCoord, vCoord, winUV, cellId, bayWidth, storey, seed, warmth, lit, fw, drapeFw)); });
     });
     return out;
@@ -584,7 +584,7 @@ function createCurtainWallMaterial(opts = {}) {
   const isMechFloor = float(1.0).sub(step(1.0, mod(floorIdx.add(uSeed), 16.0))).mul(step(4.0, floorIdx));
   const { seen: aptRoom, near: inPilot } = windowLight({
     facade, winUV, seed: uSeed, warmth: uWarmth, lit: uLitProbability.mul(0.65), kind: isGroundFloor.add(OFFICE),
-    strength: uReflectivity.mul(0.3), tint: mix(vec3(1), cGlass.div(max(max(cGlass.r, cGlass.g), cGlass.b)), 0.3).mul(0.72),
+    wall: 'tower', strength: uReflectivity.mul(0.3), tint: mix(vec3(1), cGlass.div(max(max(cGlass.r, cGlass.g), cGlass.b)), 0.3).mul(0.72),
     glass: filteredPulse(cellUV.x, mullionThickness * 0.5, 1.0 - mullionThickness * 0.5, fw.x).mul(filteredPulse(cellUV.y, spandrelRatio + 0.015, 1.0 - mullionThickness * 0.5, fw.y))
       .mul(max(max(isRoof, blank), max(partial, isMechFloor)).oneMinus())
   });

@@ -6,7 +6,7 @@
 //
 // streetInGlass() follows the reflected line of sight over a small map of the real buildings around the corner (how high
 // and what colour, every 3 m, laid along the downtown streets) until it meets one, the street or the sky. On Low, and so
-// on phones, it only knows the street and the sky.
+// on phones, it only knows the street and the sky; on Medium that goes for the windows in walls that aren't glass.
 //
 // Both give light, to add to a material's emission: a pane has no colour of its own. The materials that use them are in
 // js/tsl-materials.js and js/modern-walls.js; the light of the hour comes from js/lighting.js (setGlassLight).
@@ -189,13 +189,13 @@ export const roofUnder = (xz) => {
   return textureLoad(map, ivec2(clamp(floor(at), 0, COUNT - 1))).a.mul(SPAN).add(LOW);
 };
 
-/** What is seen from `start` (world) in the direction `dir`: the sky, the street or a building */
-const streetInGlass = Fn(([start, dir]) => {
+/** What is seen from `start` (world) in the direction `dir`: the sky, the street or, from the setting `least` on, a building */
+const streetInGlass = (least) => Fn(([start, dir]) => {
   const foot = now.ground;
   const u = vec2(...STREETS.u), v = vec2(...STREETS.v), out = vec3(0).toVar(), found = float(0).toVar();
   const run = vec2(dir.xz.dot(u), dir.xz.dot(v)).toVar(); // (metres along the streets for each metre of the way)
   const toGround = select(dir.y.lessThan(-0.01), start.y.sub(foot).div(dir.y.negate().max(0.01)), float(1e4)).toVar();
-  if (quality.preset.mirror) If(length(positionWorld.sub(cameraPosition)).lessThan(260), () => {
+  if (quality.preset.mirror >= least) If(length(positionWorld.sub(cameraPosition)).lessThan(260), () => {
     const flat = start.xz.sub(vec2(PILOT.x, PILOT.z)), p = vec2(flat.dot(u), flat.dot(v)).div(CELL).add(COUNT / 2).toVar();
     const inv = max(abs(run), 1e-4).reciprocal().toVar(), way = sign(run).toVar(), cell = floor(p).toVar();
     const next = way.mul(cell.sub(p)).add(way.mul(0.5).add(0.5)).mul(inv).toVar(); // (how far to the next border, in cells, each way)
@@ -232,11 +232,13 @@ const streetInGlass = Fn(([start, dir]) => {
  * `strength`: what it reflects looked at straight on; `tint`: the colour of coated glass; `bend`: how far this spot of the
  * pane is turned to the side and up
  */
-export const paneLight = Fn(([inside, normal, strength, tint, bend]) => {
+const paneLightOf = (inGlass) => Fn(([inside, normal, strength, tint, bend]) => {
   const view = normalize(cameraPosition.sub(positionWorld)).toVar(), side = vec3(normal.z.negate(), 0, normal.x);
   const n = normalize(normal.add(side.mul(bend.x)).add(vec3(0, 1, 0).mul(bend.y))).toVar(), facing = clamp(dot(view, n), 0, 1).toVar();
   const mirrored = float(strength).add(float(strength).oneMinus().mul(pow(facing.oneMinus(), 5))).toVar();
   const dir = reflect(view.negate(), n).toVar(), out = dir.add(normal.mul(max(float(0.03).sub(dot(dir, normal)), 0))).normalize();
   const start = positionWorld.add(normal.mul(2.6));
-  return inside.mul(tint).mul(mirrored.oneMinus()).add(streetInGlass(start, out).mul(mirrored).mul(mix(vec3(1), tint, 0.4)));
+  return inside.mul(tint).mul(mirrored.oneMinus()).add(inGlass(start, out).mul(mirrored).mul(mix(vec3(1), tint, 0.4)));
 });
+// (by `mirror` in js/quality.js: glass towers are where you see it most, a window in a stone wall reflects little)
+export const paneLight = { tower: paneLightOf(streetInGlass(1)), wall: paneLightOf(streetInGlass(2)) };
