@@ -1,6 +1,6 @@
 # A new Ottawa, built on the Boris Bikes engine
 
-**Approved by the user on 24 December 2026. Step 1, the proof, has started.**
+**Approved by the user on 24 December 2026. Step 1, the proof, is built and measured: see its results below. Step 2 waits for the user.**
 
 [Boris Bikes](https://github.com/terminum-labs/boris-bikes) is a bike ride through London, published the same day under the MIT licence. The "engine" below is everything in it that isn't London: how light, walls, streets, people, cars, sound and riding work.
 
@@ -73,6 +73,23 @@ Each step ends the way you approved for the pilot: tests, speed check, pictures 
 | Cost of the hills | At most 10 % more time per picture |
 | Speed | 60 pictures a second by day on High or Medium, at least 45 at night in the rain |
 | Start and memory | Ready within 25 s, at most 2 GB of graphics memory |
+
+### Results, 24 December 2026
+
+| Question | Result | |
+|---|---|---|
+| Ground | Drawn ground and riding height differ by 1.3 cm at most. No new gaps under walls. 99 of 100 things stand within 1.5 cm and 99 of 100 car wheels within 2.5 cm, but on rough ground single ones reach 11 and 19 cm | Passed, with one job for step 2 |
+| Light and rain | Level streets differ by at most 1 % overall, by day, at night and in the rain. Paint holds still as before | Passed |
+| Bridges | The rider goes under and over. In three minutes 15 cars went under and 17 over, and none touched or waited for one on the other level | Passed |
+| Cost of the hills | 0.5 to 8 % more time per picture | Passed |
+| Speed on High | By day 63 to 74 pictures a second, 56 in the rain; at night 61, in the rain 47 to 57 | Passed |
+| Speed on Medium | By day 67 to 77, 58 in the rain; at night 65, in the rain 50 to 60 | Passed |
+| Start | Ready in 16 to 23 s, everything in place after 27 to 37 s | Passed |
+| Graphics memory | 2.2 to 2.5 GB. The limit was 2 GB | **Not passed** |
+
+- **Memory.** 720 MB of it are photos kept uncompressed. Compressing half of them saved 190 MB in a test, so all of them should bring it to about 2 GB: that has to be proven. Your card has 8 GB, and the current ride needs 1.4 GB.
+- **For step 2: smooth streets.** On the raw survey ground, 1 in 120 car places on Ottawa's own streets would be off by more than 5 cm, mostly beside bridges. Every street needs a surface of its own, level across and smooth along its length.
+- **Not done yet:** puddles and mirror images don't follow a slope exactly, rain falls under a bridge too, and the plaques and the game's markers ignore the hills. All small.
 
 - **Everything passes:** on to step 2.
 - **Only the bridges fail:** you decide whether the paths under bridges may be closed.
