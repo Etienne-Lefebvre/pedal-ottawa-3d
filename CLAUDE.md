@@ -5,7 +5,7 @@ A 3D bike ride through central Ottawa in the browser, ported from [Slop Geneva](
 
 ## Current scope
 
-Milestones 1 to 7 are done, which completes the plan: Geneva ran unmodified, then Ottawa's terrain, streets and buildings loaded and you can ride from Laurier and Elgin. Milestone 3 added real street widths, bridge heights, a clean map edge and plazas. Milestone 4 added protected bike lanes, lane markings, rideable pathways and level bridge decks. Milestone 5 added the landmarks: Centre Block, Château Laurier, National Arts Centre and Ottawa Locks. Milestone 6 added red brick, OC Transpo buses, winter with a skateable canal, and English and French. Milestone 7 published the ride at https://etienne-lefebvre.github.io/slop-ottawa/ (22 December 2026). The user decided not to enlarge the map. After that, at the user's request, buildings got their real shape and churches their towers (22 December 2026). Then, also at the user's request, the endless loading screen was fixed, the towers got walls of their own, and the landmarks got more detail (23 December 2026). The buildings on Elgin were then corrected with photographs, and after that those on Bank and Lisgar, with City Hall as a new landmark. Then the ride was made lighter, with a quality setting (23 December 2026). Nothing else is planned: ask the user before starting anything new.
+Milestones 1 to 7 are done, which completes the plan: Geneva ran unmodified, then Ottawa's terrain, streets and buildings loaded and you can ride from Laurier and Elgin. Milestone 3 added real street widths, bridge heights, a clean map edge and plazas. Milestone 4 added protected bike lanes, lane markings, rideable pathways and level bridge decks. Milestone 5 added the landmarks: Centre Block, Château Laurier, National Arts Centre and Ottawa Locks. Milestone 6 added red brick, OC Transpo buses, winter with a skateable canal, and English and French. Milestone 7 published the ride at https://etienne-lefebvre.github.io/slop-ottawa/ (22 December 2026). The user decided not to enlarge the map. After that, at the user's request, buildings got their real shape and churches their towers (22 December 2026). Then, also at the user's request, the endless loading screen was fixed, the towers got walls of their own, and the landmarks got more detail (23 December 2026). The buildings on Elgin were then corrected with photographs, and after that those on Bank and Lisgar, with City Hall as a new landmark. Then the ride was made lighter, with a quality setting (23 December 2026). On 23 December 2026 the user approved a pilot to bring the look closer to [Toronto Explorer](https://toronto-explorer.vercel.app/), only around Elgin and Laurier: see "The pilot" below. Nothing else is planned: ask the user before starting anything new.
 
 Checkpoints, all confirmed by the user:
 
@@ -29,6 +29,19 @@ Checkpoints, all confirmed by the user:
 18. [x] Black flicker on the phone, gone since the resolution changes before the frame is drawn. (Confirmed by the user on the phone and published 23 December 2026.)
 19. [ ] iPhone: the display was lost on a friend's iPhone 15 Pro. WebGL first and a second try with the other way to draw are built, but not published or tried on an iPhone yet.
 
+## The pilot
+
+Batches: 0 the checks (done), 1 photo textures for the ground and the walls, 2 windows, reflections and night light. Then the user judges the corner of Elgin and Laurier before anything else changes. `OTTAWA_PORT.md` has the later batches. For each batch:
+
+1. Write a one-page plan: what changes, what must not change, the speed limit. The user approves it before anything looks different.
+2. Build it locally, in small commits.
+3. Run `npm test`, `npm run check:objects` and `npm run check:speed`, one after the other.
+4. Take the pictures again: `npm run views -- after`, the same with `--phone`, then `npm run views -- --compare=before,after`. The same code differs by up to about 4 % (leaves, clouds). More than that in a picture outside the pilot area is a mistake, unless the plan says so.
+5. The user looks at the pictures and rides. Fix it or drop it.
+6. Push and publish only when the user says so.
+
+Use free textures (CC0) and credit them. Don't copy Toronto Explorer's code or images: no licence was found.
+
 ## Commands
 
 Run these in Git Bash, not PowerShell or cmd. From those, `bash` is Windows' WSL launcher, which has no usable Linux here.
@@ -49,6 +62,8 @@ npm run data:geo                                                                
 .venv/Scripts/python.exe -I tools/fetch-ottawa-buses.py [YYYY-MM-DD]                        # js/ottawa-buses.js, one day of OC Transpo's timetable
 ```
 
+- The three checks and the pictures open the ride by themselves, without a server (`tools/open-ride.mjs`). Never run two at once. Pictures go to `screenshots/`, which Git ignores: `before` is the look before the pilot.
+- `tools/known-objects.json` lists 604 things that were already wrong or are false alarms. A fix takes them off the list with `--accept`. `tools/speed-limits.json` belongs to the user's computer.
 - Tests: `overpass.test.mjs` always fails on Windows, because its fake `curl` never runs there. The script itself works. Everything else passes.
 - To check for console errors without a person, open the app in headless Chrome with Playwright (`npm install`, then `channel: 'chrome'`). `window.__slopottawa` has `ready`, `teleport(key)`, `mode(id)`, `weather(id)`, `camera(id)`, `quality(id)` and `skate()`. `?perf=1` measures the frames. Measure at the user's 2560 × 1440, not in a small window.
 - If the app hangs on the loading screen with `ERR_CONNECTION_REFUSED` in the console, reload. The Python server queues only 5 connections and refuses more when the computer is busy.

@@ -1,0 +1,69 @@
+{
+  "about": "What a frame may cost (tools/check-speed.mjs), the worse of standing at Laurier and Elgin and riding on Elgin. room: how much more than before the pilot is allowed. Written by --set.",
+  "room": {
+    "gpuMs": 1.06,
+    "cpuMs": 1.1,
+    "draws": 1.05,
+    "millionTriangles": 1.05,
+    "graphicsMB": 1.15
+  },
+  "levels": {
+    "high": {
+      "quality": "high",
+      "size": [
+        2560,
+        1440
+      ],
+      "limits": {
+        "gpuMs": 15.87,
+        "cpuMs": 15.14,
+        "draws": 890.4,
+        "millionTriangles": 8.38,
+        "graphicsMB": 562.35
+      }
+    },
+    "medium": {
+      "quality": "medium",
+      "size": [
+        2560,
+        1440
+      ],
+      "limits": {
+        "gpuMs": 12.12,
+        "cpuMs": 12.9,
+        "draws": 841.05,
+        "millionTriangles": 7.29,
+        "graphicsMB": 408.25
+      }
+    },
+    "low": {
+      "quality": "low",
+      "size": [
+        2560,
+        1440
+      ],
+      "res": 0.75,
+      "limits": {
+        "gpuMs": 6.32,
+        "cpuMs": 8.15,
+        "draws": 504,
+        "millionTriangles": 4.49,
+        "graphicsMB": 262.2
+      }
+    },
+    "phone": {
+      "quality": "low",
+      "size": [
+        412,
+        780
+      ],
+      "webgl": true,
+      "res": 1,
+      "limits": {
+        "draws": 348.6,
+        "millionTriangles": 3.94,
+        "graphicsMB": 217.35
+      }
+    }
+  }
+}

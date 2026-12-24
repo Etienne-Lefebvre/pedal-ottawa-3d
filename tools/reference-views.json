@@ -1,0 +1,23 @@
+{
+  "about": "The fixed picture spots of tools/reference-views.mjs. x, z: where the camera stands (js/ottawa-frame.js). eye: its height above the ground there. to: [x, z, height above the ground there] of what it looks at. area: 'pilot' spots are meant to change in the pilot, 'rest' ones show the other streets.",
+  "size": [1600, 900],
+  "phone": { "size": [412, 780], "spots": ["elgin-north", "ground", "laurier-west"], "lights": ["day", "night"] },
+  "lights": {
+    "day": { "time": "midday", "season": "ete" },
+    "golden": { "time": "golden", "season": "ete" },
+    "night": { "time": "midnight", "season": "ete" },
+    "winter": { "time": "midday", "season": "hiver" }
+  },
+  "spots": [
+    { "id": "elgin-north", "name": "Elgin at Laurier, looking north to the Lord Elgin", "area": "pilot", "x": 14, "z": 16, "eye": 1.8, "to": [-52, -62, 6] },
+    { "id": "church-corner", "name": "First Baptist Church from across the corner", "area": "pilot", "x": 16, "z": -8, "eye": 1.8, "to": [-12, 30, 7] },
+    { "id": "laurier-west", "name": "Laurier looking west, between the towers", "area": "pilot", "x": 2, "z": 2, "eye": 1.8, "to": [-90, 56, 10] },
+    { "id": "city-hall", "name": "City Hall from Laurier", "area": "pilot", "x": 145, "z": -81, "eye": 1.8, "to": [200, -14, 8] },
+    { "id": "park", "name": "Confederation Park, trees and grass", "area": "pilot", "x": 92, "z": -88, "eye": 1.8, "to": [40, -125, 2] },
+    { "id": "ground", "name": "Road, curb and sidewalk close up, Elgin", "area": "pilot", "x": 14, "z": 16, "eye": 1.6, "to": [15.5, 11, 0] },
+    { "id": "parliament", "name": "Parliament Hill, Centre Block", "area": "rest", "x": -409, "z": -259, "eye": 1.8, "to": [-470, -365, 16] },
+    { "id": "bank", "name": "Bank at Wellington", "area": "rest", "x": -690, "z": -91, "eye": 1.8, "to": [-640, -10, 6] },
+    { "id": "canal", "name": "The canal and the Château Laurier", "area": "rest", "x": -60, "z": -330, "eye": 1.8, "to": [-180, -430, 10] },
+    { "id": "somerset", "name": "Elgin at Somerset, shops", "area": "rest", "x": 210, "z": 355, "eye": 1.8, "to": [175, 290, 4] }
+  ]
+}

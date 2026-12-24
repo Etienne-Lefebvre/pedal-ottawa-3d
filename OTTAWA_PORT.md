@@ -436,6 +436,33 @@ So iPhones and iPads now start with WebGL and that setting. When the graphics ca
 
 At the user's request (23 December 2026): the joystick is at the right on touch screens, with Jump, Ascend and Descend at the left. On phones the toolbar is three buttons (Teleport, Map, Menu), and Menu opens the others with their names. The vehicles are a row of icons at the bottom left, without names, so the cargo bike got an icon of its own. The street names moved to the top left. The captions of the touch controls fade after 12 seconds. The "after Slop Geneva" link is only on larger screens; on a phone the credit is under "Data & credits". Menus used to line up with their button even when that put them off the screen: now they stay on it. Confirmed by the user on their phone (23 December 2026).
 
+### The pilot at Elgin and Laurier (after that)
+
+The user likes [Toronto Explorer](https://toronto-explorer.vercel.app/) and asked for a similar quality. Compared with it on 23 December 2026, the ride has better data but plainer surfaces: no photo textures, windows whose rooms barely show, a night that is black next to flat bright rectangles, soft clouds, few things on the street. Toronto draws 0.6 to 3.5 million triangles a frame, this ride about 8, so the way forward is materials and light, not more shapes. The user approved the way of working in `CLAUDE.md` and a pilot of batches 0 to 2.
+
+| Batch | Work |
+|---|---|
+| 0 | Fixed picture spots, speed limits, object check (done) |
+| 1 | Photo textures for roads, sidewalks, plazas and walls |
+| 2 | Windows, reflections and night light |
+| 3 | Sky, clouds and daylight |
+| 4 | Trees and grass, with the City's tree inventory |
+| 5 | Benches, lamps, planters and signs, one place at a time |
+| 6 | Better cyclists and cars |
+| 7 | Title screen, calmer interface, faster start |
+
+**Batch 0** (23 December 2026): `tools/reference-views.mjs` takes 40 pictures at 10 spots and 6 at a phone's size, `tools/check-objects.mjs` looks for things that float, are buried or stand in the way, and `tools/check-speed.mjs` compares a ride on Elgin with limits. What a frame costs before the pilot, on the user's computer at 2560 × 1440:
+
+| | Graphics card | Processor | Graphics memory |
+|---|---|---|---|
+| High | 15 ms | 12 to 14.5 ms | 489 MB |
+| Medium | 11.9 ms | 12.7 ms | 355 MB |
+| Low | 5.9 ms | 7.5 ms | 228 MB |
+
+60 frames a second leave 16.7 ms, so High has almost no room.
+
+**Found by the object check, not fixed yet:** about 226 lamp posts and 221 trees stand on a street's lanes, on Albert, Slater, Laurier and Elgin among others. The yellow letterboxes are Swiss, are placed by a rule instead of data, and 8 of them stand on the road. Shop signs and awnings stick out above the roof of a low building at (152, 242), on Elgin.
+
 ### What to remove from Geneva
 
 Start with `js/main.js`. These calls build things Ottawa doesn't have. Remove each one, its import, and its later uses, mostly in the update loop near line 900 and in `createDataPanel`:
