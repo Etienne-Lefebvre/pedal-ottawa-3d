@@ -141,6 +141,13 @@ def main():
     water = unary_union([g for g, _ in stretches]); log('water', len(stretches), 'stretches, %.0f m2' % water.area)
     # ---- roads
     DRIVE = {k for k, r in RANK.items() if r <= 7}; roads, passages, graph = [], [], []
+    # most widths of small private streets are a guess (nobody surveyed them): none is wider than the room between its buildings
+    near_ = STRtree([g for b in d['buildings'] for p in b['parts'] if p['y'] < 2.4 for g in [poly(p['r'], p['h'])] if not g.is_empty]); tight = 0
+    for w in d['ways']:
+        if w['kind'] not in DRIVE or not w['on'] or w['line'].length < 5: continue
+        q = shapely.line_interpolate_point(w['line'], np.arange(2, w['line'].length - 1.9, 1.5)); room = near_.query_nearest(q, return_distance=True, all_matches=False)[1]; room = room[room > 1.2]     # nearer than that it runs through the building
+        if len(room) and (most := 2 * (float(np.percentile(room, 4)) - .45)) < w['w'] and (w['w'] - most < 3 or RANK[w['kind']] > 4): w['w'] = max(2.8, most); tight += 1
+    log(tight, 'streets narrowed to the room between buildings')
     for w in d['ways']:
         if w['kind'] not in DRIVE or w['area']: continue
         if w['passage'] and w['line'] is not None and not w['bridge']: w['on'] = True
