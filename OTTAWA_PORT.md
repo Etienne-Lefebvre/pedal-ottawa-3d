@@ -421,7 +421,7 @@ Tried and dropped: render bundles (less work for the processor, more for the gra
 
 **On WebGL** (23 December 2026): a browser without WebGPU draws with WebGL instead, as many phones do. There, people became flat shapes hundreds of metres wide. Every part of a body reads its pose from a table by number, and three.js ignores that number on WebGL unless the table is marked with `setPBO(true)`. This was there from the start, but on Windows the wrong reads give zero and nothing shows. Chrome with `--use-angle=vulkan` and no `navigator.gpu` shows it on the project computer, and showed that the fix works, on Low, Medium and High. WebGPU over Vulkan (`--use-webgpu-adapter=swiftshader`) was fine. Also fixed: when the graphics card was taken away while loading, the message was hidden again and an empty page stayed.
 
-**Known gap:** the OpenGL drivers that some phones use couldn't be checked, because they don't run reliably in Chrome on this computer. **Assumption:** the user's phone uses WebGL. Its pictures match, but it hasn't been confirmed.
+**Known gap:** the OpenGL drivers that some phones use couldn't be checked, because they don't run reliably in Chrome on this computer. The user confirmed on 23 December 2026 that the ride now works on their Android phone.
 
 ### What to remove from Geneva
 
