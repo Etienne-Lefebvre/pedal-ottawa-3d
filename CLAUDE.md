@@ -25,7 +25,7 @@ Checkpoints, all confirmed by the user:
 14. [x] City Hall, with the Heritage Building and the glass bridge, tested by the user. (Confirmed and published 23 December 2026.)
 15. [ ] Buildings on Bank and Lisgar: published with City Hall on 23 December 2026, but the user hasn't said yet whether they look right. Almost nothing on Lisgar west of Kent has a photograph: `OTTAWA_PORT.md` lists what is still a guess.
 16. [x] A lighter ride, with a quality setting, and the fix for the huge flat shapes on phones (WebGL, below): works on the user's Android phone. The friend's phone, which failed first, hasn't been tried again as far as we know. (Confirmed and published 23 December 2026.)
-17. [ ] Phone layout: joystick at the right, smaller bars, menus that fit. Built on 23 December 2026, not yet tested by the user on the phone, not pushed or published.
+17. [ ] Phone layout: joystick at the right, smaller bars, menus that fit. Published at the user's request on 23 December 2026, but the user hasn't said yet how it works on the phone.
 
 ## Commands
 
