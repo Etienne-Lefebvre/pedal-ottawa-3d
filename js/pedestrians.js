@@ -915,7 +915,9 @@ class PersonCrowd {
   constructor(maxCount, { farDistance = 34, castShadow = true } = {}) {
     this.farDistance = farDistance;
     this.lods = [1, 0].map((detail) => {
-      const pose = attributeArray(maxCount * STRIDE, 'vec4').toReadOnly();
+      // (PBO: WebGL has no storage buffers, and without it three.js ignores the index of element(): every bone would read
+      // the wrong pose, and people become shapes hundreds of metres wide. WebGPU doesn't need it and ignores it)
+      const pose = attributeArray(maxCount * STRIDE, 'vec4').toReadOnly().setPBO(true);
       const mesh = new THREE.Mesh(buildPersonGeometry(detail), createPersonMaterial(pose));
       mesh.name = detail ? 'PeopleNear' : 'PeopleFar';
       mesh.count = 1; // one (degenerate) person until the first frame, so the pipelines compile up front
@@ -946,6 +948,7 @@ class PersonCrowd {
       attr.clearUpdateRanges();
       attr.addUpdateRange(0, l.count * STRIDE * 4);
       attr.needsUpdate = true;
+      if (attr.pbo) attr.pbo.needsUpdate = true; // (the texture WebGL reads instead)
     }
   }
 }
