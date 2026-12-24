@@ -25,7 +25,7 @@ Checkpoints, all confirmed by the user:
 14. [x] City Hall, with the Heritage Building and the glass bridge, tested by the user. (Confirmed and published 23 December 2026.)
 15. [ ] Buildings on Bank and Lisgar: published with City Hall on 23 December 2026, but the user hasn't said yet whether they look right. Almost nothing on Lisgar west of Kent has a photograph: `OTTAWA_PORT.md` lists what is still a guess.
 16. [x] A lighter ride, with a quality setting, and the fix for the huge flat shapes on phones (WebGL, below): works on the user's Android phone. The friend's phone, which failed first, hasn't been tried again as far as we know. (Confirmed and published 23 December 2026.)
-17. [ ] Phone layout: joystick at the right, smaller bars, menus that fit. Published at the user's request on 23 December 2026, but the user hasn't said yet how it works on the phone.
+17. [x] Phone layout: joystick at the right, smaller bars, menus that fit. (Confirmed by the user on the phone and published 23 December 2026.)
 
 ## Commands
 
@@ -78,6 +78,7 @@ npm run data:geo                                                                
 - An instanced mesh that is refilled while riding needs `userData.streamed`, or its distant shadow stays where it was.
 - Without WebGPU the browser draws with WebGL, as many phones do. A table that shaders read by number (`attributeArray`) needs `setPBO(true)` there, and `pbo.needsUpdate` when it changes. Test WebGL with Chrome's `--use-angle=vulkan` and `navigator.gpu` removed: the normal Windows path hides such mistakes.
 - Layers: 3 is a shadow for both cascades, 4 is seen and casts only near shadows, 5 casts only near shadows, 6 only distant ones.
+- Anything that resizes the canvas (`setPixelRatio`, `setSize`) has to run before the frame is drawn, or a black frame shows: that was a flicker every two seconds on the user's phone.
 - Each draw command costs the processor about 0.01 ms, so `js/scene-culling.js` joins small pieces of one material.
 
 ## Phone layout
