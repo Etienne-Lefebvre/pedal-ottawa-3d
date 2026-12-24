@@ -35,7 +35,7 @@ import { setGlassLight, setGlassSky } from './glass.js';
 
 // sky: haze (1 a clear day), exposure (how bright the sky is drawn), cover and veils (the share of the sky with heaped
 // and with thin clouds), ceiling (how bright the grey one of a rainy hour is), soft (the share of the hemisphere
-// light that is left under a clear sky)
+// light that is left under a clear sky), above (what level ground gets on top of that)
 // (sunDir: x = east, y = up, z = south. The sun and the moon of the northern hemisphere stand in the south)
 const lerp = (a, b, t) => a + (b - a) * t;
 
@@ -45,8 +45,8 @@ const TIME_PRESETS = {
     name: 'Golden Hour · 17:45',
     // Crisp Manhattan canyon sun slicing across avenues & intersections so buildings, cars, trees & pedestrians cast sharp shadows
     sunDir: new THREE.Vector3(-0.44, 0.58, 0.68).normalize(),
-    sunColor: 0xffca92,
-    sunIntensity: 6.2,
+    sunColor: 0xffd8b0,
+    sunIntensity: 6,
     hemiSky: 0xb3c6e2,
     hemiGround: 0xc88a62, // Warm terracotta / limestone upward canyon bounce
     hemiIntensity: 1.48,
@@ -58,7 +58,7 @@ const TIME_PRESETS = {
     roadWetness: 0.28,
     envIntensity: 0.54,
     canyonBounce: 0.52,
-    sky: { haze: 1.3, exposure: 13, cover: 0.3, veils: 0.4, ceiling: 0.5, soft: 0.5 },
+    sky: { haze: 1.3, exposure: 13, cover: 0.3, veils: 0.4, ceiling: 0.5, soft: 0.5, above: 0.8 },
     nightFactor: 0.0
   },
   midday: {
@@ -78,7 +78,7 @@ const TIME_PRESETS = {
     roadWetness: 0.08,
     envIntensity: 0.58,
     canyonBounce: 0.58,
-    sky: { haze: 1, exposure: 12.5, cover: 0.3, veils: 0.3, ceiling: 0.47, soft: 0.72 },
+    sky: { haze: 1, exposure: 12.5, cover: 0.3, veils: 0.3, ceiling: 0.47, soft: 0.72, above: 0.55 },
     nightFactor: 0.0
   },
   twilight: {
@@ -98,7 +98,7 @@ const TIME_PRESETS = {
     roadWetness: 0.55,
     envIntensity: 0.36,
     canyonBounce: 0.32,
-    sky: { haze: 1.6, exposure: 6, cover: 0.3, veils: 0.45, ceiling: 0.16, soft: 1 },
+    sky: { haze: 1.6, exposure: 6, cover: 0.3, veils: 0.45, ceiling: 0.16, soft: 1, above: 0.5 },
     nightFactor: 0.28
   },
   midnight: {
@@ -118,7 +118,7 @@ const TIME_PRESETS = {
     roadWetness: 0.62,
     envIntensity: 0.5,
     canyonBounce: 0.18,
-    sky: { haze: 1, exposure: 2, cover: 0.22, veils: 0.3, ceiling: 0.03, soft: 1 },
+    sky: { haze: 1, exposure: 2, cover: 0.22, veils: 0.3, ceiling: 0.03, soft: 1, above: 0 },
     nightFactor: 0.86
   }
 };
@@ -261,11 +261,14 @@ class LightingSystem {
     clouds.wind.set((x * Math.cos(a) - z * Math.sin(a)) * 0.003, (x * Math.sin(a) + z * Math.cos(a)) * 0.003);
     clouds.high.value = grey ? 0.9 : 1.75;
     clouds.redraw();
-    // The picture of the sky lights the streets from all sides (bakeEnvironmentMap), so less has to come from the soft light
-    // from above; under a grey ceiling a little more
-    const { hemiLight } = this, more = grey ? mean * lerp(0.3, 0.12, Math.max(w.snow, w.fog)) * Math.PI * p.envIntensity : 0, soft = hemiLight.intensity * (grey ? 1 : p.sky.soft);
-    hemiLight.color.multiplyScalar(soft).addScalar(more);
-    hemiLight.groundColor.multiplyScalar(soft).addScalar(more / 2);
+    // The picture of the sky lights the streets from all sides (bakeEnvironmentMap), so less has to come from the
+    // hemisphere light. But it gives level ground in the shade too little: `above` adds the sky's own colour from above and
+    // takes most of it away from below, which leaves the walls as they are
+    const { hemiLight } = this, soft = hemiLight.intensity * (grey ? 1.05 : p.sky.soft), bright = luminance(average);
+    const above = new THREE.Color().fromArray(grey ? [0.94, 1, 1.08] : average.map((v) => 0.35 + 0.65 * v / bright)).multiplyScalar(grey ? 0.55 * mean * Math.PI * p.envIntensity : p.sky.above);
+    hemiLight.color.multiplyScalar(soft).add(above);
+    hemiLight.groundColor.multiplyScalar(soft);
+    for (const c of ['r', 'g', 'b']) hemiLight.groundColor[c] -= 0.75 * above[c];
     hemiLight.intensity = 1;
   }
 
