@@ -1,0 +1,23 @@
+// The models that Ottawa uses so far: some of Boris Bikes', and our own for what looks different here. London's symbols and the scanned models by other authors stay out.
+import * as bike_hoop from './bike_hoop.js';
+import * as bike_ring from './bike_ring.js';
+import * as bike_stand from './bike_stand.js';
+import * as bin_plain from './bin_plain.js';
+import * as city_bike from './city_bike.js';
+import * as car_electric from './car_electric.js';
+import * as car_grand from './car_grand.js';
+import * as car_small from './car_small.js';
+import * as gull from './gull.js';
+import * as lamp_post from './lamp_post.js';
+import * as lamp_tall from './lamp_tall.js';
+import * as ottawa_tree from './ottawa_tree.js';
+import * as park_bench from './park_bench.js';
+import * as pigeon from './pigeon.js';
+import * as post_plain from './post_plain.js';
+import * as squirrel from './squirrel.js';
+import * as stop_pole from './stop_pole.js';
+import * as stop_shelter from './stop_shelter.js';
+import * as traffic_light from './traffic_light.js';
+import * as tree_pit from './tree_pit.js';
+import * as white_van from './white_van.js';
+export const CAT = { bike_hoop, bike_ring, bike_stand, bin_plain, city_bike, car_electric, car_grand, car_small, gull, lamp_post, lamp_tall, ottawa_tree, park_bench, pigeon, post_plain, squirrel, stop_pole, stop_shelter, traffic_light, tree_pit, white_van };

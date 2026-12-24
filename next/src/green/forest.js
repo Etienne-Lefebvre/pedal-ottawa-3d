@@ -3,7 +3,6 @@
 import * as THREE from 'three';
 import { phone } from '../lean.js';
 import { U, clamp, hash } from '../data.js';
-import { rimAt } from '../outline.js';
 import { Grid } from '../streets.js';
 import { land, tilt } from '../land.js';
 import { L } from '../light/chunks.js';
@@ -71,21 +70,9 @@ export class Forest {
     for (const t of sheets) { t.viewport.set(0, 0, 1, 1); t.scissor.set(0, 0, 1, 1); t.texture.generateMipmaps = true; r.setRenderTarget(t); r.render(new THREE.Scene(), oc); } pic.tC.value = sheets[0].texture; pic.tN.value = sheets[1].texture; tmp.dispose(); tri.geometry.dispose(); tri.material.dispose(); bakeMat.dispose();
     const R = this.far.geometry.attributes.aR; this.T.forEach((o, i) => { R.array[i * 3] = o.kind.size; }); R.needsUpdate = true; r.setRenderTarget(was); r.autoClear = auto; r.toneMapping = tone; r.shadowMap.enabled = sh; r.setClearColor(col, al);
   }
-  /** Beyond the edge of the map horizon.js stands every tree as a round lump, which is right from the air and looks like a row of green balls from the saddle. Near the edge, and only from the street, the same trees get our pictures instead. */
-  beyond(x, z, moved, high) {
-    const H = this.scene.userData.horizon; if (!H?.done || !pic.tC.value) return; const E = this.edge ??= new Map();
-    let made = 0; if (moved) for (const o of H.tiles) { const q = o.userData; if (q.kind !== 'tree' || q.far) continue; const on = !high && Math.max(0, Math.hypot(q.x - x, q.z - z) - q.r) < 500; let m = E.get(o); if (on && !m) { if (made++) { this.wait = 59; continue; } m = this.lumps(o); E.set(o, m); } /* one square a frame, or the ride would hitch */ if (m) m.visible = on; }
-    if (!high) for (const [o, m] of E) if (m.visible) o.visible = false;
-  }
-  lumps(o) {
-    const a = o.geometry.attributes.iA.array, q = o.userData, by = id => this.by.get(id) || [], plane = by('plane_tree'), K = [plane[0], plane[3], by('lime_tree')[0], by('park_tree')[0], by('lime_tree')[0], by('birch_tree')[0]].filter(Boolean), P = [], Q = [], R = [];
-    for (let i = 0; i < a.length; i += 4) { const X = a[i] + q.x, Z = a[i + 2] + q.z, h = hash(Math.round(X * 3), Math.round(Z * 3)); const g = hash(Math.floor(X / 45), Math.floor(Z / 45)), p = .12 + .5 * g * g; if (rimAt(X, Z) > -45 || h > p) continue; /* flat pictures do not bear a rider closer than 45 m */ const k = K[Math.floor(((g * .7 + h / p * .3) % 1) * K.length)], s = clamp(a[i + 3] * 1.5 / (k.geo.userData.crown?.r ?? 5), .55, 1.1); P.push(X, a[i + 1], Z, h * 60); Q.push(s, s * (.9 + g * .25), k.row, h / p); R.push(k.size ?? 20, k.geo.userData.crown?.r ?? 4, 1); }
-    const g = new THREE.InstancedBufferGeometry(); for (const n of ['position', 'normal']) g.setAttribute(n, this.quad.attributes[n]); g.setIndex(this.quad.index); [['aP', P, 4], ['aQ', Q, 4], ['aR', R, 3]].forEach(([n, d, c]) => g.setAttribute(n, new THREE.InstancedBufferAttribute(new Float32Array(d), c))); g.instanceCount = P.length / 4; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(q.x, 10, q.z), q.r + 60);
-    const m = new THREE.Mesh(g, farMat); m.name = 'green:beyond'; m.receiveShadow = true; m.renderOrder = 1; this.scene.add(m); return m;
-  }
   update(x, z, high) {
     G.uEye.value.set(x, z, 0, high ? 1 : 0); G.uFull.value = L.lQ.value.x > 1.5 ? 1 : 0; const sun = this.sun ??= this.scene.children.find(o => o.isDirectionalLight); if (sun) pic.uSun.value.copy(sun.position).sub(sun.target.position).normalize();
-    const still = this.last && Math.hypot(this.last[0] - x, this.last[1] - z) < 3 && this.high === high; this.beyond(x, z, !still || (this.wait = (this.wait || 0) + 1) % 60 === 0, high); if (still) return; this.last = [x, z]; this.high = high; for (const k of this.kinds) for (const c of k.all) c.begin();
+    const still = this.last && Math.hypot(this.last[0] - x, this.last[1] - z) < 3 && this.high === high; if (still) return; this.last = [x, z]; this.high = high; for (const k of this.kinds) for (const c of k.all) c.begin();
     if (!high) { const N = []; for (const o of this.grid.near(x, z, SHADE)) { const d = Math.hypot(o.x - x, o.z - z), k = o.kind; if (k.o.pic) { if (d < FAR.b + FAR.band + 3) { o.d = d; N.push(o); } else if (d < SHADE) k.far.add(o, 1, 0); } else if (d < k.o.see + 3) { o.d = d; N.push(o); } } N.sort((a, b) => a.d - b.d); for (const o of N) { const k = o.kind, t = k.o.pic ? 1 : 0; if (!(o.d < FAR.a + 4 && k.near.add(o, t, k.o.see ?? 0))) k.mid.add(o, t, k.o.see ?? 0); } }
     for (const k of this.kinds) for (const c of k.all) c.end();
   }

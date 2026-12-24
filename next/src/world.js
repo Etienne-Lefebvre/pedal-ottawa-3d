@@ -4,9 +4,7 @@ import { CAT } from './models/index.js';
 import { compile, single, Crowd, materials, LAZY, FINISH, uber, scans } from './kit.js';
 import { U, project } from './data.js';
 import { Grid } from './streets.js';
-import { HIDDEN } from './hidden.js';
 import { shedAll } from './lean.js';
-import { small } from './small.js';
 import { land } from './land.js';
 
 // ---- smaller vertices, because hundreds of models stay in memory
@@ -26,16 +24,10 @@ function pack(c) { // merge what can be merged, joint by joint
 const cache = new Map();
 /** A finished model, near (0) or far (1). `small` merges it for crowds. */
 export function model(id, detail = 0, small = true) { const k = id + detail + small; if (!cache.has(k)) cache.set(k, !CAT[id] ? Promise.resolve(null) : compile(CAT[id], detail, !small && !detail ? rest : null).then(async c => { if (small) return pack(c); for (const p of c.list) { if (p.slot !== 'extra') slim(p.geo); else p.geo.boundingSphere ?? p.geo.computeBoundingSphere(); if (!detail && p.geo.attributes.position.count > 20000) await rest(); } return c; }).catch(e => { if (e.message === 'later') { cache.delete(k); return 'later'; } console.error('model ' + id + ': ' + e.message); return null; })); return cache.get(k); }
-/** Starts on the skyline before the map has arrived; World.build then finds the shapes ready made. */
-export async function early() { LAZY.on = true; for (const m of landmarks()) { await model(m.meta.id, 1, false); await new Promise(r => setTimeout(r)); } }
 /** After loading: the crowds have what they need, and what is asked for later is built afresh. */
 export const forget = () => cache.clear();
-/** One detailed model that shares nothing with the city, for the album's own little stage. */
-export async function fresh(id) { if (!CAT[id]) return null; const c = await compile(CAT[id], 0, rest); for (const p of c.list) if (p.slot !== 'extra') slim(p.geo); return c; }
 export const has = id => !!CAT[id];
-export const landmarks = () => small ? [] : Object.values(CAT).filter(m => m.meta?.kind === 'landmark' && m.meta.at);
-/** Map buildings that a model stands in for: their walls still stop the bike, but they are not drawn. */
-export const replaced = () => Object.assign(new Set([...(small ? [] : HIDDEN), ...landmarks().flatMap(m => m.meta.replaces || [])]), { open: new Set(landmarks().flatMap(m => m.meta.open || [])) });
+export const landmarks = () => Object.values(CAT).filter(m => m.meta?.kind === 'landmark' && m.meta.at);
 
 /** Copies of one model, standing at fixed places (list) or moved every frame (live). Items: {x, y, z, yaw (compass, radians), scale, color, state, phase, gone}. */
 export class Fleet {
