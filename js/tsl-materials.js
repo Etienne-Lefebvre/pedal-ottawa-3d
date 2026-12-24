@@ -402,8 +402,9 @@ const evaluateApartmentInterior = Fn(([uCoord, vCoord, winUV, cellId, winWNode, 
  * with storefronts on the ground floor; entry: residential street front, windows down to the ground floor and one
  * entrance door; rear: yard, court & air-shaft walls, plain common brick with windows on every floor; lotLine:
  * windowless lot-line (party) wall, common brick or grey parging; blankStone: windowless wall in the facade's stone.
+ * lobby: as shop, with an office behind the glass instead of a shop.
  */
-const WALL_KINDS = { shop: 0, entry: 1, plain: 2, rear: 3, lotLine: 4, blankStone: 5 };
+const WALL_KINDS = { lobby: -1, shop: 0, entry: 1, plain: 2, rear: 3, lotLine: 4, blankStone: 5 };
 
 /**
  * Facade cell coordinates shared by the curtain-wall & pre-war materials: wall UV (u runs along whichever horizontal
@@ -497,6 +498,7 @@ function facadeCell(windowWidth, floorHeight, boxLocal, cornerPier = 0) {
   const floor0 = float(1.0).sub(step(1.0, gridV));
   const wall = float(1.0).sub(isRoof);
   const isGroundFloor = floor0.mul(float(1.0).sub(step(WALL_KINDS.shop + 0.5, kind)));
+  const lobby = floor0.mul(step(kind, WALL_KINDS.lobby + 0.5));
   const blank = step(WALL_KINDS.lotLine - 0.5, kind).mul(wall);
   const back = step(WALL_KINDS.rear - 0.5, kind).mul(float(1.0).sub(step(WALL_KINDS.blankStone - 0.5, kind))).mul(wall);
   // One entrance per residential front, in a bay picked by the building's tone
@@ -515,7 +517,7 @@ function facadeCell(windowWidth, floorHeight, boxLocal, cornerPier = 0) {
   }
   const solid = max(max(inPier.mul(float(1.0).sub(isGroundFloor)), blank), partial);
   return {
-    isRoof, uCoord, vCoord, gridV, cellId, cellUV, fw, bayWidth, isGroundFloor, solid, floor0, back, blank, door, tone,
+    isRoof, uCoord, vCoord, gridV, cellId, cellUV, fw, bayWidth, isGroundFloor, lobby, solid, floor0, back, blank, door, tone,
     wallS, wallW, wallH, fromTop, boxSeed, partial, coping, storey: effectiveFloorHeight, bayIdx, bays
   };
 }
@@ -569,7 +571,7 @@ function createCurtainWallMaterial(opts = {}) {
   // The facade cell and the apartment behind each pane are built once and shared by every output below, so the
   // shader carries a single copy of them (and evaluates the interior mapping once per pixel)
   const facade = facadeCell(uWindowWidth, uFloorHeight, boxLocal);
-  const { isRoof, uCoord, vCoord, gridV, cellId, cellUV, fw, bayWidth, isGroundFloor, blank, tone, partial, coping } = facade;
+  const { isRoof, uCoord, vCoord, gridV, cellId, cellUV, fw, bayWidth, isGroundFloor, lobby, blank, tone, partial, coping } = facade;
   // Pane UV inside the mullions & spandrel, the 3D apartment behind it and whether the ground-floor shop is lit
   const winUV = clamp(
     vec2(
@@ -583,7 +585,7 @@ function createCurtainWallMaterial(opts = {}) {
   const floorIdx = floor(gridV);
   const isMechFloor = float(1.0).sub(step(1.0, mod(floorIdx.add(uSeed), 16.0))).mul(step(4.0, floorIdx));
   const { seen: aptRoom, near: inPilot } = windowLight({
-    facade, winUV, seed: uSeed, warmth: uWarmth, lit: uLitProbability.mul(0.65), kind: isGroundFloor.add(OFFICE),
+    facade, winUV, seed: uSeed, warmth: uWarmth, lit: uLitProbability.mul(0.65), kind: isGroundFloor.sub(lobby).add(OFFICE),
     wall: 'tower', strength: uReflectivity.mul(0.3), tint: mix(vec3(1), cGlass.div(max(max(cGlass.r, cGlass.g), cGlass.b)), 0.3).mul(0.72),
     glass: filteredPulse(cellUV.x, mullionThickness * 0.5, 1.0 - mullionThickness * 0.5, fw.x).mul(filteredPulse(cellUV.y, spandrelRatio + 0.015, 1.0 - mullionThickness * 0.5, fw.y))
       .mul(max(max(isRoof, blank), max(partial, isMechFloor)).oneMinus())
@@ -787,7 +789,7 @@ function createPreWarBuildingMaterial(opts = {}) {
   // The facade cell, the window opening and the apartment behind it are built once and shared by every output below,
   // so the shader carries a single copy of them (and evaluates the interior mapping once per pixel)
   const facade = facadeCell(uWindowWidth, uFloorHeight, boxLocal, cornerPier);
-  const { isRoof, uCoord, vCoord, gridV, cellId, cellUV, fw, bayWidth, isGroundFloor, solid, back, blank, door, tone } = facade;
+  const { isRoof, uCoord, vCoord, gridV, cellId, cellUV, fw, bayWidth, isGroundFloor, lobby, solid, back, blank, door, tone } = facade;
   const { wallS, wallW, wallH, fromTop, boxSeed, coping } = facade;
   const open = float(1.0).sub(solid).mul(float(1.0).sub(door)); // 0 in the corner piers, blank walls & doorways
   const front = float(1.0).sub(back).sub(blank).max(0.0); // street fronts (band courses, sills under the band...)
@@ -803,7 +805,7 @@ function createPreWarBuildingMaterial(opts = {}) {
     vec2(1.0)
   );
   const { seen: aptRoom, near: inPilot } = windowLight({
-    facade, winUV, seed: uSeed, warmth: uWarmth, lit: uLitProbability.mul(0.62), kind: mix(step(0.5, tone).mul(OFFICE), float(SHOP), isGroundFloor),
+    facade, winUV, seed: uSeed, warmth: uWarmth, lit: uLitProbability.mul(0.62), kind: mix(step(0.5, tone).mul(OFFICE), float(SHOP).sub(lobby), isGroundFloor),
     strength: float(0.1), tint: vec3(0.84, 0.88, 0.85),
     glass: filteredPulse(cellUV.x, effHalfX, effHalfX.oneMinus(), fw.x).mul(filteredPulse(cellUV.y, effHalfY, effHalfY.oneMinus(), fw.y)).mul(open).mul(isRoof.oneMinus())
   });

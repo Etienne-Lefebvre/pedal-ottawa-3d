@@ -47,7 +47,7 @@ export function createModernWallMaterial(opts = {}) {
   mat.aoNode = canyonSkyAONode();
 
   const cell = facadeCell(uBay, uFloor, true, BALCONY.pier);
-  const { isRoof, uCoord, vCoord, cellId, cellUV, fw, bayWidth, bayIdx, bays, isGroundFloor, floor0, solid, door, tone, coping, storey } = cell;
+  const { isRoof, uCoord, vCoord, cellId, cellUV, fw, bayWidth, bayIdx, bays, isGroundFloor, lobby, floor0, solid, door, tone, coping, storey } = cell;
   const cGlass = mix(cGlassA, cGlassB, step(0.55, tone));
   const one = float(1);
   // Shop fronts and entrances: glass from the ground up
@@ -75,7 +75,7 @@ export function createModernWallMaterial(opts = {}) {
 
   // (homes have balconies here, and offices none)
   const { seen: room, near: inPilot } = windowLight({
-    facade: cell, winUV, glass: pane, seed: uSeed, warmth: uWarmth, lit: uLit.mul(0.62), kind: mix(max(uBalconies.oneMinus(), door).mul(OFFICE), float(SHOP), isGroundFloor),
+    facade: cell, winUV, glass: pane, seed: uSeed, warmth: uWarmth, lit: uLit.mul(0.62), kind: mix(max(uBalconies.oneMinus(), door).mul(OFFICE), float(SHOP).sub(lobby), isGroundFloor), // (an office is SHOP - 1)
     strength: float(0.13), tint: vec3(0.8, 0.86, 0.83)
   });
   const shopLit = step(0.24, hash2D(cellId.add(vec2(uSeed, 19.4))));

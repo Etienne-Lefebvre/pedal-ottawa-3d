@@ -4,6 +4,7 @@
 // `shade: 'assumed'` the source gives no colour at all. `glass`: which of the three glass walls (js/buildings.js).
 // `levels`: the storeys seen on the photograph, where the map has none or another number.
 // `shops`: the street with shop fronts that a photograph shows and OpenStreetMap doesn't have.
+// `lobby`: no shops behind the glass at street level, but an office.
 // `roof`: 'copper', or the colour of a sloping roof. `mansard`: [how far below the top it starts, how far it leans in], in metres.
 // The photographs on Wikimedia Commons (PHOTO) show the building itself: from those, the kind of wall, colour and roof are read.
 
@@ -50,7 +51,7 @@ export const KNOWN_WALLS = new Map(Object.entries({
   ...each(['w543217645', 'w543217644', 'w543217643', 'w257845746'], { style: 'brick', colour: 0x6c4034, roof: '#4a4b4f', mansard: [3.4, 2.6], source: `${PHOTO}Elgin_-_Argyle.jpg` }), // 437 to 443
   ...each(['w257845744', 'w543217638', 'w543217639', 'w543217640', 'w543217641'], { style: 'brick', colour: 0x9d553a, roof: '#2c2c2e', mansard: [2.8, 1.1], source: `${PHOTO}Elgin_-_Argyle.jpg` }), // a row on Argyle
   w98894185: { style: 'homes', colour: 0x959187, railing: 'panels', source: `${PHOTO}Elgin_Square_Apts.jpg` }, // concrete, balcony fronts too
-  w68710184: { style: 'blank', colour: 0xa59b8d, source: `${PHOTO}Ottawa_police_474_Elgin.jpg` }, // the police: ribbed concrete, no windows upstairs
+  w68710184: { style: 'blank', colour: 0xa59b8d, lobby: true, source: `${PHOTO}Ottawa_police_474_Elgin.jpg` }, // the police: ribbed concrete, no windows upstairs
   w264237279: { style: 'brick', colour: 0x8f5a44, source: 'https://en.wikipedia.org/wiki/Scottish_Ontario_Chambers' }, // brick in several colours
   w40836247: { style: 'stone', colour: LIMESTONE, roof: 'copper', source: 'https://manchesterhistory.net/architecture/1930/postalstation.html' }, // Central Post Office: Queenston limestone
   w55411140: { style: 'ribbon', colour: 0xb3b2ad, source: `${MODERN}elgar-building` }, // light grey brick, strips of windows

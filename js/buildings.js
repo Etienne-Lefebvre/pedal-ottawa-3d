@@ -2191,7 +2191,7 @@ function buildCityBlocks(scene, { bag = false, groundAt = () => 0 } = {}) {
         // Shop windows where OpenStreetMap has a shop or a photograph shows them (js/known-walls.js), and along the streets under glass towers and in shopping centres
         const shop = !shed && !part?.n && (here.length > 0 || road && road.distance < road.width / 2 + 13 && (length > 6 && (modern && !homes || source.kind === 'retail') || walls0.shops && road.road.name?.startsWith(walls0.shops)));
         const door = walls[wallIndex] === front || road && length > 20;
-        const face = shed || part?.n ? WALL_KINDS.blankStone : court ? WALL_KINDS.rear : shop ? WALL_KINDS.shop : door ? WALL_KINDS.entry : WALL_KINDS.plain;
+        const face = shed || part?.n ? WALL_KINDS.blankStone : court ? WALL_KINDS.rear : shop ? (walls0.lobby && !here.length ? WALL_KINDS.lobby : WALL_KINDS.shop) : door ? WALL_KINDS.entry : WALL_KINDS.plain;
         // (a low part starts at its own ground, not at the floor of a high one)
         const bottom = Math.min(ground + base, lift + Math.min(...wall.top.map(([, y]) => y)) - 0.3), high = lift + Math.min(...wall.top.map(([, y]) => y));
         // (a shop's front may be lower than a storey of the building behind it: then that is its storey)
