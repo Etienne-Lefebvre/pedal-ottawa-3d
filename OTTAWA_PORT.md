@@ -481,11 +481,11 @@ What a frame costs at the corner, before and after, on the user's computer at 25
 
 | | By day | Evening | Night | Graphics memory |
 |---|---|---|---|---|
-| High | 14.9 → 15 ms | 18.8 → 17.4 ms | 18.4 → 16.8 ms | 543 → 551 MB |
-| Medium | 11.8 → 12 ms | 14.3 → 13.6 ms | 14.5 → 14 ms | 369 → 376 MB |
-| Low | 6 → 6.3 ms | 7.5 → 7.2 ms | 7.6 → 7.2 ms | 242 → 249 MB |
+| High | 14.9 → 15.1 ms | 18.8 → 17.5 to 18.2 ms | 18.4 → 16.8 to 17.3 ms | 543 → 552 MB |
+| Medium | 11.9 → 12.1 ms | 14.3 → 13.9 ms | 14.5 → 13.7 ms | 369 → 378 MB |
+| Low | 6 → 6.2 to 6.5 ms | 7.5 → 7.1 ms | 7.6 → 7 ms | 242 → 250 MB |
 
-So High still misses 60 frames a second in the evening, by less than before. In the rain it takes 17.7 ms by day (17.3 before) and 19.9 ms in the evening (20.7 before). Opening the ride takes about 1 second longer (13.4 instead of 12.5 s), mostly because the shaders of the windows are longer. High has 11 MB of its memory limit left.
+So High still misses 60 frames a second in the evening, by less than before. In the rain it takes 17.7 ms by day (17.3 before) and 19.9 ms in the evening (20.7 before). Opening the ride takes about 1 second longer (13.4 instead of 12.5 s), mostly because the shaders of the windows are longer. High has 10 MB of its memory limit left. By day Medium and Low sit right at their limits, so the check can fail there when the computer has other work: `check:speed` on an idle computer, or the old and the new version by turns, tells which it is.
 
 **Found by the object check, not fixed yet:** 214 lamp posts and 216 trees stand on a street's lanes, on Albert, Slater and Laurier among others. Shop signs and awnings stick out above the roof of a low building at (152, 242), on Elgin.
 
