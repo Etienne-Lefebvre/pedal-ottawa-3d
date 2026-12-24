@@ -66,10 +66,10 @@ def tile(job):
     lot = U('lots').difference(walk).difference(bld.buffer(.5, join_style=2)); street = U('roads').difference(bld.buffer(.9, join_style=2)).union(U('passages')).union(U('corners').difference(walk))
     road = clean(street.union(lot).intersection(solid)); road = clean(buf(buf(buf(road, -.4, quad_segs=3), .9, quad_segs=3), -.5, quad_segs=3).simplify(.06))
     pav = clean(solid.difference(road)); pav = clean(buf(buf(pav, -.4, join_style=2), .4, join_style=2)).intersection(solid); road = clean(solid.difference(pav))     # no slivers of sidewalk too thin for a curb
-    hard = clean(unary_union([walk, U('paths'), U('hard'), road.buffer(.35)])); loose = U('loose').difference(hard)
-    park = U('grass').difference(U('hard')); yard = clean(solid.difference(park).difference(U('town'))); grass = clean(park.union(yard).difference(hard).difference(loose).intersection(pav))
-    grass = clean(buf(buf(grass, -.25, join_style=2), .25, join_style=2).simplify(.08)); grass = clean(grass.intersection(pav)); gravel = clean(clean(loose.intersection(pav)).difference(grass)); pave = clean(clean(pav.difference(grass)).difference(gravel))
-    ox, oz = tx * TILE, tz * TILE; out = {k: tri(g.intersection(b), ox, oz) for k, g in dict(road=road, pave=pave, grass=grass, gravel=gravel).items()}
+    square = U('hard').difference(U('steep')); tar = U('tar').difference(walk).difference(U('paths')); hard = clean(unary_union([walk, U('paths'), square, tar, road.buffer(.35)])); loose = U('loose').difference(hard)
+    park = U('grass').union(U('steep')).difference(square); yard = clean(solid.difference(park).difference(U('town'))); grass = clean(park.union(yard).difference(hard).difference(loose).intersection(pav))
+    grass = clean(buf(buf(grass, -.25, join_style=2), .25, join_style=2).simplify(.08)); grass = clean(grass.intersection(pav)); gravel = clean(clean(loose.intersection(pav)).difference(grass)); pave = clean(clean(pav.difference(grass)).difference(gravel)); trail = clean(clean(tar.difference(road.buffer(.35))).intersection(pave)); pave = clean(pave.difference(trail))
+    ox, oz = tx * TILE, tz * TILE; out = {k: tri(g.intersection(b), ox, oz) for k, g in dict(road=road, pave=pave, grass=grass, gravel=gravel, path=trail).items()}
     line = LineString() if road.is_empty else road.boundary.intersection(b); line = line if water.is_empty else line.difference(water.boundary.buffer(.3)); line = line.difference(G['edge'].boundary.buffer(.2))
     kerb = [np.asarray(l.coords, np.float32) for l in lines(line) if l.length > .4]
     pts = []; rb = road.boundary if not road.is_empty else None; pr = shapely.prepared.prep(road); pb = shapely.prepared.prep(bld.buffer(.12)); ps = shapely.prepared.prep(solid)
@@ -80,7 +80,7 @@ def tile(job):
             if d < 9 and d > 1e-6: x, z = c.x + (c.x - x) / d * .55, c.y + (c.y - z) / d * .55
         q = Point(x, z)
         if ps.contains(q) and not pb.contains(q) and not pr.contains(q): pts.append((i, x, z))
-    areas = {k: g.intersection(b).area for k, g in dict(road=road, pave=pave, grass=grass, gravel=gravel).items()}
+    areas = {k: g.intersection(b).area for k, g in dict(road=road, pave=pave, grass=grass, gravel=gravel, path=trail).items()}
     return job, out, kerb, areas, pts
 def safe_tile(job):
     import traceback
@@ -108,6 +108,12 @@ def mesh(g):
         r = [np.asarray(p.exterior.coords)[:-1]] + [np.asarray(q.coords)[:-1] for q in p.interiors]; vv = np.concatenate(r); ii = np.asarray(earcut.triangulate_float64(vv, np.cumsum([len(q) for q in r]).astype(np.uint32)), np.uint32).reshape(-1, 3)
         a, b, c = vv[ii[:, 0]], vv[ii[:, 1]], vv[ii[:, 2]]; cr = (b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0]); ii[cr > 0] = ii[cr > 0][:, ::-1]; v.append(vv); t.append(ii.ravel() + n); n += len(vv)
     return (np.concatenate(v).astype(np.float32), np.concatenate(t).astype(np.uint32)) if v else (np.zeros((0, 2), np.float32), np.zeros(0, np.uint32))
+
+def steep(limit=.36):
+    """Ground nobody paves: the cliffs of Parliament Hill and the banks of the canal, from the terrain grid (js/terrain-grid.js)."""
+    raw = open(os.path.join(ROOT, 'data/ottawa-terrain.bin'), 'rb').read(); cols, rows = np.frombuffer(raw, '<u2', 2, 4); cell, x0, z0, k = np.frombuffer(raw, '<f4', 4, 8); h = np.frombuffer(raw, '<i2', int(cols) * int(rows), 24).reshape(rows, cols) * k
+    gz, gx = np.gradient(h, cell); on = np.hypot(gx, gz) > limit; cells = [box(x0 + (c - .5) * cell, z0 + (r - .5) * cell, x0 + (c + .5) * cell, z0 + (r + .5) * cell) for r, c in zip(*np.nonzero(on))]
+    out = [p for p in polys(unary_union(cells).buffer(3).buffer(-3).simplify(1)) if p.area > 60]; log('steep ground %.0f m2' % sum(p.area for p in out)); return out
 
 def main():
     d = json.load(open(SRC, encoding='utf8')); X0, Z0, X1, Z1 = d['bounds']; AREA = box(X0, Z0, X1, Z1); log('read')
@@ -187,7 +193,7 @@ def main():
             bld.append(g)
         g = poly(b['parts'][0]['r']) if len(b['parts']) == 1 else unary_union([poly(p['r']) for p in b['parts']])
         (dwell if b['kind'] in DWELL and b['h'] < 16 and not b['shops'] else town if g.area > 70 else []).append(g)
-    lots = [poly(l['ring']) for l in d['lots']]; walk = [poly(r[0], r[1:]) for r in d['sidewalks'] if len(r[0]) > 2]; grass, hard, loose, paths = [], [], [], []
+    lots = [poly(l['ring']) for l in d['lots']]; walk = [poly(r[0], r[1:]) for r in d['sidewalks'] if len(r[0]) > 2]; grass, hard, loose, paths, tar = [], [], [], [], []     # tar: the paths of asphalt, or named ones nobody recorded the surface of
     for p in d['parks']:
         g = poly(p['ring'], p['holes']); court = p['kind'] in ('pitch', 'recreation_ground') and (re.search('basketball|tennis|badminton|multi', p['sport']) or HARD.match(p['surface']))
         (hard if p['kind'] == 'plaza' or court else loose if p['kind'] == 'playground' else grass).append(g)
@@ -195,7 +201,7 @@ def main():
         if z['kind'] in ('construction', 'brownfield'): loose.append(poly(z['ring']))
     for w in d['ways']:
         if RANK.get(w['kind'], 11) < 8 or not w['on'] or w['inStreet'] or w['line'].length < .3: continue
-        (loose if LOOSE.match(w['surface']) else paths).append(w['line'].buffer(max(.7, w['w'] / 2), cap_style=1, quad_segs=2))
+        (loose if LOOSE.match(w['surface']) else tar if w['surface'] == 'asphalt' or not w['surface'] and w['name'] and w['kind'] != 'steps' else paths).append(w['line'].buffer(max(.7, w['w'] / 2), cap_style=1, quad_segs=2))
     towny = unary_union([g.buffer(11, quad_segs=2) for g in town]).difference(unary_union([g.buffer(4.5, quad_segs=2) for g in dwell])); log('roads', len(roads), 'corners', len(corners), 'lots', len(lots), 'sidewalks', len(walk), 'paths', len(paths))
     # ---- crosswalks, where they are mapped; signals and stop signs at the ends of streets
     kinds = {'lines': 0, 'ladder': 1, 'zebra': 2}; hit = defaultdict(list); found = []
@@ -287,7 +293,7 @@ def main():
         for i in btree.query(l):
             for q in lines(l.intersection(bld[i])):
                 if q.length > .3 and e[3] <= 6: passages.append(l.intersection(q.buffer(2.6)).buffer(e[5] / 20, cap_style=2, join_style=2))
-    share = dict(edge=AREA, bld=T_(bld), water=T_(big(water)), roads=T_(roads), corners=T_(corners), lots=T_(lots), walk=T_(walk), passages=T_(passages), grass=T_(grass), hard=T_(hard), loose=T_(loose), paths=T_(paths), town=T_(big(towny)), pts=dict(bypt))
+    share = dict(edge=AREA, bld=T_(bld), water=T_(big(water)), roads=T_(roads), corners=T_(corners), lots=T_(lots), walk=T_(walk), passages=T_(passages), grass=T_(grass), hard=T_(hard), loose=T_(loose), paths=T_(paths), tar=T_(tar), steep=T_(steep()), town=T_(big(towny)), pts=dict(bypt))
     jobs = [(tx, tz) for tx in range(math.floor(X0 / TILE), math.ceil(X1 / TILE)) for tz in range(math.floor(Z0 / TILE), math.ceil(Z1 / TILE))]; log('tiles', len(jobs))
     with Pool(8, init, (share,)) as pool: res = pool.map(safe_tile, jobs, chunksize=2)
     bad = [r for r in res if len(r) == 2]
@@ -299,7 +305,8 @@ def main():
     for job, out, kb, _, pp in sorted(res, key=lambda r: r[0]):
         row = [*job]
         for k in ('road', 'pave', 'grass', 'gravel'): v, i = out[k]; row += [vo, len(v), io, len(i)]; V.append(v); I.append(i); vo += len(v); io += len(i)
-        idx.append(row + [len(kerbs), len(kb), 0, 0]); kerbs += kb
+        v, i = out['path']; fifth = [vo, len(v), io, len(i)]; V.append(v); I.append(i); vo += len(v); io += len(i)      # the fifth layer came later, so it stands at the end of the row
+        idx.append(row + [len(kerbs), len(kb), 0, 0] + fifth); kerbs += kb
         for i, x, z in pp: keep[i] = (x, z)
     g.add('v', np.concatenate(V).ravel()); g.add('i', np.concatenate(I)); g.polylines('kerb', kerbs); g.polylines('yellow', []); g.polylines('centre', []); g.add('ckind', [], np.uint8)
     g.add('cross', [v for c in cross for v in c], np.float32); g.add('cstyle', [v for c in style for v in c], np.float32); g.add('stops', [v for b in bars for v in b], np.float32)
