@@ -31,8 +31,8 @@ Checkpoints, all confirmed by the user:
 20. [x] Batch 1 of the pilot: photos on the ground and the walls around Elgin and Laurier, and Canada Post's letterboxes. Tested by the user on the computer, not on a phone yet. (Confirmed and published 23 December 2026.)
 21. [x] Batch 2 of the pilot: windows, reflections, wet streets and night light. The user says the corner looks right; not tried on a phone yet. (Confirmed and published 23 December 2026.)
 22. [x] Along Elgin, part 1 (Laurier to Gladstone): tested by the user. (Confirmed and published 24 December 2026.)
-23. [x] Along Elgin, part 2 (Gladstone to Highway 417, and north to Wellington): tested by the user on the computer, not on a phone yet. (Confirmed and published 24 December 2026.) After that, at the user's request, the Court House got an office behind its glass instead of shop shelves (24 December 2026, not pushed or published yet).
-24. [ ] The sky, part 1 (clouds, sky colours, sun disc, rain, fog and snow): built locally on 24 December 2026, waiting for the user to look at it and ride. Not pushed or published, and not tried on a phone. Part 2 only after that.
+23. [x] Along Elgin, part 2 (Gladstone to Highway 417, and north to Wellington): tested by the user on the computer, not on a phone yet. (Confirmed and published 24 December 2026.) After that, at the user's request, the Court House got an office behind its glass instead of shop shelves (published with the sky, 24 December 2026).
+24. [x] The sky, part 1 (clouds, sky colours, sun disc, rain, fog and snow): tested by the user on the computer, not on a phone yet. (Confirmed and published 24 December 2026.) Part 2 only when the user says so.
 
 ## The pilot
 

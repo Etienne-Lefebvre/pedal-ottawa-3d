@@ -519,7 +519,7 @@ By day Low measured 6.38 ms against a limit of 6.32, where the published version
 
 Approved on 24 December 2026, in two parts, on the whole map.
 
-**Part 1, clouds and sky colours** (24 December 2026, waiting for the user's test). Heaped clouds with lit tops and flat, shaded floors, thin veils high above, a sky whose colours follow from air, haze and ozone, a sun disc instead of a white blob, and a sky of its own for rain (dark rolls), fog (nothing but light) and snow (pale and soft). The clouds drift with the wind of the chosen weather. three.js' own sky is gone: it made the blob, and it has no useful colours for a sun near the horizon, which part 2 needs.
+**Part 1, clouds and sky colours** (confirmed and published 24 December 2026). Heaped clouds with lit tops and flat, shaded floors, thin veils high above, a sky whose colours follow from air, haze and ozone, a sun disc instead of a white blob, and a sky of its own for rain (dark rolls), fog (nothing but light) and snow (pale and soft). The clouds drift with the wind of the chosen weather. three.js' own sky is gone: it made the blob, and it has no useful colours for a sun near the horizon, which part 2 needs.
 
 - **Assumption:** the clouds are made up, and so is the speed of the wind up there (three times that at street level).
 - **Different from the approved plan:** two small pictures of the sky instead of one, because one fades into the other.
