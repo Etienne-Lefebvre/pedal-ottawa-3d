@@ -95,8 +95,8 @@ The code is under the [MIT License](LICENSE).
 - Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada).
 - Photos of asphalt, concrete, granite, stone and brick from [Poly Haven](https://polyhaven.com/license), CC0: `asphalt_04`,
   `concrete_floor_worn_001`, `granite_tile`, `sandstone_blocks_05` and `red_bricks_04`.
-- Photos of leaves and bark from [ambientCG](https://docs.ambientcg.com/license/), CC0: `LeafSet002`, `010`, `014`, `016`, `019`, `023`
-  and `030`, and `Bark001`, `003`, `012` and `014`.
+- Photos of leaves, bark and grass from [ambientCG](https://docs.ambientcg.com/license/), CC0: `LeafSet002`, `010`, `014`, `016`, `019`, `023`
+  and `030`, `Bark001`, `003`, `012` and `014`, and `Grass004`.
 - The stars come from the catalogue of [d3-celestial](https://github.com/ofrohn/d3-celestial), © 2015 Olaf Frohn, BSD 3-Clause.
   Its licence is in `js/stars.js`.
 
