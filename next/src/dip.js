@@ -1,7 +1,6 @@
-// The proof only (?bridge): Mortimer Street is lowered by six metres where it crosses Great Portland Street, which stays level and becomes a bridge.
-// It answers one question before Ottawa's real bridges are built: can the rider and the cars use two levels at one place?
+// Two levels at one place, for rider, cars and light. The proof tried it on one crossing of London, whose numbers are still here. It is switched off until step 3 of ENGINE_PLAN.md puts Ottawa's real bridges in.
 // Numbers only here; what is drawn is in dip-shapes.js. s runs along the lowered street from the crossing, t across it.
-export const BRIDGE = typeof location !== 'undefined' && /[?&]bridge/.test(location.search);
+export const BRIDGE = false;
 export const X = -936.69, Z = -1068.07, DX = .95945, DZ = -.28189; // the crossing, and which way the lowered street runs
 export const HALF = 3.9, DECK = 11.2, LEN = 66, DEEP = 6, SLAB = .95; // half the width between the walls, half the bridge, half the length of the dip, its depth, the thickness of the bridge
 const ROUND = 8, RISE = DEEP / (LEN - DECK - ROUND); // the ramps start and end in a curve

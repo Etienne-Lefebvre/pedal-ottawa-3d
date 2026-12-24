@@ -1,17 +1,14 @@
 // The height of the ground. Their London is flat: road at 0, paving at .12. Here every height in the game stays "above the street at this spot",
 // and the hills are added where something is drawn: once, while loading, for what stands still, and every frame for what moves.
-// The proof lays Ottawa's real ground under London (?hills); without it nothing changes, so that the two can be compared.
+// next/tools/ground.mjs makes the grid from Ottawa's terrain and streets. Its height 0 is the street at Laurier and Elgin, where x and z are 0 as well.
 import * as THREE from 'three';
-import { parseTerrain, gridHeight } from '../ours/js/terrain-grid.js';
+import { parseTerrain, gridHeight } from '../ours/js/terrain-grid.js'; // the ride's own reader of heights
 import { lay, cut, bend } from './lay.js';
 import { BRIDGE, dig, DIP_F, DIP_V } from './dip.js';
 
-const REAL = typeof location !== 'undefined' && /[?&]hills/.test(location.search); // without it, a bridge stands in a level town
-export const HILLS = REAL || BRIDGE;
-// Laurier at Elgin lies at this spot of London, and its height counts as 0
-export const LAURIER = [-792, -497];
+export const HILLS = true;
 export const SPAN = 64; // the picture for the shaders holds heights from -SPAN to SPAN
-const load = async () => { const g = parseTerrain(await (await fetch('./ours/data/ottawa-terrain.bin')).arrayBuffer()), base = gridHeight(g, 0, 0); for (let i = 0; i < g.heights.length; i++) g.heights[i] = REAL ? g.heights[i] - base : 0; g.minX += LAURIER[0]; g.maxX += LAURIER[0]; g.minZ += LAURIER[1]; g.maxZ += LAURIER[1]; return g; };
+const load = async () => { const r = await fetch('./data/ground.bin'); if (!r.ok) throw new Error('ground.bin: ' + r.status); return parseTerrain(await r.arrayBuffer()); };
 /** Heights on a grid of 4 m, each cell cut in two along one diagonal: exactly the ground that is drawn. */
 export const GRID = HILLS ? await load() : null;
 let holes = BRIDGE;

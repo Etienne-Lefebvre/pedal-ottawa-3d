@@ -10,16 +10,9 @@ export const SN = 1024, SM = .5, WN = 1024, WM = .25, REACH = 9, KR = 2.5, FIELD
 export const R = { tStreet: { value: null }, tWear: { value: null }, uAt: { value: new THREE.Vector2(1e6, 1e6) }, tStone: { value: null }, tStoneN: { value: null }, tN: { value: null }, uFine: { value: 1 }, tPrev: { value: null }, tPrevD: { value: null }, uPV: { value: new THREE.Matrix4() }, uLens: { value: new THREE.Vector3(0, .1, 9000) }, uTime: U.uTime, uWet: U.uWet, uNight: U.uNight };
 export const PAVE = { york: 0, slab: 1, block: 2, tar: 3, plank: 4, sett: 5 }, ROAD = { tar: 0, sett: 1 };
 
-const SMART = /Mayfair|James|Belgravia|Westminster|Covent|Bank|Paul|Leadenhall|Monument|Moorgate|Temple|Bishopsgate|Clement|Blackfriars|Seven Dials|South Bank|Marylebone$/, PLAIN = /Southwark|Lambeth|Bermondsey|Elephant|Aldgate|Tower|Estate|Waterloo|Finsbury|Spitalfields|Wharf|Smithfield/;
-export function styles(S) { // what each street is made of, the same on every visit
-  const n = S.n, out = { pave: new Uint8Array(n), road: new Uint8Array(n), tone: new Uint8Array(n) };
-  for (let e = 0; e < n; e++) {
-    const o = S.at(e, S.len[e] / 2), nm = S.names[S.name[e] - 1] || '', id = S.name[e] || 5000 + e, h0 = hash(id, 311), g = hash(id, 312), rank = S.rank[e]; let best = '', bd = 1e9; for (const q of S.hoods) { const d = Math.hypot(q[0] - o.x, q[1] - o.z); if (d < bd) { bd = d; best = q[2]; } }
-    const mews = /Mews|Yard|Court|Passage|Alley|Walk|Cobble|Maiden Lane|Floral|Neal|Shorts Gardens|Monmouth|Earlham|James Street|Henrietta|King Street|Tavistock|Winchester Walk|Stoney|Clink|Shad Thames/.test(nm) && rank > 3, smart = SMART.test(best), plain = PLAIN.test(best), hood = S.hoods.findIndex(q => q[2] === best), h = h0 < .24 ? h0 / .24 : hash(hood, 313); // a borough paves a whole district alike, bar the odd street
-    out.road[e] = mews && h0 < .86 || (rank === 7 && smart && h0 < .3) ? ROAD.sett : ROAD.tar;
-    out.pave[e] = smart || rank < 2 ? (h < .74 ? PAVE.york : h < .9 ? PAVE.plank : PAVE.slab) : plain ? (h < .52 ? PAVE.slab : h < .72 ? PAVE.block : h < .86 ? PAVE.tar : PAVE.york) : h < .46 ? PAVE.slab : h < .8 ? PAVE.york : h < .88 ? PAVE.block : h < .94 ? PAVE.tar : PAVE.plank; if (mews && h0 < .4) out.pave[e] = S.w[e] < 4.6 ? PAVE.sett : PAVE.york; // setts wall to wall only in the narrowest
-    out.tone[e] = Math.floor(g * 64);
-  } return out;
+/** What each street is made of. Ottawa's are asphalt with poured concrete sidewalks; which year each stretch dates from is a guess, the same on every visit. */
+export function styles(S) {
+  const n = S.n, out = { pave: new Uint8Array(n).fill(PAVE.slab), road: new Uint8Array(n).fill(ROAD.tar), tone: new Uint8Array(n) }; for (let e = 0; e < n; e++) out.tone[e] = Math.floor(hash(S.name[e] || 5000 + e, 312) * 64); return out;
 }
 
 const topDown = 'gl_Position = vec4((w - uAt) / uHalf, z, 1.);';
