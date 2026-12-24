@@ -491,7 +491,7 @@ So High still misses 60 frames a second in the evening, by less than before. In 
 
 The user approved it on 23 December 2026, in two parts. The strip reaches 60 m to each side of Elgin and fades out by 90 m.
 
-**Part 1, Laurier to Gladstone** (23 December 2026, built, not published): photos on the ground and the walls, rooms and shops behind the glass, reflections and lamp streaks now follow the street for another 600 m. Beside Elgin around Somerset, 45 to 51 of about 370 people walked inside buildings; now none do. Four trees left the lanes, and a lamp post that stood in a building at Jack Purcell Lane is gone. The shop front at (152, 242) is lower than one storey of the building behind it: its signs floated above the roof, over a wall without windows. Such a front now counts as a storey of its own, with shop windows and signs that fit. That goes for one more, at (-423, 264).
+**Part 1, Laurier to Gladstone** (23 December 2026, confirmed by the user the next day): photos on the ground and the walls, rooms and shops behind the glass, reflections and lamp streaks now follow the street for another 600 m. Beside Elgin around Somerset, 45 to 51 of about 370 people walked inside buildings; now none do. Four trees left the lanes, and a lamp post that stood in a building at Jack Purcell Lane is gone. The shop front at (152, 242) is lower than one storey of the building behind it: its signs floated above the roof, over a wall without windows. Such a front now counts as a storey of its own, with shop windows and signs that fit. That goes for one more, at (-423, 264).
 
 - **Assumption:** the strip changes nothing about what is a guess. 33 of the 88 buildings on Elgin have no photograph, and rooms and goods are made up.
 - The maps of buildings and lamps lie along the streets now and cover the strip as well, in the same memory. The glass knows the height of the ground everywhere, not only at the corner.
@@ -506,9 +506,14 @@ What a frame costs, published and new, on the user's computer at 2560 × 1440:
 
 By day Low measured 6.38 ms against a limit of 6.32, where the published version measured 6.25. The strip itself costs nothing measurable there, and leaving out the relief of the photos, shorter reflections or the height of the ground saves at most 0.02 ms, so nothing was cut. Opening the ride takes as long as before (13 to 15 s).
 
-**Part 2**, once the user has ridden part 1: Gladstone to Highway 417, and north to Wellington.
+**Part 2, Gladstone to Highway 417 and Laurier to Wellington** (24 December 2026, built, not published). Elgin splits in two around the War Memorial, so the strip gets a circle there, 90 m wide each way and faded out by 120 m. 16 lamp posts and 6 trees left the lanes. The police headquarters has an office behind its glass at street level: it showed shelves with goods, like every modern building with a glass ground floor and no mapped shop (`lobby` in `js/known-walls.js`).
 
-**Found by the object check, not fixed yet:** 214 lamp posts and 212 trees stand on a street's lanes, on Albert, Slater and Laurier among others.
+- **Not fixed:** the Court House, at the corner, shows such shelves too. The corner was to stay as it is.
+- At the corner part 2 costs nothing measurable (Medium by day, in one ride: 12.32 ms without the strip, 12.38 with part 1, 12.36 with part 2). The computer itself measured about 0.2 ms slower that day, part 1 included, which put Medium over its limit by day (12.34 against 12.12 ms). High and Low are within all limits.
+- Graphics memory: 2 MB more (554 MB on High, limit 562). Opening the ride: 14.8 s against 14, once each.
+- At the War Memorial High takes about 18 ms by day and 18.4 → 19.1 ms in the evening. It was the heaviest place on Elgin before, too.
+
+**Found by the object check, not fixed yet:** 198 lamp posts and 206 trees stand on a street's lanes, on Albert, Slater and Laurier among others.
 
 ### What to remove from Geneva
 

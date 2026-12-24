@@ -31,6 +31,7 @@ Checkpoints, all confirmed by the user:
 20. [x] Batch 1 of the pilot: photos on the ground and the walls around Elgin and Laurier, and Canada Post's letterboxes. Tested by the user on the computer, not on a phone yet. (Confirmed and published 23 December 2026.)
 21. [x] Batch 2 of the pilot: windows, reflections, wet streets and night light. The user says the corner looks right; not tried on a phone yet. (Confirmed and published 23 December 2026.)
 22. [x] Along Elgin, part 1 (Laurier to Gladstone): tested by the user. (Confirmed 24 December 2026, not pushed or published yet.)
+23. [ ] Along Elgin, part 2 (Gladstone to Highway 417, and north to Wellington): built and checked by Claude on 24 December 2026, not pushed or published. Waiting for the user to ride it.
 
 ## The pilot
 
@@ -47,7 +48,7 @@ Use free textures (CC0) and credit them. Don't copy Toronto Explorer's code or i
 
 ### Along Elgin
 
-Approved on 23 December 2026: the look follows Elgin as a strip, 60 m on each side of the street and fading out by 90 m. Part 1 goes south to Gladstone. Part 2, once the user has ridden part 1: on to Highway 417, and north to Wellington. The corner, the landmarks' own walls and everything off Elgin stay as they are, and so do the speed limits.
+Approved on 23 December 2026: the look follows Elgin as a strip, 60 m on each side of the street and fading out by 90 m. Part 1 goes south to Gladstone, part 2 on to Highway 417 and north to Wellington, with a circle around Confederation Square, where Elgin splits in two. The corner, the landmarks' own walls and everything off Elgin stay as they are, and so do the speed limits.
 
 ## Commands
 
@@ -71,7 +72,7 @@ npm run data:geo                                                                
 ```
 
 - The three checks and the pictures open the ride by themselves, without a server (`tools/open-ride.mjs`). Never run two at once. Pictures go to `screenshots/`, which Git ignores: `before` is the look before the pilot, `batch1` and `batch2` the look after each batch. The pictures without people are also how a mistake far from the corner shows: compare every light.
-- `tools/known-objects.json` lists 571 things that were already wrong or are false alarms. A fix takes them off the list with `--accept`. `tools/speed-limits.json` belongs to the user's computer.
+- `tools/known-objects.json` lists 549 things that were already wrong or are false alarms. A fix takes them off the list with `--accept`. `tools/speed-limits.json` belongs to the user's computer.
 - Tests: `overpass.test.mjs` always fails on Windows, because its fake `curl` never runs there. The script itself works. Everything else passes.
 - To check for console errors without a person, open the app in headless Chrome with Playwright (`npm install`, then `channel: 'chrome'`). `window.__slopottawa` has `ready`, `teleport(key)`, `mode(id)`, `weather(id)`, `camera(id)`, `quality(id)` and `skate()`. `?perf=1` measures the frames. Measure at the user's 2560 × 1440, not in a small window.
 - `npm run serve` (`tools/serve.mjs`) has the browser ask again for every file. Don't go back to `python -m http.server`: browsers then reuse old modules among new ones, and the page says "Ottawa couldn’t open this time" (23 December 2026). The checks read the files from disk, so they don't see such mistakes: open the local address too before the user does.
@@ -93,12 +94,12 @@ npm run data:geo                                                                
 - In `js/landmark-models.js`, `buildings` are the plain buildings a model replaces, with barriers along their outline. `open` ones get none: the model brings its own.
 - Outlines and heights are data. Details follow the photographs in `tools/data/landmark-photos.md`: add any new one there. `js/landmark-gothic.js` holds what Parliament's buildings share. `raiseInside` in `js/terrain-grid.js` levels the ground under a terrace.
 - Other buildings: `parts` in the data (format in `js/building-shapes.js`), found by `tools/shape-buildings.mjs` and drawn by `js/buildings.js` and `js/building-roofs.js`. Churches: `js/churches.js`, a table by OpenStreetMap id. Their towers are measured, their windows assumed.
-- Walls: `js/known-walls.js` has the 183 buildings that were looked up, each with its source. `mansard` there gives a building a steep roof, so run `npm run data:geo` after changing one. `levels` sets its storeys, and `shops` names the street where it has shop windows. `js/wall-colours.js` guesses the rest. The kinds of walls are the `facades` list in `js/buildings.js`; the modern ones are in `js/modern-walls.js`. The balconies (`js/balconies.js`) and that shader share one rule for which bays have one: change both.
+- Walls: `js/known-walls.js` has the 183 buildings that were looked up, each with its source. `mansard` there gives a building a steep roof, so run `npm run data:geo` after changing one. `levels` sets its storeys, `shops` names the street where it has shop windows, and `lobby` puts an office behind the glass at street level instead of a shop. `js/wall-colours.js` guesses the rest. The kinds of walls are the `facades` list in `js/buildings.js`; the modern ones are in `js/modern-walls.js`. The balconies (`js/balconies.js`) and that shader share one rule for which bays have one: change both.
 - Every module sits flat in `js/` and is preloaded in `index.html`. `tests/boot.test.cjs` checks the count (88).
 
 ## Photo surfaces
 
-- `js/photo-surfaces.js` loads the photos and says where they show: `PILOT`, 250 m around Elgin and Laurier, and `ELGIN`, the strip down Elgin. Outside them every surface looks as before. `photoShare()` (shaders) and `inLook(x, z)` (numbers) answer for both, and `lookGrid` lays a map over them: to change the area, change only `ELGIN`.
+- `js/photo-surfaces.js` loads the photos and says where they show: `PILOT`, 250 m around Elgin and Laurier, `ELGIN`, the strip along Elgin, and `SQUARE`, a circle around Confederation Square. Outside them every surface looks as before. `photoShare()` (shaders) and `inLook(x, z)` (numbers) answer for all of them, and `lookGrid` lays a map over them: to change the area, change only these.
 - A photo only gives grain (1 on average) and relief. The material multiplies its own colour by it, so change colours in the material, not in the picture.
 - In a material, `blendPhoto` works out the old look and the photo in two branches. Nothing in a branch may use `fwidth`, `dFdx` or `bumpNormal`: WebGPU refuses it. Work those out before (`groundPlace`, `photoPlace`).
 - Landmarks keep their own stone. The churches have a copy with photos (`createChurchStone`).
