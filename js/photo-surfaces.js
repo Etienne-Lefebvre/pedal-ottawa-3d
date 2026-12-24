@@ -23,6 +23,8 @@ export const SQUARE = { x: -186, z: -343, full: 90, none: 120 };
 const CIRCLES = [PILOT, SQUARE];
 /** Metres that one picture covers */
 export const TILES = { asphalt: 4, concrete: 3, slabs: 2.3, blocks: 2.1, bricks: 3 };
+/** And the one of the lawns, on the whole map: only its grain (tools/fetch-grass-photo.py), always at 512 pixels */
+export const GRASS_TILE = 1.15;
 /** Along Laurier (towards the canal) and along Elgin (towards Gladstone), in the world's x and z: the downtown streets */
 export const STREETS = { u: [0.866, -0.5], v: [0.5, 0.866] };
 
@@ -46,8 +48,8 @@ function repeating(tex) {
 const plain = { grain: [161, 161, 161, 255], relief: [128, 128, 215, 255] };
 const evenSurface = (kind) => repeating(new THREE.DataTexture(new Uint8Array(plain[kind]), 1, 1));
 
-async function load(name, kind) {
-  const url = new URL(`../data/textures/${name}-${kind}-${quality.preset.photo}.webp`, import.meta.url);
+async function load(name, kind, size = quality.preset.photo) {
+  const url = new URL(`../data/textures/${name}-${kind}-${size}.webp`, import.meta.url);
   try {
     const answer = await fetch(url, { signal: AbortSignal.timeout?.(WAIT_MS) });
     if (!answer.ok) throw new Error(`HTTP ${answer.status}`);
@@ -63,11 +65,12 @@ async function load(name, kind) {
 
 /** Fetches the pictures. Call it before any material is made: a surface without its picture stays even */
 export async function loadPhotoSurfaces() {
-  await Promise.all(Object.keys(TILES).flatMap((name) => ['grain', 'relief'].map(async (kind) => {
-    const tex = await load(name, kind);
+  const fetching = async (name, kind, size) => {
+    const tex = await load(name, kind, size);
     tex.name = `photo ${name} ${kind}`;
     loaded.set(`${name} ${kind}`, tex);
-  })));
+  };
+  await Promise.all([fetching('grass', 'grain', 512), ...Object.keys(TILES).flatMap((name) => ['grain', 'relief'].map((kind) => fetching(name, kind)))]);
 }
 
 function picture(name, kind) {
@@ -125,6 +128,12 @@ export function photoPatches(name, at) {
   const p = at.mul(0.137 / TILES[name]), turned = vec2(p.x.mul(0.8).sub(p.y.mul(0.6)), p.x.mul(0.6).add(p.y.mul(0.8)));
   const t = texture(picture(name, 'grain'), turned).level(Math.log2(quality.preset.photo / 64)).g;
   return t.mul(t).mul(2.5);
+}
+
+/** The lawns' photo at a world position (x, z), outside any branch: `grain`, the factor for the green, and `tufts`, the same much larger and blurred */
+export function grassPhoto(xz) {
+  const turned = (a, scale) => vec2(xz.dot(vec2(Math.cos(a), Math.sin(a))), xz.dot(vec2(-Math.sin(a), Math.cos(a)))).div(GRASS_TILE * scale), square = (t) => t.mul(t).mul(2.5);
+  return { grain: square(texture(picture('grass', 'grain'), turned(0.6, 1)).rgb), tufts: square(texture(picture('grass', 'grain'), turned(2.1, 9)).level(4).g) };
 }
 
 /** What a photo at `where` (metres) needs, worked out before any branch: its share, and the place with its change per pixel */

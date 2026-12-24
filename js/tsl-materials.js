@@ -67,11 +67,11 @@ import {
   CITY_DATA,
   waterAt
 } from './city-config.js';
-import { iceCover, seasonDay } from './seasons.js';
+import { iceCover, lawnStraw, seasonDay, snowCover } from './seasons.js';
 import { FLOWERS } from './phenology.js';
 import { BARE } from './tree-shapes.js';
 import { quality } from './quality.js';
-import { alongStreets, blendPhoto, groundPlace, groundSlope, photo, photoPatches, photoPlace, photoShare, slabJoints, tilt, tiltWall } from './photo-surfaces.js';
+import { alongStreets, blendPhoto, grassPhoto, groundPlace, groundSlope, photo, photoPatches, photoPlace, photoShare, slabJoints, tilt, tiltWall } from './photo-surfaces.js';
 import { OFFICE, SHOP, lookInside, paneLight } from './glass.js';
 import { lampShine, wetGloss } from './lamp-shine.js';
 
@@ -1328,6 +1328,34 @@ class FoliageLightingModel extends THREE.PhysicalLightingModel {
     const { iblIrradiance, reflectedLight } = builder.context, translucency = builder.material.translucencyNode;
     reflectedLight.indirectDiffuse.addAssign(iblIrradiance.mul(diffuseColor.rgb.div(Math.PI).add(translucency ? translucency.mul(SKY_THROUGH_LEAVES) : 0)));
   }
+}
+
+// Grass is a canopy of blades that shade each other, not a flat surface: it doesn't mirror the sky, or lawns turn teal seen
+// from the side. In the shade its light has been through other blades, so the blue of the sky is mostly gone. (Snow keeps it)
+const THROUGH_GRASS = vec3(1.13, 1.04, 0.72);
+class LawnLightingModel extends FoliageLightingModel {
+  fromAround(builder, light) {
+    const { reflectedLight } = builder.context, translucency = builder.material.translucencyNode;
+    const own = diffuseColor.rgb.div(Math.PI);
+    reflectedLight.indirectDiffuse.addAssign(light.mul(translucency ? own.add(translucency.mul(SKY_THROUGH_LEAVES)) : own).mul(mix(THROUGH_GRASS, vec3(1), snowCover)));
+  }
+  indirectDiffuse(builder) { this.fromAround(builder, builder.context.irradiance); }
+  indirectSpecular(builder) { this.fromAround(builder, builder.context.iblIrradiance); }
+}
+
+class LawnNodeMaterial extends THREE.MeshStandardNodeMaterial {
+  static get type() { return 'LawnNodeMaterial'; }
+  constructor(parameters) {
+    super(parameters);
+    this.translucencyNode = null;
+    // (nor does it shine in the sun like a wet floor)
+    this.setupSpecular = () => {
+      specularColor.assign(vec3(0.025));
+      specularColorBlended.assign(vec3(0.025));
+      specularF90.assign(0.3);
+    };
+  }
+  setupLightingModel() { return new LawnLightingModel(); }
 }
 
 class TreeNodeMaterial extends THREE.MeshStandardNodeMaterial {
@@ -2895,53 +2923,23 @@ function createWaterMaterial() {
   return mat;
 }
 
-/**
- * Central Park & Manhattan Park Lush Multi-Octave Turf, Clover & Mowing Stripes TSL Material
- */
+/** The green of a lawn at a world position (x, z), without its blades: patches, and straw while it is too cold to grow. js/grass.js uses it too */
+const lawnGreen = Fn(([xz]) => {
+  const wide = noise2D(xz.mul(0.045)).toVar(), patch = noise2D(xz.mul(0.31)).toVar();
+  const green = mix(mix(color(0x364223), color(0x4d5a30), wide.mul(0.6).add(patch.mul(0.4))), color(0x727b49), smoothstep(0.45, 1.0, patch.mul(0.7).add(wide.mul(0.3))).mul(0.35));
+  return mix(green, color(0x766d50), lawnStraw.mul(mix(float(0.55), float(1.0), patch)).mul(0.85));
+});
+
+/** Lawns: the grain of a photo of real grass (js/photo-surfaces.js) in the season's green */
 function createParkLawnMaterial(isMeadow = false) {
-  const mat = new THREE.MeshStandardNodeMaterial({
+  const mat = new LawnNodeMaterial({
     metalness: 0.0,
     roughness: 0.86
   });
 
-  const cGrassDeep = color(isMeadow ? 0x31542a : 0x284522);
-  const cGrassMid = color(isMeadow ? 0x4a6f38 : 0x3c5c2e);
-  const cGrassSun = color(0x6f8a42);
-
-  mat.colorNode = Fn(() => {
-    const wp = positionWorld.xz;
-    const macroPatch = noise2D(wp.mul(0.06));
-    const midClover = noise2D(wp.mul(0.35));
-    const microBlade = noise2D(wp.mul(3.8));
-    const mowStripe = sin(wp.x.mul(0.55).add(wp.y.mul(0.25))).mul(0.5).add(0.5);
-
-    const baseLawn = mix(
-      cGrassDeep,
-      cGrassMid,
-      macroPatch.mul(0.45).add(midClover.mul(0.35)).add(mowStripe.mul(0.20))
-    );
-    // Tufts and blades, close by only (each fades out before it gets finer than a pixel)
-    const pixel = length(fwidth(wp));
-    const tufts = noise2D(wp.mul(13)).sub(0.5).mul(smoothstep(0.045, 0.012, pixel)).mul(0.5);
-    const blades = noise2D(wp.mul(vec2(47, 38))).sub(0.5).mul(smoothstep(0.014, 0.004, pixel)).mul(0.6);
-    return mix(baseLawn, cGrassSun, microBlade.mul(0.38)).mul(tufts.add(blades).add(1));
-  })();
-
-  mat.normalNode = Fn(() => {
-    const wp = positionWorld.xz;
-    const camDist = length(positionWorld.sub(cameraPosition));
-    const detail = smoothstep(85.0, 10.0, camDist);
-    const turf = noise2D(wp.mul(7.5)).sub(0.5).mul(0.008);
-    return bumpNormal(turf.mul(detail));
-  })();
-
-  // Grass is a canopy of blades that shadow each other, not a flat dielectric: at grazing angles a plain F0 = 0.04 /
-  // F90 = 1 Fresnel mirrors the sky and turns lawns teal, so weaken the specular and cap its grazing rise
-  mat.setupSpecular = function () {
-    specularColor.assign(vec3(0.025));
-    specularColorBlended.assign(vec3(0.025));
-    specularF90.assign(0.3);
-  };
+  const { grain, tufts } = grassPhoto(positionWorld.xz), blades = grain.toVar();
+  mat.colorNode = lawnGreen(positionWorld.xz).mul(blades).mul(tufts.mul(0.6).add(isMeadow ? 0.55 : 0.4));
+  mat.normalNode = bumpNormal(blades.g.mul(0.005).mul(smoothstep(0.02, 0.004, length(fwidth(positionWorld.xz)))));
 
   return mat;
 }
@@ -3361,6 +3359,9 @@ export {
   createBillboardMaterial,
   createWaterMaterial,
   createParkLawnMaterial,
+  TREE_WIND,
+  LawnNodeMaterial,
+  lawnGreen,
   createSteamMaterial,
   createJetSprayMaterial,
   createGodRayMaterial,

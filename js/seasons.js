@@ -1,5 +1,5 @@
 import { uniform } from 'three/tsl';
-import { iceOn, skatewayOpenOn, snowOn } from './winter.js';
+import { iceOn, skatewayOpenOn, snowOn, strawOn } from './winter.js';
 
 // Seasons: the trees follow their species through the year (js/phenology.js): leafing out in spring, some in flower,
 // turning in autumn, shedding their leaves in late autumn and standing bare in winter; evergreens stay green.
@@ -22,6 +22,9 @@ export const SEASON_PRESETS = {
 
 /** The day of the year the trees show (0..365) */
 export const seasonDay = uniform(dayOfYear(new Date()));
+
+/** How far the lawns have turned to straw */
+export const lawnStraw = uniform(0).onRenderUpdate(() => strawOn(seasonDay.value));
 
 export function setSeason(id) {
   const p = SEASON_PRESETS[id];
