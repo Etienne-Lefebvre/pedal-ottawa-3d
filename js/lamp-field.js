@@ -7,7 +7,7 @@
 // Buildings keep the light out of the yards behind them. The lamps themselves are drawn by js/street-details.js.
 
 import * as THREE from 'three/webgpu';
-import { Fn, If, cameraViewMatrix, clamp, dot, max, normalWorldGeometry, positionWorld, smoothstep, sqrt, texture, vec2, vec3 } from 'three/tsl';
+import { Fn, If, cameraViewMatrix, clamp, dot, max, mix, normalWorldGeometry, positionWorld, roughness, smoothstep, sqrt, texture, vec2, vec3 } from 'three/tsl';
 
 const CELL = 2; // m
 const REACH = 28; // m from its lamp at which the light has faded away
@@ -143,7 +143,9 @@ class LampLightNode extends THREE.AnalyticLightNode {
           const toLamp = vec3(flat.x, max(under, 0.5), flat.y).normalize().toVar();
           const lightColor = this.colorNode.mul(light).mul(nearer)
             .mul(smoothstep(0.02, 0.6, toLamp.y)); // (a lamp lights what is below it, hardly what is beside it)
+          const shine = reflectedLight.directSpecular, before = vec3(shine).toVar();
           builder.lightsNode.setupDirectLight(builder, this, { lightDirection: cameraViewMatrix.transformDirection(toLamp), lightColor });
+          shine.assign(mix(before, shine, smoothstep(0.12, 0.35, roughness))); // (a pane of glass would mirror all the lamps as one, all over)
           // What the lit street throws back at the walls above it and at what the lamps don't reach themselves
           irradiance.addAssign(this.colorNode.mul(light).mul(smoothstep(-16, 4, under)).mul(0.14));
         });

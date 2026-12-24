@@ -123,9 +123,9 @@ const TIME_PRESETS = {
     sunDir: new THREE.Vector3(0.42, 0.68, 0.60).normalize(),
     sunColor: 0x8cb0e8,
     sunIntensity: 0.7, // (the moon: low, or its shadows cut the walls in two)
-    hemiSky: 0x3b4f7a,
+    hemiSky: 0x55667c,
     hemiGround: 0x4a3f38,
-    hemiIntensity: 1.5,
+    hemiIntensity: 2.4,
     skyTop: 0x060c1a,
     skyHorizon: 0x182640,
     fogColor: 0x0c1424,
