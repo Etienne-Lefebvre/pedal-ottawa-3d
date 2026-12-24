@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { R, SN, SM, WN, WM, REACH, KR, FIELD } from './map.js';
 import { HASH, LAYER, TILE } from './stone.js';
-import { LAND_V, lLand } from '../land.js';
+import { LAND_V, lLand, onTop } from '../land.js';
 
 const f = (v, n = 3) => (+v).toFixed(n);
 /** Where am I? street(w) reads the four nearest texels and picks the street that owns this exact spot, so borders are sharp. */
@@ -142,9 +142,9 @@ const DECAL = `
   if (k > .5) { float fw = max(fwidth(al), .02); al = clamp((al - .5) / fw + .5, 0., 1.); float rub = n2.r * .55 + n3.b * .12 + n3.r * .33; al *= smoothstep(vK.x - .08, vK.x + .05, rub); c *= .76 + .34 * n2.g + .2 * (n3.r - .5); c = mix(c, c * vec3(.62, .60, .56), smoothstep(.45, .7, n2.b * .3 + n3.g * .7) * .5); } else c *= .8 + .4 * n2.r;
   vec2 nn = b.xy * 2. - 1.; nn = vF * nn.y + vec2(-vF.y, vF.x) * nn.x; gN = normalize(vec3(nn.x - vF.x * vK.z, 1., nn.y - vF.y * vK.z)); gRough = b.z; gMetal = b.w; diffuseColor = vec4(c, al); if (al < .01) discard;
   ${WETTEN('.72', '.24', '.03')}`;
-export function paintMat(T) { const m = new THREE.MeshStandardMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }); return patch(m, 'paint', { head: 'uniform sampler2D tAspN;', vary: 'varying vec3 vU; varying vec4 vPc;', vhead: 'attribute vec3 aU; attribute vec4 aP;', vert: 'vU = aU; vPc = aP;', colour: PAINT, uniforms: { tAspN: { value: T.asphalt.normal } } }); }
+export function paintMat(T) { const m = onTop(new THREE.MeshStandardMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 })); return patch(m, 'paint', { head: 'uniform sampler2D tAspN;', vary: 'varying vec3 vU; varying vec4 vPc;', vhead: 'attribute vec3 aU; attribute vec4 aP;', vert: 'vU = aU; vPc = aP;', colour: PAINT, uniforms: { tAspN: { value: T.asphalt.normal } } }); }
 export function decalMat(tex, nor) {
-  const m = new THREE.MeshStandardMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -9 }); patch(m, 'decal', { head: 'uniform sampler2DArray tDeco, tDecoN; float gMetal = 0.;', vary: 'varying vec3 vD; flat varying vec3 vK; flat varying vec2 vF;', vhead: 'attribute vec4 aA, aB, aC; ' + LAND_V, uniforms: { lLand,  tDeco: { value: tex }, tDecoN: { value: nor } }, colour: DECAL,
+  const m = onTop(new THREE.MeshStandardMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -9 })); patch(m, 'decal', { head: 'uniform sampler2DArray tDeco, tDecoN; float gMetal = 0.;', vary: 'varying vec3 vD; flat varying vec3 vK; flat varying vec2 vF;', vhead: 'attribute vec4 aA, aB, aC; ' + LAND_V, uniforms: { lLand,  tDeco: { value: tex }, tDecoN: { value: nor } }, colour: DECAL,
     vert: 'vF = vec2(sin(aA.w), -cos(aA.w)); vec2 lo = position.xy * aB.yx; transformed = vec3(aA.x + vF.x * lo.y - vF.y * lo.x, aA.y + lo.y * aC.z, aA.z + vF.y * lo.y + vF.x * lo.x); transformed.y += landY(transformed.xz); vD = vec3((position.xy + .5) * aC.yx, floor(aB.z + .01)); vK = vec3(aC.w, fract(aB.z) > .25 ? 1. : 0., aC.z);' });
   const f = m.onBeforeCompile; m.onBeforeCompile = s => { f(s); s.fragmentShader = s.fragmentShader.replace('#include <metalnessmap_fragment>', 'float metalnessFactor = gMetal;'); }; return m;
 }

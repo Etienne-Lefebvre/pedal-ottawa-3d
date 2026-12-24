@@ -55,6 +55,9 @@ export function raise(g, ox = 0, oz = 0) { if (!HILLS) return g; const p = g.att
 export const bendLine = l => HILLS ? bend(GRID, l, TOL) : l;
 
 // ---------- for the shaders
+// Paint and other things that lie flat on the street may dip under it, since both may miss the ground by TOL. They are drawn a little nearer to the eye, along the line of sight, so that nothing moves in the picture.
+if (HILLS) THREE.ShaderChunk.project_vertex += '\n#ifdef NEARER\nmvPosition.xyz *= .993; gl_Position = projectionMatrix * mvPosition;\n#endif\n';
+export const onTop = m => { if (HILLS) m.defines = { ...m.defines, NEARER: '' }; return m; };
 const f = v => v.toFixed(4);
 const data = HILLS ? new THREE.DataTexture(GRID.heights, GRID.cols, GRID.rows, THREE.RedFormat, THREE.FloatType) : null; if (data) { data.minFilter = data.magFilter = THREE.NearestFilter; data.needsUpdate = true; }
 export const lLand = { value: data };
