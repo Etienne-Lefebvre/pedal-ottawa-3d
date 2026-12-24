@@ -34,6 +34,15 @@ for (const id of levels) {
       await page.evaluate((t) => { __slopottawa.time(t); __slopottawa.teleport('laurierelgin'); }, time); await page.waitForTimeout(2500);
       later[name] = (await measure(4000)).gpuMs?.total;
     }
+    // Under the trees of Confederation Park, where leaves fill the picture
+    if (!level.webgl) {
+      await page.evaluate(async () => {
+        const { surfaceHeight } = await import(new URL('js/terrain.js', location.href).href), y = surfaceHeight(92, -88) + 1.9;
+        __slopottawa.time('midday'); __slopottawa.setCamera(92, y, -88, 20, y + 2, 20);
+      });
+      await page.waitForTimeout(2000);
+      later.parkGpuMs = (await measure(4000)).gpuMs?.total;
+    }
     const worst = (f) => { const v = [corner, riding].map(f).filter((n) => n != null); return v.length ? Math.max(...v) : null; };
     m = { gpuMs: worst((w) => w.gpuMs?.total), cpuMs: worst((w) => w.cpuMs.total), frameMs: worst((w) => w.frameMs.p50), draws: worst((w) => Math.round(w.drawCallsTotal)), millionTriangles: worst((w) => Math.round(w.trianglesTotal / 1e4) / 100), graphicsMB: Math.round((await page.evaluate(() => __perf.memory())).total / 1048576), ...later };
   } finally { await ride.close(); }

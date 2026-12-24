@@ -149,7 +149,7 @@ export function growTree(name, grown, seed = 1) {
     if (shape.tiers) {
       // a conifer: level limbs all the way up, hanging a little
       const y = foot + up * (f ** 1.12) * 0.97, start = onTrunk(y), reach = edge(y, turn) * any(0.86, 1.04), drop = mix(0.3, -0.35, f);
-      grow(bend(start.p, unit([flat[0], 0.1 - drop * 0.6, flat[2]]), add(start.p, [flat[0] * reach, -reach * drop, flat[2] * reach]), unit([flat[0], -drop * 0.3 + 0.2, flat[2]]), reach > 1.5 ? 3 : 2, random, 0.02), 1, start.from);
+      grow(bend(start.p, unit([flat[0], 0.1 - drop * 0.6, flat[2]]), [start.p[0] + flat[0] * reach, Math.max(0.4, start.p[1] - reach * drop), start.p[2] + flat[2] * reach], unit([flat[0], -drop * 0.3 + 0.2, flat[2]]), reach > 1.5 ? 3 : 2, random, 0.02), 1, start.from);
       continue;
     }
     const start = onTrunk(mix(foot * (shape.low ?? 0.82), top * 0.96, f ** 0.9)), t = Math.min(0.93, mix(0.2, 0.9, f) + any(-0.07, 0.07));
@@ -296,6 +296,7 @@ export function treeTriangles(tree, level, seed = 1) {
   const needles = shape.tiers || tile === 'pine' ? 'needles' : null;
   const clump = (p, width, count) => {
     const turn = random() * 3.14, out = crown.out(p);
+    p = [p[0], Math.max(p[1], width * 0.58), p[2]]; // (not into the ground)
     for (let k = 0; k < count; k++) {
       const a = turn + k * Math.PI / count + any(-0.2, 0.2), face = unit([Math.cos(a), any(-0.35, 0.35), Math.sin(a)]), tilt = add([out[0] * 0.5, 1, out[2] * 0.5], [any(-0.5, 0.5), 0, any(-0.5, 0.5)]), up = unit(sub(tilt, times(face, dot(tilt, face))));
       const w = width * any(0.88, 1.12);

@@ -1,5 +1,5 @@
 {
-  "about": "What a frame may cost (tools/check-speed.mjs), the worse of standing at Laurier and Elgin and riding on Elgin at midday, and standing there in the evening and at night. room: how much more than before the pilot is allowed (evening and night: than before batch 2, and only what two measurements differ). Written by --set.",
+  "about": "What a frame may cost (tools/check-speed.mjs), the worse of standing at Laurier and Elgin and riding on Elgin at midday, and standing there in the evening and at night; parkGpuMs is under the trees of Confederation Park. room: how much more than before the pilot is allowed (evening and night: than before batch 2, and only what two measurements differ; the park: than before the new trees). Written by --set.",
   "room": {
     "gpuMs": 1.06,
     "cpuMs": 1.1,
@@ -7,7 +7,8 @@
     "millionTriangles": 1.05,
     "graphicsMB": 1.15,
     "nightGpuMs": 1.03,
-    "eveningGpuMs": 1.03
+    "eveningGpuMs": 1.03,
+    "parkGpuMs": 1.03
   },
   "levels": {
     "high": {
@@ -23,7 +24,8 @@
         "millionTriangles": 8.38,
         "graphicsMB": 562.35,
         "eveningGpuMs": 19.35,
-        "nightGpuMs": 18.92
+        "nightGpuMs": 18.92,
+        "parkGpuMs": 16.19
       }
     },
     "medium": {
@@ -39,7 +41,8 @@
         "millionTriangles": 7.29,
         "graphicsMB": 408.25,
         "eveningGpuMs": 14.74,
-        "nightGpuMs": 14.92
+        "nightGpuMs": 14.92,
+        "parkGpuMs": 13.46
       }
     },
     "low": {
@@ -56,7 +59,8 @@
         "millionTriangles": 4.49,
         "graphicsMB": 262.2,
         "eveningGpuMs": 7.67,
-        "nightGpuMs": 7.85
+        "nightGpuMs": 7.85,
+        "parkGpuMs": 7.09
       }
     },
     "phone": {

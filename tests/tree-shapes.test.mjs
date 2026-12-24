@@ -13,7 +13,7 @@ test('every shape grows as high and about as wide as it says, from the ground up
     for (const { top, low, wide } of [close, further]) {
       // (the corners of the pictures stand out by a tenth or so, but they are empty)
       assert.ok(top > form.h * 0.98 && top < form.h * 1.2, `${what}: ${top.toFixed(1)} m high`);
-      assert.ok(Math.abs(low) < 0.5, `${what}: starts at ${low.toFixed(2)} m`);
+      assert.ok(Math.abs(low) < (name === 'spruce' ? 0.5 : 0.35), `${what}: starts at ${low.toFixed(2)} m`);
       assert.ok(wide * 2 > form.w && wide * 2 < form.w * 1.52, `${what}: ${(wide * 2).toFixed(1)} m wide instead of ${form.w}`);
     }
     assert.ok(Math.abs(close.top - further.top) < form.h * 0.09, `${what}: ${close.top.toFixed(1)} m close by, ${further.top.toFixed(1)} m further away`);
