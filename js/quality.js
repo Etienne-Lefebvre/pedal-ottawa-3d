@@ -5,12 +5,14 @@
 //   when the frames stay slow (createGovernor), and remembers where it ended up for the next visit.
 // - `built` is the level the page was opened with: its shaders are compiled for it. `level` is the one in use. Going down
 //   is done while riding (`tuning`, and the switches main.js turns off); going back up needs the page to open again.
-// - When the browser takes the graphics card away, the page opens once more on Low (fallBack, js/main.js).
+// - When the browser takes the graphics card away, the page opens once more on Low, then once with the other way to draw,
+//   WebGL or WebGPU (recover, js/main.js). The one that then works is remembered.
 //
 // ?quality=low|medium|high picks a level for this page; ?shadows=, ?ssr=, ?bloom=, ?msaa= and ?res= (js/perf.js) go over it.
-// No three.js here.
+// ?engine=webgl|webgpu picks the way to draw. No three.js here.
 
 export const LEVELS = ['low', 'medium', 'high'];
+const ENGINES = ['webgpu', 'webgl'];
 
 // shadows, ssr (reflections), bloom, msaa: whether the shaders have them at all
 // shadowTile, shadowFar: pixels per shadow map, and how far the shadows reach at street level (m)
@@ -27,6 +29,8 @@ export const PRESETS = {
 const CHOICE = 'slopottawa.quality'; // localStorage: 'low' | 'medium' | 'high', absent for automatic
 const FOUND = 'slopottawa.quality.auto'; // localStorage: the level the automatic choice ended up on
 const FELL = 'slopottawa.fallback'; // sessionStorage: the graphics card was taken away in this tab
+const LOST = 'slopottawa.fallback.engines'; // sessionStorage: the ways to draw it was taken away from on Low, 'webgl,webgpu'
+const WORKED = 'slopottawa.engine'; // localStorage: the way to draw that worked after the other one didn't
 const isLevel = (id) => LEVELS.includes(id);
 const read = (store, key) => { try { return globalThis[store]?.getItem(key) ?? null; } catch { return null; } };
 const write = (store, key, value) => { try { if (value === null) globalThis[store].removeItem(key); else globalThis[store].setItem(key, value); return true; } catch { return false; } };
@@ -40,9 +44,26 @@ export function pickLevel({ asked = null, fell = false, chosen = null, found = n
   return phone ? 'low' : 'high';
 }
 
+/**
+ * The way to draw. WebGPU where there is any, but WebGL first on Apple's phones and tablets: their WebGPU keeps more and
+ * more memory for a page with many repeated shapes, until the system stops it (WebKit bugs 302711 and 303203).
+ * `lost`: the ways that already lost the graphics card in this tab, `worked`: the one that worked on an earlier visit
+ */
+export function pickEngine({ asked = null, lost = [], worked = null, apple = false, webgpu = true } = {}) {
+  if (!webgpu) return 'webgl';
+  if (ENGINES.includes(asked)) return asked;
+  const first = ENGINES.includes(worked) ? worked : apple ? 'webgl' : 'webgpu';
+  return lost.includes(first) ? ENGINES.find((id) => !lost.includes(id)) ?? first : first;
+}
+
 // A phone or tablet: touched, with nothing else to point with (a laptop with a touch screen has its trackpad)
 const phone = () => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
-const asked = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('quality');
+const address = (key) => (typeof location === 'undefined' ? null : new URLSearchParams(location.search).get(key));
+const asked = address('quality');
+// (an iPad says it is a Mac, one with a touch screen)
+const nav = globalThis.navigator, apple = /iPhone|iPad|iPod/.test(nav?.userAgent) || (/Mac/.test(nav?.platform) && nav.maxTouchPoints > 1);
+const lostEngines = () => (read('sessionStorage', LOST) || '').split(',').filter(Boolean);
+const engine = pickEngine({ asked: address('engine'), lost: lostEngines(), worked: read('localStorage', WORKED), apple, webgpu: !!nav?.gpu });
 
 const built = pickLevel({ asked, fell: read('sessionStorage', FELL) !== null, chosen: read('localStorage', CHOICE), found: read('localStorage', FOUND), phone: phone() });
 /** The distances in use, read every frame */
@@ -51,6 +72,8 @@ let level = built;
 
 export const quality = {
   built,
+  engine,
+  apple,
   preset: PRESETS[built],
   get level() { return level; },
   /** Whether the level follows the frame rate: nobody picked one */
@@ -62,14 +85,27 @@ export const quality = {
   /** Remembers the menu's choice ('auto' or a level) for the next visits and returns the level it stands for */
   choose(id) {
     write('sessionStorage', FELL, null);
+    write('sessionStorage', LOST, null);
     write('localStorage', FOUND, null);
     write('localStorage', CHOICE, isLevel(id) ? id : null);
     return isLevel(id) ? id : pickLevel({ phone: phone() });
   },
   /** Remembers what the automatic choice ended up on */
   settle(id) { write('localStorage', FOUND, id); },
-  /** The graphics card was taken away: true if opening again on Low is worth a try, once in this tab */
-  fallBack() { return built !== 'low' && write('sessionStorage', FELL, '1'); }
+  /**
+   * The graphics card was taken away while drawing with `used`. What to try next in this tab: 'lower' (Low), 'other' (the
+   * other way to draw) or null, when nothing is left. The page has to open again for it
+   */
+  recover(used) {
+    if (!write('sessionStorage', FELL, '1')) return null; // (nothing can be remembered: it would open again for ever)
+    if (built !== 'low') return 'lower';
+    const lost = [...new Set([...lostEngines(), used])];
+    if (nav?.gpu && !ENGINES.includes(address('engine')) && lost.length < ENGINES.length) { write('sessionStorage', LOST, lost.join(',')); return 'other'; }
+    write('sessionStorage', LOST, null); // ("Try again" starts over)
+    return null;
+  },
+  /** The ride has been running for a while with `used`: next time straight away, if the other one didn't work */
+  settleEngine(used) { if (lostEngines().length) write('localStorage', WORKED, used); }
 };
 
 /** The pixel ratios to draw at in a window of `width` x `height` on a screen of `density`: { start, max } */

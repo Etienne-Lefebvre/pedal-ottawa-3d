@@ -425,6 +425,13 @@ Tried and dropped: render bundles (less work for the processor, more for the gra
 
 **Black flicker** (23 December 2026): the automatic resolution (`js/dynamic-resolution.js`) changed the canvas size after the frame was drawn, which wiped it, so every change showed one black frame. On the user's phone that was about every two seconds. It now changes before the frame is drawn. Confirmed by the user on their phone.
 
+**iPhone** (23 December 2026): on a friend's iPhone 15 Pro the page still stops with "The 3D display has stopped. Reason: Unknown reason". three.js says that for WebGPU and for WebGL alike, so it isn't known which of the two stopped, or when. Two known faults of Apple's WebKit fit:
+
+- WebGPU: a page that draws many repeated shapes keeps more and more memory, until iOS stops it ([302711](https://bugs.webkit.org/show_bug.cgi?id=302711), an iPhone 15 Pro among them, and [303203](https://bugs.webkit.org/show_bug.cgi?id=303203)).
+- WebGL: shapes with a `flat` value per triangle, as our buildings and people have, can lose the graphics card ([286297](https://bugs.webkit.org/show_bug.cgi?id=286297)). WebKit's developers recommend setting which corner carries the value (`WEBGL_provoking_vertex`).
+
+So iPhones and iPads now start with WebGL and that setting. When the graphics card is taken away on Low, on any device, the page opens once more with the other way to draw, remembers the one that works, and otherwise says which one stopped and when. **Assumption:** none of this could be tried on an iPhone. Chrome pretending to be one went through every step.
+
 ### Phone layout (after that)
 
 At the user's request (23 December 2026): the joystick is at the right on touch screens, with Jump, Ascend and Descend at the left. On phones the toolbar is three buttons (Teleport, Map, Menu), and Menu opens the others with their names. The vehicles are a row of icons at the bottom left, without names, so the cargo bike got an icon of its own. The street names moved to the top left. The captions of the touch controls fade after 12 seconds. The "after Slop Geneva" link is only on larger screens; on a phone the credit is under "Data & credits". Menus used to line up with their button even when that put them off the screen: now they stay on it. Confirmed by the user on their phone (23 December 2026).

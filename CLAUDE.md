@@ -24,9 +24,10 @@ Checkpoints, all confirmed by the user:
 13. [x] Buildings on Elgin, corrected with photographs from Wikimedia Commons: the user asked to publish them. 33 of the 88 have no photograph and are still a guess: `OTTAWA_PORT.md` lists them. Don't use Google Street View: its terms don't allow it. (Published 23 December 2026.)
 14. [x] City Hall, with the Heritage Building and the glass bridge, tested by the user. (Confirmed and published 23 December 2026.)
 15. [ ] Buildings on Bank and Lisgar: published with City Hall on 23 December 2026, but the user hasn't said yet whether they look right. Almost nothing on Lisgar west of Kent has a photograph: `OTTAWA_PORT.md` lists what is still a guess.
-16. [x] A lighter ride, with a quality setting, and the fix for the huge flat shapes on phones (WebGL, below): works on the user's Android phone. The friend's phone, which failed first, hasn't been tried again as far as we know. (Confirmed and published 23 December 2026.)
+16. [x] A lighter ride, with a quality setting, and the fix for the huge flat shapes on phones (WebGL, below): works on the user's Android phone. The friend's iPhone still fails: see 19. (Confirmed and published 23 December 2026.)
 17. [x] Phone layout: joystick at the right, smaller bars, menus that fit. (Confirmed by the user on the phone and published 23 December 2026.)
 18. [x] Black flicker on the phone, gone since the resolution changes before the frame is drawn. (Confirmed by the user on the phone and published 23 December 2026.)
+19. [ ] iPhone: the display was lost on a friend's iPhone 15 Pro. WebGL first and a second try with the other way to draw are built, but not published or tried on an iPhone yet.
 
 ## Commands
 
@@ -77,6 +78,7 @@ npm run data:geo                                                                
 - `js/quality.js` holds the levels (`PRESETS`), the choice and the automatic step down. `tuning` is live: read it every frame, don't copy it. `?quality=low|medium|high` picks a level, and `?shadows=`, `?ssr=`, `?bloom=`, `?msaa=` and `?res=` go over it.
 - `js/geometry-memory.js` empties the arrays of the city's shapes (`bigShapes` in `js/main.js`) once the graphics card has them, so code that runs while riding can't read or change them.
 - An instanced mesh that is refilled while riding needs `userData.streamed`, or its distant shadow stays where it was.
+- When the graphics card is lost, `recover` in `js/quality.js` says what the page tries next: Low, then the other way to draw, then a message that names the one that stopped. iPhones and iPads start with WebGL. `?engine=webgl` or `?engine=webgpu` picks one and turns that switch off.
 - Without WebGPU the browser draws with WebGL, as many phones do. A table that shaders read by number (`attributeArray`) needs `setPBO(true)` there, and `pbo.needsUpdate` when it changes. Test WebGL with Chrome's `--use-angle=vulkan` and `navigator.gpu` removed: the normal Windows path hides such mistakes.
 - Layers: 3 is a shadow for both cascades, 4 is seen and casts only near shadows, 5 casts only near shadows, 6 only distant ones.
 - Anything that resizes the canvas (`setPixelRatio`, `setSize`) has to run before the frame is drawn, or a black frame shows: that was a flicker every two seconds on the user's phone.

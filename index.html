@@ -113,6 +113,7 @@
         slow: ['This is taking longer than usual. You can wait, or try again.', 'C’est plus long que d’habitude. Vous pouvez patienter ou réessayer.'],
         lost: ['The 3D display has stopped. Please try again.', 'L’affichage 3D s’est arrêté. Veuillez réessayer.'],
         lower: ['The 3D display stopped. Opening again in low quality…', 'L’affichage 3D s’est arrêté. Réouverture en qualité basse…'],
+        other: ['The 3D display stopped. Opening it another way…', 'L’affichage 3D s’est arrêté. Réouverture d’une autre façon…'],
         why: ['Reason: ', 'Raison : '],
         retry: ['Try again', 'Réessayer']
       };
@@ -135,7 +136,7 @@
         retry.hidden = !button;
         retry.onclick = () => location.reload();
       };
-      const reopen = () => { failed = true; say('lower', false); setTimeout(() => location.reload(), 2500); };
+      const reopen = (what = 'lower') => { failed = true; say(what, false); setTimeout(() => location.reload(), 2500); };
       const fail = (what = 'failed', why = '') => {
         if (failed || (ready && what !== 'lost')) return;
         failed = true;

@@ -68,17 +68,24 @@ async function initApp() {
   const renderer = new THREE.WebGPURenderer({
     ...perf.rendererOptions(),
     powerPreference: 'high-performance',
-    reversedDepthBuffer: true
+    reversedDepthBuffer: true,
+    forceWebGL: qualityLevel.engine === 'webgl'
   });
   // The browser can take the graphics card away (too little memory on a phone, a driver update, a crash): nothing is drawn
-  // from then on. The page opens once more on Low (js/quality.js), and if that doesn't help it says why
+  // from then on. The page opens once more on Low, then with the other way to draw (js/quality.js), and if that doesn't
+  // help it says which one stopped, and when
   const onDeviceLost = renderer.onDeviceLost;
   let keepPlace = () => {};
   renderer.onDeviceLost = function (info) {
     onDeviceLost.call(this, info);
+    if (lost) return;
     lost = true;
-    if (window.startup && qualityLevel.fallBack()) { keepPlace(); window.startup.reopen(); }
-    else window.startup?.fail('lost', [info.reason, info.message].filter((s) => s && s !== 'unknown').join(': '));
+    const next = window.startup && qualityLevel.recover(info.api === 'WebGL' ? 'webgl' : 'webgpu');
+    if (next) { keepPlace(); window.startup.reopen(next); return; }
+    const seconds = Math.round((performance.now() - (initTimings ? 0 : readyAt)) / 1000);
+    const when = initTimings ? tr(`${info.api}, loading for ${seconds} s, after "${initTimings.at(-1) || 'start'}"`, `${info.api}, chargement depuis ${seconds} s, après « ${initTimings.at(-1) || 'start'} »`)
+      : tr(`${info.api}, after riding for ${seconds} s`, `${info.api}, après ${seconds} s de balade`);
+    window.startup?.fail('lost', [when, info.reason, info.message].filter((s) => s && s !== 'unknown').join('. '));
   };
   // The pixel ratio follows the frame time where the GPU is the limit (the helicopter): js/dynamic-resolution.js
   // (from 1 pixel per CSS pixel, up to 1.5 on a Retina display where there is room, fewer on the lighter settings)
@@ -102,6 +109,13 @@ async function initApp() {
 
   // (the street name signs are drawn with the web font: wait for it, though not long)
   await Promise.all([renderer.init(), Promise.race([document.fonts?.load('700 44px Overpass'), new Promise((done) => setTimeout(done, 2000))]).catch(() => {})]);
+  // On Apple's devices WebGL makes a new list of triangles for every shape with a value of its own per triangle (the
+  // buildings, the people), and can lose the graphics card over it (WebKit bug 286297), unless each triangle's first corner
+  // carries that value. Ours have the same one in all three
+  if (qualityLevel.apple && renderer.backend.gl) {
+    const provoking = renderer.backend.gl.getExtension('WEBGL_provoking_vertex');
+    provoking?.provokingVertexWEBGL(provoking.FIRST_VERTEX_CONVENTION_WEBGL);
+  }
   markInit('renderer');
   console.info(`[renderer] Three.js r${THREE.REVISION}; ${renderer.backend.isWebGPUBackend ? 'WebGPU' : 'WebGL fallback'}`);
   container.dataset.renderer = renderer.backend.isWebGPUBackend ? 'WebGPU' : 'WebGL fallback';
@@ -1031,6 +1045,7 @@ async function initApp() {
         if (loadingOverlay) loadingOverlay.classList.add('hidden');
         window.startup?.done();
         readyAt = performance.now();
+        setTimeout(() => { if (!lost) qualityLevel.settleEngine(renderer.backend.isWebGPUBackend ? 'webgpu' : 'webgl'); }, 20000);
         // (shapes out of sight reach the graphics card later, when they are first drawn)
         const releasing = setInterval(() => { if (!release().waiting) clearInterval(releasing); }, 4000);
         release();
