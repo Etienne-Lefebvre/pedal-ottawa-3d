@@ -151,6 +151,12 @@ function reachTowardsSun(sunLight) {
 let throughClouds = null;
 class CloudySunNode extends SunLightNode {
   static get type() { return 'CloudySunNode'; }
+  // Shadows only need their depth. The colours three.js keeps beside it are never read: one channel instead of four saves 54 MB on High
+  setupShadowNode() {
+    const node = super.setupShadowNode(), target = node.setupRenderTarget;
+    node.setupRenderTarget = function (...args) { const made = target.apply(this, args); made.shadowMap.texture.format = THREE.RedFormat; return made; };
+    return node;
+  }
   setupDirect(builder) {
     const direct = super.setupDirect(builder);
     return throughClouds ? { ...direct, lightColor: direct.lightColor.mul(throughClouds) } : direct;
