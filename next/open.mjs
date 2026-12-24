@@ -10,7 +10,7 @@ export async function open({ size = [2560, 1440], query = '', port = 8791, free 
   await page.addInitScript(() => { window.MARKS = []; window.MARK = t => MARKS.push([Math.round(performance.now()), t]); });
   if (init) await page.addInitScript(init);
   const t = Date.now(), close = async () => { await b.close(); server.close(); }; await page.goto(`http://127.0.0.1:${port}/` + (query ? '?' + query : ''));
-  try { await page.waitForFunction(() => (window.LDN && LDN.mode) || document.querySelector('.err'), null, { timeout: 180000, polling: 200 }); } catch (e) { errors.push('never ready'); }
+  for (;;) { await new Promise(r => setTimeout(r, 200)); if (await page.evaluate(() => !!(window.LDN && LDN.mode) || !!document.querySelector('.err')).catch(() => false)) break; if (errors.some(e => e.startsWith('page:')) && Date.now() - t > 4000) break; /* an error while starting: no use waiting */ if (Date.now() - t > 100000) { errors.push('never ready'); break; } }
   const loaded = Date.now() - t; if (!await page.evaluate(() => !!window.LDN)) { console.log('did not start', errors.slice(0, 4).join('\n')); await close(); process.exit(1); }
   await page.evaluate(() => Promise.race([LDN.warm, new Promise(r => setTimeout(r, 120000))])); const warm = Date.now() - t;
   await page.evaluate(() => { LDN.fly = null; LDN.ui.riding(true); LDN.ui.loadEl?.remove(); document.getElementById('ui').style.display = 'none'; });
