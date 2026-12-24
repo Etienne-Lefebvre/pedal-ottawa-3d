@@ -911,6 +911,14 @@ async function initApp() {
     simClock.tick(dt);
     elapsed += dt;
 
+    // Before anything is drawn: a new resolution wipes the canvas, and after the picture that would be a black frame
+    if (warmedUp) dynamicResolution.update(rawDt * 1000, now);
+    if (governor && !document.hidden && now - readyAt > 4000) {
+      const next = governor.update(rawDt * 1000, now);
+      if (next) useQuality(next);
+      if (governor.done) governor = null;
+    }
+
     // Update 3rd-person controllers, camera, signals, traffic & vehicle collisions, building LODs, and dynamic shadow focus.
     // perf.run() times each section (?perf=1) and skips the systems switched off (?off=..., js/perf.js).
     perf.run('controls');
@@ -1061,12 +1069,6 @@ async function initApp() {
       renderLocation(where === activeEnt.position && activeEnt.skating
         ? { place: onCanal(where.x, where.z) ? tr('Rideau Canal Skateway', 'Patinoire du canal Rideau') : tr('Outdoor rink', 'Patinoire extérieure') }
         : locationAt(where.x, where.z));
-    }
-    if (warmedUp) dynamicResolution.update(rawDt * 1000, now);
-    if (governor && !document.hidden && now - readyAt > 4000) {
-      const next = governor.update(rawDt * 1000, now);
-      if (next) useQuality(next);
-      if (governor.done) governor = null;
     }
     perf.endFrame();
   });

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { createDynamicResolution, MIN_SCALE } from '../js/dynamic-resolution.js';
 
@@ -99,4 +100,13 @@ test('from a sharp view into a heavy one: back to 1 at once, even when the vsync
   // 120 Hz: frames rounded to 8.3 ms; 26 ms at 1.5, 20 at 1: both rounded to 25 ms
   frames((r) => Math.ceil((14 + 6 * r * r) / (1000 / 120)) * (1000 / 120), 10);
   assert.equal(renderer.ratio, 1);
+});
+
+test('the resolution changes before the frame is drawn: afterwards the canvas would be shown black', () => {
+  const main = readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
+  const loop = main.slice(main.indexOf('renderer.setAnimationLoop('));
+  const drawn = loop.indexOf('renderPipeline.render()');
+  for (const change of ['dynamicResolution.update(', 'useQuality(next)']) {
+    assert.ok(loop.indexOf(change) > 0 && loop.lastIndexOf(change) < drawn, change);
+  }
 });
