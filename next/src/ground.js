@@ -4,7 +4,7 @@ import { U } from './data.js';
 import { roadMat, paveMat, kerbMat } from './road/shade.js';
 import { waterMat, wallMat } from './road/water.js';
 import { findKerbs, cutRamps, Kerbs } from './road/kerb.js';
-import { HILLS, drape, raise, bendLine } from './land.js';
+import { HILLS, drape, layTile, raise, bendLine } from './land.js';
 
 export const KERB = .12, WATER = -5.2;
 
@@ -66,18 +66,20 @@ export function buildGround(pack, T, scene) {
     groundMat(T.grass, 2, { noise: T.noise, key: 'grass', rough: 1, puddle: '0.', vary: '.6 + .9 * n1.r' }),
     groundMat(T.gravel, 2, { noise: T.noise, key: 'gravel', rough: 1 }),
   ];
-  const Y = [0, KERB, KERB + .015, KERB + .005], tiles = new Map(), cross = findKerbs(pack), ramps = new Map(); // dropped kerbs, listed under every tile they touch
+  const Y = HILLS ? [0, KERB, KERB + .024, KERB + .014] : [0, KERB, KERB + .015, KERB + .005], /* two layers may each miss the ground by 8 mm */ tiles = new Map(), cross = findKerbs(pack), ramps = new Map(); // dropped kerbs, listed under every tile they touch
   for (const c of cross) for (const r of c.side) if (r?.ramp) for (const k of new Set([[-3, -3], [3, -3], [3, 3], [-3, 3]].map(([a, b]) => Math.floor((r.x + a) / head.tile) + ',' + Math.floor((r.z + b) / head.tile)))) { if (!ramps.has(k)) ramps.set(k, []); ramps.get(k).push(r); }
   for (const t of head.tiles) {
-    const [tx, tz] = t, rec = { tx, tz, layers: [] };
+    const [tx, tz] = t, rec = { tx, tz, layers: [] }, hilly = [];
     for (let k = 0; k < 4; k++) {
       const [vo, vn, io, ii] = t.slice(2 + k * 4, 6 + k * 4); rec.layers.push([vo, vn, io, ii]); if (!ii) continue;
       let p, n, ix = I.subarray(io, io + ii), y = Y[k]; const drop = k === 1 && ramps.get(tx + ',' + tz);
       if (drop) { const f = new Float32Array(vn * 2); for (let i = 0; i < vn * 2; i++) f[i] = (V[vo * 2 + i] - 2000) / 100; const c = cutRamps(f, ix, drop, tx * head.tile, tz * head.tile, y); p = c.pos; n = c.nor; ix = c.idx; }
       else { p = new Float32Array(vn * 3); n = new Float32Array(vn * 3); for (let i = 0; i < vn; i++) { p[i * 3] = (V[(vo + i) * 2] - 2000) / 100; p[i * 3 + 1] = y; p[i * 3 + 2] = (V[(vo + i) * 2 + 1] - 2000) / 100; n[i * 3 + 1] = 1; } }
+      if (HILLS) { hilly[k] = { p, n, ix, y }; continue; }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 3)); if (k > 1) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(vn * 2), 2)); g.setIndex(new THREE.BufferAttribute(p.length / 3 > 65535 ? new Uint32Array(ix) : new Uint16Array(ix), 1));
-      const m = new THREE.Mesh(drape(g, tx * head.tile, tz * head.tile), mats[k]); m.position.set(tx * head.tile, 0, tz * head.tile); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); group.add(m);
+      const m = new THREE.Mesh(g, mats[k]); m.position.set(tx * head.tile, 0, tz * head.tile); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); group.add(m);
     }
+    if (HILLS) layTile(Array.from({ length: 4 }, (_, k) => hilly[k]), tx * head.tile, tz * head.tile).forEach((g, k) => { if (!g) return; if (k > 1) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); const m = new THREE.Mesh(g, mats[k]); m.position.set(tx * head.tile, 0, tz * head.tile); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); group.add(m); });
     tiles.set(tx + ',' + tz, rec);
   }
   // kerbstones, gathered for blocks of three by three tiles. Paint, ironwork and the rest come later, from src/road/index.js
