@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { createTreeMaterial } from './tsl-materials.js';
-import { PHENO } from './phenology.js';
+import { TREE_YEARS } from './phenology.js';
 import { groundHeight } from './terrain.js';
 import { quality, tuning } from './quality.js';
 import { FAR_SHADOW_LAYER } from './scene-culling.js';
@@ -904,7 +904,7 @@ function createTreeField(scene, sites, shared = null) {
     dummy.matrix.toArray(mats, i * 16);
     tint.setHex(SPECIES[sp].tints[Math.floor(r3 * 2.999)]).multiplyScalar(0.82 + r1 * 0.36);
     data.set([tint.r, tint.g, tint.b, sp + r2 * 0.999], i * 4);
-    const ph = PHENO[t.pheno ?? 0] || PHENO[0];
+    const ph = TREE_YEARS[t.pheno ?? 0] || TREE_YEARS[0];
     if (ph.evergreen) pheno.set([0, 0, 0, -1], i * 4);
     else {
       // A few days' spread per tree (sun, soil, street heat)

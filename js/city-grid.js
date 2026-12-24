@@ -1,4 +1,3 @@
-import { PHENO } from './phenology.js';
 import * as THREE from 'three/webgpu';
 import {
   float,
@@ -659,16 +658,13 @@ function buildGenevaCityGrid(scene) {
       }
     }
   }
-  for (const mapped of CITY_DATA.trees || []) {
-    // (a tree on the lanes of the pilot area stands beside them, where the street is drawn wider than it is there)
-    const place = inPilot(mapped) ? besideLanes(mapped.x, mapped.z, 0.7, outdoors) : mapped;
+  // The mapped trees (tools/place-trees.mjs), each with its height, the width of its crown, its shape and its year
+  for (const [x, z, height, width, shape, year] of CITY_DATA.trees || []) {
+    // (one on a street's lanes stands beside them: the street is drawn wider than it is there)
+    const place = besideLanes(x, z, 0.7, outdoors);
     if (!place) continue;
-    const tree = { ...mapped, x: place.x, z: place.z };
-    const h = Math.abs(Math.sin(tree.x * 1.9 + tree.z * 8.1));
-    // Inventory trees: their genus picks the crown shape and the seasonal calendar (js/phenology.js)
-    const pheno = tree.g ?? 0;
-    parkTreeSites.push({ x: tree.x, z: tree.z, y: 0.09 + Math.max(0, terraceHeight(tree.x, tree.z) - groundHeight(tree.x, tree.z)), scale: tree.h ? Math.max(0.45, Math.min(1.8, tree.h / 13)) : 0.66 + h * 0.62,
-      species: tree.g != null ? (PHENO[pheno].shape === 2 && h < 0.3 ? 0 : PHENO[pheno].shape) : h < 0.42 ? 0 : h < 0.65 ? 1 : 2, yaw: h * Math.PI * 2, pheno });
+    parkTreeSites.push({ x: place.x, z: place.z, y: 0.09 + Math.max(0, terraceHeight(place.x, place.z) - groundHeight(place.x, place.z)), scale: Math.max(0.45, Math.min(1.8, height / 13)),
+      species: [0, 0, 1, 2, 2, 2, 0, 0][shape], yaw: Math.abs(Math.sin(x * 1.9 + z * 8.1)) * Math.PI * 2, pheno: year });
   }
   // OSM often maps a wooded area without mapping each individual tree. Fill
   // those patches procedurally, preserving mapped trees and clear paths.

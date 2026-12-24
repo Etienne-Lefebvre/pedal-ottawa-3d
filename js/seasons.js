@@ -1,14 +1,11 @@
 import { uniform } from 'three/tsl';
 import { iceOn, skatewayOpenOn, snowOn } from './winter.js';
 
-// Seasons: the trees follow their genus through the year: leafing out in spring,
-// turning in autumn (maples orange & red, limes and birches yellow, planes tan, chestnuts browning early, oaks and
-// beeches bronze), shedding their leaves in late autumn and standing bare in winter; conifers & evergreens stay green.
+// Seasons: the trees follow their species through the year (js/phenology.js): leafing out in spring, some in flower,
+// turning in autumn, shedding their leaves in late autumn and standing bare in winter; evergreens stay green.
 // The day of the year is a shared uniform (default: today's date; ?jour=AAAA-MM-JJ or ?saison=printemps|ete|automne|hiver
 // in the URL, or the Season menu).
 
-import { PHENO } from './phenology.js';
-export { PHENO, phenoClass, phenoState } from './phenology.js';
 
 const DAY = 86400000;
 export function dayOfYear(date) {

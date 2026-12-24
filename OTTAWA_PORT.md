@@ -227,15 +227,9 @@ npm run data:geo
 
 Known gaps: a narrow lawn along the edge of Marion Dewar Plaza is paved over.
 
-### Trees (later)
+### Trees
 
-OpenStreetMap's trees are used automatically. The City's [tree inventory](https://ottawa.ca/en/canopy-cover-and-tree-inventory) is better. The builder reads `tools/data/cache/geneva_trees.json` in this shape, with UTM positions:
-
-```json
-{ "trees": [{ "E": 445776, "N": 5029957, "height": 9, "crown": 5, "genus": "Acer", "situation": "Trottoir/Zone piétonnière" }] }
-```
-
-`situation` marks street trees and must be one of the French values in the builder's `STREET` pattern.
+Until 24 December 2026 the trees were OpenStreetMap's, all 10 m high and of no species. They now come from `tools/place-trees.mjs`; see "Trees and grass" in section 6.
 
 ## 6. Remove Geneva from the app
 
@@ -446,7 +440,7 @@ The user likes [Toronto Explorer](https://toronto-explorer.vercel.app/) and aske
 | 1 | Photo textures for roads, sidewalks, plazas and walls (done) |
 | 2 | Windows, reflections and night light (done) |
 | 3 | Sky, clouds and daylight, in two parts (approved 24 December 2026) |
-| 4 | Trees and grass, with the City's tree inventory |
+| 4 | Trees and grass, with the City's tree inventory, in two parts (approved 24 December 2026) |
 | 5 | Benches, lamps, planters and signs, one place at a time |
 | 6 | Better cyclists and cars |
 | 7 | Title screen, calmer interface, faster start |
@@ -565,6 +559,19 @@ What a frame costs after part 1 and after part 2, on the user's computer at 2560
 | Low | 6.1 → 6.1 ms | 6.7 → 6.7 ms | 6.7 → 6.8 ms | 254 MB |
 
 Golden Hour isn't in that check. Measured by itself, with its long shadows: 16.1 to 16.2 ms on High, 12.2 to 12.8 on Medium. The cloud shadows cost 0.1 ms or less.
+### Trees and grass (after that)
+
+Approved on 24 December 2026, in two parts, on the whole map: first the trees, then the lawns.
+
+**The trees' data.** The City's current [tree inventory](https://ottawa.ca/en/canopy-cover-and-tree-inventory) has 3,948 standing trees on the map, with species and trunk (`tools/fetch-ottawa-trees.py`). Most of OpenStreetMap's come from the same list as it was in 2013: of its 346 ash trees the City now lists 16. Those are left out. Its others, 1,967 trees such as those on federal land, stay.
+
+- **Height and width of the crown** are measured in the federal 1 m survey for 4,453 of the 5,816 trees. Half are between 5 and 11 m high.
+- **Assumption:** a tree on the 2013 list and not on today's was cut down.
+- **Assumption:** where the survey doesn't fit the trunk (a building beside it, a bigger tree over it, planted since), the height follows from the trunk, by what the City's other trees show.
+- **Assumption:** the 1,967 others have no species. Each gets that of a City tree of about its height.
+- **Assumption:** when leaves appear, turn and fall, and when a tree flowers (`js/phenology.js`), is an estimate per species.
+- 104 trees stood in a building's outline and moved out of it, 8 were left out. No tree stands on a street's lanes any more.
+
 ### What to remove from Geneva
 
 Start with `js/main.js`. These calls build things Ottawa doesn't have. Remove each one, its import, and its later uses, mostly in the update loop near line 900 and in `createDataPanel`:

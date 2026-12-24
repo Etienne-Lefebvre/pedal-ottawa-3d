@@ -8,7 +8,7 @@
 //   tools/data/cache/osm_parts.json         the buildings modelled in 3D there, query tools/data/q_parts.overpassql
 //   tools/data/cache/ottawa_roofs.f32        heights above the ground, HRDEM 1 m survey (tools/fetch-ottawa-roofs.py)
 //   tools/data/cache/ottawa_heights.json    City of Ottawa building heights (tools/fetch-ottawa-heights.py)
-//   tools/data/cache/geneva_trees.json      optional tree inventory; OSM's trees otherwise
+//   tools/data/cache/ottawa_trees.json      the City's trees (tools/fetch-ottawa-trees.py)
 // Frame: js/ottawa-frame.js (UTM 18N offset: x = east, z = south, metres). Terrain heights live in
 // data/ottawa-terrain.bin (tools/fetch-ottawa-terrain.py, then tools/build-ottawa-terrain.mjs).
 // usage: node tools/build-ottawa-geodata.mjs [out.js]
@@ -17,7 +17,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FRAME, WORLD_BOUNDS, lonLatToWorld, utmToWorld } from '../js/ottawa-frame.js';
 import { parseTerrain, gridHeight } from '../js/terrain-grid.js';
-import { phenoClass } from '../js/phenology.js';
+import { placeTrees } from './place-trees.mjs';
 import { toWorld, flat, geomPts, inFrame, ringArea, bbox, bboxInFrame, rdp, simplifyWay, closed, cleanRing, polygons, clipToFrame, cutAtFrame } from './osm-geometry.mjs';
 import { measureWidths } from './street-widths.mjs';
 import { placeSignals } from './traffic-signals.mjs';
@@ -256,7 +256,7 @@ for (const e of elements) {
   if (e.type === 'node') {
     const [x, z] = toWorld(e.lon, e.lat);
     if (!inFrame(x, z)) continue;
-    if (t.natural === 'tree') trees.push({ x: r1(x), z: r1(z), h: r1(num(t.height) ?? 10) });
+    if (t.natural === 'tree') trees.push({ x, z, ref: t.ref, conifer: t.leaf_type === 'needleleaved' });
     else if (t.highway === 'traffic_signals') signals.push({ x: r1(x), z: r1(z) });
     else if (t.amenity === 'fountain') fountains.push({ x: r1(x), z: r1(z), name: t.name || '' });
     else if (t.railway === 'tram_stop') tramStops.push({ x: r1(x), z: r1(z), name: t.name || '' });
@@ -687,20 +687,12 @@ for (const b of buildings) {
   landmarks[key] = { x: r1((bb.x0 + bb.x1) / 2), z: r1((bb.z0 + bb.z1) / 2), w: r1(bb.x1 - bb.x0), d: r1(bb.z1 - bb.z0), h: b.h, area: Math.round(area), ring: b.ring };
 }
 
-// --- Cantonal tree inventory (ICA, SITG) replaces the sparser OSM trees ----------------------------------------------------
-// The inventory surveys each tree's total height and crown; when the height is missing it is estimated from the crown
-// (broad urban limes, planes & chestnuts: roughly 1.3x the crown + trunk), else from the planting year.
-const TREES = path.join(CACHE, 'geneva_trees.json');
-const STREET = /^(Bords de voie|Trottoir\/Zone piétonnière|Place|Parking)$/;
-if (fs.existsSync(TREES)) {
-  const year = new Date().getFullYear();
-  const { trees: city } = JSON.parse(fs.readFileSync(TREES, 'utf8'));
-  trees = city.map((g) => {
-    const { x, z } = utmToWorld(g.E, g.N);
-    const h = g.height ? Math.min(40, Math.max(3, g.height)) : g.crown ? Math.min(30, 3 + g.crown * 1.3) : g.planted ? Math.min(24, 4 + (year - g.planted) * 0.4) : 10;
-    return { x: r1(x), z: r1(z), h: r1(h), crown: g.crown ?? null, street: STREET.test(g.situation || ''), g: phenoClass(g.genus) };
-  }).filter((t) => inFrame(t.x, t.z));
-  log(`using ${trees.length} trees from the cantonal inventory`);
+// --- Trees: the City's list and OpenStreetMap's others, as tall and wide as the survey shows them (tools/place-trees.mjs) ----
+{
+  const file = path.join(CACHE, 'ottawa_trees.json');
+  if (!fs.existsSync(file)) throw new Error('tools/data/cache/ottawa_trees.json is missing: run tools/fetch-ottawa-trees.py');
+  const city = readJson('ottawa_trees.json').trees.map(([E, N, species, trunk]) => ({ ...utmToWorld(E, N), species, trunk })).filter((t) => inFrame(t.x, t.z));
+  trees = placeTrees({ city, others: trees, buildings, at: readSurvey().at, log }).map(([x, z, h, w, ...kind]) => [r1(x), r1(z), r1(h), r1(w), ...kind]);
 }
 
 // --- Traffic lights: poles on the corners of the junctions OpenStreetMap marks (tools/traffic-signals.mjs) -----------------
@@ -776,6 +768,7 @@ const data = {
     sources: [
       { name: 'OpenStreetMap contributors', license: 'ODbL 1.0', attribution: '© OpenStreetMap contributors' },
       { name: 'City of Ottawa: 3D Buildings LOD1 (building heights where the survey has none)', license: 'Open Government Licence – City of Ottawa', url: 'https://open.ottawa.ca/datasets/3c737857fb174e748b51669cde5e5906_0' },
+      { name: 'City of Ottawa: Tree Inventory (its trees and their species)', license: 'Open Government Licence – City of Ottawa', url: 'https://ottawa.ca/en/canopy-cover-and-tree-inventory' },
       { name: 'Natural Resources Canada: HRDEM Mosaic, 1 m (terrain, building heights)', license: 'Open Government Licence – Canada', url: 'https://open.canada.ca/data/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b' }
     ],
     areas, shopKinds: SHOP_KINDS, french,
