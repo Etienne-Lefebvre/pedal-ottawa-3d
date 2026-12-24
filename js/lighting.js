@@ -97,14 +97,14 @@ const TIME_PRESETS = {
     roadWetness: 0.55,
     envIntensity: 0.36,
     canyonBounce: 0.32,
-    sky: { haze: 1.6, exposure: 620, glow: 0.22, stars: 0.6, cover: 0.3, veils: 0.45, ceiling: 0.16, soft: 1.6, above: 0.5 },
+    sky: { haze: 1.6, exposure: 620, glow: 0.22, stars: 0.6, cover: 0.3, veils: 0.45, ceiling: 0.16, soft: 1.6, above: 0.8 },
     nightFactor: 0.05
   },
   midnight: {
     id: 'midnight',
     moonlit: true,
     sunColor: 0x8cb0e8,
-    sunIntensity: 0.7, // (the moon: low, or its shadows cut the walls in two)
+    sunIntensity: 0.45, // (the moon: low, or its shadows cut the walls in two and it glares in the puddles)
     hemiSky: 0x55667c,
     hemiGround: 0x4a3f38,
     hemiIntensity: 2.4,
