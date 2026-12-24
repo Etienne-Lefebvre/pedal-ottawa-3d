@@ -34,8 +34,8 @@ import { setGlassLight, setGlassSky } from './glass.js';
 // and Occlusion-Aware Urban Canyon Global Illumination for Three.js r186 WebGPURenderer
 
 // sky: haze (1 a clear day), exposure (how bright the sky is drawn), cover and veils (the share of the sky with heaped
-// and with thin clouds), ceiling (how bright the grey one of a rainy hour is). skyLight: the light that the streets get from
-// the sky, on average
+// and with thin clouds), ceiling (how bright the grey one of a rainy hour is), soft (the share of the hemisphere
+// light that is left under a clear sky)
 // (sunDir: x = east, y = up, z = south. The sun and the moon of the northern hemisphere stand in the south)
 const lerp = (a, b, t) => a + (b - a) * t;
 
@@ -46,7 +46,7 @@ const TIME_PRESETS = {
     // Crisp Manhattan canyon sun slicing across avenues & intersections so buildings, cars, trees & pedestrians cast sharp shadows
     sunDir: new THREE.Vector3(-0.44, 0.58, 0.68).normalize(),
     sunColor: 0xffca92,
-    sunIntensity: 5.8,
+    sunIntensity: 6.2,
     hemiSky: 0xb3c6e2,
     hemiGround: 0xc88a62, // Warm terracotta / limestone upward canyon bounce
     hemiIntensity: 1.48,
@@ -58,8 +58,7 @@ const TIME_PRESETS = {
     roadWetness: 0.28,
     envIntensity: 0.54,
     canyonBounce: 0.52,
-    sky: { haze: 1.3, exposure: 13, cover: 0.3, veils: 0.4, ceiling: 0.5 },
-    skyLight: [0.29, 0.56, 0.88],
+    sky: { haze: 1.3, exposure: 13, cover: 0.3, veils: 0.4, ceiling: 0.5, soft: 0.5 },
     nightFactor: 0.0
   },
   midday: {
@@ -67,7 +66,7 @@ const TIME_PRESETS = {
     name: 'Sunny Midday · 13:30',
     sunDir: new THREE.Vector3(-0.34, 0.82, 0.46).normalize(),
     sunColor: 0xfff5e8,
-    sunIntensity: 6.6,
+    sunIntensity: 6.8,
     hemiSky: 0xcddaec, // (nearly neutral: the sky's own blue already comes with the environment map)
     hemiGround: 0xb89678, // Warm sunlit masonry & pavement bounce
     hemiIntensity: 1.58,
@@ -79,16 +78,15 @@ const TIME_PRESETS = {
     roadWetness: 0.08,
     envIntensity: 0.58,
     canyonBounce: 0.58,
-    sky: { haze: 1, exposure: 12.5, cover: 0.3, veils: 0.3, ceiling: 0.47 },
-    skyLight: [0.21, 0.5, 0.98],
+    sky: { haze: 1, exposure: 12.5, cover: 0.3, veils: 0.3, ceiling: 0.47, soft: 0.72 },
     nightFactor: 0.0
   },
   twilight: {
     id: 'twilight',
     name: 'Blue Hour · 19:15',
     sunDir: new THREE.Vector3(-0.52, 0.36, 0.77).normalize(),
-    sunColor: 0xff9466,
-    sunIntensity: 3.1,
+    sunColor: 0xffb08a,
+    sunIntensity: 4.2,
     hemiSky: 0x4c6ca8,
     hemiGround: 0x6e5048,
     hemiIntensity: 0.85,
@@ -100,8 +98,7 @@ const TIME_PRESETS = {
     roadWetness: 0.55,
     envIntensity: 0.36,
     canyonBounce: 0.32,
-    sky: { haze: 1.6, exposure: 6, cover: 0.3, veils: 0.45, ceiling: 0.16 },
-    skyLight: [0.98, 1.2, 1.0],
+    sky: { haze: 1.6, exposure: 6, cover: 0.3, veils: 0.45, ceiling: 0.16, soft: 1 },
     nightFactor: 0.28
   },
   midnight: {
@@ -121,8 +118,7 @@ const TIME_PRESETS = {
     roadWetness: 0.62,
     envIntensity: 0.5,
     canyonBounce: 0.18,
-    sky: { haze: 1, exposure: 2, cover: 0.22, veils: 0.3, ceiling: 0.03 },
-    skyLight: [0.015, 0.039, 0.085],
+    sky: { haze: 1, exposure: 2, cover: 0.22, veils: 0.3, ceiling: 0.03, soft: 1 },
     nightFactor: 0.86
   }
 };
@@ -146,7 +142,8 @@ class LightingSystem {
     // which would otherwise clear Cascade 0 when rendering Cascade 1 in SunShadowNode!
     this.scene.background = null;
 
-    this.sky = createSky(renderer, { clouds: quality.preset.clouds });
+    const { clouds: size, cloudSteps: steps, cloudEdges: fine } = quality.preset;
+    this.sky = createSky(renderer, { clouds: { size, steps, fine } });
     // Its unit box must contain the camera wherever it flies (it renders at the far plane whatever its size)
     this.skyMesh = this.sky.mesh;
     this.skyMesh.scale.setScalar(200000);
@@ -264,13 +261,12 @@ class LightingSystem {
     clouds.wind.set((x * Math.cos(a) - z * Math.sin(a)) * 0.003, (x * Math.sin(a) + z * Math.cos(a)) * 0.003);
     clouds.high.value = grey ? 0.9 : 1.75;
     clouds.redraw();
-    // What the streets get. The picture of the sky lights them too (bakeEnvironmentMap), but it is darker than the light
-    // they were tuned for: the soft light from above makes up for the rest
-    const shown = grey ? [mean, mean, mean] : average.map((v) => v * exposure), wanted = grey ? shown.map((v) => v * lerp(1.7, 1.15, Math.max(w.snow, w.fog))) : p.skyLight;
-    const fill = new THREE.Color().fromArray(wanted.map((v, i) => Math.max(0, v - shown[i]) * Math.PI * p.envIntensity));
-    this.hemiLight.color.multiplyScalar(this.hemiLight.intensity).add(fill);
-    this.hemiLight.groundColor.multiplyScalar(this.hemiLight.intensity).add(fill.multiplyScalar(0.5));
-    this.hemiLight.intensity = 1;
+    // The picture of the sky lights the streets from all sides (bakeEnvironmentMap), so less has to come from the soft light
+    // from above; under a grey ceiling a little more
+    const { hemiLight } = this, more = grey ? mean * lerp(0.3, 0.12, Math.max(w.snow, w.fog)) * Math.PI * p.envIntensity : 0, soft = hemiLight.intensity * (grey ? 1 : p.sky.soft);
+    hemiLight.color.multiplyScalar(soft).addScalar(more);
+    hemiLight.groundColor.multiplyScalar(soft).addScalar(more / 2);
+    hemiLight.intensity = 1;
   }
 
   applyPreset(presetId, force = false) {
