@@ -536,12 +536,35 @@ What a frame costs, before and after, on the user's computer at 2560 × 1440:
 
 Looking up at much sky, High takes 16 ms instead of 16.5. High has 3 MB of its memory limit left, the phone 2 MB.
 
-**Part 2, sun and night** (started 24 December 2026, not finished). By day the sun now stands where it does over Ottawa: 66° up at half past one in July, 21° in January. Its colour follows from its height. Golden Hour is a fixed time before sunset, so the clock and the buses start at another hour in each season.
+**Part 2, sun and night** (24 December 2026, waiting for the user's test).
 
-- One or two hours before sunset is the user's choice, from pictures of both. At one hour the sun is 7 to 9° up and nearly every street lies in the shade; at two hours it is 14 to 19° up.
-- The formulas are NOAA's short ones, good to about half a degree. The map's north is half a degree off the real one, which is left out.
-- **Different from the approved plan:** Midday starts the clock at 13:30, not 12:30, because that is the hour the plan gave for its sun.
+- **By day** the sun stands where it does over Ottawa: 66° up at half past one in July, 21° in January. Its colour follows from its height, and even far towers throw their long shadows.
+- **Golden Hour** is two hours before sunset, the user's choice from pictures: 14 to 19° up. At one hour nearly every street lies in the shade.
+- **Blue Hour** has the sun 4° below the horizon: orange in the west, blue above, clouds that still glow on that side, and no shadows.
+- **Night** has the 725 brightest stars that rise over Ottawa, where they stand at 23:00 on that day, and a full moon.
+- **Cloud shadows** on High and Medium, from the same clouds one sees. They fade out when the sun is low: one would look through so many clouds towards it that it would be gone most of the time.
+- The clock and the buses start at the hour of the light, so at another one in each season.
 
+Assumptions and what is left out:
+
+- The moon is full every night, and drawn 1.6 times as wide as the real one. Its dark seas are only sketched.
+- The sun's place is good to about half a degree (NOAA's short formulas). The map's north is half a degree off the real one, which is left out. Star places are those of the year 2000, a third of a degree from today's.
+- The sun stays where it is while one rides, although the clock runs.
+- Windows that mirror buildings (js/glass.js) don't know the cloud shadows.
+
+Different from the approved plan: Midday starts the clock at 13:30 instead of 12:30, because that is the hour the plan gave for its sun.
+
+The stars come from the catalogue of [d3-celestial](https://github.com/ofrohn/d3-celestial) (Olaf Frohn, BSD 3-Clause). The Yale Bright Star Catalogue was the other choice, but no clear licence was found for it.
+
+What a frame costs after part 1 and after part 2, on the user's computer at 2560 × 1440 (evening: Blue Hour):
+
+| | By day | Evening | Night | Graphics memory |
+|---|---|---|---|---|
+| High | 15.1 → 14.9 ms | 17.8 → 15.5 ms | 17.1 → 17.1 ms | 559 → 558 MB |
+| Medium | 12 → 11.7 ms | 13.4 → 11.6 ms | 13.5 → 13.3 ms | 383 → 384 MB |
+| Low | 6.1 → 6.1 ms | 6.7 → 6.7 ms | 6.7 → 6.8 ms | 254 MB |
+
+Golden Hour isn't in that check. Measured by itself, with its long shadows: 16.1 to 16.2 ms on High, 12.2 to 12.8 on Medium. The cloud shadows cost 0.1 ms or less.
 ### What to remove from Geneva
 
 Start with `js/main.js`. These calls build things Ottawa doesn't have. Remove each one, its import, and its later uses, mostly in the update loop near line 900 and in `createDataPanel`:
