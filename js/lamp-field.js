@@ -56,7 +56,11 @@ export function bakeLamps(lamps, buildings, bounds) {
   const [x0, z0] = bounds, cols = Math.ceil((bounds[2] - x0) / CELL), rows = Math.ceil((bounds[3] - z0) / CELL);
   const walls = buildingCells(buildings, x0, z0, cols, rows);
   const sum = new Float32Array(cols * rows * 3), weight = new Float32Array(cols * rows), height = new Float32Array(cols * rows), free = new Float32Array(SECTORS + 1);
+  // The sector in which a cell lies, by how many cells it is from the lamp's own (near enough: a sector is 7.5° wide)
+  const wide = Math.ceil(REACH / CELL) + 1, across = 2 * wide + 1, sector = new Float32Array(across * across);
+  for (let r = -wide; r <= wide; r++) for (let c = -wide; c <= wide; c++) sector[(r + wide) * across + c + wide] = ((Math.atan2(r, c) / (2 * Math.PI) + 1) % 1) * SECTORS;
   for (const lamp of lamps) {
+    const ownC = Math.floor((lamp.x - x0) / CELL), ownR = Math.floor((lamp.z - z0) / CELL);
     let shaded = false;
     for (let s = 0; s < SECTORS; s++) {
       const angle = (s / SECTORS) * 2 * Math.PI, dx = Math.cos(angle), dz = Math.sin(angle);
@@ -77,7 +81,7 @@ export function bakeLamps(lamps, buildings, bounds) {
       const fade = 1 - (d2 / (REACH * REACH)) ** 2;
       let light = fade * fade / (1 + d2 / (SPREAD * SPREAD));
       if (shaded) {
-        const at = ((Math.atan2(-dz, -dx) / (2 * Math.PI) + 1) % 1) * SECTORS, s = Math.floor(at), reach = free[s] + (free[s + 1] - free[s]) * (at - s);
+        const at = sector[(r - ownR + wide) * across + c - ownC + wide], s = Math.floor(at), reach = free[s] + (free[s + 1] - free[s]) * (at - s);
         light *= Math.min(1, Math.max(0, (reach + 1 - Math.sqrt(d2)) / 2));
       }
       if (light <= 0) continue;
@@ -91,7 +95,7 @@ export function bakeLamps(lamps, buildings, bounds) {
     const o = i * 4;
     data[o] = data[o + 1] = 128;
     if (!weight[i]) continue;
-    const x = sum[i * 3], y = sum[i * 3 + 1], z = sum[i * 3 + 2], all = Math.hypot(x, y, z);
+    const x = sum[i * 3], y = sum[i * 3 + 1], z = sum[i * 3 + 2], all = Math.sqrt(x * x + y * y + z * z);
     data[o] = byte(x / all * 0.5 + 0.5); data[o + 1] = byte(z / all * 0.5 + 0.5);
     data[o + 2] = byte(Math.sqrt(all / RANGE)); data[o + 3] = byte((height[i] / weight[i] - LOW) / SPAN);
   }

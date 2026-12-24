@@ -444,7 +444,7 @@ The user likes [Toronto Explorer](https://toronto-explorer.vercel.app/) and aske
 |---|---|
 | 0 | Fixed picture spots, speed limits, object check (done) |
 | 1 | Photo textures for roads, sidewalks, plazas and walls (done) |
-| 2 | Windows, reflections and night light |
+| 2 | Windows, reflections and night light (built, waiting for the user) |
 | 3 | Sky, clouds and daylight |
 | 4 | Trees and grass, with the City's tree inventory |
 | 5 | Benches, lamps, planters and signs, one place at a time |
@@ -470,6 +470,22 @@ The user likes [Toronto Explorer](https://toronto-explorer.vercel.app/) and aske
 | Low | 6 ms | 7.6 ms | 242 MB | 0.5 MB |
 
 High has 19 MB of its memory limit left, so batch 2 can't add pictures of this size without taking something away.
+
+**Batch 2** (23 December 2026, not published yet). Around the corner, by day and by night: rooms behind the glass, with offices in the glass towers and shelves, counters and lamps in the shops; lit windows that differ in brightness and colour, some with blinds; glass that mirrors the sky and the real buildings; a faint shine of the lamps on dry streets and long streaks in the rain; and people who no longer walk through the walls (40 to 47 of about 690 did). On the whole map, in the evening and at night: a dark blue sky instead of a black one, walls and lawns that stay visible, wider and softer lamplight at the right height everywhere, and no sun shining through rain clouds.
+
+- **Assumption:** what is in the rooms and shops is made up. Only the kind of room follows from the building.
+- **Different from the approved plan:** the glass was to mirror one picture taken at the corner. It follows a map of the real buildings instead, which is right from every spot. It still has no cars or people.
+- On Medium only the glass towers mirror the buildings, on Low nothing does: there windows only mirror the sky.
+
+What a frame costs at the corner, before and after, on the user's computer at 2560 × 1440:
+
+| | By day | Evening | Night | Graphics memory |
+|---|---|---|---|---|
+| High | 14.9 → 15 ms | 18.8 → 17.4 ms | 18.4 → 16.8 ms | 543 → 551 MB |
+| Medium | 11.8 → 12 ms | 14.3 → 13.6 ms | 14.5 → 14 ms | 369 → 376 MB |
+| Low | 6 → 6.3 ms | 7.5 → 7.2 ms | 7.6 → 7.2 ms | 242 → 249 MB |
+
+So High still misses 60 frames a second in the evening, by less than before. In the rain it takes 17.7 ms by day (17.3 before) and 19.9 ms in the evening (20.7 before). Opening the ride takes about 1 second longer (13.4 instead of 12.5 s), mostly because the shaders of the windows are longer. High has 11 MB of its memory limit left.
 
 **Found by the object check, not fixed yet:** 214 lamp posts and 216 trees stand on a street's lanes, on Albert, Slater and Laurier among others. Shop signs and awnings stick out above the roof of a low building at (152, 242), on Elgin.
 

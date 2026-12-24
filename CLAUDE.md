@@ -29,10 +29,11 @@ Checkpoints, all confirmed by the user:
 18. [x] Black flicker on the phone, gone since the resolution changes before the frame is drawn. (Confirmed by the user on the phone and published 23 December 2026.)
 19. [ ] iPhone: the display was lost on a friend's iPhone 15 Pro. WebGL first and a second try with the other way to draw are published (23 December 2026). Waiting for the friend to try again: if it still fails, the message now says which way stopped and when.
 20. [x] Batch 1 of the pilot: photos on the ground and the walls around Elgin and Laurier, and Canada Post's letterboxes. Tested by the user on the computer, not on a phone yet. (Confirmed and published 23 December 2026.)
+21. [ ] Batch 2 of the pilot: windows, reflections, wet streets and night light. Built and checked by Claude on 23 December 2026, not pushed or published. Waiting for the user to ride the corner by day, in the evening, at night and in the rain.
 
 ## The pilot
 
-Batches: 0 the checks (done), 1 photo textures for the ground and the walls (done: confirmed by the user on the computer and published, 23 December 2026), 2 windows, reflections and night light. Then the user judges the corner of Elgin and Laurier before anything else changes. `OTTAWA_PORT.md` has the later batches. For each batch:
+Batches: 0 the checks (done), 1 photo textures for the ground and the walls (done: confirmed by the user on the computer and published, 23 December 2026), 2 windows, reflections and night light (built locally, see 21). Then the user judges the corner of Elgin and Laurier before anything else changes. `OTTAWA_PORT.md` has the later batches. For each batch:
 
 1. Write a one-page plan: what changes, what must not change, the speed limit. The user approves it before anything looks different.
 2. Build it locally, in small commits.
@@ -64,7 +65,7 @@ npm run data:geo                                                                
 .venv/Scripts/python.exe -I tools/fetch-ottawa-buses.py [YYYY-MM-DD]                        # js/ottawa-buses.js, one day of OC Transpo's timetable
 ```
 
-- The three checks and the pictures open the ride by themselves, without a server (`tools/open-ride.mjs`). Never run two at once. Pictures go to `screenshots/`, which Git ignores: `before` is the look before the pilot.
+- The three checks and the pictures open the ride by themselves, without a server (`tools/open-ride.mjs`). Never run two at once. Pictures go to `screenshots/`, which Git ignores: `before` is the look before the pilot, `batch1` and `batch2` the look after each batch. The pictures without people are also how a mistake far from the corner shows: compare every light.
 - `tools/known-objects.json` lists 579 things that were already wrong or are false alarms. A fix takes them off the list with `--accept`. `tools/speed-limits.json` belongs to the user's computer.
 - Tests: `overpass.test.mjs` always fails on Windows, because its fake `curl` never runs there. The script itself works. Everything else passes.
 - To check for console errors without a person, open the app in headless Chrome with Playwright (`npm install`, then `channel: 'chrome'`). `window.__slopottawa` has `ready`, `teleport(key)`, `mode(id)`, `weather(id)`, `camera(id)`, `quality(id)` and `skate()`. `?perf=1` measures the frames. Measure at the user's 2560 × 1440, not in a small window.
@@ -88,7 +89,7 @@ npm run data:geo                                                                
 - Outlines and heights are data. Details follow the photographs in `tools/data/landmark-photos.md`: add any new one there. `js/landmark-gothic.js` holds what Parliament's buildings share. `raiseInside` in `js/terrain-grid.js` levels the ground under a terrace.
 - Other buildings: `parts` in the data (format in `js/building-shapes.js`), found by `tools/shape-buildings.mjs` and drawn by `js/buildings.js` and `js/building-roofs.js`. Churches: `js/churches.js`, a table by OpenStreetMap id. Their towers are measured, their windows assumed.
 - Walls: `js/known-walls.js` has the 183 buildings that were looked up, each with its source. `mansard` there gives a building a steep roof, so run `npm run data:geo` after changing one. `levels` sets its storeys, and `shops` names the street where it has shop windows. `js/wall-colours.js` guesses the rest. The kinds of walls are the `facades` list in `js/buildings.js`; the modern ones are in `js/modern-walls.js`. The balconies (`js/balconies.js`) and that shader share one rule for which bays have one: change both.
-- Every module sits flat in `js/` and is preloaded in `index.html`. `tests/boot.test.cjs` checks the count (87).
+- Every module sits flat in `js/` and is preloaded in `index.html`. `tests/boot.test.cjs` checks the count (88).
 
 ## Photo surfaces
 
@@ -97,6 +98,15 @@ npm run data:geo                                                                
 - In a material, `blendPhoto` works out the old look and the photo in two branches. Nothing in a branch may use `fwidth`, `dFdx` or `bumpNormal`: WebGPU refuses it. Work those out before (`groundPlace`, `photoPlace`).
 - Landmarks keep their own stone. The churches have a copy with photos (`createChurchStone`).
 - `besideLanes` in `js/ottawa-geometry.js` moves what stands on a street's lanes to the curb. Lamps and trees use it in the pilot area only.
+
+## Windows and night light
+
+- `js/glass.js`: the windows in the pilot area. `lookInside` makes up the rooms, shops and goods, `streetInGlass` mirrors the real buildings from a small map of their heights and colours (`mapForGlass`), `setGlassLight` holds the light of the hour. `windowLight` in `js/tsl-materials.js` picks these near the corner and the old windows elsewhere. `mirror` in `js/quality.js` says which windows mirror buildings.
+- `js/lamp-field.js`: one map of the lamplight for the whole city, worked out while loading, instead of lights that follow the camera. A new lamp has to be in the list that `js/street-details.js` gives it.
+- `js/lamp-shine.js`: the streaks of the lamps on the ground, in the pilot area only. The buildings and lamps in both maps are the real ones; cars and people aren't in them.
+- Only the five cars nearest to you have real headlights; the others get a patch of light (`RoadBeams` in `js/traffic.js`). Every real light costs all pixels near it.
+- People keep to the free part of the sidewalk through `wallsNear` (`js/ottawa-geometry.js`), in the pilot area only.
+- In a check or a script the weather ids are French: `beau`, `pluie`. An unknown one gives fair weather without a word.
 
 ## Quality and speed
 

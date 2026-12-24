@@ -46,6 +46,9 @@ Commons ([the list](tools/data/landmark-photos.md)). The shades are ours, and so
 patterns. For all other buildings without a mapped material, the walls are a guess from their height and use: small old
 ones are mostly red brick, office towers a mix of glass and concrete, and apartment towers have balconies.
 
+Around Elgin and Laurier you can look into the windows. The rooms, shops and goods behind them are made up. The buildings
+that the glass reflects are the real ones.
+
 Within 250 m of Elgin and Laurier, roads, sidewalks and walls show photos of real asphalt, concrete, stone and brick. They
 are not photos of Ottawa's own: they give the surfaces their grain, and the colours are still ours.
 
