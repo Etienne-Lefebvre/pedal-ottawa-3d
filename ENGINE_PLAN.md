@@ -288,7 +288,7 @@ The user drew a red line on a map of Ottawa and asked for everything inside it. 
 | Buses | what crosses the centre | 4,539 trips on 73 lines |
 | Map files | all of it at the start | 6.6 MB at the start, then 59 kB for every 512 m block one comes near; 22 MB in all |
 
-**How.** The city is cut into blocks of 512 m. The rules of the game (streets, walls, signals, heights) are known everywhere from the start; shapes exist only within about 900 m of the rider and are built in small steps between two pictures. Beyond that stand plain houses on a coarse ground.
+**How.** The city is cut into blocks of 512 m. The rules of the game (streets, signals, heights) are known everywhere from the start, the walls of the houses once their block has been built for the first time; shapes exist only within about 900 m of the rider and are built in small steps between two pictures. Beyond that stand plain houses on a coarse ground.
 
 **What there is no data for:**
 

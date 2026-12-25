@@ -16,7 +16,7 @@ import { city as city_ } from './clock.js';
 import FIRST from './first.js'; import { Sound } from './audio.js'; import { startStone } from './road/stone.js';
 import { UI } from './ui.js';
 import { STARTS } from './places.js';
-import { Game } from './game.js'; import { firstRide, loadNames, named, tr } from './lang.js';
+import { Game } from './game.js'; import { loadNames, named, tr } from './lang.js'; import { sorry } from './sorry.js';
 import { World, forget } from './world.js';
 import { Life } from './life.js';
 import { setNoise, materials } from './kit.js';
@@ -159,4 +159,4 @@ sound.update(dt, bike, traffic.near ?? 99, mode === 'ride', traffic.siren, life.
   // step down if this machine cannot keep up
   if (mode === 'ride' && !document.hidden) { frames++; const d = auto ? pace.frame(raw * 1000, finish.level, !waiting.size && !world.busy) : 0; if (d) quality(['low', 'medium', 'high'][finish.level + d], true); }
 }
-boot().catch(e => { console.error(e); root.innerHTML = '<div class="err"><h1></h1><p></p></div>'; root.querySelector('h1').textContent = tr('Ottawa could not load', 'Ottawa n’a pas pu s’ouvrir'); root.querySelector('p').textContent = /webgl/i.test(e.message) ? tr('This needs a browser with WebGL 2 turned on.', 'Il faut un navigateur avec WebGL 2 activé.') : tr('Check your connection, then reload the page.', 'Vérifiez votre connexion, puis rechargez la page.'); const first = firstRide(); if (first) root.querySelector('.err').insertAdjacentHTML('beforeend', `<p><a href="${first}">${tr('Try the first ride, which asks less of your device', 'Essayer la première balade, moins exigeante pour votre appareil')}</a></p>`); });
+boot().catch(sorry);
