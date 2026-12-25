@@ -11,6 +11,7 @@ import { Streets, lightState } from './streets.js';
 import { Props } from './props.js';
 import { Bike } from './bike.js';
 import { Traffic } from './traffic.js';
+import { city as city_ } from './clock.js';
 import { Sound } from './audio.js';
 import { UI } from './ui.js';
 import { STARTS } from './places.js';
@@ -31,7 +32,7 @@ const I = { steer: 0, go: false, brake: false, brakeHeld: 0, sprint: false, skid
 
 const A = {
   map() { mode === 'aloft' ? A.resume() : mode === 'ride' && rise(); }, pause(tab) { if (mode === 'ride') { mode = 'pause'; ui.riding(false); root.classList.remove('bare'); ui.open(typeof tab === 'string' ? tab : undefined); } }, resume() { if (mode === 'pause') { mode = 'ride'; ui.close(); ui.riding(true); canvas.focus(); } else if (mode === 'aloft') descend(); },
-  land(x, z, yaw) { const g = (yaw !== undefined && streets.nearest(x, z, 70, 5, yaw * Math.PI / 180)) || streets.nearest(x, z, 260, 6) || streets.nearest(x, z, 600, 7); if (!g) return; put(g, yaw); descend(); }, weather() { sky.set(ui.saved.time, +ui.saved.rain); }, traffic(k) { traffic.density = +k * q.cars; if (!+k) traffic.clear(); },
+  land(x, z, yaw) { const g = (yaw !== undefined && streets.nearest(x, z, 70, 5, yaw * Math.PI / 180)) || streets.nearest(x, z, 260, 6) || streets.nearest(x, z, 600, 7); if (!g) return; put(g, yaw); descend(); }, weather() { sky.set(ui.saved.time, +ui.saved.rain); city_.set(ui.saved.time); }, traffic(k) { traffic.density = +k * q.cars; if (!+k) traffic.clear(); },
   quality(k) { quality(k === 'auto' ? (matchMedia('(pointer: coarse)').matches ? 'medium' : 'high') : k); auto = k === 'auto'; pace.top = finish.level; pace.reset(); pace.tried = pace.stay = false; }, volume(v) { sound.volume(v); }, key(k) { act(k); }, hold(k, v) { K[k] = !!v; },
 };
 let roads, auto = true, fly = null, frames = 0; const pace = new Pace();
@@ -75,7 +76,7 @@ async function boot() {
   world.prepare = async o => { await compile(o); o.traverse(q => { for (const m of matsOf(q)) if (waiting.delete(m)) m.visible = true; }); };
   sky.raise(bp, ground.bounds, props.K.lamp, props.K.tree, streets); sky.cars = traffic;
   ui.progress(.98, 'Polishing the brass'); await world.preload(bike.pos.x, bike.pos.z); window.MARK?.('preloaded'); city.relief.fill(bike.pos.x, bike.pos.z); for (const t = performance.now(); !city.surface.real && performance.now() - t < 3000;) await new Promise(r => setTimeout(r, 30)); window.MARK?.('walls ' + city.surface.real); await warm(); settleDown(scene, ground.group, [city.group]);
-  window.LDN = { sights, warm: allWarm, waiting, sound, light: lightState, get clock() { return clock; }, set clock(v) { clock = v; }, Props, world, life, act, set fly(v) { fly = v; }, step: advance, hold(v) { frozen = v; }, A, bike, sky, streets, props, traffic, city, ui, camera, scene, renderer, finish, I, K, ground, get mode() { return mode; }, go(x, z, yaw) { A.land(x, z, yaw); fly = null; ui.riding(true); }, shot(a, b, y, yaw, pitch = 0, fov = 60, up = 0) { mode = 'still'; camera.position.set(a, y + land(a, b, up), b); camera.rotation.set(pitch, -yaw * Math.PI / 180, 0, 'YXZ'); camera.fov = fov; camera.updateProjectionMatrix(); }, ride() { mode = 'ride'; } };
+  window.LDN = { time: city_, sights, warm: allWarm, waiting, sound, light: lightState, get clock() { return clock; }, set clock(v) { clock = v; }, Props, world, life, act, set fly(v) { fly = v; }, step: advance, hold(v) { frozen = v; }, A, bike, sky, streets, props, traffic, city, ui, camera, scene, renderer, finish, I, K, ground, get mode() { return mode; }, go(x, z, yaw) { A.land(x, z, yaw); fly = null; ui.riding(true); }, shot(a, b, y, yaw, pitch = 0, fov = 60, up = 0) { mode = 'still'; camera.position.set(a, y + land(a, b, up), b); camera.rotation.set(pitch, -yaw * Math.PI / 180, 0, 'YXZ'); camera.fov = fov; camera.updateProjectionMatrix(); }, ride() { mode = 'ride'; } };
   ui.progress(1, 'Ready'); mode = 'ride'; fly = intro(); prev = performance.now(); tick(prev); requestAnimationFrame(() => { ui.ready(); self.COUNT?.('ride'); }); warmed(); setTimeout(() => { ui.riding(mode === 'ride'); ui.hint(root.classList.contains('touch') ? 'Hold anywhere to pedal. Slide to steer.' : '<kbd>W</kbd> to pedal, <kbd>Shift</kbd> to sprint, <kbd>A</kbd> <kbd>D</kbd> to steer, <kbd>S</kbd> to brake, <kbd>M</kbd> for the map', 12000); }, 6200);
 }
 /** Shaders are most of the wait on a first visit. So the loading screen only waits for what the opening flight can see; the rest is compiled in the background during the ride, and each thing appears once the graphics card is ready for it. */
@@ -117,7 +118,7 @@ let frozen = false, dry = false;
 function advance(sec, dt = 1 / 30, each) { dry = true; try { for (let i = Math.round(sec / dt); i > 0; i--) { each?.(); sim(dt); render(dt, dt); } } finally { dry = false; } }
 /** One step of the world, without drawing it. */
 function sim(dt) {
-  const live = mode !== 'pause' && mode !== 'load'; if (live) clock += dt; U.uTime.value = clock; const p = bike.pos;
+  const live = mode !== 'pause' && mode !== 'load'; if (live) { clock += dt; city_.tick(dt); } U.uTime.value = clock; const p = bike.pos;
   I.go = !!K.go || touch.on; I.brake = !!K.brake; I.brakeHeld = I.brake ? I.brakeHeld + dt : 0; I.sprint = !!K.sprint; I.skid = !!K.skid; I.back = !!K.back; I.steer = clamp((K.right ? 1 : 0) - (K.left ? 1 : 0) + touch.steer, -1, 1); if (fly && mode === 'ride') { I.go = I.hop = false; I.steer = 0; }
   if (mode === 'ride') { bike.update(dt, I, bus); I.hop = false; if (traffic.hit(p, bike.v)) { if (bike.v > 2) sound.thud(.35); bike.v *= .3; } const [x0, z0, x1, z1] = ground.bounds; p.x = clamp(p.x, x0 + 6, x1 - 6); p.z = clamp(p.z, z0 + 6, z1 - 6); ground.keepIn(p); if (traffic.touch && bike.v > 1) bike.v *= Math.exp(-dt * 7); ui.saved.metres += Math.abs(bike.v) * dt; }
   traffic.bf = bike.fwd(); traffic.bv = Math.abs(bike.v); if (live) traffic.update(dt, mode === 'still' ? camera.position : p, clock, mode !== 'aloft'); ground.update(live ? dt : 0); if (live && mode !== 'still') life.update(dt, p.x, p.z, clock, mode === 'aloft', Math.abs(bike.v)); else if (mode === 'still') life.update(dt, camera.position.x, camera.position.z, clock, false, 0);
