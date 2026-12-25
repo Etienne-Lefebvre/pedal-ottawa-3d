@@ -59,18 +59,18 @@ The first ride: `npm run serve:first`, then http://127.0.0.1:8766/.
 
 | What | Source |
 | --- | --- |
-| Streets and their French names, building footprints, shops, parks, water, signals, the skateway and its stairs | OpenStreetMap, 22 December 2026 (UTC) |
-| Trees | The City of Ottawa's tree inventory, with species, for 3,849. OpenStreetMap for 1,967 more. Heights and widths measured in HRDEM for 4,453 of them |
+| Streets and their French names, building footprints, shops, parks, water, signals, the skateway and its stairs | OpenStreetMap, 25 December 2026 (UTC) |
+| Trees | The City of Ottawa's tree inventory, with species, for 35,580. OpenStreetMap for 12,142 more. Heights and widths measured in HRDEM for 35,520 of them |
 | Terrain | Natural Resources Canada, HRDEM Mosaic, 1 m bare-ground model averaged to 4 m |
 | Building and landmark heights | HRDEM Mosaic (surface minus ground), or the City of Ottawa's 3D Buildings LOD1 where that has no answer |
-| Roof shapes, wings and towers | OpenStreetMap's 3D parts for 12 buildings, corrected with HRDEM. Measured in HRDEM for 2,401 more |
-| Street widths | Measured between the City of Ottawa's sidewalk outlines |
+| Roof shapes, wings and towers | OpenStreetMap's 3D parts for 16 buildings, corrected with HRDEM. Measured in HRDEM for 26,761 more |
+| Street widths | Measured between the City of Ottawa's sidewalk outlines for 2,517 streets and pieces of street. The others have the usual width of their kind |
 | Bridge heights | HRDEM Mosaic, 1 m surface model |
 | Bus lines, trips and stops | OC Transpo's timetable (GTFS) for Wednesday 13 January 2027 |
 | Usual temperatures | Environment and Climate Change Canada's 1991–2020 normals for the airport, as listed on [Wikipedia](https://en.wikipedia.org/wiki/Ottawa#Climate) |
 
-Of the 4,083 buildings, 4,061 have a surveyed height. Three use OpenStreetMap's height, eight are estimated from their
-storeys, mostly towers newer than the surveys, and 11 have a default.
+There are 62,652 buildings on the map and in sight around it. The heights of 62,277 come from the federal survey, and of 109 from the City's model. One uses
+OpenStreetMap's height, 27 are estimated from their storeys, and 238 have a default.
 
 The generated files are in the repository. To rebuild them, see the commands in [CLAUDE.md](CLAUDE.md) and [next/README.md](next/README.md).
 

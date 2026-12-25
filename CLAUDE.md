@@ -10,7 +10,7 @@ If the code disagrees with a plan, trust the code, tell the user, and update the
 
 ## Current scope
 
-All ten steps of `ENGINE_PLAN.md` are built. On 25 December 2026 the user said the new ride looks good on their computer and works well on their Android phone, and decided to archive the first ride and to build only on the new one. They decided earlier not to enlarge the map. Ask before starting anything new.
+All ten steps of `ENGINE_PLAN.md` are built. On 25 December 2026 the user said the new ride looks good on their computer and works well on their Android phone, and decided to archive the first ride and to build only on the new one. The same night they asked for a larger map: everything inside a red line they drew, 52 km² (`js/ottawa-area.js`). Ask before starting anything new.
 
 Open:
 
@@ -29,17 +29,8 @@ node next/fetch-engine.mjs   # once: untouched copies of the engine and three.js
 npm run serve                # http://127.0.0.1:8777/
 npm test                     # node --test
 
-# Data, in this order. Everything downloads by itself into tools/data/cache/ (not in Git)
-npm run data:osm                                                                            # everything from OpenStreetMap
-python -m venv .venv && .venv/Scripts/python.exe -m pip install -r tools/requirements.txt   # once
-.venv/Scripts/python.exe -I tools/fetch-ottawa-terrain.py && npm run data:terrain           # data/ottawa-terrain.bin
-.venv/Scripts/python.exe -I tools/fetch-ottawa-heights.py                                   # City building heights
-.venv/Scripts/python.exe -I tools/fetch-ottawa-roofs.py                                     # federal 1 m roof heights
-.venv/Scripts/python.exe -I tools/fetch-ottawa-sidewalks.py                                 # City sidewalks, for street widths
-.venv/Scripts/python.exe -I tools/fetch-ottawa-decks.py                                     # federal bridge deck heights
-.venv/Scripts/python.exe -I tools/fetch-ottawa-trees.py                                     # the City's trees
-npm run data:geo                                                                            # js/ottawa-geodata.js; then the four commands under "The map" in next/README.md
-.venv/Scripts/python.exe -I tools/fetch-ottawa-buses.py [YYYY-MM-DD]                        # js/ottawa-buses.js, one day of OC Transpo's timetable
+# Data: the commands and their order are under "The map" in next/README.md. For the Python ones, once:
+python -m venv .venv && .venv/Scripts/python.exe -m pip install -r tools/requirements.txt
 ```
 
 - Tests: `overpass.test.mjs` always fails on Windows, because its fake `curl` never runs there. The script itself works. Everything else passes.
@@ -49,7 +40,9 @@ npm run data:geo                                                                
 ## The new ride (`next/`)
 
 - `next/src/` holds only the files that differ from the engine. Never change the copy in the cache: copy a file into `next/src/` first. Their lines are very long: read them with `fold -s -w 240`.
-- After changing `js/ottawa-geodata.js`, `js/known-walls.js` or the map tools, run the four commands under "The map" there. `tests/next-map.test.mjs` then checks the result, with all 183 researched buildings.
+- After changing `js/known-walls.js` or the map tools, run the build under "The map" in `next/README.md`. `tests/next-map.test.mjs` then checks the result, with all 183 researched buildings.
+- The city comes in blocks of 512 m. Streets, walls, signals and heights are known everywhere from the start (`map.z`); shapes exist only near the rider. Code that looks for a shape far away won't find it.
+- `js/ottawa-geodata.js` and `data/ottawa-terrain.bin` are the centre alone, for the first ride and for `OTTAWA_MAP=small`. The large map's own are in `tools/data/cache/wide/`, not in Git: only the built `next/data/` is.
 - Heights in the game's logic mean "above the street here". Add the ground (`land(x, z)`) once, where something is drawn, never in the logic.
 - There are two levels: `up` is 1 on a bridge, 0 below. Whatever moves carries it, and `land(x, z, up)`, walls and streets ask for it.
 - Every text needs English and French (`tr(en, fr)` in `src/lang.js`). A sight's text may say only what its source says (`src/sightlist.js`).

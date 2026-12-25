@@ -25,7 +25,7 @@ npm run data:osm                                                        # everyt
 .venv/Scripts/python.exe -I tools/fetch-ottawa-buses.py [YYYY-MM-DD]    # next/data/buses.z, one day of OC Transpo's timetable
 ```
 
-**The build**, in this order, about MINUTES minutes:
+**The build**, in this order, about 10 minutes:
 
 ```sh
 npm run data:geo                                    # tools/data/cache/wide/ottawa-geodata.js: buildings, streets, trees

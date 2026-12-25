@@ -643,7 +643,7 @@ Each one can be a GitHub issue.
 6. **Done (22 December 2026). Ottawa character.** Red brick, OC Transpo buses, winter with a skateable canal, French and English.
 7. **Done (22 December 2026). Publish.** GitHub Pages serves it at https://etienne-lefebvre.github.io/slop-ottawa/. `.github/workflows/pages.yml` runs the tests and publishes, only when started by hand. Each version sits in a folder of its own (`tools/assemble-site.mjs`): browsers keep files for ten minutes, and old modules mixed with new ones left the loading screen up forever.
 
-The area stays as it is: the user decided not to enlarge it (22 December 2026).
+The area stays as it is: the user decided not to enlarge it (22 December 2026). For the new ride they changed their mind on 25 December 2026: see "The larger map" in [ENGINE_PLAN.md](ENGINE_PLAN.md).
 
 ### Most likely trouble spots
 

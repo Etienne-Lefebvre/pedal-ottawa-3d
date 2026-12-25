@@ -2,7 +2,7 @@
   "name": "slop-ottawa",
   "private": true,
   "type": "module",
-  "description": "A 3D bike ride through central Ottawa, on the engine of Boris Bikes. Its archived first version was ported from Slop Geneva.",
+  "description": "A 3D bike ride through Ottawa, on the engine of Boris Bikes. Its archived first version was ported from Slop Geneva.",
   "license": "MIT",
   "scripts": {
     "data:osm": "node tools/fetch-wide-osm.mjs",
