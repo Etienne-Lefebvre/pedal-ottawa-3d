@@ -14,7 +14,7 @@ const away = ({ box: [x0, z0, x1, z1] }, x, z) => Math.hypot(Math.max(x0 - x, 0,
 export class Blocks {
   /** reach: how far from the rider blocks are built, in metres. */
   constructor(renderer, scene, reach = 1000) {
-    this.r = renderer; this.scene = scene; this.reach = reach; this.all = new Map(); this.up = new Set(); this.known = new Set(); this.fns = []; this.job = null; this.asked = 0; this.at = [0, 0]; this.lost = 0; this.seen = new WeakSet(); this.waits = false; this.lean = true;
+    this.r = renderer; this.scene = scene; this.reach = reach; this.all = new Map(); this.up = new Set(); this.known = new Set(); this.fns = []; this.job = null; this.asked = 0; this.at = [0, 0]; this.lost = 0; this.seen = new WeakSet(); this.waits = false; this.lean = true; this.opening = 0; this.grace = 0;
     for (const [x, z, bytes] of MAP.head.blocks) this.all.set(x + '_' + z, { k: x + '_' + z, x, z, bytes, box: [x * SIZE, z * SIZE, (x + 1) * SIZE, (z + 1) * SIZE], pack: null, asked: false, stood: false, curbs: [], paint: [] });
     // an empty stage for sending shapes to the graphics card before anybody sees them
     this.dot = new THREE.WebGLRenderTarget(1, 1); this.stage = new THREE.Scene(); this.eye = new THREE.Camera(); this.prop = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); this.prop.frustumCulled = false; this.stage.add(this.prop);
@@ -50,17 +50,18 @@ export class Blocks {
   /** Which blocks are within r metres of a point, nearest first. */
   near(x, z, r) { const L = []; for (const b of this.all.values()) { const d = away(b, x, z); if (d < r) { b.d = d; b.m = Math.hypot((b.box[0] + b.box[2]) / 2 - x, (b.box[1] + b.box[3]) / 2 - z); L.push(b); } } return L.sort((p, q) => p.d - q.d || p.m - q.m); }
   /** Whether everything within r metres of a point stands. */
-  stands(x, z, r) { return this.near(x, z, r).every(b => this.up.has(b)); }
+  stands(x, z, r) { return this.near(x, z, r).every(b => this.up.has(b) || b.broken); }
   /** One frame's work round a point: ms is how long building may take. */
   update(x, z, ms) {
-    const t0 = performance.now(), L = this.near(x, z, this.reach + AHEAD); this.at = [x, z]; for (const b of L) if (!b.asked && this.asked < FILES) this.fetch(b);
-    for (const b of this.up) if (away(b, x, z) > this.reach + BEHIND) { this.drop(b); break; }
-    do { if (!this.job) { const b = L.find(b => b.pack && !this.up.has(b) && b.d < this.reach); if (!b) break; this.job = this.raise(b); this.job.b = b; } this.step(); } while (!this.waits && performance.now() - t0 < ms);
+    if (this.opening) return; const t0 = performance.now(), L = this.near(x, z, this.reach + AHEAD); this.at = [x, z]; for (const b of L) if (!b.asked && this.asked < FILES) this.fetch(b);
+    if (t0 > this.grace) for (const b of this.up) if (away(b, x, z) > this.reach + BEHIND) { this.drop(b); break; }
+    do { if (!this.job) { const b = L.find(b => b.pack && !b.broken && !this.up.has(b) && b.d < this.reach); if (!b) break; this.job = this.raise(b); this.job.b = b; } this.step(); } while (!this.waits && performance.now() - t0 < ms);
   }
-  /** Building asks for the ground itself, never for the ice on it. */
-  step() { this.waits = false; const was = FROZEN.at; FROZEN.at = null; let end = true; try { end = this.job.next().done; } finally { FROZEN.at = was; if (end) this.job = null; } }
-  /** Fetches and builds everything within r metres, behind the loading screen. */
-  async open(x, z, r, tell) {
-    const L = this.near(x, z, r); let t = performance.now(); for (;;) { const left = L.filter(b => !this.up.has(b)); tell?.(1 - left.length / (L.length || 1)); if (!left.length) return; if (left.some(b => b.tries > 3)) throw new Error('blocks'); for (const b of left) if (!b.asked && this.asked < 8) this.fetch(b); if (!this.job) { const b = left.find(b => b.pack); if (!b) { await new Promise(r => setTimeout(r, 15)); continue; } this.job = this.raise(b); this.job.b = b; } while (this.job) { this.step(); if (this.waits || performance.now() - t > 40) { await rest(); t = performance.now(); } } }
+  /** Building asks for the ground itself, never for the ice on it. A block that fails stays away; the ride goes on. */
+  step() { this.waits = false; const was = FROZEN.at; FROZEN.at = null; const b = this.job.b; let end = true; try { end = this.job.next().done; } catch (e) { b.broken = true; console.error('block ' + b.k + ', ' + this.does + ': ' + (e.stack || e)); } finally { FROZEN.at = was; if (end) this.job = null; } }
+  /** Fetches and builds everything within r metres, behind the loading screen. The rider has a moment to get there before it is taken down again. */
+  async open(x, z, r, tell) { this.opening++; try { await this.all_(x, z, r, tell); } finally { this.opening--; this.grace = performance.now() + 2000; } }
+  async all_(x, z, r, tell) {
+    const L = this.near(x, z, r); let t = performance.now(); for (;;) { const left = L.filter(b => !this.up.has(b) && !b.broken); tell?.(1 - left.length / (L.length || 1)); if (!left.length) return; if (left.some(b => b.tries > 3)) throw new Error('blocks'); for (const b of left) if (!b.asked && this.asked < 8) this.fetch(b); if (!this.job) { const b = left.find(b => b.pack); if (!b) { await new Promise(r => setTimeout(r, 15)); continue; } this.job = this.raise(b); this.job.b = b; } while (this.job) { this.step(); if (this.waits || performance.now() - t > 40) { await rest(); t = performance.now(); } } }
   }
 }

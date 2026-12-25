@@ -40,11 +40,11 @@ export class City {
   /** Every shape of a house that stands now. */
   *meshes() { for (const b of this.blocks.values()) yield* b.group.children; }
   /** Builds the houses of one block, a piece at a time (a generator), and gives their walls: x, z, x, z ... */
-  *raise(k, pack, box, group) { const b = { group, walls: [] }; yield* houses(pack, near(this.roads, box), this, b, group); this.blocks.set(k, b); b.ready = true; this.relief.last = null; return b.walls; }
+  *raise(k, pack, box, group) { if (!pack.head.own) return []; const b = { group, walls: [] }; yield* houses(pack, near(this.roads, box), this, b, group); this.blocks.set(k, b); b.ready = true; this.relief.last = null; return b.walls; }
   /** Takes them down again. The pictures and lists that only this block had go with them. */
   drop(k) { const b = this.blocks.get(k); if (!b) return; this.blocks.delete(k); this.relief.leave(b); b.mat.dispose(); b.front.value?.dispose(); b.signs.dispose(); }
   /** The sheets that belong to one block alone. */
-  pictures(k) { const b = this.blocks.get(k); return [b.signs.tex, b.front.value]; }
+  pictures(k) { const b = this.blocks.get(k); return b ? [b.signs.tex, b.front.value] : []; }
   update(x, z, high, ms, y) { for (const b of this.blocks.values()) b.boxes.update(x, z, y); return this.relief.update(x, z, high, ms); }
 }
 /** The streets as the houses ask for them. How many streets meet at a node is counted once, for the whole city. */
