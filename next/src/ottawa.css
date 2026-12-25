@@ -13,3 +13,5 @@
 .map .back { position: absolute; right: 20px; top: 20px; z-index: 4 } .map .back button { pointer-events: auto; height: 44px; padding: 0 17px; border-radius: 22px; background: #14161ae6; color: #fff; font-weight: 600 } .map .back button:hover { background: #14161a }
 .goal .drop { display: none; pointer-events: auto; flex: none; width: 44px; height: 44px; margin: 0 -12px 0 auto } .goal .drop svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round } .touch .goal .drop { display: grid; place-items: center }
 @media (max-width: 640px) { #ui:has(.goal:not(.off)) .toast { top: 172px } .touch .hint { left: 12px; transform: none; max-width: calc(100vw - 108px) } .map .back { right: 12px; top: 12px } }
+@media (min-width: 641px) and (max-height: 500px) { #ui:has(.goal:not(.off)) .toast { top: 170px } .touch .hint { bottom: 38% } }
+.err a { pointer-events: auto }

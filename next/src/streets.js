@@ -3,6 +3,8 @@ import { hash } from './data.js';
 import { KERB } from './ground.js';
 import { LEVEL } from './land.js';
 import { deckWalls, levelAt, topAt } from './deck.js';
+// OpenStreetMap knows a neighbourhood only as a point. Its name is on the street sign this near to it, in metres, and nowhere else: farther away it would often be the wrong one, and the sign says Ottawa
+const REACH = { Centretown: 480, 'Byward Market': 290, Lowertown: 360, 'Sandy Hill': 480, 'Golden Triangle': 260 };
 const C = 24, key = (i, j) => i * 73856 + j;
 class Grid { constructor(c = C) { this.c = c; this.m = new Map(); } cell(x, z) { return this.m.get(key(Math.floor(x / this.c), Math.floor(z / this.c))); }
   add(v, x1, z1, x2, z2) { const c = this.c; for (let i = Math.floor(Math.min(x1, x2) / c); i <= Math.floor(Math.max(x1, x2) / c); i++) for (let j = Math.floor(Math.min(z1, z2) / c); j <= Math.floor(Math.max(z1, z2) / c); j++) { const k = key(i, j); let a = this.m.get(k); if (!a) this.m.set(k, a = []); a.push(v); } }
@@ -33,7 +35,7 @@ export class Streets {
   where(x, z, fx, fz) {
     let nm = 0, bd = 26; for (const i of this.grid.near(x, z, 26)) { const g = this.segs[i], q = this.name[g[0]]; if (!q) continue; const d = Math.max(0, seg(x, z, g[1], g[2], g[3], g[4]) - this.w[g[0]] / 2 + .5); if (d < bd) { bd = d; nm = q; } } for (const i of this.wgrid.near(x, z, 14)) { const g = this.wsegs[i], d = seg(x, z, g[1], g[2], g[3], g[4]) - .5; if (d < bd - .3 && d < 10) { bd = d; nm = g[0]; } }
     let cross = 0, cd = 170; for (const i of this.grid.near(x, z, 170)) { const g = this.segs[i], q = this.name[g[0]]; if (!q || q === nm || this.rank[g[0]] > 6) continue; const mx = (g[1] + g[3]) / 2 - x, mz = (g[2] + g[4]) / 2 - z, d = Math.hypot(mx, mz), f = (mx * fx + mz * fz) / (d || 1), c = d * (1.35 - f * .5); if (c < cd && this.touches(g[0], nm)) { cd = c; cross = q; } }
-    let h = '', hd = 1e9; for (const q of this.hoods) { const d = Math.hypot(q[0] - x, q[1] - z); if (d < hd) { hd = d; h = q[2]; } } return { street: nm ? this.names[nm - 1] : '', cross: cross ? this.names[cross - 1] : '', hood: h };
+    let h = '', hd = 1; for (const q of this.hoods) { const d = Math.hypot(q[0] - x, q[1] - z) / (REACH[q[2]] ?? 300); if (d < hd) { hd = d; h = q[2]; } } return { street: nm ? this.names[nm - 1] : '', cross: cross ? this.names[cross - 1] : '', hood: h };
   }
   /** What street e leaves to cars, in metres to the right of its line as it is drawn: from, to. The rest are bike lanes. */
   span(e) { const w = this.w[e] / 2, b = this.bike; return [b[e * 4] / 10 - w, w - b[e * 4 + 1] / 10]; }

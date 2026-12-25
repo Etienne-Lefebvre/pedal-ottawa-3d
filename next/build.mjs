@@ -19,7 +19,7 @@ export async function pack(out, { hidden = false } = {}) {
     worker: { format: 'es', plugins: () => [{ name: 'fresh-data', renderChunk: swap }] }, plugins: [{ name: 'fresh-data', renderChunk: swap, transformIndexHtml: h => h.replace('</title>', '</title>\n<meta name="first-ride" content="../?ride=first">' + (hidden ? '\n<meta name="robots" content="noindex">' : '')) }],
     build: { outDir: path.resolve(out), emptyOutDir: false, chunkSizeWarningLimit: 9999, rollupOptions: { output: { entryFileNames: hashed + '.js', chunkFileNames: hashed + '.js', assetFileNames: hashed + '[extname]' } } } });
   fs.renameSync(path.join(out, 'data'), path.join(out, name)); const { zip } = await import(pathToFileURL(path.join(ENGINE, 'tools/zip.mjs')).href); await zip(path.join(out, name));
-  for (const [f, to] of [['LICENSE-boris-bikes', NEXT], ['LICENSE', OURS]]) fs.copyFileSync(path.join(to, f), path.join(out, f)); fs.rmSync(stage, { recursive: true, force: true });
+  for (const [f, to] of [['LICENSE-boris-bikes', NEXT], ['LICENSE', OURS]]) fs.copyFileSync(path.join(to, f), path.join(out, f)); fs.copyFileSync(path.join(THREE, 'LICENSE'), path.join(out, 'LICENSE-three.js')); fs.rmSync(stage, { recursive: true, force: true });
   let n = 0, all = 0; for (const f of fs.readdirSync(out, { recursive: true, withFileTypes: true })) if (f.isFile()) { n++; all += fs.statSync(path.join(f.parentPath, f.name)).size; } return { files: n, size: all };
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) { const out = process.argv[2]; if (!out) throw new Error('usage: node next/build.mjs <folder>'); const r = await pack(path.resolve(out)); console.log(`${out}: ${r.files} files, ${(r.size / 1e6).toFixed(1)} MB`); }
