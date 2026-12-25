@@ -16,7 +16,8 @@ The outline is in `js/ottawa-area.js`: about 10 × 8 km, 52 km², as the user dr
 **From the web**, needed once, or to bring the map up to date:
 
 ```sh
-npm run data:osm                                                        # everything from OpenStreetMap, in pieces; goes on where it stopped
+npm run data:osm                                                        # everything from OpenStreetMap, in pieces; goes on where it stopped. With a name, only that list: node tools/fetch-wide-osm.mjs bike
+node tools/fetch-wide-cycling.mjs                                       # the City's cycling network, what it clears in winter, and the repair stations
 .venv/Scripts/python.exe -I tools/fetch-wide-heights.py                 # the federal 1 m survey: ground, roofs and trees
 .venv/Scripts/python.exe -I tools/build-wide-ground.py                  # from it the 4 m terrain and the heights of the bridges
 .venv/Scripts/python.exe -I tools/fetch-ottawa-heights.py               # the City's building heights
@@ -102,7 +103,10 @@ node next/serve.mjs 8780 <folder>     # looks at it at http://127.0.0.1:8780/
 - **Shops** stand where OpenStreetMap has them and carry their real names. A shop front nobody mapped becomes an office.
 - **Road markings** (`src/road/paint.js`) follow from the lanes, signals, stop signs and crosswalks in OpenStreetMap.
 - **Two levels.** `src/deck.js`: `map.z` holds the height of every bridge, on the same grid as the ground. Whatever moves carries `up`, 0 for the ground and more for a bridge, and `land(x, z, up)` and the walls ask for it. `src/deck-shapes.js` builds slabs, railings and piers. Where the piers stand is a guess (`make_piers` in `tools/build_map.py`), and so is the railing.
-- **Bike lanes.** `bike` in `map.z` says for every street piece how wide the lanes are on each side and which way they go. `span(e)` in `src/streets.js` is what they leave to the cars: traffic, parking and paint use it. `src/road/cycling.js` paints the lanes and sets the curbs beside protected ones.
+- **Bike lanes.** `bike` in `map.z` says for every street piece how wide the lanes are on each side and which way they go. `span(e)` in `src/streets.js` is what they leave to the cars: traffic, parking and paint use it. `src/road/cycling.js` paints the lanes, the yellow line on the pathways and the green at junctions, and sets what protects a lane: a precast curb where the City calls it segregated, a raised track where it calls it a cycle track. `tools/bike-facts.mjs` reads all this from OpenStreetMap and the City.
+- **Along the pathways.** `tools/roadside.py` sorts the railings, fences, walls and hedges (`KINDS`) and the lamps by their form (`LAMPS`), and moves the canal's railing to the edge of its wall. `src/road/fences.js` draws them, and the snow on the paths that nobody clears (`snowed`). `src/trails.js` holds the pathways as lines that people and other cyclists follow.
+- **Trees.** 160,000 of them, six bytes each (`src/treelist.js`). Where no list has them, `tools/find-trees.mjs` finds their crowns in the federal laser survey.
+- **Two landings.** `LDN.go(x, z, yaw, true)` and a jump on the map land on a pathway if it's closer than the street. `next/look.mjs` does it with a 4th number behind the compass.
 - **Stairs and rails** are in `src/road/ways.js`.
 - **Traffic lights** are in `src/props.js` (`arms`, `signals`, `walking`) with the models `traffic_light`, `signal_arm` and `signal_head`. `src/name-signs.js` hangs the street names on the poles.
 - **Buses.** `src/buses.js` reads `data/buses.z`, finds a way over the streets from stop to stop and puts a bus where the timetable has one at that moment (`src/clock.js`). `src/traffic.js` drives it like a car and pulls it in to the curb.

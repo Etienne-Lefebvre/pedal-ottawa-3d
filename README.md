@@ -18,8 +18,9 @@ mrdoob. It is archived in this repository ([FIRST_RIDE.md](FIRST_RIDE.md)), and 
 
 ## What is real and what isn't
 
-**From data:** streets with their widths and lanes, bridges and the relief, 43,208 buildings with their heights and roofs, trees, street
-lamps, benches, bus stops, traffic signals, protected bike lanes, and the names of the shops. OC Transpo's buses drive one weekday's
+**From data:** streets with their widths and lanes, bridges and the relief, 43,208 buildings with their heights and roofs, trees,
+benches, bus stops, traffic signals, and the names of the shops. For riding: the pathways and bike lanes, what protects each lane from traffic, the
+railing along the canal and the other fences and walls, lamps by their kind, repair stations and water taps, and which paths are cleared in winter. OC Transpo's buses drive one weekday's
 timetable. The sun and the moon stand where they stand over Ottawa on that date and at that hour.
 
 **Modelled by hand:** Parliament's three blocks with the Peace Tower and the Library, the National War Memorial, the Château Laurier, the
@@ -32,12 +33,14 @@ and ironwork are simplified, and follow openly licensed photographs listed in
 [js/known-walls.js](js/known-walls.js). They come from [Capital Modern](https://capitalmodern.ca/), a few other sites and, for 126 buildings,
 mostly on Elgin, Bank and Lisgar, from photographs on Wikimedia Commons. Farther out, eight sights have the walls and roofs of such photographs.
 
-**Missing:** the City of Ottawa's lists end at the river. In Gatineau no sidewalk was measured, trees have no species, and no STO buses drive.
+**Missing:** the City of Ottawa's lists end at the river. In Gatineau no sidewalk was measured, the kind of a tree isn't known, and no STO buses drive.
 The landmarks outside the centre, such as the Museum of History, are plain buildings with their real outline and height.
 
 **Assumed:** the walls of all other buildings, which follow from their kind, height and size. So do porches, balconies, cornices and what
-stands on the roofs. The rooms and goods behind windows are made up, and so are the little stories of the deliveries. How busy the streets and parking lots are is a guess. Every protected
-bike lane gets the same curb with white posts, because no data says what separates it from traffic. Snow and ice come and go on typical dates, and
+stands on the roofs. The rooms and goods behind windows are made up, and so are the little stories of the deliveries. How busy the streets and parking lots are is a guess. Most trees
+away from the streets are on no list: the federal laser survey shows where they stand and how high they are, but their kind is a guess. A fence
+without a recorded kind is wire mesh. How a railing, a lamp or a bike lane's curb looks follows photographs of a few places, and is the same
+everywhere. How many people walk and ride on the pathways is a guess too. Snow and ice come and go on typical dates, and
 the skateway opens on the dates of its 2025 season. Beyond the edge of the map the land is only a backdrop.
 
 [ENGINE_PLAN.md](ENGINE_PLAN.md) lists more of these assumptions, and what still isn't right.

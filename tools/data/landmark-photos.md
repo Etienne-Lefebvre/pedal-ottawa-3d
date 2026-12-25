@@ -252,3 +252,15 @@ For the walls of eight sights (`KNOWN_FARTHER` in `js/known-walls.js`), looked a
 - [Earnscliffe Ottawa 2007](https://commons.wikimedia.org/wiki/File:Earnscliffe_Ottawa_2007.jpg), CC BY 2.0
 - [Fleet Street Pumping Station - 05](https://commons.wikimedia.org/wiki/File:Fleet_Street_Pumping_Station_-_05.jpg), CC BY-SA 4.0
 - [Canadian Museum of History, overview](https://commons.wikimedia.org/wiki/File:CanadianMuseumofHistoryOverview.jpg), CC BY-SA 4.0
+
+## Along the bike paths
+
+For the canal's railing and lamps, the lamps of Confederation Boulevard, the yellow line on the pathways, and the curbs and green paint of the bike lanes, looked at on 25 December 2026. They were taken between 2011 and 2017:
+
+- The railing along the canal: concrete posts, three black pipes and the edge of the wall: [Canal Rideau - 008](https://commons.wikimedia.org/wiki/File:Canal_Rideau_-_008.jpg), [010](https://commons.wikimedia.org/wiki/File:Canal_Rideau_-_010.jpg), [021](https://commons.wikimedia.org/wiki/File:Canal_Rideau_-_021.jpg), [028](https://commons.wikimedia.org/wiki/File:Canal_Rideau_-_028.jpg) and [032](https://commons.wikimedia.org/wiki/File:Canal_Rideau_-_032.jpg), CC BY-SA 4.0
+- The canal's lamp and the yellow line: [Rideau Canal and the path](https://commons.wikimedia.org/wiki/File:Rideau_Canal_and_the_path.JPG), CC BY-SA 3.0
+- The black lamp with one globe, and the timber railing of a footbridge: [Calcadaemgatineau](https://commons.wikimedia.org/wiki/File:Calcadaemgatineau.jpg), CC BY-SA 3.0
+- The lamps with four and five globes: [Ruaottawa5](https://commons.wikimedia.org/wiki/File:Ruaottawa5,jpg.jpg) and [Cicloviaottawa](https://commons.wikimedia.org/wiki/File:Cicloviaottawa.jpg), CC BY-SA 3.0
+- The Ottawa River Pathway: [Sentier de la Rivière-des-Outaouais - 01 to 21](https://commons.wikimedia.org/wiki/File:Sentier_de_la_Riviere-des-Outaouais_-_01.jpg), CC BY-SA 4.0
+- The curbs of Laurier Avenue's bike lanes: [Bicycle lane with concrete barrier ottawa 2011](https://commons.wikimedia.org/wiki/File:Bicycle_lane_with_concrete_barrier_ottawa_2011.jpeg), CC BY-SA 3.0, and [Bike lanes Ottawa Bank and Laurier](https://commons.wikimedia.org/wiki/File:Bike_lanes_Ottawa_Bank_and_Laurier.jpg), CC BY-SA 2.0
+- The green paint at junctions: [Laurier Avenue - Elgin Street](https://commons.wikimedia.org/wiki/File:Laurier_Avenue_-_Elgin_Street.jpg), [Laurier Avenue - O Connor Street](https://commons.wikimedia.org/wiki/File:Laurier_Avenue_-_O_Connor_Street.jpg) and [O Connor Street - MacLaren Street](https://commons.wikimedia.org/wiki/File:O_Connor_Street_-_MacLaren_Street.jpg), CC BY-SA 4.0
