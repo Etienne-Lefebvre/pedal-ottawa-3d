@@ -1058,5 +1058,311 @@ w385159866 | brick:9a3a40 L2 b3.4 w1x1.7 | k 38076556 | yes
 w450678603 | stucco:a89c8a L2 b3.6 w1.4x1.7 trim:c5bba5 cornice:c5bba5 | k 14874461 | yes
 w478081424 | brick:8a5a4a L2 b3.4 w1.1x1.8 roof:2f5a4c trim:dcd8cc | k 14874465 | yes
 w478081395 | brick:7a4a40 L2 b4 w1.4x1.3 cornice:3a5a54 | k 14874469 | yes
+w385159865 | brick:9a6248 L3 b3 w1x1.8 trim:6a6a64 cornice:5a7078 | k 69014407 | yes
+w68588367 | panel:8a6a4a L3 bands b4.5 w4.5x1.6 d.1 trim:d0d5d0 | k 248741119 | 85 Rue Saint-Rédempteur
+w68588356 | brick:8a4a38 L2 b5 w2x1.4 | k 14874674 | 2 Rue Millar
+w116624787 | stone:8f8a84 L3 b3.2 w1.4x1.6 roof:5a3e34 | k 107751579 | yes
+w116467420 | stone:9a968c L2 b4 w1.4x2.4 arch roof:7a807c | k 14874585 | 61 Promenade du Portage
+w116467390 | brick:7a3234 L2 b3 w1x1.8 roof:6a8a78 | k 248741031 | 138 Rue Wellington
+w295546825 | stone:a08a74 L2 b4 w1.4x1.6 | k 107751543 | 70 Promenade du Portage
+w116467398 | buff:b5803c L3 b3.6 w1.3x1.8 low1:panel-34363a | k 107751543 | yes
+w681974186 | brick:b56a3c L2 b4.4 w2x2 cornice:8a4a34 | k 107751531 | yes
+w116624789 | buff:c9a058 L2 b3.6 w2x2.4 p2x1 trim:3a3e3a cornice:34383a | k 107751525 | yes
+w585009461 | brick:7a4a40 L2 b4 w1.8x1.6 up2:siding-8f97a5 roof:7a6450 | k 107751053 | 322 Somerset Street East
+w479521654 | brick:6e3a30 L3 b3.4 w1.1x1.7 roof:3c3a3a | k 107751031 | 321 Somerset Street East
+w68665390 | brick:a5604c L3 b4 w3.4x1.6 p3x1 trim:d8d0c0 | k 56346968 | 150 Mann Avenue
+w172678133 | brick:4a4448 L3 b4 w1.2x1.5 up3:stucco-c5b8a0 | k 77960331 | 140 Mann Avenue
+w255269586 | metal:b5babc L1 b4 w3.4x2.4 trim:9a3a30 cornice:b0b5b8 | k 55995894 | commercial
+w68588363 | buff:c5c09c L2 b5 w2.4x2.4 | k 248748339 | commercial
+w165790590 | panel:5c5a58 L4 b4 w2.4x1.4 trim:8a2e34 | k 56346985 | 87 Mann Avenue
+w211290375 | brick:8a4a3c L2 b6 w2.4x4 trim:d8c8ae low1:stone-d5c5ac | k 26995187 | water works
+w460215285 | stucco:b5aea2 L1 b5 w3x2 | k 10477331 | yes
+w627926474 | brick:6a4a3e L3 b3.4 w2x1.4 roof:5c4a42 | k 5091824 | terrace
+w211286951 | panel:4c5052 L2 b6 w3x2 | k 166739143 | 7 Bayview Station Road
+w68588539 | stucco:b0a68c L2 b5.4 w1.4x2 cornice:3a3c34 | k 45915690 | 100 Bayview Station Road
+w68588382 | stucco:b8ae9e L3 b6 w1.6x1.2 trim:2c3038 | k 27982074 | 250 City Centre Avenue
+w68588555 | panel:5a6c84 L2 plain up2:panel-c5ccd4 | k 27982059 | 265 City Centre Avenue
+w68588671 | stucco:a89c86 L1 b6 w3.4x2.4 cornice:6a5c4c | k 55924908 | 255 City Centre Avenue
+w68588365 | brick:8a3a3c plain cornice:c5b5a8 | k 27982120 | commercial
+w237102249 | stucco:b5b0a5 L2 b4 w2x1.4 | k 30536556 | 955 Somerset Street West
+w237102247 | stucco:c09a78 L2 b4 w1x1.5 cornice:4a8a80 | k 147170491 | 114 Preston Street
+w679839079 | brick:7a3c34 L2 b4 w1.6x1.4 trim:d5c8a8 cornice:d5c8a8 | k 147170491 | yes
+w58123015 | brick:6a3c34 L2 b5 w2x3 up2:panel-dcdfe0 | k 147170479 | 930 Somerset Street West
+w237102245 | brick:7a4a40 L3 b4 w2x1.8 trim:d0cbc0 | k 400493430 | apartments
+w237102244 | brick:8a4a48 L4 b3.4 w1.8x1.5 bal:x.. rail:bars up4:siding-7fa58c roof:9ab5a5 trim:d8d0c8 | k 89912169 | apartments
+w620209989 | brick:9a4a3c L2 b5 w1x1.8 cornice:2c4a5a trim:c5bfae | k 89912169 | 151 Rochester Street
+w481260109 | buff:9a9272 L2 b3 w1.1x1.6 trim:d0d0c0 | k 166738771 | 350 Booth Street
+w68710005 | buff:a07a58 L4 b4 w1.2x1.6 trim:c9bfae | k 74468891 | 249 Main Street
+w479797593 | brick:7a5048 L4 b4 w1.6x1.3 bal:x. rail:bars | k 123894231 | 441 Echo Drive
+w481260304 | brick:6a3a30 L2 b3 w1x1.6 roof:5a3a30 | k 256432813 | 785 Gladstone Avenue
+w68660929 | brick:6a3a38 L3 b5 w4x1.8 p3x2 | k 166738747 | St. Anthony School, 391 Booth Street
+w481260331 | stucco:8a9a88 L2 b4 w1.4x1.4 | k 38375932 | 71 Willow Street
+w262863053 | stucco:c5a578 L1 b5 w3x2.4 cornice:d8c09a | k 166734113 | Sala San Marco, 215 Preston Street
+w237108136 | stucco:d0c5a0 L1 b5 w3x2 | k 166734109 | 228 Preston Street
+w174771738 | stucco:bfbdb2 L2 b5 w3.4x2 trim:6a3434 | k 166734107 | Preston Hardware, 248 Preston Street
+w237108063 | brick:8a4a44 L2 b3 w1.2x1.5 cornice:b5aea5 | k 2781753 | 200 Preston Street
+w68588549 | stucco:c9cec5 L1 b5 w1.6x1.4 cornice:7a7068 | k 166739015 | 55 Breezehill Avenue North
+w174770956 | brick:7a3a38 L4 b3.4 w1.8x1.8 | k 228334983 | 1066 Somerset Street West
+w384131239 | brick:6e4a3e L2 b3 w1.4x1.5 trim:d0c8b8 | k 199498995 | 1089 Somerset Street West
+w236482695 | stucco:c58f88 L1 b4 w3x2.4 | k 400493842 | 1096 Somerset Street West
+w598657018 | buff:dfdfdc L1 b5 w1.6x1.6 | k 4148884 | 1096 Somerset Street West
+w384131242 | stucco:dcdfdc L1 b4 w3x3 | k 4148885 | 1 Spadina Avenue
+w236799451 | siding:b5b5b0 L3 b3.4 w1.2x1.8 trim:3a3c3e cornice:4a4c4c | k 199498985 | 1098 Somerset Street West
+w174770117 | buff:8a7058 L4 b4 w1.8x1.5 | k 199498947 | 981 Wellington Street West
+w236482688 | stucco:b5a585 L2 bands b4 w4x1.7 d.1 cornice:8a3a40 trim:c9bfa5 | k 55926556 | 987 Wellington Street West
+w174769989 | siding:b5bcc5 L2 b4 w1.6x1.8 up2:brick-9a4434 cornice:dfe0e0 | k 4149038 | commercial
+w236799226 | brick:5a3c30 L1 b4 w3.2x2.4 cornice:2f4f8a trim:b53a38 | k 9447140 | 1023 Wellington Street West
+w238117689 | stucco:a59a8c L2 b5 w1.2x1.2 | k 236497741 | 1404 Scott Street
+w154349932 | brick:b0583a L2 b3.2 w1.6x1.7 trim:8a7a5c cornice:5a4a42 | k 400494366 | 1105 Wellington Street West
+w161971136 | stucco:a04a34 L1 b4 w2.6x2.4 | k 400494322 | retail
+w161971131 | stucco:8a8480 L2 b4 w1.2x2 low1:siding-4a4442 cornice:4a4442 | k 220881287 | 1087 Wellington Street West
+w154349876 | buff:d0c5a5 L3 b4 w1.4x1.4 | k 35934274 | 1085 Wellington Street West
+w236481870 | buff:c0a060 L2 b3.6 w1.2x1.8 cornice:6a2e34 trim:7a3a3a | k 33176236 | 1084 Wellington Street West
+w107602608 | panel:4a4a50 L2 b5 w4x2.4 cornice:3a3a40 | k 26995477 | 1065 Wellington Street West
+w236481868 | stucco:d5d0bf L2 b4.4 w2x1.7 trim:2f343c cornice:2f343c | k 33176235 | 1082 Wellington Street West
+w107602610 | siding:c9a548 L1 b5 w3.6x2.2 | k 228335033 | 1063 Wellington Street West
+w314215935 | stucco:c9b480 L2 b4 w2x1.4 trim:5a7a50 low1:stone-b09a70 | k 4149034 | 7 Fairmont Avenue
+w390158760 | brick:8a4a34 L3 b3.4 w1.6x1.3 bal:x. rail:bars rc:4a9aa0 | k 29269541 | 112 Spadina Avenue
+w262862664 | brick:5a5a48 L2 b4 w1.4x1.3 trim:7a3038 | k 95251681 | Trattoria Caffè Italia, 254 Preston Street
+w262861750 | stucco:b0a5a0 L2 b4 w1.4x1.2 | k 12938512 | 256 Preston Street
+w262861749 | siding:cfc5a0 L2 b2.4 w1x1.5 | k 5093831 | 262 Preston Street
+w237108425 | metal:c5c5a5 plain | k 5093837 | 523 St. Anthony Street
+w262861357 | brick:8a4438 L2 plain trim:8a857c | k 5093839 | 300 Preston Street
+w262859158 | brick:5e3c34 L2 b4 w2x1.4 cornice:2a2828 | k 9446112 | 348 Preston Street
+w68661118 | concrete:d8d5ca L3 piers b3 w1.5x2.4 | k 89912125 | adult high school, 300 Rochester Street
+r13572864 | brick:6a4238 L4 b4 w1.8x1.8 p3x1 trim:b5a078 | k 258081807 | 552 Booth Street
+w616176690 | stucco:dcdcd5 L1 b5 w3.6x3 cornice:a84a40 | k 42890182 | 609 Bronson Avenue
+w300577496 | stucco:8a8f90 L1 b4 w2.4x2 cornice:d0d3d0 | k 146018683 | 670 Bronson Avenue
+w479507325 | brick:7a3e38 L2 b3 w1.3x1.3 trim:cfccc2 | k 34015214 | 686 Bronson Avenue
+w589533363 | brick:9a5038 L1 b4 w2.6x2 roof:8a6450 | k 130953865 | 665 Bronson Avenue
+w479507271 | stucco:a5917c L1 b6 w2.4x2.4 | k 256488225 | 683 Bronson Avenue
+w289201001 | stucco:8a7058 L2 b2.4 w2x1.6 trim:b09a7a cornice:b5a488 | k 228321107 | commercial
+w289201003 | metal:5a625e L1 b5 w4x2.4 | k 41268561 | commercial
+w584484127 | stucco:d5cdb8 L2 b3 w1.2x1.4 trim:3a3a38 cornice:c5b58c | k 102191205 | 750 Bank Street
+w584484126 | stucco:d0cdbc L1 b5 w3.4x2.6 trim:5a5a78 | k 102191203 | 754 Bank Street
+w584484675 | stucco:b5b3ae L2 b3 w2x1.3 | k 33003679 | 753 Bank Street
+w292444389 | stucco:c5c0b0 L1 b4 w3x2.4 cornice:b5b0a0 | k 56043714 | 784 Bank Street
+w584484676 | buff:b8b5a8 L2 b3 w1x1.7 cornice:6a7a58 trim:6a7a58 | k 33003680 | commercial
+w300676035 | brick:9a5044 L2 b3.4 w1.2x1.6 cornice:3a5a5a | k 148435727 | retail
+w584484678 | stucco:cdb87c L2 b4 w2x1.4 | k 228321121 | 769 Bank Street
+w197584251 | brick:7a3e34 L2 b3 w1x1.7 low1:panel-4a5a5a | k 148435733 | commercial
+w393050408 | brick:6a3a34 L3 b3.4 w1.4x1.6 trim:b5a898 cornice:b57a78 | k 9429802 | commercial
+w199282373 | siding:c9ccca L1 b4 w2.6x2.2 | k 5091571 | commercial
+w479797570 | brick:a8452e L2 b3.4 w1x1.8 arch cornice:cfc8b8 trim:d8d0c0 | k 265237317 | 41 Third Avenue
+w70330962 | siding:8a9096 L1 b4 w2x2 roof:5a5a60 trim:d0cfc8 | k 65709193 | Canal Ritz, 375 Queen Elizabeth Driveway
+w358283169 | glass:9aa8a5 L2 b3 curtain trim:c5c8c2 | k 148436037 | 425 Marché Way
+w358282099 | brick:7a4c34 L2 piers b8 w6.6x4.4 p4x2 | k 148435999 | 200 Marché Way
+w289487260 | brick:9a4a3c L2 b3.6 w1x2 arch cornice:3a3a3c trim:3a3a3c | k 32994119 | commercial
+w584484215 | buff:6a5240 L2 b4 w3x1.4 cornice:d0cdc0 | k 102191187 | Scotiabank, 834 Bank Street
+w261796783 | brick:8a3a34 L2 b5 w2x2.2 p3x4 trim:c5bdb0 | k 107060619 | 247 Glebe Avenue
+w242714992 | stone:b5b3b2 L3 piers b1.9 w.8x2.8 | k 56044355 | 786 Bronson Avenue
+w242714995 | brick:8a4a40 L2 b4.4 w3x1.8 trim:c0b5a0 | k 34014858 | 270 Carling Avenue
+w242714994 | brick:7a3c30 L4 b3.4 w1.8x1.6 p2x1 trim:d5cfc0 cornice:b5a896 | k 229690813 | 280 Carling Avenue
+r13572863 | brick:6e4434 L3 b3 w1.2x1.5 | k 14787008 | 560 Booth Street
+w460395084 | brick:7a4e3a L2 b5 w2x1.4 | k 9446195 | 412 Preston Street
+w262866731 | siding:8fa58a L2 b5 w1x1.5 | k 8864405 | 362 Preston Street
+w252507131 | stucco:d8d8d5 L2 b2.6 w1x.9 | k 202566977 | 1086 Gladstone Avenue
+w258271963 | brick:6a403a L1 b4.4 w1.8x1.8 trim:d8d5cc | k 166734031 | 442 Preston Street
+w258479288 | brick:7a3e34 L2 b3 w1x1.6 roof:4a5a54 trim:dfe2e0 | k 166734033 | 439 Preston Street
+w460452387 | siding:c5b894 L2 b3 w1x1.5 | k 63172939 | 455 Preston Street
+w258269293 | panel:cdd0d3 L1 b6 w3x2 | k 220887479 | 829 Carling Avenue
+w480317411 | stone:8f8c86 L2 b4 w1.1x1.8 roof:5a5e66 trim:d8d5cc | k 148436161 | Abbotsford House, 950 Bank Street
+w256111021 | stucco:b57a58 L2 b4 w1.8x1.4 roof:5a5654 trim:d8d0c0 | k 5109527 | 77 Monk Street
+w358282098 | brick:9a6a48 L3 piers b7 w5.4x3.2 p4x2 | k 148435985 | 100 Marché Way
+w501791025 | glass:4a5456 L2 b4 curtain trim:3a3e42 cornice:34383a | k 24999808 | retail
+w264161430 | brick:5e3a38 L2 b3 w1x1.5 trim:c5bdb0 | k 34849981 | 1091 Bank Street
+w305186012 | brick:5e3a34 plain | k 34849987 | retail
+w305186076 | stucco:9a9ca0 plain | k 56043766 | 1065 Bank Street
+w230610467 | brick:9a4a34 L2 b5 w3.6x2.8 up2:panel-6a747c trim:c5bca8 | k 56043770 | 1080 Bank Street
+w189115093 | stone:b5a890 L1 b5 w2.4x2.6 | k 56055049 | 1049 Bank Street
+w230610937 | brick:8a4a34 L3 b5 w1.2x1.4 cornice:3a3634 | k 56043768 | Mayfair Theatre, 1074 Bank Street
+w589355296 | metal:4f6e68 L2 b4 w1.2x1.2 | k 131863869 | 79 Prince Of Wales Drive
+w70331065 | stone:98948e L1 b5 w1.4x2.2 roof:8a8884 | k 328731493 | Visitation centre
+w39560779 | stucco:d8d0c2 L2 b4 w1.3x2 low1:brick-9a3e34 cornice:d8d0c2 | k 336278287 | 15 Boulevard Montclair
+w68853646 | stucco:8f918e L1 b8 w2x1 | k 12103716 | 5 Boulevard Montclair
+w478630122 | brick:9a4a2c L2 b3.6 w1x1.6 roof:5a5e62 | k 107750627 | 113 Beechwood Avenue
+w618836680 | stucco:d0d0d2 L2 b3 w1.1x1.8 | k 97105109 | 117 Beechwood Avenue
+w250936445 | buff:8f8068 L1 b5 w3.4x2.4 | k 328727013 | 170 Beechwood Avenue
+w478630932 | brick:5a4a48 L3 b4.4 w1.3x1.7 trim:d0ccc8 | k 36247299 | 184 Laval Street
+w478630747 | buff:b59a4c L2 b3 w1.2x1.5 low1:stone-b0a074 | k 16933011 | commercial
+w68586007 | buff:bda888 L4 b3.4 w2x1.8 bal:xx. rail:bars up4:panel-4a3c34 | k 16928123 | 345 St-Denis Street
+w305804944 | panel:3a3436 L1 b5 w4x2.6 cornice:5a3a3a | k 55713720 | 541 Montréal Road
+w481361421 | brick:9a5038 L1 b5 w3x2.4 cornice:d8cfba | k 14406285 | 617 St-Laurent Boulevard
+w620501499 | brick:4a302e L1 b4 w3.4x2.4 cornice:9a3a44 | k 49501752 | 560 Montréal Road
+w620501500 | brick:4a302e L1 b4 w3.4x2.4 cornice:9a3a44 | k 46543214 | 562 Montréal Road
+w620501501 | brick:4a302e L1 b4 w3.4x2.4 cornice:9a3a44 | k 63998153 | 570 Montréal Road
+w620501502 | brick:4a302e L1 b4 w3.4x2.4 cornice:9a3a44 | k 49501750 | 572 Montréal Road
+w620501503 | brick:4a302e L1 b4 w3.4x2.4 cornice:9a3a44 | k 49500036 | Pho Hoan
+w620501504 | brick:4a302e L1 b4 w3.4x2.4 cornice:9a3a44 | k 49500035 | 576 Montréal Road
+w68585966 | panel:3a5a4a L1 b5 w4x2.6 cornice:2f5a48 | k 46177014 | 594 Montréal Road
+w300545545 | brick:5a4a3c L1 b6 w2x1 cornice:5a2a28 | k 14406209 | 350 Montréal Road
+w312872833 | stucco:d5d0c8 L1 b3.6 w2x1.8 cornice:c5b588 | k 14406452 | commercial
+w312872834 | brick:8a3a30 L2 b4 w1.2x1.5 | k 14406456 | commercial
+w315013624 | siding:5a5e66 L2 b3.4 w1x1.8 trim:d0d0d0 | k 36247514 | 347 Montréal Road
+w292838205 | brick:7a4438 L2 b2 w1.2x1.6 | k 14408215 | commercial
+w312872835 | panel:b5aea0 L1 b5 w3x2.2 cornice:c5363c | k 14406467 | 339 Montréal Road
+w466690720 | siding:2f5a80 L2 b4 w1x1.3 low1:stucco-b5a58c | k 14406545 | 323 Montréal Road
+w466690718 | stucco:a5a28c L2 b4 w1.2x1.5 low1:panel-b03a38 | k 13627981 | 313 Montréal Road
+w479739832 | siding:c5c0b5 L2 b4 w1.6x1.4 low1:brick-8a6a4c | k 16932566 | 308 Shakespeare Street
+w479739827 | metal:3f68a0 L1 b3.6 w2.8x2.8 | k 48170476 | 306 Montfort Street
+w104397460 | stone:9a9a92 L2 b6 w4.4x3 | k 12103870 | 315 Rue Saint-Rédempteur
+w116884963 | panel:8a9498 plain | k 14725378 | 300 Boulevard Saint-Joseph
+w116884950 | brick:9a6a3c L2 b5 w3x1.5 trim:5a3a34 | k 14724402 | 290 Boulevard Saint-Joseph
+w428973332 | stucco:b5b0a8 L2 b3 w1x1.4 roof:5f8a74 | k 65714847 | commercial
+w428976366 | brick:8a5a38 L2 b3.4 w1.8x1.8 | k 14684643 | 275 Boulevard Saint-Joseph
+w313343344 | stucco:a5a89c L3 b3 w1.2x1.5 roof:5f8a74 | k 14722025 | yes
+w428972074 | siding:d0cfc4 L2 b4.6 w1.2x1.8 low1:stucco-dcdcdc trim:3a5a7a | k 14724278 | residential
+w313344444 | brick:8a3428 L3 b4 w2.4x2.2 p3x2 low1:stone-8a7a68 trim:b5a58a | k 14726659 | 8 Rue Rochon
+w313344448 | concrete:a5a49c L2 b2 w1.2x2.4 | k 14726602 | 34 Rue Binet
+w68588364 | brick:5a3a38 L4 b4.4 w1.8x1.6 | k 14726550 | 125 Rue Berri
+w428824548 | brick:6a4434 L2 b3.6 w1.2x1.6 roof:3f5a54 | k 14722035 | 253 Boulevard Saint-Joseph
+w428193258 | brick:7a3c34 L2 b5 w1.2x1.8 | k 53243301 | 210 Boulevard Saint-Joseph
+w428193256 | stone:b59a80 L2 b4.4 w2.8x1.8 cornice:8a3a30 | k 14724108 | 212 Boulevard Saint-Joseph
+w104335552 | brick:5e3a34 L2 b8 w3x3 | k 53243317 | Desjardins, 250 boulevard Saint-Joseph
+w689188916 | buff:b5a888 L3 b3.6 w2.6x1.7 p3x1 in:7a3438 | k 53243309 | 228 Boulevard Saint-Joseph
+w428193254 | buff:b5a58a L2 b3.6 w1.6x1.5 cornice:3f5a6a trim:5a7a8a | k 53243305 | 216 Boulevard Saint-Joseph
+w313344600 | buff:8a6e48 L2 b3.6 w1.8x1.4 | k 53243327 | yes
+w68588663 | brick:5e3834 L2 b3 w1x1.7 low1:stone-8f8878 trim:b5ada0 | k 53243296 | commercial
+w428195963 | siding:b03a44 L1 b4 w3x1.8 | k 53243299 | 204 Boulevard Saint-Joseph
+w428195988 | stucco:c5bc98 L2 b4.4 w1.8x1.3 low1:brick-9a7a50 | k 53243285 | 174 Boulevard Saint-Joseph
+w428195979 | brick:5e3a38 L2 b3 w1x1.8 trim:d0d0c0 cornice:d0d0c0 | k 53243288 | 182 Boulevard Saint-Joseph
+w428199326 | brick:7a322c L2 b3.6 w1x1.7 cornice:c5c0b8 | k 14722081 | commercial
+w428199328 | brick:6a4434 L1 b4 w3x2.4 | k 14722083 | commercial
+w428199327 | brick:8a6a50 L1 b4 w3x2.4 | k 14722083 | commercial
+w427845528 | brick:8a6a50 L2 b3.4 w1.2x1.5 | k 53243271 | commercial
+w428199324 | brick:3f3436 L1 b6 w2x2 cornice:8a98a0 | k 14722077 | 179 Boulevard Saint-Joseph
+r9577565 | buff:a08a78 L3 b5 w1.8x1.8 | k 14724100 | 39 Rue Amherst
+w427927578 | stucco:b5523a L1 b5 w2.2x1.8 | k 38076181 | commercial
+w427998725 | brick:4a3a34 L2 b4 w1.6x1.5 low1:stone-9a9078 | k 14722163 | house
+w427998716 | siding:b5a88a L2 b3 w1x1.7 | k 14722156 | 119 Boulevard Saint-Joseph
+w427998723 | siding:b5b0a0 L2 b3 w1.1x1.7 | k 124827859 | 113 Boulevard Saint-Joseph
+w427998715 | brick:9a4a30 L2 b3 w1x1.7 | k 14684594 | 121 Boulevard Saint-Joseph
+w427845537 | brick:5a2a2c L2 b4 w1x1.7 | k 14722102 | 131 Boulevard Saint-Joseph
+w215631346 | stucco:a5927a L2 b3.6 w2.6x1.8 p2x2 | k 124827829 | 227 Rue Montcalm
+w428000203 | siding:b5ad8f L2 b4 w1.3x1.6 low1:brick-8a4a40 cornice:7a3a34 | k 53243215 | commercial
+w428000205 | buff:b59a58 L2 b2.6 w1.2x1.5 | k 53243207 | commercial
+w68588707 | stucco:b5b5a5 plain | k 38076218 | 217 Rue Montcalm
+w428000206 | siding:8fae98 L2 b6 w1x1.2 roof:6a3034 | k 53243190 | 216 Rue Montcalm
+w705793174 | brick:8a342e L2 b4 w1.6x1.5 | k 16931796 | yes
+w321902673 | brick:8a4c34 L4 b3.6 w1.6x1.5 cornice:d0ccc0 | k 49506191 | 311 McArthur Avenue
+w16386413 | brick:8a4c34 L3 b3.4 w1.8x1.3 cornice:d8d5cc | k 16936271 | 320 McArthur Avenue
+w16386340 | panel:d0cbbd L1 b6 w4x2.6 cornice:2a4a50 | k 14318752 | 320 McArthur Avenue
+w479756394 | brick:6a5a5a L1 b5 w2.6x3.4 cornice:3a8ab5 | k 16937540 | Boys and Girls Club, 430 McArthur Avenue
+w394709215 | stucco:c5a888 L1 b4 w2.6x2 cornice:b03038 | k 14639442 | commercial
+w479757088 | brick:7a3a30 L2 b4 w1.4x1.6 | k 14639444 | 938 St-Laurent Boulevard
+w394709225 | buff:c5bfae L1 b5 w3.4x2.6 cornice:2f4fa0 | k 156246159 | 963 St-Laurent Boulevard
+w484644589 | buff:b0aeaa plain cornice:c5c5c8 | k 56935049 | 1233 Donald Street
+w484644588 | buff:cfc9b8 L1 b6 w4x2.6 cornice:34343a | k 156246135 | 1235 Donald Street
+w484644587 | panel:c5c5b8 L1 b5 w4x2.6 cornice:2f4a3c | k 156246131 | 1235 Donald Street
+w484644586 | siding:b5c0b5 L1 b5 w4x2.4 | k 122957845 | 1235 Donald Street
+w484644583 | buff:a59f85 L1 b8 w1.2x2.4 cornice:b5b8ac | k 122957833 | 1265 Donald Street
+w484644582 | siding:d5d5cf L1 b6 w3x2 | k 35926890 | 1263 Donald Street
+w484644581 | stucco:c5bca8 L1 b6 w4x2.6 cornice:2f3440 | k 35926890 | 1261 Donald Street
+w68661910 | brick:5e4440 plain | k 37500970 | 1055 St-Laurent Boulevard
+w755758516 | brick:6a443c L1 b6 w3x2 | k 37500958 | 1021 St-Laurent Boulevard
+w484644585 | panel:b0b0a8 L1 b4.6 w4x2.4 cornice:c5c8c2 | k 55626506 | 1237 Donald Street
+w484644574 | panel:b0b0a8 L1 b4.6 w4x2.4 cornice:c5c8c2 | k 1529741 | 1241 Donald Street
+w484644584 | panel:b0b0a8 L1 b4.6 w4x2.4 cornice:c5c8c2 | k 156246163 | 1243 Donald Street
+w484644575 | panel:b0b0a8 L1 b4.6 w4x2.4 cornice:c5c8c2 | k 1529741 | 1245 Donald Street
+w484644576 | panel:b0b0a8 L1 b4.6 w4x2.4 cornice:c5c8c2 | k 156246163 | 1247 Donald Street
+w484644577 | panel:b0b0a8 L1 b4.6 w4x2.4 cornice:c5c8c2 | k 56935005 | 1249 Donald Street
+w484644578 | panel:b0b0a8 L1 b4.6 w4x2.4 cornice:c5c8c2 | k 56935005 | 1251 Donald Street
+w484644579 | panel:b0b0a8 L1 b4.6 w4x2.4 cornice:c5c8c2 | k 122957843 | 1255 Donald Street
+w585199474 | brick:4a2628 plain | k 14406675 | 997 St-Laurent Boulevard
+w320898320 | stucco:b5a070 L1 b4 w2.8x2.2 cornice:c5b58a | k 16936751 | 1052 St-Laurent Boulevard
+w244243414 | brick:4a2628 plain | k 14406673 | 997 St-Laurent Boulevard
+w607739739 | stucco:dcdce0 L1 b4.4 w3.4x2.2 trim:2f8a8a | k 55925766 | 1020 St-Laurent Boulevard
+w484079351 | brick:6a5650 L1 b5 w3.4x2.4 cornice:7a665c | k 49506052 | Intercontinental Music
+w428000211 | siding:a83034 L2 b4 w1.4x1.4 roof:4a4a4e | k 14722477 | commercial
+w428090685 | siding:d5d5d2 L2 b3.6 w1x1.4 roof:5a5a5c | k 14722476 | 81 Boulevard Saint-Joseph
+w68665219 | brick:8a4a44 L2 b7 w5.6x1.8 cornice:cfc8bc | k 94188319 | school, 149 King George Street
+w386571288 | siding:d5d5d0 L1 b4 w2.8x1.6 low1:brick-7a3a34 roof:6a5a52 | k 50163526 | 295 Queen Mary Street
+w320898321 | stucco:c5b58a L1 b5 w3.4x2.4 cornice:d5c8a0 | k 16936732 | 1064 St-Laurent Boulevard
+w320897385 | metal:7a8a9c plain | k 35907763 | 1076 St-Laurent Boulevard
+w484822048 | stucco:b5a070 L1 b5 w3.4x2.4 cornice:d0c094 | k 49506102 | 1091 St-Laurent Boulevard
+w484822052 | stucco:b5a070 L1 b5 w3.4x2.4 cornice:d0c094 | k 49506108 | 1091 St-Laurent Boulevard
+w484822050 | stucco:b5a070 L1 b5 w3.4x2.4 cornice:d0c094 | k 49506094 | 1091 St-Laurent Boulevard
+w484822051 | stucco:b5a070 L1 b5 w3.4x2.4 cornice:d0c094 | k 49506094 | 1091 St Laurent Boulevard
+w484822049 | stucco:b5a070 L1 b5 w3.4x2.4 cornice:d0c094 | k 49506094 | 1091 St-Laurent Boulevard
+w307250193 | stucco:c5beb4 L2 b4.6 w3.2x2.6 low1:stone-b5a890 | k 39454986 | 323 Coventry Road
+w162117391 | siding:34383e L2 b3 w1x1.3 low1:panel-7a7d80 | k 1637335 | yes
+w461140637 | siding:34383e L1 b3.4 w1x1.6 | k 1637334 | yes
+w162117799 | stucco:c0c5b5 L2 b4.6 w1.4x1.3 roof:5a7a68 | k 31222273 | yes
+w162117784 | buff:b5ad94 L1 b5 w1x1.8 cornice:3a4440 | k 202809771 | motel
+w461140597 | buff:8a8072 L1 b4 w3x2.4 cornice:b52f34 | k 27708906 | yes
+w68588369 | buff:7a6e60 L2 b3 w.8x1.8 low1:glass-6a7078 | k 202809733 | commercial
+w461140643 | siding:a5a29a L2 b4 w1.2x1.4 roof:4a4e54 | k 27708914 | 404 Boulevard Alexandre-Taché
+w461140627 | stucco:cfb878 L2 b4.6 w2.4x1.5 trim:d5d0c0 | k 202809723 | 413 Boulevard Alexandre-Taché
+w389994280 | buff:a5803c L1 b4 w1.4x1.2 roof:5a6470 | k 27708755 | 731 Boulevard Alexandre-Taché
+w389994267 | brick:5e3438 L5 b4.6 w1.6x1.4 mask:xx. in:cfcac0 bal:..x rail:glass | k 27708741 | 611 Boulevard Alexandre-Taché
+w60194151 | buff:7a6a58 plain | k 202809619 | 487 Boulevard Alexandre-Taché
+w161998606 | brick:7a4034 L1 b4 w3x2 cornice:7a4034 | k 202809623 | 481 Boulevard Alexandre-Taché
+w161998604 | siding:c5c5c0 L1 b4.6 w3x1.8 cornice:a83a40 | k 202809629 | 479 Boulevard Alexandre-Taché
+w60194155 | siding:c8ccd0 L2 b4 w1.3x1.2 low1:buff-a5a088 roof:4a5058 | k 27708726 | 469 Boulevard Alexandre-Taché
+w600817038 | brick:8a5044 L3 b4.4 w2x2.2 bd1 trim:a5a098 glass:5f8a8a | k 204899967 | Ottawa Conference and Event Centre
+w70597128 | metal:a59470 plain cornice:8a7a5c | k 10477825 | 330 Coventry Road
+w231274825 | concrete:a59c8c plain cornice:c0b8aa | k 68553387 | 380 Coventry Road
+w70597130 | concrete:a59c8c plain cornice:c0b8aa | k 68553389 | 380 Coventry Road
+w68899639 | concrete:cfcdc5 L1 b8 w1x2.4 | k 8016707 | 400 Coventry Road
+w430602009 | concrete:a59a8a L4 bands s1.4 | k 12889602 | St. Laurent parking garage
+w68662001 | panel:98a0ac plain | k 70882457 | Toys R Us, St. Laurent
+w319400494 | siding:a59c80 L2 b4 w2x1.4 roof:7a6e5c trim:d5d0c0 | k 34447166 | 1500 Alta Vista Drive
+w68588615 | concrete:cfc0a5 L3 b7 w1x1 | k 27709323 | Embassy of Indonesia
+w1298616534 | brick:8a5044 L5 b5 w1x1.8 trim:c5b8a8 | k 104339313 | 99 Parkdale Avenue
+w385064069 | stucco:b0aca5 L1 b5 w2.4x2 cornice:3a3a44 | k 269288429 | 86 Forward Avenue
+w260665966 | buff:9a7c54 L5 b4 w1.4x1.6 | k 166739241 | 50 Burnside Avenue
+w264547196 | buff:b58f50 L4 b4.4 w1.8x1.6 trim:8a6e4a | k 52000316 | 202 Hinchey Avenue
+w385064079 | stucco:9a9a9c L2 b4 w1.1x1.6 roof:6a6a70 trim:c5c5c8 | k 52000306 | 173 Hinchey Avenue
+r1077469 | concrete:8f7654 L2 b14 w1.8x5 | k 201362005 | ribbed brown concrete
+w68657413 | brick:8f5a50 L2 b5 w3.6x2.6 trim:c5b594 | k 9458948 | Holland Cross, podium
+w237604485 | buff:a58e64 L3 b3.4 w1.6x2 low1:concrete-b5aca0 cornice:5a4a3a | k 266314425 | 45 Spencer Street
+w237604480 | stucco:8f9a7c L1 b4 w2.4x1.4 cornice:a5ad92 | k 218545586 | commercial
+w237604481 | stucco:d5d3cd L2 b4 w1.3x1.3 roof:9a9a9a | k 10382455 | commercial
+w196504530 | stucco:c5cdd5 L2 b4 w1x1.7 | k 166734509 | 223 Armstrong Street
+w307099817 | metal:6a3a38 plain | k 56055303 | commercial
+w236799190 | brick:9a5a40 L3 b4 w1.6x2 low1:stucco-8a9a80 trim:8a9a7c | k 229786571 | commercial
+w381169775 | brick:8a4238 L2 b3 w1x1.8 trim:c0b0a0 | k 400494590 | 1121 Wellington Street West
+w236481864 | brick:8a5040 L2 b3.6 w2x1.6 trim:d5d0c5 cornice:4a3a34 | k 9447254 | commercial
+w154349697 | brick:7a5444 L1 b5 w1.8x3 arch trim:c5baa8 roof:4a4444 | k 34698471 | Parkdale fire station
+w598657016 | buff:a5977c L2 b4 w1.8x1.4 roof:8a6a50 low1:siding-d0d0cc | k 276649717 | retail
+w154349848 | brick:8f5a3e L3 b4.6 w2x1.8 low1:stone-b5a588 trim:d5ccb8 | k 223024221 | retail
+w612783410 | buff:c5b98f L4 b3.6 w1.8x1.8 cornice:7a746a trim:8a8678 | k 68557705 | terrace
+w236799188 | brick:4e4242 plain | k 256432421 | 1145 Wellington Street West
+w155174906 | panel:8a8c90 plain | k 77931713 | 1191 Wellington Street West
+w161448542 | brick:7a4a3c L2 b4 w1.2x1.5 low1:panel-c58a3a cornice:7a6a58 | k 218545536 | 1195 Wellington Street West
+w161447787 | metal:3f64a5 L1 b5 w3.4x3 cornice:d0d0d2 | k 5100791 | 24 Hamilton Avenue North
+w188855556 | brick:dcdccb L2 b3.2 w1.6x2 roof:7aa595 trim:b5b5a5 | k 218545576 | 7 Armstrong Street, white painted brick
+w686654019 | brick:9a4a40 L2 b4 w1.2x1.6 roof:8f9a94 trim:dcdcd5 | k 218545564 | 92 Hinton Avenue North
+w155028932 | brick:9a4e40 plain low1:concrete-b5ada0 | k 94663715 | 1244 Wellington Street West
+w236475470 | stucco:d5d3cc L2 b3 w1.2x1.4 trim:4a3a34 roof:5a5a58 low1:brick-6a4a40 | k 201567165 | retail
+w236475468 | brick:6a3438 L1 b5 w3x2 cornice:2a2a2e | k 32647163 | 1262 ½ Wellington Street West
+w153012307 | brick:8a4838 plain low1:stone-6a6a6c | k 267560223 | 1291 Wellington Street West
+w152129952 | panel:d5d3cf L1 b5 w3.6x3 cornice:8a2a2e | k 34698268 | Esso, Island Park Drive
+w155286803 | siding:8a9098 L2 b3.6 w1.2x1.5 roof:4a4a52 trim:c8ccd0 | k 10521966 | 1395 Wellington Street West
+w153185724 | brick:5e4a4c L2 b4 w1.6x1.5 | k 220926547 | 1379 Wellington Street West
+w155286215 | brick:a5603c L2 b5 w2.6x2 cornice:b5b0a5 | k 201572631 | 1369 Wellington Street West
+w155285988 | brick:5a5250 L2 b5 w2.4x1.8 | k 291694693 | 1355 Wellington Street West
+w153007015 | buff:b5a585 L2 b3 w2.4x1.4 p3x1 low1:glass-4a4a50 | k 201567075 | commercial
+w155286770 | siding:3a3c42 L4 b4 w1.4x1.4 trim:dcdce0 | k 442208129 | 1338 Wellington Street West
+w153006877 | brick:8a5a4a L2 b4 w3x1.4 low1:panel-d0d0cc | k 211452999 | commercial
+w153007112 | stucco:c5b594 L1 b4 w2.4x2.2 cornice:b53a30 roof:5a4a44 | k 400495646 | commercial
+w153008892 | brick:8a5638 L2 b5 w2.4x1.5 roof:5a4c40 trim:c5beb0 low1:panel-d0cdc4 | k 211470777 | 1308 Wellington Street West
+w155027936 | brick:8a5a44 L1 b4 w3x2.2 cornice:2f6a48 | k 9450132 | 1300 Wellington Street West
+w161449662 | brick:a55c34 L2 b6 w1x1.2 roof:a0602f | k 267571177 | 1292 Wellington Street West
+w37584393 | concrete:c0bcac L4 bands s1.7 b4 glass:2f7a78 | k 59391183 | 1919 Riverside Drive
+w672794094 | buff:b59a64 L4 b5 w1.2x1.1 low2:stone-6a5a50 | k 59391185 | yes
+w631413277 | brick:6a4a42 L3 b4 w2x1.8 trim:9a8f88 | k 202566693 | 253 Botanica Private
+w319953504 | brick:a5583e L3 b6 w5x2 trim:c5b8a5 in:c5b8a5 | k 268548941 | school, 49 Iona Street
+w68657386 | buff:8f6c44 L2 b7 w4x1.6 bd1.2 in:6a4a30 | k 256503843 | Hilson Avenue school
+w746807490 | siding:c5c8ca L2 b4 w1.1x1.6 low1:stone-7a7468 roof:4a4e54 | k 19159341 | 160 Richmond Road
+w84160579 | brick:8f4438 L2 b9 w5x2 trim:6f9a88 | k 20663027 | Superstore, 190 Richmond Road
+w155519105 | brick:7a4438 L2 b5 w3.4x2 trim:3a3a3c | k 303324743 | 199 Richmond Road
+w155986815 | stucco:cfb98f L1 b5 w2.2x2 cornice:d8c8a5 | k 220924147 | 203 Richmond Road
+w154400481 | concrete:b0a898 L1 b4.4 w3x3 up2:panel-c5a04c trim:3a3a3c | k 199667837 | commercial
+w156356440 | brick:9a5a44 L3 b3.4 w1x2 low1:stucco-c5bba5 | k 199667861 | commercial
+w156356439 | buff:b5ab92 L2 b5 w4.4x1.6 low1:glass-3f4448 | k 35763711 | commercial
+w309855624 | siding:c5c5c0 L1 b4 w1.4x1.5 roof:5a5a5c | k 290299487 | 396 Athlone Avenue
+w260363557 | brick:5a3c3e L3 b4 w1.6x1.8 cornice:5a5a60 | k 44927463 | Civic Hospital campus
+w68657381 | brick:5a3c3e L3 b4 w1.6x1.8 cornice:5a5a60 | k 44927463 | Civic Hospital campus
 `;
 export const SEEN = new Map(LINES.trim().split('\n').filter(Boolean).map((l) => { const [id, look, source, what = ''] = l.split('|').map((s) => s.trim()); return [id, { look, source, what }]; }));
