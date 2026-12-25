@@ -11,6 +11,7 @@ const CARS = [0x17191b, 0x9da2a6, 0xd9dbda, 0x2a3f5f, 0x4c5155, 0x6e1519, 0x2d44
 export const KINDS = [
   { id: 'white_van', p: 4, L: 5.5, w: 1, c: [0xf1f1ee, 0xf1f1ee, 0xe4e6e6, 0x2b3034], grime: .72 },
   { id: 'car_small', p: 9, L: 3.85, w: .88, c: CARS }, { id: 'car_electric', p: 11, L: 4.7, w: .94, c: [0xe9eae8, 0x9da2a6, 0x17191b, 0x20365c, 0x4c5155, 0x8a1418] }, { id: 'car_grand', p: 6, L: 4.95, w: 1, c: [0x101113, 0x101113, 0x4c5155, 0xd9dbda, 0x2d4438] },
+  { id: 'cyclist', p: 5, L: 1.8, w: .35, c: [0x23262b, 0x2d3a52, 0x5b4a3a, 0x6e1f24, 0x3f4a35, 0xb8892c, 0x4c5155], slow: 5.2, wheel: .31 },
   { id: 'oc_bus', p: 0, L: H * 2, w: W, c: [2], top: 5, wheel: .49 }, // comes by the timetable only: buses.js
 ];
 const TOTAL = KINDS.reduce((a, k) => a + k.p, 0);

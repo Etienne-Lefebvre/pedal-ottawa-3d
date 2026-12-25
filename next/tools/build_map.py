@@ -12,6 +12,7 @@ from shapely.geometry import LineString, MultiLineString, Point, Polygon, box
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
 import mapbox_earcut as earcut
+import parking      # next/tools/parking.py
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')); SRC = os.path.join(os.environ.get('OTTAWA_CACHE') or os.path.join(ROOT, 'tools/data/cache'), 'next/ottawa.json'); OUT = os.path.join(ROOT, 'next/data')
 TILE, T0 = 256.0, time.time()
@@ -270,7 +271,7 @@ def main():
     for w in graph:
         for i in w['n']: use[i] += 1
         use[w['n'][0]] += 1; use[w['n'][-1]] += 1
-    gid, gxy, edges, epts, elanes, eup, ebike = {}, [], [], [], [], [], []
+    gid, gxy, edges, epts, elanes, eup, ebike, epark = {}, [], [], [], [], [], [], []
     def gn(i, p):
         if i not in gid: gid[i] = len(gxy); gxy.append(p)
         return gid[i]
@@ -280,7 +281,7 @@ def main():
             if use[ids[j]] < 2 and j != len(ids) - 1: continue
             seg = [p for k, p in enumerate(pts[s:j + 1]) if not k or p != pts[s + k - 1]]
             if len(seg) > 1 and LineString(seg).length > .3:
-                edges.append((gn(ids[s], pts[s]), gn(ids[j], pts[j]), nm(w['name']), RANK[w['kind']], w['one'], int(round(w['w'] * 10)), 1 if w['up'] else 0, int(w['speed']))); eup.append(deck_heights(w, seg) if w['up'] else []); epts.append(np.asarray(seg, np.float32)); elanes.append(min(9, w['lanes'] or 1)); ebike.append(bike_sides(w))
+                edges.append((gn(ids[s], pts[s]), gn(ids[j], pts[j]), nm(w['name']), RANK[w['kind']], w['one'], int(round(w['w'] * 10)), 1 if w['up'] else 0, int(w['speed']))); eup.append(deck_heights(w, seg) if w['up'] else []); epts.append(np.asarray(seg, np.float32)); elanes.append(min(9, w['lanes'] or 1)); ebike.append(bike_sides(w)); epark.append([0, 0] if w['up'] or w['tunnel'] else [w['park'][i] and not bike_sides(w)[i] for i in (0, 1)])
             s = j
     deg = Counter(); arms = defaultdict(list)
     for i, e in enumerate(edges): deg[e[0]] += 1; deg[e[1]] += 1; arms[e[0]].append((i, 0)); arms[e[1]].append((i, 1))
@@ -477,7 +478,12 @@ def main():
     q = [(p[0], *keep[i], *p[3:]) for i, p in enumerate(pts) if i in keep]; s.add('pts', np.array(q, np.float32).ravel()); s.add('ptsup', [1 if i in top else 0 for i in range(len(pts)) if i in keep], np.uint8); s.add('tree', [v for i, m in enumerate(more) if m and i in keep for v in m], np.float32)
     log('kept', {KIND[k]: n for k, n in sorted(Counter(p[0] for p in q).items())})
     s.add('signals', [v for x, z, y, w, i, end, k in bars if k == 1 for v in (x, z, y, i)], np.float32)
-    s.save('streets.json', dict(names=names, hoods=d['hoods'], kinds=KIND, signs=d['signs']))
+    # ---- parked cars
+    q0 = [(p[1], p[2]) for i, p in enumerate(pts) if i in keep and i not in top and KIND[p[0]] in ('tree', 'lamp', 'signal', 'bench', 'rack', 'busstop')]; solid = [*bld, *walk, *[w['line'].buffer(w['w'] / 2 + .3) for w in ways if not w['up']], *[Point(*p).buffer(.6) for p in q0], *([below] if not below.is_empty else [])]
+    lot = parking.stalls([(q, l['side']) for l, r in zip(d['lots'], lots) for q in polys(r.intersection(AREA.buffer(-1)))], d['ways'], solid); s.add('stalls', np.array(lot, np.float32).ravel())
+    off = [((x, z), 9 + w / 2) for x, z, y, w, i, st, turn in found] + [((b[0], b[1]), 12) for b in bars] + [((p[1], p[2]), 16) for p in pts if KIND[p[0]] == 'busstop']; rows = parking.curbs(edges, dl, epark, off, deg)
+    log('parking', len(lots), 'lots with', len(lot), 'stalls;', len(rows), 'rows at a curb, %d m' % sum(r[3] - r[2] for r in rows), 'on', sum(1 for w in graph if any(w['park'])), 'streets')
+    s.save('streets.json', dict(names=names, hoods=d['hoods'], kinds=KIND, signs=d['signs'], rows=rows))
 
 # ---------------------------------------------------------------- buildings
 # our kinds of walls (js/wall-colours.js) in the engine's materials: 0 stock brick, 1 red brick, 2 stucco, 3 stone, 4 glass, 5 concrete, 6 plain

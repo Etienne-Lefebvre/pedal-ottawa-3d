@@ -21,13 +21,15 @@ const lanesOf = (r, t) => { const both = t['cycleway:both'] || t.cycleway, c = [
 const metres = p => { let s = 0; for (let i = 1; i < p.length; i++) s += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return s; };
 // (the curbs beside the protected lanes, as metres along the way and the side they are on: tools/bike-lanes.mjs found them)
 const separators = (r, p) => { const L = metres(pairs(r.pts)), k = metres(p) / L; return (r.sep || []).map(([a, b, side]) => r.reverse ? [r2((L - b) * k), r2((L - a) * k), -side] : [r2(a * k), r2(b * k), side]); };
+/** Cars at the curb: [left, right], only where OpenStreetMap says so of the street. */
+const parkedAt = (t, back) => { const on = k => /^(lane|parallel|diagonal|perpendicular|yes|on_street)$/.test(t['parking:' + k] || t['parking:both'] || t['parking:lane:' + k] || t['parking:lane:both'] || '') ? 1 : 0, p = [on('left'), on('right')]; return back ? p.reverse() : p; };
 const lost = [], ways = C.roads.map(r => {
   const id = r.id.replace(/-\d+$/, ''), t = tags.get(id) || {}, ends = pairs(r.pts); let n = r.nodeIds, p = n.map((k, i) => at.get(k) ?? (i === 0 ? ends[0] : i === n.length - 1 ? ends[ends.length - 1] : null));
   if (!n.length || p.some(q => !q)) { lost.push(r.id); p = ends; n = ends.map((_, i) => r.id + ':' + i); }
   let one = r.oneway ? 1 : 0; if (r.reverse) { n = [...n].reverse(); p = [...p].reverse(); } const kind = r.kind.replace(/_link$/, '');
   const speed = num(t.maxspeed) ?? ({ motorway: 100, primary: 50, secondary: 50, tertiary: 50, unclassified: 50, residential: 40, living_street: 20, pedestrian: 10 }[kind] ?? 20);
   return { id: r.id, kind, link: /_link$/.test(r.kind) ? 1 : 0, name: r.name || '', w: r.width, one, lanes: r.lanes, speed, bridge: r.bridge ? 1 : 0, tunnel: r.tunnel ? 1 : 0, passage: t.tunnel === 'building_passage' ? 1 : 0, layer: r.layer, service: t.service || '', access: t.access || t.motor_vehicle || '', surface: t.surface || '', walk: t.footway || '', steps: num(t.step_count) || 0, rail: t.handrail === 'yes' || t['handrail:left'] === 'yes' || t['handrail:right'] === 'yes' || t['handrail:center'] === 'yes' ? 1 : 0,
-    cyc: lanesOf(r, t), bike: r.bike ? r.reverse ? [r.bike[1], r.bike[0]] : r.bike : [0, 0], centre: r.centre ? 1 : 0, sep: separators(r, p), gate: r.gate ?? -1, inStreet: r.street ? 1 : 0, area: t.area === 'yes' ? 1 : 0, ys: (r.ys || []).map(y => r2(y - zero)), n: n.map(String), p: p.map(([x, z]) => [r2(x), r2(z)]) };
+    park: parkedAt(t, r.reverse), cyc: lanesOf(r, t), bike: r.bike ? r.reverse ? [r.bike[1], r.bike[0]] : r.bike : [0, 0], centre: r.centre ? 1 : 0, sep: separators(r, p), gate: r.gate ?? -1, inStreet: r.street ? 1 : 0, area: t.area === 'yes' ? 1 : 0, ys: (r.ys || []).map(y => r2(y - zero)), n: n.map(String), p: p.map(([x, z]) => [r2(x), r2(z)]) };
 });
 
 // ---------- water: every stretch at its own level; the flight of locks is cut into its chambers by the build
