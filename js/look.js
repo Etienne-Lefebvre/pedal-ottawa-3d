@@ -20,18 +20,20 @@ export const MATERIAL = { brick: 1, buff: 0, stucco: 2, stone: 3, glass: 4, conc
 const KINDS = new Set(['punch', 'grid', 'bands', 'piers', 'curtain', 'plain']), GROUND = new Set(['columns', 'glazed', 'same', 'closed']), FLAGS = new Set(['arch', 'lintel', 'inset', 'porch', 'noporch', 'house']), COLOURS = new Set(['fr', 'in', 'trim', 'glass', 'cornice', 'cap', 'slab', 'rc', 'roof']);
 /* A phone takes the warm tint of daylight out of its pictures, and the ride's sun puts it back in: so a colour read off a photo has to lose it first */
 const hex = (s, t) => { if (!/^[0-9a-f]{6}$/.test(s)) throw new Error(`not a colour: ${s} in "${t}"`); const c = parseInt(s, 16), r = c >> 16, g = c >> 8 & 255, b = c & 255, l = r * .3 + g * .59 + b * .11, k = l < 100 ? .78 : l < 130 ? .78 + (l - 100) / 30 * .06 : .84 /* the ride's sun is brighter than a photo's, and dark walls gain most from it */; return Math.round(r * .96 * k) << 16 | Math.round(g * k) << 8 | Math.min(255, Math.round(b * 1.09 * k)); };
+/* The ride's brown brick takes a third of the colour out of what it is painted with (bricks() in next/src/facade/shader.js): put it in beforehand */
+const deep = (s, c) => { if (s !== 'buff') return c; const L = [c >> 16, c >> 8 & 255, c & 255].map(v => (v / 255) ** 2.2), m = L[0] * .3 + L[1] * .6 + L[2] * .1; return L.reduce((a, v) => a << 8 | Math.min(255, Math.round(255 * Math.max(.002, m + (v - m) * 1.42) ** (1 / 2.2))), 0); };
 const WAYS = ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw'], ways = (s, t) => s.split('.').map(w => { const i = WAYS.indexOf(w); if (i < 0) throw new Error(`not a direction: ${w} in "${t}"`); return i * 45; });
 /** Does a wall whose outside looks along (nx, nz) face one of these ways? */
 export const faces = (list, nx, nz) => { const a = Math.atan2(nx, -nz) * 180 / Math.PI; return list.some(b => Math.abs(((a - b + 540) % 360 + 360) % 360 - 180) < 36); };
 
 /** The words of one building as an object; throws at a word it doesn't know */
 export function lookOf(text) {
-  const words = text.trim().split(/\s+/), [surface, colour] = words.shift().split(':'), o = { surface, colour: hex(colour ?? '', text), kind: surface === 'glass' ? 'curtain' : 'punch' }; if (!(surface in SURFACES)) throw new Error(`not a surface: ${surface} in "${text}"`);
+  const words = text.trim().split(/\s+/), [surface, colour] = words.shift().split(':'), o = { surface, colour: deep(surface, hex(colour ?? '', text)), kind: surface === 'glass' ? 'curtain' : 'punch' }; if (!(surface in SURFACES)) throw new Error(`not a surface: ${surface} in "${text}"`);
   for (const w of words) { let m;
     if (KINDS.has(w)) o.kind = w; else if (GROUND.has(w)) o.ground = w; else if (FLAGS.has(w)) o[w] = true;
     else if ((m = /^L(\d+)$/.exec(w))) o.levels = +m[1]; else if ((m = /^w([\d.]+)x([\d.]+)$/.exec(w))) o.win = [+m[1], +m[2]]; else if ((m = /^p(\d)x(\d)$/.exec(w))) o.panes = [+m[1], +m[2]];
     else if ((m = /^(bd|b|s|d|top|skip|g|blank)([\d.]+)$/.exec(w))) o[{ b: 'bay', s: 'sill', d: 'depth', g: 'groundH' }[m[1]] ?? m[1]] = +m[2];
-    else if ((m = /^(low|up)(\d+):(\w+)-([0-9a-f]{6})$/.exec(w)) && m[3] in SURFACES) o[m[1]] = [+m[2], m[3], hex(m[4], text)]; else if ((m = /^ends:(\w+)-([0-9a-f]{6})$/.exec(w)) && m[1] in SURFACES) o.ends = [m[1], hex(m[2], text)];
+    else if ((m = /^(low|up)(\d+):(\w+)-([0-9a-f]{6})$/.exec(w)) && m[3] in SURFACES) o[m[1]] = [+m[2], m[3], deep(m[3], hex(m[4], text))]; else if ((m = /^ends:(\w+)-([0-9a-f]{6})$/.exec(w)) && m[1] in SURFACES) o.ends = [m[1], deep(m[1], hex(m[2], text))];
     else if ((m = /^(blank|balon):([a-z.]+)$/.exec(w))) o[m[1] === 'blank' ? 'shut' : 'balon'] = ways(m[2], text); else if ((m = /^(bal|mask):([x.]+)$/.exec(w))) o[m[1]] = m[2]; else if ((m = /^rail:(bars|panel|glass)$/.exec(w))) o.rail = m[1];
     else if ((m = /^(\w+):(\w+)$/.exec(w)) && COLOURS.has(m[1])) o[m[1]] = hex(m[2], text); else throw new Error(`not understood: ${w} in "${text}"`); }
   return o;
