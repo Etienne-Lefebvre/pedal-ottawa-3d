@@ -1,6 +1,6 @@
 # A new Ottawa, built on the Boris Bikes engine
 
-**Approved by the user on 24 December 2026. Step 1, the proof, is done. Step 2, the map, is done too: the user said "the map works" the same day and approved the next steps for the night. What each step brought is under its results below. Since 25 December 2026 the new ride is published at a test address that nothing links to: see step 10.**
+**Approved by the user on 24 December 2026. Step 1, the proof, is done. Step 2, the map, is done too: the user said "the map works" the same day and approved the next steps for the night. What each step brought is under its results below. On 25 December 2026 the user said that the new ride looks good and works well on their phone, and decided to archive the first ride and to build only on this one. Where this plan keeps the first ride for phones, that no longer holds: see step 10.**
 
 [Boris Bikes](https://github.com/terminum-labs/boris-bikes) is a bike ride through London, published the same day under the MIT licence. The "engine" below is everything in it that isn't London: how light, walls, streets, people, cars, sound and riding work.
 
@@ -234,7 +234,7 @@ What is assumed or left out here:
 
 ### Results of step 10, night of 24 December 2026
 
-Published at the test address on 25 December 2026, when the user asked for it. The start page still opens the first ride, now with its new lawns. On the real site both open without errors, and a browser that has never seen the new ride needs about 20 seconds. The flight down to the bike then takes 6.5 seconds, and the keys work after it.
+Published at the test address on 25 December 2026, when the user asked for it. The start page then still opened the first ride. On the real site both open without errors, and a browser that has never seen the new ride needs about 20 seconds. The flight down to the bike then takes 6.5 seconds, and the keys work after it.
 
 | Check | Result |
 |---|---|
@@ -243,12 +243,13 @@ Published at the test address on 25 December 2026, when the user asked for it. T
 | Missing files | None, on a tour through all seasons, lights and qualities, a delivery, the camera and the menus. No errors |
 | Speed | High 51 to 79 pictures a second at 2560 × 1440, Medium 57 to 88, Low 112 to 172. The slowest place is Bank Street in the rain at night |
 
-How publishing goes, each time only when you say so:
+How publishing goes, each time only when you say so. Both rides side by side, computers on the new one and phones on the first, was the plan until 25 December 2026. Now one run puts these in place:
 
-1. **test** (done). The page stays as it is, and the new ride gets the address https://etienne-lefebvre.github.io/slop-ottawa/next/. Nothing links there, and search engines are asked to leave it out. You can try it on other computers and send it to friends.
-2. **both.** Computers go on to the new ride, phones and tablets stay with the first. Each ride has a link to the other, and the browser remembers the choice.
+- **The start page** opens the new ride on every device. Its menu has a link to the first one, and so has the message that appears where the new one can't open.
+- **`first/`** is the archived first ride, taken from the Git tag `first-ride`, so that later changes can't break it.
+- **`next/`**, the old test address, passes visitors on to the start page.
 
-GitHub only lets the branch `main` publish, so what is new has to be merged into `main` first. Each run replaces the whole site: one with `first` would remove the test address.
+GitHub only lets the branch `main` publish, so what is new has to be merged into `main` first.
 
 On the user's Android phone (Galaxy S25 FE) the new ride works well, tried on 25 December 2026. Not tried yet: an iPhone, a Mac or a weaker computer. The typefaces come from Google Fonts, as in the first ride.
 

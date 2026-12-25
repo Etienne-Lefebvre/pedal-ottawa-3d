@@ -12,7 +12,7 @@
 //   - systems: a per-frame update() skipped (runtime switch)
 //   - layers: a top-level scene layer hidden (runtime switch)
 //   - render features: shadows, SSR, bloom, MSAA, resolution (a page reload with the URL switch)
-// Results: <out>/perf-<date>.json and a Markdown summary next to it. Needs `npm run serve` running (port 8766), or
+// Results: <out>/perf-<date>.json and a Markdown summary next to it. Needs `npm run serve:first` running (port 8766), or
 // --url. Runs a visible Chrome window: WebGPU on the Mac's real GPU, vsync and frame cap off so the numbers show the
 // headroom past 60 fps.
 

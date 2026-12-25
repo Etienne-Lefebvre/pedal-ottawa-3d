@@ -1,5 +1,7 @@
 # Ottawa bike ride in 3D: starter plan
 
+**This is the plan of the first ride, archived on 25 December 2026 (`FIRST_RIDE.md`). The ride that is built on now has its own plan, `ENGINE_PLAN.md`. The data sources below serve both.**
+
 Goal: ride a bike through central Ottawa in the browser, on real streets, real terrain and real building heights. Inspired by [bikenyc](https://bikenyc.netlify.app/).
 
 First slice: 2.0 × 2.4 km covering Elgin, Laurier, the canal, Parliament Hill, the ByWard Market's edge and part of uOttawa.
@@ -45,7 +47,7 @@ On Windows, use Git Bash, because the map download is a bash script. From PowerS
 ```sh
 git clone --depth 1 https://github.com/emmanpi/slop-geneva.git slop-ottawa
 cd slop-ottawa
-npm run serve        # then open http://127.0.0.1:8766/
+npm run serve:first  # then open http://127.0.0.1:8766/
 ```
 
 **Ride around Geneva before changing anything.** This confirms that your computer can run it, and gives you a working reference.

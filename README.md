@@ -1,70 +1,56 @@
 # Slop Ottawa
 
-A 3D bike ride through central Ottawa in the browser, at 1:1 and on the real relief. Built with
-[three.js](https://threejs.org/), WebGPURenderer and TSL.
+A bike ride through a 3D central Ottawa in the browser, at 1:1 and on the real relief.
 
-**Ride it in your browser: https://etienne-lefebvre.github.io/slop-ottawa/** (recent Chrome, Edge or Safari, best on a computer).
-If it's slow, pick Medium or Low under Quality in the menu. Phones start on Low.
+**Ride it: https://etienne-lefebvre.github.io/slop-ottawa/** (a recent browser with WebGL 2, best on a computer). If it's slow, pick
+Medium or Low under Graphics in the menu.
 
-You start by bike on Elgin Street at Laurier Avenue. The map covers 2.0 × 2.4 km: Elgin, Laurier, the Rideau Canal,
-Parliament Hill, the Ottawa Locks, the ByWard Market and part of uOttawa. You can also walk, drive, ride a cargo bike, fly a
-helicopter, and skate on the canal in winter. The page is in English and French.
+You start by bike at Elgin Street and Laurier Avenue. The map covers 2.0 × 2.4 km: Elgin, Laurier, the Rideau Canal, Parliament Hill,
+the Ottawa Locks, the ByWard Market and part of uOttawa. There are 27 sights to find and photograph, nine deliveries to ride, and a
+canal to skate on in winter. The page is in English and French.
 
-This is a port of [Slop Geneva](https://github.com/emmanpi/slop-geneva) by emmanpi, itself based on
-[Slop Zürich](https://github.com/colorfield/slop-zurich) by colorfield and
-[Slop New York](https://github.com/mrdoob/slop-newyork) by mrdoob. It starts from Slop Geneva's commit `94f8819`. More
-cities in [Slop Cities](https://github.com/zz85/slop-cities).
+The ride runs on the engine of [Boris Bikes](https://github.com/terminum-labs/boris-bikes), a ride through London. Its light, walls,
+people, cars and sounds were changed for Ottawa's hills, streets, buildings and winter.
 
-## State of the project
+It is the second Slop Ottawa. The first one is a port of [Slop Geneva](https://github.com/emmanpi/slop-geneva) by emmanpi, itself based on
+[Slop Zürich](https://github.com/colorfield/slop-zurich) by colorfield and [Slop New York](https://github.com/mrdoob/slop-newyork) by
+mrdoob. It is archived in this repository ([FIRST_RIDE.md](FIRST_RIDE.md)). More cities in [Slop Cities](https://github.com/zz85/slop-cities).
 
-Working: terrain, streets, bridges, buildings, shop fronts, parks, water, trees, protected bike lanes, the canal
-pathways, traffic lights, traffic, pedestrians and the street map. Parliament's three blocks with
-the Peace Tower and the Library, the National War Memorial, the Château Laurier, the National Arts Centre, City Hall and
-the Ottawa Locks are modelled in detail. Churches have their real towers and spires, and
-some 2,400 buildings their surveyed gables, wings and setbacks instead of one flat roof. OC Transpo's buses run their real lines on one day's
-timetable. In winter, snow covers the city, the water freezes and the Rideau Canal Skateway opens.
+## What is real and what isn't
 
-Not done yet: live weather, and anything beyond the edge of the map. The Supreme Court and the National Gallery have their
-real shape, but plain walls and no ornaments.
+**From data:** streets with their widths and lanes, bridges and the relief, 4,083 buildings with their heights and roofs, trees, street
+lamps, benches, bus stops, traffic signals, protected bike lanes, and the names of the shops. OC Transpo's buses drive one weekday's
+timetable. The sun and the moon stand where they stand over Ottawa on that date and at that hour.
 
-The outlines and heights of the landmarks come from the data below. Their windows, ornaments, statues and ironwork are
-simplified, and follow openly licensed photographs listed in [tools/data/landmark-photos.md](tools/data/landmark-photos.md).
-Centre Block is shown as it was before its restoration began in 2019. Traffic lights are at the mapped junctions, but their poles stand where Ontario
-usually puts them.
+**Modelled by hand:** Parliament's three blocks with the Peace Tower and the Library, the National War Memorial, the Château Laurier, the
+National Arts Centre, City Hall, the Bytown Museum, the Ottawa Locks and a few more. Their outlines and heights are data. Their windows, ornaments, statues
+and ironwork are simplified, and follow openly licensed photographs listed in
+[tools/data/landmark-photos.md](tools/data/landmark-photos.md). Centre Block is shown as it was before its restoration began in 2019.
+24 churches have their measured towers and spires, with windows, doors and buttresses that are assumed.
 
-OpenStreetMap doesn't say what separates each bike lane from traffic, so every lane inside a street's curbs gets the same
-concrete curb and white posts.
+**Looked up one by one:** the walls of 183 buildings on and near Elgin, Bank, Lisgar, Laurier, Rideau and Wellington, with the source of each in
+[js/known-walls.js](js/known-walls.js). They come from [Capital Modern](https://capitalmodern.ca/), a few other sites and, for 126 buildings,
+mostly on Elgin, Bank and Lisgar, from photographs on Wikimedia Commons.
 
-The shapes of buildings and church towers are data. Their windows, doors, buttresses and crosses are not, and neither are
-the roof colours unless OpenStreetMap has them. Church walls are the stone or brick we could find described or photographed
-for 9 of the 24 churches, and a guess for the rest.
+**Assumed:** the walls of all other buildings, which follow from their kind, height and size. So do porches, balconies, cornices and what
+stands on the roofs. The rooms and goods behind windows are made up, and so are the little stories of the deliveries. How busy the streets and parking lots are is a guess. Every protected
+bike lane gets the same curb with white posts, because no data says what separates it from traffic. Snow and ice come and go on typical dates, and
+the skateway opens on the dates of its 2025 season. Beyond the edge of the map the land is only a backdrop.
 
-The walls of 183 buildings on and near Elgin, Bank, Lisgar, Laurier, Rideau and Wellington were looked up one by one: limestone, brown precast,
-white brick, blue glass and so on, with the source of each in [js/known-walls.js](js/known-walls.js). They come from
-[Capital Modern](https://capitalmodern.ca/), a few other sites and, for 126 buildings, mostly on Elgin, Bank and Lisgar, from openly licensed photographs on Wikimedia
-Commons ([the list](tools/data/landmark-photos.md)). The shades are ours, and so are the windows, which are drawn in one of a few
-patterns. For all other buildings without a mapped material, the walls are a guess from their height and use: small old
-ones are mostly red brick, office towers a mix of glass and concrete, and apartment towers have balconies.
-
-Around Elgin and Laurier and along Elgin you can look into the windows. The rooms, shops and goods behind them are made up. The buildings
-that the glass reflects are the real ones.
-
-Within 250 m of Elgin and Laurier and along Elgin, roads, sidewalks and walls show photos of real asphalt, concrete, stone and brick. They
-are not photos of Ottawa's own: they give the surfaces their grain, and the colours are still ours.
-
-Some other things are assumptions too. Street name signs stand at the usual corners. Snow and ice come and go on typical dates, and the
-skateway opens on the dates of its 2025 season. Its stairs and changing huts are where OpenStreetMap has them, but their look
-is typical, not surveyed. A tree that no survey measured is as high as others with its trunk, OpenStreetMap's trees get a likely
-species, and leaves come, turn and fall on usual dates for each species.
+[ENGINE_PLAN.md](ENGINE_PLAN.md) lists more of these assumptions, and what still isn't right.
 
 ## Run it
 
+You need [Node.js](https://nodejs.org/) 24 and Git.
+
 ```sh
-npm run serve          # then open http://127.0.0.1:8766/
+npm install
+node next/fetch-engine.mjs   # once: fetches the engine and three.js
+npm run serve                # then open http://127.0.0.1:8777/
 npm test
 ```
 
-There is no build step. You need Node.js 18 or later for the local server, and a browser with WebGPU (recent Chrome, Edge or Safari).
+The first ride: `npm run serve:first`, then http://127.0.0.1:8766/.
 
 ## Data
 
@@ -83,24 +69,24 @@ There is no build step. You need Node.js 18 or later for the local server, and a
 Of the 4,083 buildings, 4,061 have a surveyed height. Three use OpenStreetMap's height, eight are estimated from their
 storeys, mostly towers newer than the surveys, and 11 have a default.
 
-The generated files are in the repository. To rebuild them, see the commands in [CLAUDE.md](CLAUDE.md). The plan is in
-[OTTAWA_PORT.md](OTTAWA_PORT.md).
+The generated files are in the repository. To rebuild them, see the commands in [CLAUDE.md](CLAUDE.md) and [next/README.md](next/README.md).
 
 ## Licence and credits
 
 The code is under the [MIT License](LICENSE).
 
-The new ride being built in [next/](next/README.md) runs on the engine of [Boris Bikes](https://github.com/terminum-labs/boris-bikes)
+The ride in [next/](next/README.md) runs on the engine of [Boris Bikes](https://github.com/terminum-labs/boris-bikes)
 by the Boris Bikes contributors, under the [MIT License](next/LICENSE-boris-bikes). They have no part in this project.
+The skies, surfaces, people and shop windows that come with it are credited in the ride's menu, under Credits.
 
 - © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), Open Database License (ODbL).
 - Contains information licensed under the [Open Government Licence – City of Ottawa](https://open.ottawa.ca/pages/open-data-licence).
 - Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada).
-- Photos of asphalt, concrete, granite, stone and brick from [Poly Haven](https://polyhaven.com/license), CC0: `asphalt_04`,
+- In the first ride, photos of asphalt, concrete, granite, stone and brick from [Poly Haven](https://polyhaven.com/license), CC0: `asphalt_04`,
   `concrete_floor_worn_001`, `granite_tile`, `sandstone_blocks_05` and `red_bricks_04`.
-- Photos of leaves, bark and grass from [ambientCG](https://docs.ambientcg.com/license/), CC0: `LeafSet002`, `010`, `014`, `016`, `019`, `023`
+- In the first ride, photos of leaves, bark and grass from [ambientCG](https://docs.ambientcg.com/license/), CC0: `LeafSet002`, `010`, `014`, `016`, `019`, `023`
   and `030`, `Bark001`, `003`, `012` and `014`, and `Grass004`.
-- The stars come from the catalogue of [d3-celestial](https://github.com/ofrohn/d3-celestial), © 2015 Olaf Frohn, BSD 3-Clause.
+- In the first ride, the stars come from the catalogue of [d3-celestial](https://github.com/ofrohn/d3-celestial), © 2015 Olaf Frohn, BSD 3-Clause.
   Its licence is in `js/stars.js`.
 
 This is an unofficial project, not affiliated with the City of Ottawa, OC Transpo, the National Capital Commission or the

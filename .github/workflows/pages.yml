@@ -1,16 +1,10 @@
-# Tests, then publishes the static site (index.html, css, js, data and the licence) to GitHub Pages.
+# Tests, then publishes the site to GitHub Pages: the new ride (next/) as the start page, and the archived first ride at first/.
 # Repository settings: Pages > Build and deployment > Source: GitHub Actions.
 name: Pages
 
 # Started by hand only (Actions tab), so that a push never publishes the site.
 on:
   workflow_dispatch:
-    inputs:
-      rides:
-        description: 'first: the first ride alone. test: the new ride too, at the address next/ that nothing links to. both: computers get the new ride, phones the first'
-        type: choice
-        options: [first, test, both]
-        default: first
 
 permissions:
   contents: read
@@ -26,19 +20,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - name: Fetch the archived first ride
+        run: git fetch --depth 1 origin tag first-ride --no-tags
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
       - run: npm ci
       - run: npm test
-      - name: Fetch the engine of the new ride
-        if: inputs.rides != 'first'
+      - name: Fetch the engine
         run: node next/fetch-engine.mjs
       - name: Assemble the site
-        env:
-          RIDES: ${{ inputs.rides }}
-        run: node tools/assemble-site.mjs _site "${GITHUB_SHA::10}" "$RIDES"
+        run: node tools/assemble-site.mjs _site
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

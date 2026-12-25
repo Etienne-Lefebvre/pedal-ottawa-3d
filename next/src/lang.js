@@ -18,5 +18,5 @@ export const near = n => { const t = place(n); if (lang.id !== 'fr') return 'nea
 export const num = (x, digits = 0) => x.toLocaleString(lang.id === 'fr' ? 'fr-CA' : 'en-CA', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 export const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 export const metres = d => d < 950 ? `${Math.max(0, Math.round(d / 10) * 10)} m` : `${num(d / 1000, 1)} km`;
-/** Where the first ride is, once both are published side by side (next/build.mjs writes it into the page). Empty while the new ride runs alone. */
+/** Where the archived first ride is on the published site (next/build.mjs writes it into the page). Empty while the ride runs from its own files. */
 export const firstRide = () => document.querySelector('meta[name="first-ride"]')?.content || '';

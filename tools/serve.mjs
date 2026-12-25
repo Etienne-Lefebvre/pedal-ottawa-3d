@@ -1,5 +1,5 @@
 // tools/serve.mjs
-// The local server: npm run serve, then http://127.0.0.1:8766/
+// The local server: npm run serve:first, then http://127.0.0.1:8766/
 //
 // It has the browser ask for every file again on each visit (`no-cache`; an unchanged one is answered with "304", without
 // its contents). Without that, browsers reuse the files they kept for hours or days, and an old module among new ones

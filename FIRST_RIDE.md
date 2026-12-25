@@ -1,0 +1,156 @@
+# The first ride (archived)
+
+Archived on 25 December 2026, when the user decided to build only on the new ride (`next/`). This file keeps its story and how it works. Its plan and data sources are in `OTTAWA_PORT.md`.
+
+- The published site shows it at https://etienne-lefebvre.github.io/slop-ottawa/first/, always as it was at the Git tag `first-ride`. `tools/assemble-site.mjs` takes it from there, so nothing changed since can break it.
+- Its page is `index.html` with `css/`, `js/` and `data/`. `npm run serve:first` shows it at http://127.0.0.1:8766/.
+- Don't build on it any more. But many files in `js/` belong to the new ride as well: the map data, landmarks, churches, researched walls, buses, sun, winter and tree years. `CLAUDE.md` says which.
+
+## Its story
+
+Milestones 1 to 7 are done, which completes the plan: Geneva ran unmodified, then Ottawa's terrain, streets and buildings loaded and you can ride from Laurier and Elgin. Milestone 3 added real street widths, bridge heights, a clean map edge and plazas. Milestone 4 added protected bike lanes, lane markings, rideable pathways and level bridge decks. Milestone 5 added the landmarks: Centre Block, Château Laurier, National Arts Centre and Ottawa Locks. Milestone 6 added red brick, OC Transpo buses, winter with a skateable canal, and English and French. Milestone 7 published the ride at https://etienne-lefebvre.github.io/slop-ottawa/ (22 December 2026). The user decided not to enlarge the map. After that, at the user's request, buildings got their real shape and churches their towers (22 December 2026). Then, also at the user's request, the endless loading screen was fixed, the towers got walls of their own, and the landmarks got more detail (23 December 2026). The buildings on Elgin were then corrected with photographs, and after that those on Bank and Lisgar, with City Hall as a new landmark. Then the ride was made lighter, with a quality setting (23 December 2026). On 23 December 2026 the user approved a pilot to bring the look closer to [Toronto Explorer](https://toronto-explorer.vercel.app/), only around Elgin and Laurier: see "The pilot" below. The same day they approved extending that look along Elgin, in two parts: see "Along Elgin". On 24 December 2026 they approved batch 3, the sky and the daylight, in two parts: see "The sky". The same day they approved batch 4, trees and grass, in two parts: see "Trees and grass".
+
+Checkpoints:
+
+1. [x] Geneva runs locally; the user rides around and confirms. (Confirmed 21 December 2026.)
+2. [x] The user approves the list of files to change or delete, including resetting the Git history.
+3. [x] Ottawa frame, terrain and street data built. The user chose the federal survey for building heights.
+4. [x] Geneva-only features removed, no console errors. The user tested Ottawa in the browser. (Confirmed 21 December 2026.)
+5. [x] Milestone 3 tested by the user in the browser. (Confirmed 21 December 2026.)
+6. [x] Milestone 4 tested by the user in the browser. (Confirmed 21 December 2026.)
+7. [x] Milestone 5 tested by the user in the browser. (Confirmed 22 December 2026.)
+8. [x] Milestone 6 tested by the user in the browser. (Confirmed 22 December 2026.)
+9. [x] Milestone 7: the published site tested by the user. (Confirmed 22 December 2026.)
+10. [x] Building shapes and churches tested by the user in the browser. (Confirmed 22 December 2026.)
+11. [x] Building walls tested by the user in the browser: "good enough", but some buildings are still wrong. The user didn't say which, so ask before changing any. The message when the page can't start was only checked by Claude. (Confirmed and published 22 December 2026.)
+12. [x] Landmark details: the user asked to publish them once the Bytown Museum and the lock office were stone. (Published 23 December 2026.)
+13. [x] Buildings on Elgin, corrected with photographs from Wikimedia Commons: the user asked to publish them. 33 of the 88 have no photograph and are still a guess: `OTTAWA_PORT.md` lists them. Don't use Google Street View: its terms don't allow it. (Published 23 December 2026.)
+14. [x] City Hall, with the Heritage Building and the glass bridge, tested by the user. (Confirmed and published 23 December 2026.)
+15. [ ] Buildings on Bank and Lisgar: published with City Hall on 23 December 2026, but the user hasn't said yet whether they look right. Almost nothing on Lisgar west of Kent has a photograph: `OTTAWA_PORT.md` lists what is still a guess.
+16. [x] A lighter ride, with a quality setting, and the fix for the huge flat shapes on phones (WebGL, below): works on the user's Android phone. The friend's iPhone still fails: see 19. (Confirmed and published 23 December 2026.)
+17. [x] Phone layout: joystick at the right, smaller bars, menus that fit. (Confirmed by the user on the phone and published 23 December 2026.)
+18. [x] Black flicker on the phone, gone since the resolution changes before the frame is drawn. (Confirmed by the user on the phone and published 23 December 2026.)
+19. [ ] iPhone: the display was lost on a friend's iPhone 15 Pro. WebGL first and a second try with the other way to draw are published (23 December 2026). Waiting for the friend to try again: if it still fails, the message now says which way stopped and when.
+20. [x] Batch 1 of the pilot: photos on the ground and the walls around Elgin and Laurier, and Canada Post's letterboxes. Tested by the user on the computer, not on a phone yet. (Confirmed and published 23 December 2026.)
+21. [x] Batch 2 of the pilot: windows, reflections, wet streets and night light. The user says the corner looks right; not tried on a phone yet. (Confirmed and published 23 December 2026.)
+22. [x] Along Elgin, part 1 (Laurier to Gladstone): tested by the user. (Confirmed and published 24 December 2026.)
+23. [x] Along Elgin, part 2 (Gladstone to Highway 417, and north to Wellington): tested by the user on the computer, not on a phone yet. (Confirmed and published 24 December 2026.) After that, at the user's request, the Court House got an office behind its glass instead of shop shelves (published with the sky, 24 December 2026).
+24. [x] The sky, part 1 (clouds, sky colours, sun disc, rain, fog and snow): tested by the user on the computer, not on a phone yet. (Confirmed and published 24 December 2026.)
+25. [x] The sky, part 2 (real sun by season and hour, Golden Hour two hours before sunset as the user chose, Blue Hour, moon and stars, cloud shadows): tested by the user on the computer, not on a phone yet. (Confirmed and published 24 December 2026.) That completes batch 3.
+26. [x] Trees and grass, part 1 (the trees): the user says they look right; not tried on a phone yet. (Confirmed and published 24 December 2026.)
+27. [x] Trees and grass, part 2 (the lawns and the blades of grass): the user says the lawns look right; not tried on a phone yet. (Confirmed and published 25 December 2026.) That completes batch 4.
+
+Still open when it was archived: 15 (buildings on Bank and Lisgar, which the new ride shows too) and 19 (the iPhone, where only the first ride has been tried).
+
+## Working on it
+
+```sh
+npm run serve:first     # http://127.0.0.1:8766/ (static files, no build step, no npm install needed)
+npm run views -- <folder>       # pictures
+npm run check:objects
+npm run check:speed
+.venv/Scripts/python.exe -I tools/fetch-textures.py      # data/textures/, photos of surfaces from Poly Haven
+.venv/Scripts/python.exe -I tools/fetch-tree-photos.py   # data/textures/, leaves and bark from ambientCG
+.venv/Scripts/python.exe -I tools/fetch-grass-photo.py   # data/textures/, grass from ambientCG
+```
+
+- The three checks and the pictures open the ride by themselves, without a server (`tools/open-ride.mjs`). Never run two at once. Pictures go to `screenshots/`, which Git ignores: `before` is the look before the pilot, `batch1` and `batch2` the look after each batch. The pictures without people are also how a mistake far from the corner shows: compare every light.
+- `tools/known-objects.json` lists 325 things that were already wrong or are false alarms. A fix takes them off the list with `--accept`. `tools/speed-limits.json` belongs to the user's computer.
+- To check for console errors without a person, open the app in headless Chrome with Playwright (`npm install`, then `channel: 'chrome'`). `window.__slopottawa` has `ready`, `teleport(key)`, `mode(id)`, `weather(id)`, `camera(id)`, `quality(id)` and `skate()`. `?perf=1` measures the frames. Measure at the user's 2560 × 1440, not in a small window.
+- `npm run serve:first` (`tools/serve.mjs`) has the browser ask again for every file. Don't go back to `python -m http.server`: browsers then reuse old modules among new ones, and the page says "Ottawa couldn’t open this time" (23 December 2026). The checks read the files from disk, so they don't see such mistakes: open the local address too before the user does.
+- Every module sits flat in `js/` and is preloaded in `index.html`. `tests/boot.test.cjs` checks the count (99).
+
+## The pilot
+
+Batches: 0 the checks (done), 1 photo textures for the ground and the walls (done: confirmed by the user on the computer and published, 23 December 2026), 2 windows, reflections and night light (done: confirmed and published, 23 December 2026). That completes the pilot. `OTTAWA_PORT.md` has the later batches. For each batch:
+
+1. Write a one-page plan: what changes, what must not change, the speed limit. The user approves it before anything looks different.
+2. Build it locally, in small commits.
+3. Run `npm test`, `npm run check:objects` and `npm run check:speed`, one after the other.
+4. Take the pictures again: `npm run views -- after`, the same with `--phone`, then `npm run views -- --compare=before,after`. The same code differs by up to about 4 % (leaves, clouds). More than that in a picture outside the pilot area is a mistake, unless the plan says so. The clouds drift from the moment the ride opens, so compare two folders taken with the same `--spots` and `--lights`. For the published version, serve a worktree of it (`node tools/serve.mjs 8799 <folder>`) and pass `--url=`: then nothing but the change differs (1 % at most).
+5. The user looks at the pictures and rides. Fix it or drop it.
+6. Push and publish only when the user says so.
+
+Use free textures (CC0) and credit them. Don't copy Toronto Explorer's code or images: no licence was found.
+
+### Along Elgin
+
+Approved on 23 December 2026: the look follows Elgin as a strip, 60 m on each side of the street and fading out by 90 m. Part 1 goes south to Gladstone, part 2 on to Highway 417 and north to Wellington, with a circle around Confederation Square, where Elgin splits in two. The corner, the landmarks' own walls and everything off Elgin stay as they are, and so do the speed limits.
+
+### The sky
+
+Approved on 24 December 2026, on the whole map. Part 1: clouds with real shapes, cleaner sky colours, a sun disc, and a sky of its own for rain, fog and snow. Part 2: the sun where it really stands for the season and the hour, a blue hour with the sun below the horizon, moon and stars, and cloud shadows if the speed allows it. The user picked Golden Hour two hours before sunset, from pictures of one and of two. The new sky may cost no more than the old one, and the speed limits stay. Every picture changes, so step 4 above can't be used: check that only the sky and the light differ.
+
+### Trees and grass
+
+Approved on 24 December 2026, on the whole map. Part 1: the City's real trees with their height and species, eight shapes instead of three, finer leaves and bark from free photos, no tree on a street's lanes. Part 2: lawns with a photo's grain and a calmer green, and blades of grass near you on High and Medium, the first thing to drop if they cost too much. Trees and grass may cost no more than now, also in Confederation Park (High 15.2 ms, Low 6.8 ms), and the memory limits stay. The lamp posts on lanes wait for batch 5.
+
+## Photo surfaces
+
+- `js/photo-surfaces.js` loads the photos and says where they show: `PILOT`, 250 m around Elgin and Laurier, `ELGIN`, the strip along Elgin, and `SQUARE`, a circle around Confederation Square. Outside them every surface looks as before. `photoShare()` (shaders) and `inLook(x, z)` (numbers) answer for all of them, and `lookGrid` lays a map over them: to change the area, change only these.
+- A photo only gives grain (1 on average) and relief. The material multiplies its own colour by it, so change colours in the material, not in the picture.
+- In a material, `blendPhoto` works out the old look and the photo in two branches. Nothing in a branch may use `fwidth`, `dFdx` or `bumpNormal`: WebGPU refuses it. Work those out before (`groundPlace`, `photoPlace`).
+- Landmarks keep their own stone. The churches have a copy with photos (`createChurchStone`).
+- `besideLanes` in `js/ottawa-geometry.js` moves what stands on a street's lanes to the curb. Lamps and trees use it in the pilot area only.
+
+## Sky and daylight
+
+- `js/atmosphere.js` works out the colours of the air from the sun's height, haze and ozone, also below the horizon. `js/cloud-noise.js` makes the noise of the clouds. Both are plain numbers, tested in `tests/sky.test.mjs`.
+- `js/clouds.js` draws the clouds into one of two small pictures of the whole sky, a strip per frame, and fades from one to the other. `js/sky.js` is the dome that puts it all together.
+- `js/sun.js` works out where the sun stands over Ottawa by the day of the year and the hour, and which hour each light of the menu stands for (`hourOf`): the clock and the buses' timetable follow it. `reachTowardsSun` in `js/lighting.js` lets far towers throw their long shadows.
+- `js/lighting.js` holds the hours (`TIME_PRESETS`) and `paintSky`. The sky there is also what the fog, the windows and the shade take their light from. After changing it, compare walls and level ground, in the sun and in the shade, with the version before: pictures from above hide mistakes in the shade.
+- `js/night-sky.js` draws the stars and the moon. `js/stars.js` is data: `npm run data:stars` writes it, and its licence has to stay in it. The moon is always full, so it stands across from the sun, high in winter and low in summer.
+- `sunThrough` in `js/clouds.js` is a small map of the city with the clouds' shadows, and `CloudySunNode` in `js/lighting.js` puts it into the sunlight. High and Medium only.
+- At Blue Hour nothing casts a shadow, so the shadow maps aren't drawn (`shadows()` in `js/lighting.js`).
+- In a preset, `soft` and `above` change the shade under a clear sky only. `hemiIntensity` also changes rain, fog and snow.
+- Names in a shader must not be reserved words: `half` is one in GLSL (phones), `where` in WGSL (WebGPU).
+
+## Trees
+
+- `tools/place-trees.mjs` puts them into the city's data as `[x, z, height, crown width, shape, year]`: shape in `TREE_SHAPES`, year in `TREE_YEARS` (`js/phenology.js`: when leaves come, turn and fall per species, their colours, and flowers).
+- `js/tree-shapes.js` grows the eight shapes, young and grown, in plain numbers. `js/tree-leaves.js` loads the photos. `js/trees.js` plants the trees and picks how detailed each one is by its distance. `createTreeMaterial` in `js/tsl-materials.js` colours them.
+- The leaf picture holds no colour: only how bright each spot is and what is covered. `LEAF_TILES` and the tool's `TILES` have to match (tested).
+- The trees close by are drawn twice, first only their depth. That saves 5 ms under the crowns in the park. That pass must come before everything else (`renderOrder` -0.5): anything of the trees after the sky costs more.
+- Bare twigs further away cover only some of a pixel's four samples (`cover` and `alpha` in the material). Don't give them a sharp edge: they turn into black dots. Look at the first view in winter after changing it.
+- `parkGpuMs` in the speed check is under the trees of Confederation Park.
+
+## Grass
+
+- The lawns are `createParkLawnMaterial` in `js/tsl-materials.js`: the grain of a photo (`grassPhoto`) times `lawnGreen`, which the blades use too. `strawOn` in `js/winter.js` turns them to straw with the usual temperature.
+- `LawnLightingModel` takes some of the sky's blue out of the shade on grass. Without it lawns in the shade are teal, with more of it olive in the rain: compare both after changing it.
+- `js/grass.js`: the blades, in plots of 2 m (`js/grass-plots.js`, plain numbers). `grass` in `js/quality.js` says how far they reach. A small map drawn from above every 4 m of riding says where lawn is what lies on top, so nothing grows through a path or a curb.
+- `noise2D` needs the same random number for one corner from every cell around it. In WebGL its sine didn't give that, and `bumpNormal` drew dashed lines: `hash2D` counts in whole numbers there.
+
+## Windows and night light
+
+- "The pilot area" below means the corner and the strip along Elgin.
+- `js/glass.js`: the windows in the pilot area. `lookInside` makes up the rooms, shops and goods, `streetInGlass` mirrors the real buildings from a small map of their heights and colours and the ground's height (`mapForGlass`), `setGlassLight` holds the light of the hour. `windowLight` in `js/tsl-materials.js` picks these near the corner and the old windows elsewhere. `mirror` in `js/quality.js` says which windows mirror buildings.
+- `js/lamp-field.js`: one map of the lamplight for the whole city, worked out while loading, instead of lights that follow the camera. A new lamp has to be in the list that `js/street-details.js` gives it.
+- `js/lamp-shine.js`: the streaks of the lamps on the ground, in the pilot area only. The buildings and lamps in both maps are the real ones; cars and people aren't in them.
+- Only the five cars nearest to you have real headlights; the others get a patch of light (`RoadBeams` in `js/traffic.js`). Every real light costs all pixels near it.
+- People keep to the free part of the sidewalk through `wallsNear` (`js/ottawa-geometry.js`), in the pilot area only.
+- In a check or a script the weather ids are French: `beau`, `pluie`. An unknown one gives fair weather without a word.
+
+## Quality and speed
+
+- `js/quality.js` holds the levels (`PRESETS`), the choice and the automatic step down. `tuning` is live: read it every frame, don't copy it. `?quality=low|medium|high` picks a level, and `?shadows=`, `?ssr=`, `?bloom=`, `?msaa=` and `?res=` go over it.
+- `js/geometry-memory.js` empties the arrays of the city's shapes (`bigShapes` in `js/main.js`) once the graphics card has them, so code that runs while riding can't read or change them.
+- An instanced mesh that is refilled while riding needs `userData.streamed`, or its distant shadow stays where it was.
+- When the graphics card is lost, `recover` in `js/quality.js` says what the page tries next: Low, then the other way to draw, then a message that names the one that stopped. iPhones and iPads start with WebGL. `?engine=webgl` or `?engine=webgpu` picks one and turns that switch off.
+- Without WebGPU the browser draws with WebGL, as many phones do. A table that shaders read by number (`attributeArray`) needs `setPBO(true)` there, and `pbo.needsUpdate` when it changes. Test WebGL with Chrome's `--use-angle=vulkan` and `navigator.gpu` removed: the normal Windows path hides such mistakes.
+- Layers: 3 is a shadow for both cascades, 4 is seen and casts only near shadows, 5 casts only near shadows, 6 only distant ones.
+- Anything that resizes the canvas (`setPixelRatio`, `setSize`) has to run before the frame is drawn, or a black frame shows: that was a flicker every two seconds on the user's phone.
+- Each draw command costs the processor about 0.01 ms, so `js/scene-culling.js` joins small pieces of one material.
+
+## Phone layout
+
+- Touch screens get `body.touch-enabled` (`js/touch-controls.js`). At most 600 px wide or 500 px high counts as a phone: the last blocks of `css/style.css`, and `phoneScreen` in `js/main.js`. Change both together.
+- There the toolbar shows three buttons, and the third (`setTools`) opens the rest with their names (`.panel-label`). A new toolbar button needs such a name.
+- Check 412 × 780, 360 × 640, 320 × 568 and 844 × 390, in English and French.
+
+## Languages and winter
+
+- Text is in English and French: `tr(en, fr)` in code, `data-fr` or `data-lang` in `index.html`. New text needs both. French street names come from OpenStreetMap.
+- `js/winter.js` turns the day of the year into temperature, snow, ice and the skating season. `js/seasons.js` holds them as uniforms.
+- `js/snow.js` puts snow on every static material. `material.userData.snow` picks the kind: `full` (default), `walk`, `road`, `track`, `trees` or `none`.
+- `js/ice.js` knows where the ice and the stairs are and how high. `js/skateway.js` draws them and the skaters. Colliders with `inWinter` set only count in or out of the skating season.

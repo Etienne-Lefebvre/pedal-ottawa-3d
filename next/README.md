@@ -1,6 +1,6 @@
-# The new ride, in the making
+# The ride
 
-Ottawa on the engine of [Boris Bikes](https://github.com/terminum-labs/boris-bikes) (MIT, see `LICENSE-boris-bikes`), following `ENGINE_PLAN.md`. It is published at a test address, https://etienne-lefebvre.github.io/slop-ottawa/next/. The first ride, in the folder above, is separate and still the one the start page opens.
+Ottawa on the engine of [Boris Bikes](https://github.com/terminum-labs/boris-bikes) (MIT, see `LICENSE-boris-bikes`), following `ENGINE_PLAN.md`. The first ride, in the folder above, is archived (`FIRST_RIDE.md`), but many of its files in `js/` are used here too: where this text says "the current ride", it means those.
 
 `src/` holds the files of their engine that had to change, taken from commit `bcf2465`, and the ones written for Ottawa. Everything else comes from an untouched copy in `tools/data/cache/` (not in Git). Nothing of London's map is used.
 
@@ -50,7 +50,7 @@ node next/check-site.mjs <folder>     # opens the folder as a stranger's browser
 node next/serve.mjs 8780 <folder>     # looks at it at http://127.0.0.1:8780/
 ```
 
-`tools/assemble-site.mjs <folder> <version> first|test|both` puts the whole site together: `first` is the first ride alone, `test` adds the new one at `next/`, which nothing links to and search engines are asked to leave out, `both` sends computers on to the new ride while phones and tablets stay (`tools/start-choice.js`). `?ride=first` and `?ride=new` choose by hand. The workflow Pages asks for the same choice. It takes `first` when nothing is said, and that removes the test address: each run replaces the whole site.
+`node tools/assemble-site.mjs <folder>` puts the whole site together: this ride as the start page for every device, the archived one at `first/`, taken from the Git tag `first-ride`, and at `next/` a page that passes visitors of the old test address on. The workflow Pages does the same.
 
 `build.mjs` lists the engine's own data that travels along. If something new is needed, `check-site.mjs` says which file is missing.
 
