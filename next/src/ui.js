@@ -5,9 +5,9 @@ import { TIMES, WEATHERS } from './sky.js';
 import { SEASONS } from './season.js';
 import { creditsHTML } from './credits.js';
 import { ALBUM, JOBS, SIGHTS, THINGS } from './game.js';
-import { cityAt } from '../ours/js/ottawa-border.js'; import { clock, firstRide, lang, metres, named, near, num, place, speak, tr } from './lang.js';
+import { cityAt } from '../ours/js/ottawa-border.js'; import { SAVED, clock, firstRide, lang, metres, named, near, num, place, speak, tr } from './lang.js';
 const el = (t, c, h, p) => { const e = document.createElement(t); if (c) e.className = c; if (h) e.innerHTML = h; p?.append(e); return e; }, text = (t, c, s, p) => { const e = el(t, c, '', p); e.textContent = s; return e; };
-const KEY = 'slop-ottawa-next', BLANK = { metres: 0, time: 'morning', season: 'today', rain: 0, quality: 'auto', vol: .8, city: 1, lang: 'auto', found: [], album: {}, medals: {}, best: {} };
+const KEY = SAVED, BLANK = { metres: 0, time: 'morning', season: 'today', rain: 0, quality: 'auto', vol: .8, city: 1, lang: 'auto', found: [], album: {}, medals: {}, best: {} };
 const KEYS = () => [['W', tr('Pedal', 'Pédaler')], ['A D', tr('Steer', 'Tourner')], ['S', tr('Brake, then roll back', 'Freiner, puis reculer')], [tr('Shift', 'Maj'), tr('Stand on the pedals', 'Pédaler debout')], [tr('Space', 'Espace'), tr('Hop', 'Sauter')], ['C', tr('Skid', 'Déraper')], ['B', tr('Bell', 'Sonnette')], ['Q', tr('Look behind', 'Regarder derrière')], [tr('Drag', 'Glisser'), tr('Look around', 'Regarder autour')], ['V', tr('Change view', 'Changer de vue')], ['M', tr('City map', 'Plan de la ville')], ['P', tr('Camera', 'Appareil photo')], ['E', tr('Skates on or off, in winter', 'Mettre ou ôter les patins, l’hiver')], ['J', tr('Drop the delivery', 'Abandonner la livraison')], ['R', tr('Back to the street', 'Revenir sur la rue')], ['T', tr('Next time of day', 'Heure suivante')], ['H', tr('Hide the display', 'Cacher l’affichage')], [tr('Esc', 'Échap'), 'Menu']];
 
 export class UI {
