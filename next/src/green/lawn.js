@@ -48,6 +48,7 @@ export class Lawn {
         c *= 1. - band * dot(to, vec2(-sin(a), cos(a))) * .15 * smoothstep(.4, .56, g1);
         c = mix(c, c * vec3(.66, .92, .8), smoothstep(.55, .66, g2) * .75); // clover
         c = mix(c, l * vec3(1.75, 1.42, .74), smoothstep(.5, .78, g1 * .45 + (1. - g2) * .35 + g3 * .2) * .45); // dry
+        c = mix(c, l * vec3(1.78, 1.47, .93) * (.8 + .5 * g3), lSnow.z * .9); // straw from late autumn to spring
         float track = 1. - smoothstep(.006, .02 + g3 * .012, abs(g6 - .5)), worn = max(smoothstep(.65, .74, g1 * .5 + g2 * .28 + g3 * .14 + g5 * .08), track * smoothstep(.3, .6, g2 * .5 + g5 * .3 + g3 * .3)); // where people cut the corner
         c = mix(c, vec3(.19, .148, .1) * (.5 + g5 * .55 + g3 * .4), worn * .72 * (.55 + .7 * g5)); diffuseColor.rgb = c * mix(1., 1.38, uWet); }`).replace('#include <metalnessmap_fragment>', 'roughnessFactor = max(roughnessFactor, .92); // wet grass goes darker, it never turns into a grey mirror\n#include <metalnessmap_fragment>'); }; m.customProgramCacheKey = () => key() + 'lawn2'; m.needsUpdate = true;
   }
