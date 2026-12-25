@@ -18,7 +18,7 @@ vec3 bricks(vec3 base, vec2 p, vec4 g, float red, float dirt, float far, out vec
   base = mix(vec3(dot(base, vec3(.3, .6, .1))), base, red > .5 ? .84 : .68); float v = mix(.7, 1.28, b.g) * mix(1., .42, smoothstep(.09, .03, b.g) * (.4 + .6 * k2)); vec3 c = base * v * mix(vec3(1.13, .95, .78), vec3(.9, 1.01, 1.1), b.b); if (red < .5) c = mix(c, c * vec3(1.2, .84, .72), smoothstep(.76, .92, b.b) * k1); c *= .42 + 1.16 * b.r;
   vec3 lime = mix(vec3(.4, .36, .29), base * 1.15 + .06, .35) * (.45 + 1.1 * b.r) * mix(1.05, .3, clamp(dirt * (.45 + .75 * k2), 0., 1.)); c = mix(lime, c, b.a); n = vec3((r.xy * 2. - 1.) * 1.15 * (1. - far), 1.); return c * mix(.86 + .2 * r.z, 1., far);
 }
-// kind: 0 stock brick, 1 red brick, 2 stucco or paint, 3 ashlar, 4 -, 5 concrete, 6 smooth stone, 7 metal sheet, 8 glazed tile or faience, 9 polished granite, 10 timber, 11 painted brick
+// kind: 0 stock brick, 1 red brick, 2 stucco or paint, 3 ashlar, 4 -, 5 concrete, 6 smooth stone, 7 metal sheet, 8 glazed tile or faience, 9 polished granite, 10 timber, 11 painted brick, 12 siding: level boards that lap over each other
 vec3 skin(float kind, vec3 base, vec2 p, vec4 nA, vec4 nB, float dirt, float far, out vec3 n, out float rough) {
   n = vec3(0., 0., 1.); rough = .9; vec3 c; vec4 g = vec4(dFdx(p), dFdy(p)), W = wl(4., p / vec2(3.7, 4.3), g / vec4(3.7, 4.3, 3.7, 4.3)); W.r *= smoothstep(.42, .66, nA.g); /* rain finds the same few places again and again */ sWear = W; float blot = smoothstep(.35, .8, W.g * .62 + nA.r * .38), m;
   if (kind < 1.5) { c = bricks(base, p + (nB.rg - .5) * vec2(.02, .045), g, kind, dirt, far, n, m); c *= mix(1.08, .6 + .72 * nA.r, dirt) * (1. - .34 * dirt * blot) * (1. - .16 * dirt * W.r); c = mix(c, c + vec3(.1, .095, .085), smoothstep(.6, .85, nB.g * .5 + W.g * .5) * .3 * (1. - dirt)); }
@@ -30,6 +30,7 @@ vec3 skin(float kind, vec3 base, vec2 p, vec4 nA, vec4 nB, float dirt, float far
   else if (kind < 8.5) { vec2 t = p / vec2(.3, .15), f = fract(vec2(t.x + mod(floor(t.y), 2.) * .5, t.y)); float j = max(step(f.x, .025), step(f.y, .05)) * (1. - far); c = base * (.88 + .22 * h1(floor(t.x + mod(floor(t.y), 2.) * .5), floor(t.y))) * (1. - .4 * j) * (1. - .3 * blot * dirt); rough = .16 + .5 * j; n.xy = (vec2(h1(floor(t.x), t.y - f.y), h1(floor(t.y), 3.)) - .5) * .05 * (1. - far); }
   else if (kind < 9.5) { c = base * (.65 + .7 * texture2D(tNoise, p * 2.3).a); rough = .12; }
   else if (kind < 10.5) { float b = fract(p.x / .14); c = base * (.75 + .5 * texture2D(tNoise, vec2(p.x * 3., p.y * .25)).r) * (1. - .5 * step(b, .05) * (1. - far)); rough = .7; }
+  else if (kind > 11.5) { float y = p.y / .14, w = (abs(g.y) + abs(g.w)) / .14, near = 1. - smoothstep(.22, .6, w), f = fract(y), lap = smoothstep(.8 - w, .97, f) * (1. - smoothstep(.985, 1., f) * .3), id = floor(y); c = base * (.95 + .08 * nA.r) * (.985 + .03 * h1(id, 7.)) * mix(.93, 1. + .03 * (1. - f) - .42 * lap, near) * (1. - .16 * dirt * W.r); rough = .62; n.y = -.1 * near; }
   else { vec3 raw = bricks(vec3(.27, .17, .1), p, g, 0., .6, far, n, m); c = base * (.94 + .1 * nA.r) * mix(.8, 1., m) * (1. - dirt * (.22 * blot + .22 * W.r)); float bare = smoothstep(.7, .78, W.g * .7 + W.a * .22 + dirt * .1) * .85; c = mix(c, raw, bare); n.xy *= .75; rough = mix(.6, .9, bare); }
   return c;
 }`;

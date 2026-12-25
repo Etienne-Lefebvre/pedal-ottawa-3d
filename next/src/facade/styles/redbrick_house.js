@@ -1,5 +1,5 @@
 // The houses of Centretown, Sandy Hill and Lowertown, about 1880 to 1920: two and a half storeys of red brick, tall windows under brick arches or stone lintels, a wooden porch.
-import { bar } from '../ottawa.js';
+import { bar } from '../ottawa.js'; import { masonry } from './seen.js';
 export const meta = { id: 'redbrick_house', name: 'Red-brick house', chimneys: true };
 const FRAME = [0xe6e2d8, 0xe6e2d8, 0xdcd6c6, 0x2c3b33, 0x3a2622, 0x1f2123], PORCH = [0xe2ddd1, 0xd8d3c6, 0x5a3a30, 0x3b4a44, 0xb9b4a8, 0x7b8488], DOOR = [0x3b1d1a, 0x1d2f28, 0x20303f, 0x5a4632, 0x141516, 0x7a2e25, 0x8a8d86];
 export function fits(p) { return p.wall === 'brick' && p.use === 'house' && p.H < 13.5 && (p.what === 1 || p.area < 300 && p.what !== 5) ? 1 : 0; }
@@ -24,7 +24,7 @@ export function layout(f, h) {
   return { wall: p.mat === 'red' ? 'red' : 'stock', color: p.color, trim, frame, dirt: h.range(p, 'dirt', .2, .6), cornice: null, floors, solids };
 }
 export function dress(f, h) {
-  const { p, kind, porch } = plan(f, h); f.each((o, q) => { f.put('sill', o.x, o.y, { o: { w: o.w + .2 } }); if (kind === 'lintel') f.put('lintel', o.x, o.y + o.h, { o: { w: o.w + .3 } }); });
+  const { p, kind, porch } = plan(f, h); f.each((o, q) => { f.put('sill', o.x, o.y, { o: { w: o.w + .2 } }); if (kind === 'lintel' && masonry(p)) f.put('lintel', o.x, o.y + o.h, { o: { w: o.w + .3 } }); });
   if (f.main) for (const o of f.open(0)) if (o.door) { if (!porch) f.put('steps', o.x, .12, { o: { w: o.w + .4 } }); if (h.chance(p, 'lamp', .6)) f.put('lantern', o.x + .75, 2.1, {}); }
   if (p.roof !== 'parapet') f.band('gutter', f.H - .16, { far: true, slot: 'metal', color: 0xd9d7d0 });
 }

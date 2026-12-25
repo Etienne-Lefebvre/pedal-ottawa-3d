@@ -4,10 +4,12 @@ import { SURFACES, faces } from '../../../ours/js/look.js';
 export const meta = { id: 'seen', name: 'As on its photograph' };
 export function fits(p) { return p.look && !p.look.house ? 2 : 0; }
 /** A house of which only the surface and its colour are known (js/seen-houses.js): drawn like the others of its kind, but in what it is made of */
-export function asSeen(L, p) { const o = p.look; if (!o?.house) return L; const boards = !['brick', 'buff', 'stone'].includes(o.surface); L.wall = surf(o.surface); L.floors.forEach((q, i) => { if (o.up && i >= o.up[0] - 1 && !q.wall) { q.wall = surf(o.up[1]); q.color = o.up[2]; } if (boards || o.up && i >= o.up[0] - 1) { if (q.head === 'brick') q.head = 'none'; if (q.win?.arch) q.win = { ...q.win, arch: 0 }; } /* no brick arches in boards or plaster */ }); if (boards) L.trim = 0xdedad0; return L; }
+export function asSeen(L, p) { const o = p.look; if (!o?.house) return L; const boards = !['brick', 'buff', 'stone'].includes(o.surface); L.wall = surf(o.surface); L.floors.forEach((q, i) => { if (o.up && i >= o.up[0] - 1 && !q.wall) { q.wall = surf(o.up[1]); q.color = o.up[2]; } if (boards || o.up && i >= o.up[0] - 1) { q.head = 'none'; q.trimW = .09; if (q.win?.arch) q.win = { ...q.win, arch: 0 }; } /* no brick arches in boards or plaster */ }); if (boards) L.trim = 0xe9e8e4; return L; }
+/** Boards and plaster have no stone over their windows */
+export const masonry = (p) => !p.look?.house || ['brick', 'buff', 'stone'].includes(p.look.surface);
 /** Which way a wall looks: from its two ends, left to right as seen from outside */
 const toward = (list, f) => { const p = f.pts, n = p.length; return faces(list, -(p[n - 1] - p[1]), p[n - 2] - p[0]); }, shut = (f) => { const o = f.plot.look; return f.W < (o.blank || 0) || !!o.shut && toward(o.shut, f); };
-const at = (mask, i) => mask[i % mask.length] === 'x', NAME = ['stock', 'red', 'stucco', 'stone', 'glass', 'concrete', 'smooth', 'metal', 'tile', 'granite', 'timber'], surf = (s) => NAME[SURFACES[s]];
+const at = (mask, i) => mask[i % mask.length] === 'x', NAME = ['stock', 'red', 'stucco', 'stone', 'glass', 'concrete', 'smooth', 'metal', 'tile', 'granite', 'timber', 'painted', 'siding'], surf = (s) => NAME[SURFACES[s]];
 /** The storeys: the same on every side and part of the building. [ground floor, all others, how many of them] */
 function heights(p, top, down) { const o = p.look, skip = o.skip || 0, H = p.H - down - top - skip, n = o.levels || Math.max(1, Math.round((H - .8) / (H > 14 ? 3.4 : 3.05))); if (n < 2) return [H, H]; let g = o.groundH || Math.min(H / n * (H > 14 ? 1.25 : 1.05), 6); let u = (H - g) / (n - 1); if (u < 2.35 || u > 6) { u = H / (n - 1 + 1.15); g = u * 1.15; if (u > 6 || u < 2.35) { const k = Math.max(2, Math.round(H / 3.3)); u = H / (k + .15); g = u * 1.15; } } return [g, u]; }
 function plan(f, h) {
@@ -32,7 +34,7 @@ export function layout(f, h) {
   else { const G = storey(y1, 0), d = f.main && n && low ? n >> 1 : -1; if (d >= 0 && k !== 'curtain') { G.doors = [Math.min(d, 11)]; G.door = { w: Math.min(p.H > 11 ? 2 : 1, B - .3), h: Math.min(2.5, y1 - .35), fan: .35, sill: .12, color: 0x2f3336, kind: p.H > 8 ? 'glazed' : 'panel', depth: .2 }; } floors.push(G); }
   if (skip) floors.push({ h: skip, n: 0 }); hs.forEach((H, i) => floors.push(storey(H, i + 1)));
   // what stands out from the wall
-  const y2 = y1 + skip, upto = y2 + hs.reduce((a, b) => a + b, 0), lo = shop ? over(y1, 4.3) : low ? (o.ground === 'columns' || o.ground === 'glazed' ? y1 : 0) : 0, solid = (a, b, y0, y3, z, col = 'wall', mm = m) => { if (b - a > .02 && y3 - y0 > .02) S.push(bar(Math.max(0, a), Math.min(f.W, b), Math.max(y0, 0), Math.min(y3, f.H), z, col, mm)); };
+  const y2 = y1 + skip, upto = y2 + hs.reduce((a, b) => a + b, 0), lo = shop ? over(y1, 4.3) : low ? (o.ground === 'columns' || o.ground === 'glazed' ? y1 : 0) : 0, solid = (a, b, y0, y3, z, col = 'wall', mm = m > 10 ? 10 : m) => { if (b - a > .02 && y3 - y0 > .02) S.push(bar(Math.max(0, a), Math.min(f.W, b), Math.max(y0, 0), Math.min(y3, f.H), z, col, mm)); };
   const rows3 = []; { let y = y2; hs.forEach((H, i) => { rows3.push([y, H, i + 1]); y += H; }); if (!shop && !(low && (o.ground === 'columns' || o.ground === 'glazed' || o.ground === 'closed'))) rows3.unshift([0, y1, 0]); }
   if (n && f.W > 2.4) {
     if (k === 'grid') { const e = (B - ww) / 2; for (let i = 0; i <= n; i++) solid(i * B - e, i * B + e, rows3[0]?.[0] ?? lo, upto, deep); let last = null; for (const [y, H] of rows3) { const s = sill(H), a = last ?? y; solid(0, f.W, a, y + s, deep - .04); last = y + s + wh(H); } if (last !== null) solid(0, f.W, last, upto, deep - .04); }

@@ -34,7 +34,7 @@ class Ink {
 }
 const ink = new Ink(), at = {}, brg = o => Math.round((Math.atan2(o.nz, o.nx) / (Math.PI * 2) + 1) * 256) & 255;
 function resolve(f, sc, r, g, b, tint, out) { // which surface, and its colour
-  const L = f.L; let c = 0xffffff, k = sc; if (sc === -1) { c = tint ?? L.color; k = SURF[L.wall] ?? 0; if (k === 11) k = 2; } else if (sc === -2) { c = tint ?? L.trim; k = 6; } else if (sc === -3) { c = tint ?? L.frame; k = 11; } else if (sc < 0) { c = tint ?? 0xffffff; k = sc === -4 ? 11 : 15; } else { out[0] = r; out[1] = g; out[2] = b; out[3] = k; return; } out[0] = r * (c >> 16) / 255; out[1] = g * (c >> 8 & 255) / 255; out[2] = b * (c & 255) / 255; out[3] = k;
+  const L = f.L; let c = 0xffffff, k = sc; if (sc === -1) { c = tint ?? L.color; k = SURF[L.wall] ?? 0; if (k > 10) k = 2; } else if (sc === -2) { c = tint ?? L.trim; k = 6; } else if (sc === -3) { c = tint ?? L.frame; k = 11; } else if (sc < 0) { c = tint ?? 0xffffff; k = sc === -4 ? 11 : 15; } else { out[0] = r; out[1] = g; out[2] = b; out[3] = k; return; } out[0] = r * (c >> 16) / 255; out[1] = g * (c >> 8 & 255) / 255; out[2] = b * (c & 255) / 255; out[3] = k;
 }
 const R4 = [0, 0, 0, 0];
 /** Does the wall turn somewhere under this part? Then it goes round the corner with the wall instead of standing off it like a ruler. */

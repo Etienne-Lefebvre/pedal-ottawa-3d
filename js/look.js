@@ -14,7 +14,7 @@
 //   mask:xx.         windows that are left out, repeated along the wall · blank9: walls narrower than this have no windows · blank:ne.sw nor have those that face these ways · ends:stucco-d8cfae their surface, where it is another one
 //   balon:ne.sw      balconies only on the walls that face these ways: n ne e se s sw w nw
 //   porch, noporch   for houses · roof:hex the colour of the roof · house: only the surface and its colour are known, the rest is drawn like any other house (js/seen-houses.js)
-export const SURFACES = { brick: 1, buff: 0, stucco: 2, stone: 3, glass: 7, concrete: 5, render: 6, metal: 7, panel: 8, granite: 9, siding: 10 };
+export const SURFACES = { brick: 1, buff: 0, stucco: 2, stone: 3, glass: 7, concrete: 5, render: 6, metal: 7, panel: 8, granite: 9, siding: 12 };
 /** The materials of the map (next/tools/build_map.py): what rooms and roofs go with a wall */
 export const MATERIAL = { brick: 1, buff: 0, stucco: 2, stone: 3, glass: 4, concrete: 5, render: 2, metal: 5, panel: 5, granite: 3, siding: 2 };
 const KINDS = new Set(['punch', 'grid', 'bands', 'piers', 'curtain', 'plain']), GROUND = new Set(['columns', 'glazed', 'same', 'closed']), FLAGS = new Set(['arch', 'lintel', 'inset', 'porch', 'noporch', 'house']), COLOURS = new Set(['fr', 'in', 'trim', 'glass', 'cornice', 'cap', 'slab', 'rc', 'roof']);

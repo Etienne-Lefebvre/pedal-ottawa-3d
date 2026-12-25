@@ -1,5 +1,5 @@
 """Cuts the front of every lower building out of its street photos, straightened and to one scale, for reading its walls: python -I tools/photo-houses.py <folder of tools/house-photos.mjs> <tools/data/cache/wide>
-Writes <folder>/cuts/<building>-<n>.jpg, 14 pixels a metre, the ground 1 m above the lower edge, and <folder>/cuts.json: building -> [[file, photo, misfit of the photo 0 to 1, how good a view 0 to 1, width in m], ...]"""
+Writes <folder>/cuts/<building>-<n>.jpg, 14 pixels a metre, the ground 1 m above the lower edge, and <folder>/cuts.json: building -> [[file, photo, misfit of the photo 0 to 1, how good a view 0 to 1, width in m, share left black, share of green, brightness, sharpness], ...]"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from photo_aim import *
 from PIL import ImageStat, ImageFilter
@@ -33,7 +33,8 @@ def one(job):
         for (X, Y), (U, V) in zip([(0, 0), (W, 0), (W, H), (0, H)], src): M += [[X, Y, 1, 0, 0, 0, -U * X, -U * Y], [0, 0, 0, X, Y, 1, -V * X, -V * Y]]
         try: c = np.linalg.solve(np.array(M, float), np.array([c for p in src for c in p], float))
         except np.linalg.LinAlgError: continue
-        file = f'{id}-{n}.jpg'; im.transform((W, H), Image.PERSPECTIVE, c, Image.BICUBIC).save(os.path.join(OUT, 'cuts', file), quality=88); res.append((id, file, k, round(q[5], 2), good, round(L, 1)))
+        file = f'{id}-{n}.jpg'; cut = im.transform((W, H), Image.PERSPECTIVE, c, Image.BICUBIC); cut.save(os.path.join(OUT, 'cuts', file), quality=88); a3 = np.asarray(cut, float); none = a3.max(2) < 9; r, gr, b = a3[..., 0], a3[..., 1], a3[..., 2]
+        soft = np.asarray(cut.convert('L').filter(ImageFilter.Kernel((3, 3), [0, 1, 0, 1, -4, 1, 0, 1, 0], 1, 128)), float); seen = max(1, (~none).sum()); res.append((id, file, k, round(q[5], 2), good, round(L, 1), round(float(none.mean()), 2), round(float(((gr > r * 1.04) & (gr > b * 1.12) & ~none).sum() / seen), 2), int(a3.max(2)[~none].mean()) if seen > 1 else 0, int(soft.var())))
     return res
 
 

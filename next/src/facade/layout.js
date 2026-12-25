@@ -3,7 +3,7 @@
 import { hash, clamp } from '../data.js';
 import { aged } from './lived.js';
 
-export const SURF = { stock: 0, red: 1, brick: 0, stucco: 2, paint: 2, stone: 3, concrete: 5, smooth: 6, metal: 7, tile: 8, faience: 8, granite: 9, timber: 10, painted: 11 }; // names a style may use for a surface
+export const SURF = { stock: 0, red: 1, brick: 0, stucco: 2, paint: 2, stone: 3, concrete: 5, smooth: 6, metal: 7, tile: 8, faience: 8, granite: 9, timber: 10, painted: 11, siding: 12 }; // names a style may use for a surface
 const HEAD = { none: 0, brick: 1, stone: 2, hood: 3 }, DOOR = { panel: 0, glazed: 1, boarded: 2, flush: 3 }, SIDE = { none: 0, left: 1, middle: 2, right: 3 }, SHOP = { shelves: 1, cafe: 2, clothes: 3, office: 4, shut: 6 }, KIND = { windows: 0, shop: 1, house: 2, curtain: 3, blank: 4 };
 const key = s => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h & 0xffff; }, keys = new Map(), num = k => typeof k === 'number' ? k : keys.get(k) ?? (keys.set(k, key(k)), keys.get(k));
 
