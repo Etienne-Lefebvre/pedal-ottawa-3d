@@ -184,6 +184,54 @@ What is assumed or left out here:
 - 807 of the 5,437 stops are out of reach, most of them on Waller Street, where the map has no street for them. The bus drives past.
 - Winter clothes come with the seasons, in step 7.
 
+### Results of step 7, night of 24 December 2026
+
+| Check | Result |
+|---|---|
+| Sun and moon | They stand where they really stand over Ottawa for the date and the hour, worked out as in the current ride. Golden Hour is two hours before sunset, as you chose |
+| Seasons | Today, spring, summer, autumn or winter. Trees leaf out, turn and drop by species, lawns go to straw, the river and the canal freeze |
+| Weather | Dry, rain, snow and fog, each with its own sky. Snow lies on roofs, lawns, branches and railings, and is cleared from the streets |
+| People | They dress for the temperature. Below 6 °C you wear gloves and a knitted hat too |
+| Speed at 2560 × 1440 | High 55 to 80 pictures a second, Medium 57 to 89, Low 111 to 169. The slowest is Bank in the rain at night |
+
+What is assumed or left out here:
+
+- The ride opens on today's date, so in December it opens in winter. "Summer" is one click away in the menu.
+- How much snow lies follows the usual winter, not this year's weather.
+- Which clothes go with which temperature is a guess.
+- Stairs in the parks stay free of snow, and the canal looks full in April, when it is really still low.
+
+### Results of step 8, night of 24 December 2026
+
+| Check | Result |
+|---|---|
+| The canal | 2.0 km of ice on this map, skated both ways by a robot without getting stuck or leaving the ice. It is open from 11 January to 10 March, as in the current ride |
+| Ways onto the ice | All nine stairs on the map work: the bike waits at the top, and you find it there again. Two outdoor rinks can be skated as well |
+| You | On skates you push, glide, lean and stop, seen from behind or through your own eyes |
+| Others | Up to 52 skaters near you, alone and in pairs. They keep right and pass bridge piers |
+
+What is assumed or left out here:
+
+- Ice, stairs, huts and rinks lie where OpenStreetMap has them. What the stairs, huts and signs look like is typical, not surveyed.
+- How many people skate is a guess.
+- Bridge piers in the canal now follow the water. Where exactly they stand is still a guess.
+
+### Results of step 9, night of 24 December 2026
+
+| Check | Result |
+|---|---|
+| Sights | 27, each with a short text in English and French and a link to the page it comes from. A robot found all of them from a street |
+| Album | The camera (P) names what is in the picture. 34 things to photograph: the 27 sights and seven from the street, such as a squirrel or an OC Transpo bus. Every sight can be photographed from a street |
+| Deliveries | Nine, from 630 m to 2 km, with a blue line on the round map. A robot finished all of them. Gold needs about 60 % of its speed |
+| Languages | Everything in English and French, street names too. The ride follows the browser's language, and the menu changes it |
+
+What is assumed or left out here:
+
+- The deliveries' little stories are made up. Their places are real.
+- The Supreme Court is no sight, because it stands on the very edge of the map. Nor is the Centennial Flame, because neither ride has a model of it.
+- The colours of the menu and the street sign on the screen are ours, no longer those of Boris Bikes.
+- The French was written by me. Please have a look at it.
+
 ## What changes in the way we work
 
 - **Two versions side by side.** The new one gets its own branch and folder (`next/`) in the same repository, and its own local address.

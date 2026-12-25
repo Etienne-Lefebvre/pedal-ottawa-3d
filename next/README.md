@@ -36,7 +36,9 @@ node next/check-ride.mjs      # is anything in the way on any street?
 node next/check-bridges.mjs   # rides over and under every bridge
 node next/check-paths.mjs     # rides every bike path, and the footpaths over and under bridges
 node next/check-buses.mjs     # finds a way for every bus of the timetable and drives four places for 160 seconds
-node next/measure.mjs "" high,medium all    # pictures a second at fixed places
+node next/check-skate.mjs     # skates the canal both ways, uses every stair, and watches the other skaters
+node next/check-game.mjs      # finds and photographs every sight, rides every delivery
+node next/measure.mjs "" high,medium,low all    # pictures a second at fixed places
 node next/memory.mjs          # what fills the graphics memory
 node next/look.mjs <folder> name=x,z,compass name=x,z,height,compass,pitch,fov    # pictures: from the bike, or from anywhere
 ```
@@ -58,4 +60,9 @@ node next/look.mjs <folder> name=x,z,compass name=x,z,height,compass,pitch,fov  
 - **Shop floors.** A building has one floor level, but `level` in `src/buildings.js` starts each front with shops level with its own sidewalk.
 - **Landmarks.** `src/sights.js` puts the models of the current ride (`js/landmark-*.js`) on the map. `hide` in `data/buildings.json` names the plain buildings that give way: 1 keeps their walls as barriers, 2 leaves that to the model. Sizes on a model's corners (`aD`) are plain numbers: three.js turns them into half floats itself.
 - **Churches.** `src/churches.js` builds them with `js/churches.js` of the current ride: measured towers, windows between buttresses, roofs of slate or copper. `gather.mjs` puts their walls and the distance to the street into `ground.json`.
+- **Seasons.** `src/season.js` turns the day of the year into sun, moon, snow, ice, straw and leaves, with the plain-number files of the current ride (`js/sun.js`, `js/winter.js`, `js/phenology.js`). `season.show()` puts all of it into the shaders. The snow itself is in `src/light/`: a material with `NO_SNOW` in its `defines` stays bare.
+- **The canal and its ice.** `src/canal.js` has the water's middle line and edge in plain numbers, `src/ice.js` where one can skate, with stairs, huts and rinks. `src/skateway.js` draws it, `src/skating.js` is you on skates, `skater` and `glide` in `src/people.js` are the others.
+- **The game.** `src/game.js` finds the way, runs deliveries and the camera. `src/sightlist.js` has the sights: every text needs both languages and a source in `src`. `src/jobs.js` has the deliveries, `src/goods.js` the models on the front rack. `tests/next-game.test.mjs` checks them.
+- **Two languages.** `src/lang.js`: `tr('Map', 'Carte')` for a text, `named(o)` for something with `name` and `fr`, `place(n)` for a street or district (`data/french.json`, written by `tools/french.mjs`). New text needs both.
+- **The display** is `src/ui.js`. Its style is the engine's `src/style.css`, with our colours and additions in `src/ottawa.css`.
 - **Under a terrace** the ground is drawn lower than the game thinks (`dip` in `src/land.js`), so that no grass comes out through the arches.
