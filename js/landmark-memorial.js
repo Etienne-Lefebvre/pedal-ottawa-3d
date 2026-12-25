@@ -10,6 +10,7 @@ import { LandmarkModel, WINDOW, rect } from './landmark-kit.js';
 
 export const MEMORIAL_FRAME = { ox: -185, oz: -345, ux: 0.863, uz: -0.505 };
 const CX = -6.65, CZ = 5.25, G = 35.1; // the middle of the arch; the ground (heights below are above it)
+export const MEMORIAL_ARCH = { x: CX, z: CZ, ground: G };
 const GRANITE = { color: [0.265, 0.243, 0.222], data: [0.98, 2.1, 0.2, 0.35] }, PALE = [0.3, 0.277, 0.255], CARVED = [0.13, 0.118, 0.105];
 const BRONZE = { kind: 'bronze', color: [0.098, 0.088, 0.07] }, BLACK = { kind: 'plain', color: [0.02, 0.02, 0.022], data: [0.45, 0.3, 0, 0] };
 const at = (hx, hz) => rect(CX - hx, CZ - hz, CX + hx, CZ + hz);

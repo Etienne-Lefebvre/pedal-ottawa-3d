@@ -6,6 +6,7 @@ import { land, dip } from './land.js';
 import { CHATEAU_TERRACE } from '../ours/js/landmark-terrace.js';
 import { CHATEAU_FRAME } from '../ours/js/landmark-chateau.js';
 import { LANDMARK_MODELS } from '../ours/js/landmark-models.js';
+import { MEMORIAL_FRAME as MF, MEMORIAL_ARCH as MA } from '../ours/js/landmark-memorial.js';
 import { churches } from './churches.js';
 
 /** One kind's list of triangles as an indexed shape. The kit writes a quad as two triangles that share two corners. */
@@ -59,13 +60,21 @@ const KINDS = {
     vec3 c = mix(mix(ins, se, fr), vC * mix(1., smoothstep(part * .5, 0., u) * .35 + .7, BALUSTERS), scr); float solid = max(bars, min(LOUVRE + DOOR + BLIND + CLOCK + LATTICE + PORTAL, 1.)); gR = mix(mix(.1, .85, solid), .9, max(fr, scr)); gP = (1. - solid) * (1. - fr) * (1. - scr);
     float lit = step(seed, .52), op = (1. - fr) * (1. - bars) * (1. - scr); vec3 warm = mix(vec3(1., .62, .3), vec3(1., .76, .48), min(seed * 1.9, 1.)); gE = uNight * (warm * (pg * lit + SHOP) * op * rev * .8 + dial * CLOCK * op * .9 + warm * PORTAL * op * step(a * .34, dep) * .22 + vC * vec3(1., .86, .62) * fr * .10);` },
 };
-function material(kind, noise, clock) {
-  const k = KINDS[kind], m = new THREE.MeshStandardMaterial({ roughness: .9, metalness: 0, side: k.side ? THREE.DoubleSide : THREE.FrontSide }); m.name = 'sight ' + kind;
-  m.onBeforeCompile = s => { Object.assign(s.uniforms, { tNoise: { value: noise }, uNight: U.uNight, uWet: U.uWet, uDay: U.uDay, uClock: clock });
+/** The War Memorial at night, after photographs (tools/data/landmark-photos.md): lamps before and behind the group light the bronze and the inside of the arch, where the soldiers throw their shadows. Others
+    light the two figures on top. The pedestal and the feet of the piers stay dark. q: metres from the middle of the arch, across, up from the ground and to the south. */
+const FLOOD = `uniform vec4 uArch; uniform vec3 uFoot; vec3 flood(vec3 n, vec3 c, float metal) {
+    vec2 r = vP.xz - uFoot.xz; vec3 q = vec3(dot(r, uArch.xy), vP.y - uFoot.y, dot(r, uArch.zw)), m = vec3(dot(n.xz, uArch.xy), n.y, dot(n.xz, uArch.zw)); float s = 0.;
+    for (int i = 0; i < 2; i++) { vec3 l = vec3(0., 3.1, i == 0 ? 8.6 : -7.6) - q; float d = length(l); s += max(dot(m, l / d) * .8 + .2 * metal, 0.) / (1. + d * d * .02); }
+    s *= smoothstep(3.2, 4.6, q.y) * smoothstep(3.4, 1.3, abs(q.x) * (1. - metal)) * smoothstep(13., 9.5, q.y);
+    float dim = smoothstep(-.12, .2, nz(vec3(q.x * 1.5 + 3., q.y * 1.4, q.z * 1.5)) + (q.y - 6.6) * .5); s *= mix(mix(.12, 1., dim), 1., metal);
+    float top = smoothstep(14.4, 15.2, q.y) * metal * max(dot(m, normalize(vec3(.25, -.55, .8))), dot(m, normalize(vec3(-.25, -.55, -.8)))); return (c * (1. + metal * .7) + metal * .01) * (vec3(1., .85, .6) * s * 2.2 + vec3(.92, 1., .86) * max(top, 0.) * 1.5) * uNight; }`;
+function material(name, noise, clock, zero) {
+  const [kind, lit] = name.split('+'), k = KINDS[kind], m = new THREE.MeshStandardMaterial({ roughness: .9, metalness: 0, side: k.side ? THREE.DoubleSide : THREE.FrontSide }); m.name = 'sight ' + kind;
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, { tNoise: { value: noise }, uNight: U.uNight, uWet: U.uWet, uDay: U.uDay, uClock: clock }); if (lit) Object.assign(s.uniforms, { uArch: { value: new THREE.Vector4(MF.ux, MF.uz, -MF.uz, MF.ux) }, uFoot: { value: new THREE.Vector3(MF.ox + MF.ux * MA.x - MF.uz * MA.z, MA.ground - zero, MF.oz + MF.uz * MA.x + MF.ux * MA.z) } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aC, aD; varying vec3 vC, vP; varying vec4 vD; varying vec2 vQ;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvC = aC.rgb * aC.rgb; vD = aD; vQ = uv; vP = (modelMatrix * vec4(transformed, 1.)).xyz;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD + ' float gP = 0.;').replace('#include <map_fragment>', '').replace('#include <color_fragment>', `{ vec2 p = vQ; vec4 d = vD; ${k.code} diffuseColor.rgb = max(c, 0.) * mix(1., mix(.68, 1., gP), uWet); gR = mix(gR, min(gR, .5), uWet * (1. - gP)); }`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gR;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = gM;').replace('#include <normal_fragment_maps>', '{ vec3 nw = normalize(normal * mat3(viewMatrix)), ax = normalize(vec3(nw.z, 0., -nw.x) + 1e-4), up = cross(nw, ax); normal = normalize((viewMatrix * vec4(nw + ax * gL.x + up * gL.y, 0.)).xyz); }').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance = gE;'); };
-  m.customProgramCacheKey = () => 'sight:' + kind; return m;
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD + ' float gP = 0.;' + (lit ? FLOOD : '')).replace('#include <map_fragment>', '').replace('#include <color_fragment>', `{ vec2 p = vQ; vec4 d = vD; ${k.code} diffuseColor.rgb = max(c, 0.) * mix(1., mix(.68, 1., gP), uWet); gR = mix(gR, min(gR, .5), uWet * (1. - gP)); }`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gR;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = gM;').replace('#include <normal_fragment_maps>', '{ vec3 nw = normalize(normal * mat3(viewMatrix)), ax = normalize(vec3(nw.z, 0., -nw.x) + 1e-4), up = cross(nw, ax); normal = normalize((viewMatrix * vec4(nw + ax * gL.x + up * gL.y, 0.)).xyz); }').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance = gE;' + (lit ? ` totalEmissiveRadiance += flood(normalize(normal * mat3(viewMatrix)), diffuseColor.rgb, ${kind === 'bronze' ? '1.' : '0.'});` : '')); };
+  m.customProgramCacheKey = () => 'sight:' + name; return m;
 }
 
 /** The Canadian flag, flying: the maple leaf's outline is the official one. */
@@ -83,11 +92,11 @@ export const dig = zero => { const F = CHATEAU_FRAME, l = Math.hypot(F.ux, F.uz)
 
 export class Sights {
   constructor(scene, gp, streets, noise) { this.group = new THREE.Group(); this.group.name = 'sights'; scene.add(this.group); this.s = streets; this.zero = gp.head.zero; this.noise = noise; this.left = [...LANDMARK_MODELS, ...churches(gp.head.churches || [], this.zero)]; this.list = []; this.mats = new Map(); this.clock = { value: 0 }; const d = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23' }).formatToParts(new Date()), n = t => +d.find(q => q.type === t).value || 0; this.t0 = n('hour') * 3600 + n('minute') * 60 + n('second') - performance.now() / 1000; this.clock = { get value() { return (this.t + performance.now() / 1000) % 43200; }, t: this.t0 }; }
-  mat(kind) { if (!this.mats.has(kind)) this.mats.set(kind, material(kind, this.noise, this.clock)); return this.mats.get(kind); }
+  mat(kind) { if (!this.mats.has(kind)) this.mats.set(kind, material(kind, this.noise, this.clock, this.zero)); return this.mats.get(kind); }
   /** Builds one landmark. True once all of them stand. */
   step() {
     const l = this.left.shift(); if (!l) return true; const m = l.build(); let tris = 0;
-    for (const [kind, q] of m.parts) { const g = shape(q, this.zero), o = new THREE.Mesh(g, this.mat(kind)); o.name = m.name + ' ' + kind; o.castShadow = kind !== 'window'; o.receiveShadow = true; o.matrixAutoUpdate = false; this.group.add(o); tris += g.index.count / 3; }
+    for (const [kind, q] of m.parts) { const g = shape(q, this.zero), o = new THREE.Mesh(g, this.mat(kind + (m.name === 'National War Memorial' && /stone|bronze/.test(kind) ? '+flood' : ''))); o.name = m.name + ' ' + kind; o.castShadow = kind !== 'window'; o.receiveShadow = true; o.matrixAutoUpdate = false; this.group.add(o); tris += g.index.count / 3; }
     // what is solid at the height of someone who stands beside it
     for (const c of m.colliders) { const { cx, cz, hx, cs, sn } = c.obb, y = land(cx, cz) + this.zero; if (c.maxY < y + .35 || c.minY > y + 1.6) continue; this.s.wall(cx - cs * hx, cz + sn * hx, cx + cs * hx, cz - sn * hx, 0); }
     if (m.flag) { const { x, z, y, w, h } = m.flag, [X, Z] = m.world(x, z), f = new THREE.Mesh(new THREE.PlaneGeometry(w, h, 24, 6).translate(w / 2, 0, 0).rotateY(-.45).translate(X, y + h / 2 - this.zero, Z), this.flag ||= flagMaterial()); f.name = m.name + ' flag'; f.matrixAutoUpdate = false; this.group.add(f); }
