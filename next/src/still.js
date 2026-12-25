@@ -38,4 +38,4 @@ export class Still extends Fleet {
 }
 const T = [0, 0];
 /** Where a copy stands: turned by its compass yaw, sized by scale (a number, or [x, y, z]). On a slope it stays upright and its foot follows the ground. */
-export function matrix(q) { const s = q.scale ?? 1, [e, f] = tilt(q.x, q.z, 1, T), [sx, sy, sz] = Array.isArray(s) ? s : [s, s, s], c = Math.cos(q.yaw), n = Math.sin(q.yaw); return M.set(c * sx, (q.lx || 0) * sy, -n * sz, q.x, (e * c + f * n) * sx, sy, (f * c - e * n) * sz, (q.y ?? 0) + land(q.x, q.z), n * sx, (q.lz || 0) * sy, c * sz, q.z, 0, 0, 0, 1).toArray(new Float32Array(16)); }
+export function matrix(q) { const s = q.scale ?? 1, [e, f] = tilt(q.x, q.z, 1, T, q.up), [sx, sy, sz] = Array.isArray(s) ? s : [s, s, s], c = Math.cos(q.yaw), n = Math.sin(q.yaw); return M.set(c * sx, (q.lx || 0) * sy, -n * sz, q.x, (e * c + f * n) * sx, sy, (f * c - e * n) * sz, (q.y ?? 0) + land(q.x, q.z, q.up), n * sx, (q.lz || 0) * sy, c * sz, q.z, 0, 0, 0, 1).toArray(new Float32Array(16)); }

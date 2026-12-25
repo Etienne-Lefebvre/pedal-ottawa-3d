@@ -5,6 +5,7 @@ import { shed, phone, plainColour } from '../lean.js';
 import { hash } from '../data.js';
 import { L, WALL_H } from './chunks.js';
 import { HILLS, SPAN, land, landPicture } from '../land.js';
+import { deckPicture, topAt } from '../deck.js';
 export const RES = 2.5, SUN_H = 80;
 const COL = { 0: [174, 148, 106], 1: [146, 74, 56], 2: [226, 220, 206], 3: [200, 192, 176], 4: [112, 132, 144], 5: [160, 156, 146], 6: [200, 190, 164], 7: [184, 190, 194], 8: [127, 139, 140] }, VS = 'varying vec2 u; void main() { u = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }';
 
@@ -13,7 +14,7 @@ export class Town {
   constructor(r, pack, bounds, lamps, trees, streets) {
     this.r = r; const [x0, z0, x1, z1] = bounds, W = this.W = Math.ceil((x1 - x0) / RES), H = this.H = Math.ceil((z1 - z0) / RES); this.x0 = x0; this.z0 = z0; L.lMap.value.set(x0, z0, 1 / (W * RES), 1 / (H * RES));
     this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.tri = new THREE.BufferGeometry(); this.tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); this.mesh = new THREE.Mesh(this.tri); this.mesh.frustumCulled = false; this.sc = new THREE.Scene(); this.sc.add(this.mesh);
-    this.rt = new THREE.WebGLArrayRenderTarget(W, H, HILLS ? 6 : 5, { depthBuffer: false, type: THREE.UnsignedByteType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); this.keep(() => this.make(pack, lamps, trees, streets)); L.lTown.value = this.rt.texture; this.job = null;
+    this.rt = new THREE.WebGLArrayRenderTarget(W, H, HILLS ? 7 : 5, { depthBuffer: false, type: THREE.UnsignedByteType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); this.keep(() => this.make(pack, lamps, trees, streets)); L.lTown.value = this.rt.texture; this.job = null;
   }
   keep(f) { const r = this.r, t = r.getRenderTarget(), a = r.autoClear, c = r.getClearColor(new THREE.Color()), k = r.getClearAlpha(), s = r.shadowMap.autoUpdate; r.autoClear = false; r.shadowMap.autoUpdate = false; try { f(); } finally { r.setRenderTarget(t); r.autoClear = a; r.setClearColor(c, k); r.shadowMap.autoUpdate = s; } }
   pass(mat, to, layer = 0, y0 = 0, y1 = this.H) { this.mesh.material = mat; to.scissorTest = true; to.scissor.set(0, y0, this.W, y1 - y0); this.r.setRenderTarget(to, layer); this.r.render(this.sc, this.cam); }
@@ -25,7 +26,7 @@ export class Town {
     const tH = draw(i => { const v = i < 0 ? 0 : Math.round(Math.sqrt(Math.min(1, (h[i] - rh[i] * .4) / WALL_H)) * 255); return `rgb(${v},${v},${v})`; }), tC = draw(i => { if (i < 0) return 'rgb(92,91,90)'; const c = col[i], q = c >= 0 ? [c >> 16, c >> 8 & 255, c & 255] : COL[mat[i]] || COL[3]; return `rgb(${q.join()})`; });
     // the map may not be read while one of its layers is written, so work happens in flat copies
     const sz = { value: new THREE.Vector2(W, H) }, flat = () => new THREE.WebGLRenderTarget(W, H, { depthBuffer: false }), A = this.a = flat(), B = this.b = flat(), E = this.e = flat(), copy = this.copy = this.mat({ sz, a: { value: null } }, 'uniform sampler2D a; void main() { gl_FragColor = texture2D(a, u); }'); this.put = (t, layer, y0, y1) => { copy.uniforms.a.value = t.texture; this.pass(copy, this.rt, layer, y0, y1); };
-    this.pass(this.mat({ sz, a: { value: tH }, b: { value: tC } }, 'uniform sampler2D a, b; void main() { gl_FragColor = vec4(texture2D(b, u).rgb, texture2D(a, u).r); }'), E); this.put(E, 4); const tW = { value: E.texture }, tL = { value: HILLS ? landPicture(x0, z0, W, H, RES) : null }; if (HILLS) this.put({ texture: tL.value }, 5); // the ground: chunks.js reads it as landY and landTilt
+    this.pass(this.mat({ sz, a: { value: tH }, b: { value: tC } }, 'uniform sampler2D a, b; void main() { gl_FragColor = vec4(texture2D(b, u).rgb, texture2D(a, u).r); }'), E); this.put(E, 4); const tW = { value: E.texture }, tL = { value: HILLS ? landPicture(x0, z0, W, H, RES) : null }; if (HILLS) { this.put({ texture: tL.value }, 5); /* the ground: chunks.js reads it as landY and landTilt */ const d = deckPicture(x0, z0, W, H, RES); this.put({ texture: d }, 6); d.dispose(); tL.value.dispose(); tL.value = landPicture(x0, z0, W, H, RES, topAt); } // the light of the town is worked out on top of the bridges
     const HH = `uniform sampler2D tW; float hh(vec2 q) { float a = texture2D(tW, q).a; return a * a * ${WALL_H.toFixed(1)}; }
       ${HILLS ? `uniform sampler2D tL; float gg(vec2 q) { vec4 a = texture2D(tL, q); return (a.r * 65280. + a.g * 255.) / 65535. * ${(SPAN * 2).toFixed(1)}; }` : 'float gg(vec2 q) { return 0.; }'}
       vec2 way(vec2 q) { if (hh(q) < 2.5) return q; float b = 9.; vec2 o = q; for (int j = -4; j <= 4; j++) for (int i = -4; i <= 4; i++) { vec2 e = vec2(i, j); float l = length(e); if (l < b && hh(q + e / sz) < 2.5) { b = l; o = q + e / sz; } } return o; }`; // a spot inside a building borrows the nearest open ground

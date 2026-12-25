@@ -5,8 +5,9 @@ import { beyond } from './edge.js';
 import { roadMat, paveMat, pathMat, kerbMat } from './road/shade.js';
 import { waterMat, wallMat } from './road/water.js';
 import { findKerbs, cutRamps, Kerbs } from './road/kerb.js';
-import { HILLS, land, old, drape, layTile, raise, bendLine } from './land.js';
-import { punch, buildDip } from './dip-shapes.js';
+import { HILLS, land, on, drape, layTile, raise, bendLine } from './land.js';
+import { readDecks } from './deck.js';
+import { buildDecks, clear } from './deck-shapes.js';
 
 export const KERB = .12, WATER = -5.2;
 
@@ -71,7 +72,9 @@ export function buildGround(pack, T, scene) {
   ];
   const Y = HILLS ? [0, KERB, KERB + .024, KERB + .014, KERB + .008] : [0, KERB, KERB + .015, KERB + .005, KERB + .003], /* two layers may each miss the ground by 8 mm */ tiles = new Map(), cross = findKerbs(pack), ramps = new Map(); // dropped kerbs, listed under every tile they touch
   for (const c of cross) for (const r of c.side) if (r?.ramp) for (const k of new Set([[-3, -3], [3, -3], [3, 3], [-3, 3]].map(([a, b]) => Math.floor((r.x + a) / head.tile) + ',' + Math.floor((r.z + b) / head.tile)))) { if (!ramps.has(k)) ramps.set(k, []); ramps.get(k).push(r); }
-  for (const t of head.tiles) {
+  readDecks(pack); const over = new Map(), tops = [];
+  // the ground beside the bridges, the ground below them, and the bridges themselves
+  for (const [t, up, below] of [...head.tiles.map(t => [t, 0]), ...head.under.map(t => [t, 0, 1]), ...head.over.map(t => [t, 1])]) {
     const [tx, tz] = t, rec = { tx, tz, layers: [] }, hilly = [];
     for (let k = 0; k < 5; k++) {
       const [vo, vn, io, ii] = k < 4 ? t.slice(2 + k * 4, 6 + k * 4) : t.slice(22, 26); rec.layers.push([vo, vn, io, ii]); if (!ii) continue;
@@ -82,13 +85,13 @@ export function buildGround(pack, T, scene) {
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 3)); if (k > 1) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(vn * 2), 2)); g.setIndex(new THREE.BufferAttribute(p.length / 3 > 65535 ? new Uint32Array(ix) : new Uint16Array(ix), 1));
       const m = new THREE.Mesh(g, mats[k]); m.position.set(tx * head.tile, 0, tz * head.tile); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); group.add(m);
     }
-    if (HILLS) layTile(Array.from({ length: 5 }, (_, k) => hilly[k]), tx * head.tile, tz * head.tile).forEach((g, k) => { g = punch(g, tx * head.tile, tz * head.tile); if (!g) return; if (k > 1) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); const m = new THREE.Mesh(g, mats[k]); m.position.set(tx * head.tile, 0, tz * head.tile); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); group.add(m); });
-    tiles.set(tx + ',' + tz, rec);
+    if (HILLS) on(up, () => layTile(Array.from({ length: 5 }, (_, k) => hilly[k]), tx * head.tile, tz * head.tile)).forEach((g, k) => { if (g && below) g = clear(g, tx * head.tile, tz * head.tile); if (!g) return; if (k > 1) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); const m = new THREE.Mesh(g, mats[k]); m.position.set(tx * head.tile, 0, tz * head.tile); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); group.add(m); if (up) tops.push([g, tx * head.tile, tz * head.tile]); });
+    if (below) (tiles.get(tx + ',' + tz) || rec).under = rec; else (up ? over : tiles).set(tx + ',' + tz, rec);
   }
   // kerbstones, gathered for blocks of three by three tiles. Paint, ironwork and the rest come later, from src/road/index.js
-  const K = pack.lines('kerb'), stones = kerbMat(), kb = new Map(); for (const t of head.tiles) { const k = Math.floor(t[0] / 3) + ',' + Math.floor(t[1] / 3); if (!kb.has(k)) kb.set(k, new Kerbs()); const r = ramps.get(t[0] + ',' + t[1]) || []; for (let i = t[18]; i < t[18] + t[19]; i++) kb.get(k).add(K.of(i), r); }
-  kb.forEach(k => { const m = old(() => k.mesh(stones, KERB)); m.geometry = punch(m.geometry); group.add(m); }); const put = (S, mat, order = 1) => { if (!S.i.length) return; const m = new THREE.Mesh(raise(S.geo()), mat); m.receiveShadow = true; m.renderOrder = order; m.matrixAutoUpdate = false; group.add(m); return m; };
-  buildDip(group, mats[0], T.noise);
+  const K = pack.lines('kerb'), stones = kerbMat(); for (const [rows, up, below] of [[head.tiles, 0], [head.under, 0, 1], [head.over, 1]]) on(up, () => { const kb = new Map(); for (const t of rows) { const k = Math.floor(t[0] / 3) + ',' + Math.floor(t[1] / 3); if (!kb.has(k)) kb.set(k, new Kerbs()); const r = ramps.get(t[0] + ',' + t[1]) || []; for (let i = t[18]; i < t[18] + t[19]; i++) kb.get(k).add(K.of(i), r); }
+    kb.forEach(k => { if (!k.n) return; const m = k.mesh(stones, KERB); if (below) m.geometry = clear(m.geometry); group.add(m); }); });
+  buildDecks(group, pack, tops, T.noise);
   // water, bridges, embankment
   const raw = (k, y, mat, shadow) => { const v = pack.get(k + '.v'), n = v.length / 2; if (!n) return; const levels = k === 'river' ? pack.get('river.y') : null; const p = new Float32Array(n * 3), nn = new Float32Array(n * 3); for (let i = 0; i < n; i++) { p[i * 3] = v[i * 2]; p[i * 3 + 1] = levels ? levels[i] : y; p[i * 3 + 2] = v[i * 2 + 1]; nn[i * 3 + 1] = mat.down ? -1 : 1; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nn, 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(pack.get(k + '.i')), 1)); const m = new THREE.Mesh(k === 'river' ? g : drape(g), mat); m.receiveShadow = !!shadow; group.add(m); return m; };
   const water = waterMat(T, true), pond = waterMat(T, false); const riverMesh = raw('river', WATER, water, true); raw('pond', -.45, pond, true);
@@ -99,26 +102,9 @@ export function buildGround(pack, T, scene) {
   { const meadow = groundMat(T.grass, 2, { noise: T.noise, key: 'beyond', rough: 1, puddle: '0.', vary: 'mix(.6 + .9 * n1.r, 1.05, smoothstep(80., 400., length(vViewPosition)))' }); meadow.side = THREE.DoubleSide; group.add(beyond(pack, head.bounds, meadow, water)); }
   // land beyond the edge of the data, under everything
   const far = new THREE.Mesh(new THREE.PlaneGeometry(26000, 26000).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x6f716c, roughness: 1 })); far.position.y = HILLS ? -60 : WATER - 9; group.add(far);
-  return { group, stones, tiles, cross, V, I, tile: head.tile, bounds: head.bounds, water, pond, river: riverMesh, keepIn: keeper(head), update(dt) { this.road?.update(dt); } };
+  return { group, stones, tiles, over, cross, V, I, tile: head.tile, bounds: head.bounds, water, pond, river: riverMesh, keepIn: keeper(head), update(dt) { this.road?.update(dt); } };
 }
 
-/** Plate girders of a railway bridge: stiffeners, flanges and rivets, streaked with rust. uv.x runs along in metres. */
-function girder() {
-  const m = new THREE.MeshStandardMaterial({ color: 0x4d5a57, roughness: .62, metalness: .25, side: THREE.DoubleSide });
-  m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vG;').replace('#include <project_vertex>', '#include <project_vertex>\nvG = vec3(uv.x, position.y, position.x + position.z);'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vG; float gh(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }').replace('#include <color_fragment>', `#include <color_fragment>
-    float gp = fwidth(vG.x) + 1e-4, u = abs(fract(vG.x / 1.6) - .5) * 1.6, rib = smoothstep(.72 - gp, .74 + gp, u), y = vG.y, fl = max(step(7.72, y), step(y, 5.58)); float shade = smoothstep(.5, .72, u) * (1. - rib);
-    vec2 rv = vec2(fract(vG.x / .16) - .5, fract(y / .16) - .5) * .16; float near = smoothstep(.02, .006, gp), riv = smoothstep(.026, .016, length(rv)) * max(rib, fl) * near; float n = gh(floor(vec2(vG.x * 3., 0.))), run = smoothstep(.72, 1., n) * smoothstep(5.4, 7.7, y);
-    diffuseColor.rgb *= 1. - .3 * shade + .16 * rib + .2 * fl + .3 * riv; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.17, .075, .035), run * .5 + .14 * gh(floor(vG.xy * 2.)));`); };
-  m.customProgramCacheKey = () => 'girder'; return m;
-}
-/** The underside: soot-dark brick jack arches between steel cross girders. */
-function vault() {
-  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .95, side: THREE.DoubleSide }); m.down = true;
-  m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vV;').replace('#include <project_vertex>', '#include <project_vertex>\nvV = vec2(position.x * .82 + position.z * .57, position.z * .82 - position.x * .57);'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vV; float vh(vec2 p) { return fract(sin(dot(p, vec2(12.9, 78.2))) * 43758.5); }').replace('#include <color_fragment>', `#include <color_fragment>
-    float w = 2.4, a = fract(vV.x / w) - .5, g = smoothstep(.43, .44, abs(a)), px = fwidth(vV.x) + fwidth(vV.y), fade = smoothstep(.09, .02, px); vec2 b = vec2(vV.y / .225, vV.x / .075); b.x += .5 * mod(floor(b.y), 2.); vec2 f = fract(b), id = floor(b); float mort = max(step(f.x, .06), step(f.y, .16)) * fade; vec3 brick = mix(vec3(.17, .115, .075), vec3(.105, .07, .05), vh(id) * fade + .5 * (1. - fade)); brick = mix(brick, vec3(.19, .17, .145), mort * .7);
-    brick *= .3 + .42 * cos(a * 3.1416); vec3 steel = vec3(.075, .09, .088) * (1. + .25 * step(.47, abs(a))); diffuseColor.rgb = mix(brick, steel, g);`); };
-  m.customProgramCacheKey = () => 'vault'; return m;
-}
 /** Holds the rider 6 m inside the outline of the ride area, which need not be a rectangle. */
 function keeper(head) {
   const A = head.area; if (!A) return () => {}; const n = A.length;
