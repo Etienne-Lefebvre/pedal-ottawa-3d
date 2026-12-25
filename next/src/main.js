@@ -77,7 +77,7 @@ const up = e => { ptr.delete(e.pointerId); if (!ptr.size) { I.looking = false; t
 canvas.addEventListener('wheel', e => { e.preventDefault(); if (mode === 'aloft') aloft.h = clamp(aloft.h * Math.exp(e.deltaY * .0012), 160, 3200); if (mode === 'photo') game.lens = clamp(game.lens * Math.exp(-e.deltaY * .0012), .8, 5); }, { passive: false }); addEventListener('contextmenu', e => { if (e.target === canvas) e.preventDefault(); });
 
 async function boot() {
-  ahead('./data/', FIRST);
+  ahead('./data/', FIRST());
   canvas.addEventListener('webglcontextlost', () => { if (!document.hidden) location.reload(); else addEventListener('visibilitychange', () => location.reload(), { once: true }); }); // the shapes live only on the graphics card: if it is taken away, start afresh. What was found is saved
   ui = new UI(root, A); if (window.MARK) { const f = ui.progress.bind(ui); let l; ui.progress = (k, n) => { f(k, n); if (n !== l || !n) MARK((l = n) + ' ' + k.toFixed(2)); }; } renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.autoClear = false; renderer.info.autoReset = false; renderer.debug.checkShaderErrors = !import.meta.env?.PROD; // asking every program for its errors makes the graphics card finish it first
   startStone(renderer);

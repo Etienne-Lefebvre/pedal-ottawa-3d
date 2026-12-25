@@ -1,6 +1,6 @@
 """The sheet of pictures behind and on the shop windows (next/src/facade/shops.js), made Ottawa's: the engine's sheet with two things replaced.
 The row of shops that the glass mirrors was a street in London with made-up names. Now it is a row on Bank Street, taken in this ride, without its lettering.
-The bills on the glass that belong to Britain (a flat in pounds, To Let, a hygiene mark, puddings) are drawn anew, in English and French.
+The bills on the glass that belong to Britain (a flat in pounds, To Let, a hygiene mark, puddings, the day's pie) are drawn anew, most of them in English and French.
 Everything else stays: rooms, people and goods come from Poly Haven (CC0) and the engine's own models (src/credits.js).
 
   node next/look.mjs <folder>/day row=-64.44,946.92,4.7,239.1,0,38.92 --season=summer --time=noon --size=2048x512      and <folder>/night with --time=night
@@ -60,6 +60,20 @@ def stickers(d):
     d.ellipse([28 * K, 104 * K, 86 * K, 162 * K], fill='#e9e9e6', outline=RED, width=6 * K); box(d, 40, 130, 70, 137, INK); d.line([(38 * K, 114 * K), (76 * K, 152 * K)], fill=RED, width=6 * K); box(d, 102, 108, 174, 156, '#27303c', 5); text(d, 138, 124, 'Wi-Fi', F(16 * K), '#eeeeea'); text(d, 138, 143, 'gratuit · free', F(10 * K), '#eeeeea')
 
 
+def sale(d): box(d, 8, 6, 184, 250, '#c3211b'); text(d, 96, 46, 'up to · jusqu’à', F(17 * K, False, True), PAPER); text(d, 96, 92, 'SALE', F(50 * K), PAPER); text(d, 96, 140, 'SOLDES', F(38 * K), PAPER); text(d, 96, 194, '50 %', F(46 * K), PAPER)
+
+
+def hours(d):
+    text(d, 96, 44, 'HOURS · HEURES', F(15 * K), PAPER)
+    for i, (a, b, c) in enumerate((('Mon–Fri', 'lun–ven', '9–18'), ('Sat', 'sam', '10–17'), ('Sun', 'dim', '—'))): text(d, 44, 80 + i * 30, a, F(13 * K), PAPER); text(d, 98, 80 + i * 30, b, F(13 * K, False), PAPER); text(d, 154, 80 + i * 30, c, F(14 * K), PAPER)
+
+
+def today(d):
+    hand = lambda px: ImageFont.truetype(os.path.join(os.environ.get('WINDIR', 'C:/Windows'), 'Fonts/segoeprb.ttf'), px)
+    box(d, 8, 6, 184, 250, '#8a6a42', 2); box(d, 16, 14, 176, 242, '#22282a'); text(d, 96, 38, 'Today', hand(22 * K), PAPER); text(d, 96, 66, 'Aujourd’hui', hand(19 * K), PAPER)
+    for i, (s, c) in enumerate((('soup · soupe', PAPER), ('chili', '#e6cf7a'), ('sandwich', PAPER), ('salade · salad', '#e3a9a0'))): text(d, 96, 104 + i * 29, s, hand(16 * K), c)
+
+
 def desserts(paper, ink): return lambda d: (box(d, 56, 172, 136, 187, paper), text(d, 96, 179, 'Desserts', F(12 * K, True, True), ink))
 
 
@@ -67,6 +81,6 @@ def cell_colour(n, x, y): p = sheet[3840 + y, n * 192 + x, :3] / 255.; v = lin(p
 
 
 for n, ink in ((6, '#a5352c'), (7, '#c9a24a')): bill(n, desserts(cell_colour(n, 96, 201), ink), True)
-bill(10, stickers); bill(11, lease); bill(14, home)
-im = Image.fromarray(sheet, 'RGBA'); half = Image.fromarray(np.asarray(im.resize((im.width // 2, im.height // 2), Image.BOX)), 'RGBA')
+bill(4, sale); bill(8, hours); bill(15, today); bill(10, stickers); bill(11, lease); bill(14, home)
+im = Image.fromarray(sheet, 'RGBA'); half = Image.merge('RGBA', [c.resize((im.width // 2, im.height // 2), Image.BOX) for c in im.split()])     # channel by channel: Pillow drops the colour where alpha is 0, and in the mirrored street alpha is only the light at night
 for name, p in (('shops.webp', im), ('shops-s.webp', half)): f = os.path.join(OUT, name); p.save(f, quality=86, method=6, exact=True); print(name, os.path.getsize(f) // 1000, 'kB, the engine\'s', os.path.getsize(os.path.join(SRC, name)) // 1000)

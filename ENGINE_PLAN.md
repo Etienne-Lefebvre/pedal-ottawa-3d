@@ -120,9 +120,9 @@ What is assumed, because no data says it:
 - A lamp without a recorded kind is tall along a street and low on a path. 68 lamps on walls aren't drawn.
 - About 30 % of the bike racks have bikes. How busy the sidewalks are is a guess too.
 - Meadow and river beyond the edge of the map are only there so that it doesn't end in a cliff. Nobody can ride there.
-- Slopes steeper than 36 % are grass.
+- Slopes steeper than 36 % are grass (since the night of 24 December 2026, above about 50 degrees grey limestone).
 
-What was still missing then. All of it came with steps 3 to 6, in the night of 24 December 2026:
+What was still missing then. It came with steps 3 to 6, in the night of 24 December 2026, except the retaining walls:
 
 - **Step 3:** the bridges of Laurier, Mackenzie King, Alexandra, Corktown and Highway 417. The streets end there. To reach the east side, take Wellington and Rideau: Plaza Bridge is solid ground for now. Under the end of Laurier's bridge, Colonel By Drive has a bump of 59 cm. Bike lanes, railway, stairs and retaining walls come with this step too.
 - **Step 4:** the walls are London's styles, chosen by material, height and size. Shop fronts nobody mapped are offices.
@@ -259,7 +259,7 @@ An agent reviewed every step and tested the ride. What it called a must-fix is r
 - Banks steeper than about 50 degrees are grey limestone, no longer stretched lawn: Nepean Point, the cliffs along the river, the banks by the locks.
 - The canal's wall has a smooth edge.
 - A neighbourhood's name is on the street sign only near its point in OpenStreetMap. Elsewhere the sign says Ottawa.
-- The shop windows mirror a row of Bank Street. It was a street in London with made-up shop names. The bills on the glass are in English and French, and London's burglar alarm boxes and iron wall plates are gone.
+- The shop windows mirror a row of Bank Street. It was a street in London with made-up shop names. The bills that belonged to Britain are drawn anew, in English and French. The posters, menus and the lettering on the glass are still English only. London's burglar alarm boxes and iron wall plates are gone.
 
 What still isn't right, most visible first:
 

@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { hash } from '../data.js';
 import { SIGN } from '../textures.js';
+import { halfShops } from '../first.js';
 
 // places on the sheet. Rooms: 4 to a row. Middles: furniture and people 2 m behind the glass. Displays: what stands in the window
 const ROOM = Object.fromEntries('cafe pub pub2 bar rest study books gallery wool lobby lounge salon wine bakery store clothes'.split(' ').map((k, i) => [k, i])), MID = { shop: 0, goods: 1, cafe: 2, rest: 3, cloth: 4, office: 5, bar: 6, empty: 7 }, SHOW = { cloth: 0, dress: 1, books: 2, wine: 3, bake: 6, antiques: 7, veg: 8, tools: 9, flowers: 10, media: 11, frames: 12, bags: 13, table: 14, none: 15, cards: 5, fish: 16, meat: 17, cheese: 18, shoes: 19, vacant: 20 };
@@ -23,7 +24,7 @@ export const letters = l => Math.floor(l / 4096);
 let sheet;
 /** The sheet of pictures. Black until it has arrived; weak machines get it at half size. */
 export function rooms() {
-  if (sheet) return sheet; const t = sheet = new THREE.DataTexture(new Uint8Array(4), 1, 1); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; let low = matchMedia('(pointer: coarse)').matches; try { low ||= /"quality":"(low|medium)"/.test(Object.values(localStorage).join()); } catch {}
+  if (sheet) return sheet; const t = sheet = new THREE.DataTexture(new Uint8Array(4), 1, 1); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; const low = halfShops();
   fetch(`./data/shops${low ? '-s' : ''}.webp`).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })).then(b => { t.dispose(); t.isDataTexture = false; t.image = b; t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 8; t.onUpdate = () => { b.close(); t.onUpdate = null; }; t.needsUpdate = true; }).catch(e => console.warn('Shops stay dark:', e.message)); return t;
 }
 
