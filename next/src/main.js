@@ -14,10 +14,10 @@ import { Bike } from './bike.js';
 import { Traffic } from './traffic.js';
 import { Parking } from './parking.js';
 import { city as city_ } from './clock.js';
-import { Sound } from './audio.js';
+import { Sound } from './audio.js'; import { startStone } from './road/stone.js';
 import { UI } from './ui.js';
 import { STARTS } from './places.js';
-import { Game } from './game.js'; import { loadNames, named, tr } from './lang.js';
+import { Game } from './game.js'; import { firstRide, loadNames, named, tr } from './lang.js';
 import { World, forget } from './world.js';
 import { Life } from './life.js';
 import { setNoise, materials } from './kit.js';
@@ -79,6 +79,7 @@ canvas.addEventListener('wheel', e => { e.preventDefault(); if (mode === 'aloft'
 async function boot() {
   canvas.addEventListener('webglcontextlost', () => { if (!document.hidden) location.reload(); else addEventListener('visibilitychange', () => location.reload(), { once: true }); }); // the shapes live only on the graphics card: if it is taken away, start afresh. What was found is saved
   ui = new UI(root, A); if (window.MARK) { const f = ui.progress.bind(ui); let l; ui.progress = (k, n) => { f(k, n); if (n !== l || !n) MARK((l = n) + ' ' + k.toFixed(2)); }; } renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.autoClear = false; renderer.info.autoReset = false; renderer.debug.checkShaderErrors = !import.meta.env?.PROD; // asking every program for its errors makes the graphics card finish it first
+  startStone(renderer);
   scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(66, innerWidth / innerHeight, .08, 9000); finish = new Finish(renderer); let got = 0; const total = 4900000, on = n => { got += n; ui.progress(Math.min(.6, got / total * .6), tr('Unfolding the map', 'On déplie le plan')); }; loadNames();
   const T = makeTextures(); T.wall = wallSurface(); /* brick and stone are unpacked beside all the rest */ setNoise(T.noise);
   const [gp, bp, sp] = await Promise.all(['ground', 'buildings', 'streets'].map(n => loadPack(`./data/${n}.json`, on))); mapHere(); ui.progress(.62, tr('Mixing brick, stone and asphalt', 'On prépare la brique, la pierre et l’asphalte')); await wait(); ui.progress(.72); await wait(); sky = new Sky(renderer, scene, T.noise);
@@ -151,4 +152,4 @@ sound.update(dt, bike, traffic.near ?? 99, mode === 'ride', traffic.siren, life.
   // step down if this machine cannot keep up
   if (mode === 'ride' && !document.hidden) { frames++; const d = auto ? pace.frame(raw * 1000, finish.level, !waiting.size && !world.busy) : 0; if (d) quality(['low', 'medium', 'high'][finish.level + d], true); }
 }
-boot().catch(e => { console.error(e); root.innerHTML = '<div class="err"><h1></h1><p></p></div>'; root.querySelector('h1').textContent = tr('Ottawa could not load', 'Ottawa n’a pas pu s’ouvrir'); root.querySelector('p').textContent = /webgl/i.test(e.message) ? tr('This needs a browser with WebGL 2 turned on.', 'Il faut un navigateur avec WebGL 2 activé.') : tr('Check your connection, then reload the page.', 'Vérifiez votre connexion, puis rechargez la page.'); });
+boot().catch(e => { console.error(e); root.innerHTML = '<div class="err"><h1></h1><p></p></div>'; root.querySelector('h1').textContent = tr('Ottawa could not load', 'Ottawa n’a pas pu s’ouvrir'); root.querySelector('p').textContent = /webgl/i.test(e.message) ? tr('This needs a browser with WebGL 2 turned on.', 'Il faut un navigateur avec WebGL 2 activé.') : tr('Check your connection, then reload the page.', 'Vérifiez votre connexion, puis rechargez la page.'); const first = firstRide(); if (first) root.querySelector('.err').insertAdjacentHTML('beforeend', `<p><a href="${first}">${tr('Try the first ride, which asks less of your device', 'Essayer la première balade, moins exigeante pour votre appareil')}</a></p>`); });

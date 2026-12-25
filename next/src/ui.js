@@ -5,7 +5,7 @@ import { TIMES, WEATHERS } from './sky.js';
 import { SEASONS } from './season.js';
 import { creditsHTML } from './credits.js';
 import { ALBUM, JOBS, SIGHTS, THINGS } from './game.js';
-import { clock, lang, metres, named, near, num, place, speak, tr } from './lang.js';
+import { clock, firstRide, lang, metres, named, near, num, place, speak, tr } from './lang.js';
 const el = (t, c, h, p) => { const e = document.createElement(t); if (c) e.className = c; if (h) e.innerHTML = h; p?.append(e); return e; }, text = (t, c, s, p) => { const e = el(t, c, '', p); e.textContent = s; return e; };
 const KEY = 'slop-ottawa-next', BLANK = { metres: 0, time: 'morning', season: 'today', rain: 0, quality: 'auto', vol: .8, city: 1, lang: 'auto', found: [], album: {}, medals: {}, best: {} };
 const KEYS = () => [['W', tr('Pedal', 'Pédaler')], ['A D', tr('Steer', 'Tourner')], ['S', tr('Brake, then roll back', 'Freiner, puis reculer')], [tr('Shift', 'Maj'), tr('Stand on the pedals', 'Pédaler debout')], [tr('Space', 'Espace'), tr('Hop', 'Sauter')], ['C', tr('Skid', 'Déraper')], ['B', tr('Bell', 'Sonnette')], ['Q', tr('Look behind', 'Regarder derrière')], [tr('Drag', 'Glisser'), tr('Look around', 'Regarder autour')], ['V', tr('Change view', 'Changer de vue')], ['M', tr('City map', 'Plan de la ville')], ['P', tr('Camera', 'Appareil photo')], ['E', tr('Skates on or off, in winter', 'Mettre ou ôter les patins, l’hiver')], ['J', tr('Drop the delivery', 'Abandonner la livraison')], ['R', tr('Back to the street', 'Revenir sur la rue')], ['T', tr('Next time of day', 'Heure suivante')], ['H', tr('Hide the display', 'Cacher l’affichage')], [tr('Esc', 'Échap'), 'Menu']];
@@ -78,6 +78,7 @@ export class UI {
     row(tr('Graphics', 'Graphisme'), [['auto', 'Auto'], ['low', tr('Low', 'Bas')], ['medium', tr('Medium', 'Moyen')], ['high', tr('High', 'Élevé')]], s.quality, k => { s.quality = k; A.quality(k); });
     { const d = el('div', 'row', '', q); text('span', '', tr('Sound', 'Son'), d); const v = el('input', '', '', d); Object.assign(v, { type: 'range', min: 0, max: 1, step: .05 }); v.setAttribute('aria-label', tr('Sound volume', 'Volume du son')); v.value = s.vol; v.oninput = () => { s.vol = +v.value; A.volume(s.vol); this.save(); }; }
     row(tr('Language', 'Langue'), [['en', 'English'], ['fr', 'Français']], lang.id, k => { s.lang = k; speak(k); this.words(); });
+    { const u = firstRide(); if (u) { const d = el('div', 'row', '', q); text('span', '', tr('First ride', 'Première balade'), d); text('button', '', tr('Open the first Slop Ottawa', 'Ouvrir le premier Slop Ottawa'), d).onclick = () => { this.save(); location.href = u; }; } }
     const u = el('ul', 'stats', '', q), all = tr(' of ', ' sur '); for (const [b, t] of [[num(s.metres / 1000, 1), tr('km ridden', 'km parcourus')], [s.found.length + all + SIGHTS.length, tr('sights', 'attraits')], [Object.keys(s.album).length + all + ALBUM, tr('photographed', 'photographiés')], [Object.keys(s.medals).length + all + JOBS.length, tr('delivered', 'livrés')]]) { const li = el('li', '', '', u); text('b', '', String(b), li); li.append(t); }
   }
   tab_jobs(q) {
