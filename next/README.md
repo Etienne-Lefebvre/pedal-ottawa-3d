@@ -60,6 +60,7 @@ Each opens the ride in a test browser of its own. Only one runs at a time: a sec
 
 ```sh
 node next/check-imports.mjs   # every file and name that is asked for exists; no browser, one second
+node next/check-steps.mjs     # where does the slope of a street change suddenly? No browser, two seconds: run it after every build of the map
 node next/check-hills.mjs     # does everything lie on the ground? One block in six; check-hills.mjs 1 takes all of them
 node next/check-steep.mjs     # rides down the steepest streets
 node next/check-ride.mjs      # is anything in the way on any street? 5 minutes

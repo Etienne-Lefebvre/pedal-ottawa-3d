@@ -300,6 +300,7 @@ The user drew a red line on a map of Ottawa and asked for everything inside it. 
 
 - Boulevard des Allumettières leaves the map on a bridge at its western edge (-4276,-1305). A rider meets the railing there.
 - A path at 2854,630 ends in the abutment of a footbridge: OpenStreetMap draws it that way.
+- The ground's heights are 4 m apart. Where two streets lie closer than that at different heights, with a wall between them, the edge of one lane tilts: Leslie Avenue above the Transitway (1784,3237), Rue Vaudreuil (-2211,-811) and Echo Drive above Colonel By Drive (1088,2520). `node next/check-steps.mjs` lists such places. For the same reason 65 bridge ends start 3 to 23 m earlier than in OpenStreetMap.
 - Bridges have one level above the ground, not two. The small bridges over Brewery Creek at Boulevard Montclair, which pass below the motorway's, lie on the ground.
 - Buses can't reach 523 of the 32,876 stops in their timetable and go on without them. Most lie behind the tunnel on Boulevard Maisonneuve, which the ride leaves out, or on private ground.
 - The survey of the canal south of Pretoria Bridge was flown on another day, with the water a metre lower. The ride gives the canal one level from the locks to Hartwells, as it has when it is open, and raises the banks where they would stand under water.
