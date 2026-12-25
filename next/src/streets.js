@@ -20,7 +20,7 @@ export class Streets {
     this.levels = [walls.length + 40000, 8000].map(n => ({ solid: new Grid(12), sw: new Float64Array(n), ns: 0, posts: new Grid(12) })); const wall = this.wall = (a, b, c, d, up = LEVEL) => { const V = this.levels[up ? 1 : 0], n = V.ns++; V.solid.add(n, a, b, c, d); if (n * 4 + 4 > V.sw.length) { const o = V.sw; V.sw = new Float64Array(Math.ceil(o.length * 1.25) >> 2 << 2); V.sw.set(o); } const w = V.sw, q = n * 4; w[q] = a; w[q + 1] = b; w[q + 2] = c; w[q + 3] = d; }; for (let i = 0; i < walls.length; i += 4) wall(walls[i], walls[i + 1], walls[i + 2], walls[i + 3]);
     for (const k of ['bank', 'parapet', 'pondedge']) { const L = gp.lines(k); for (let i = 0; i < L.n; i++) { const p = L.of(i); for (let q = 0; q < p.length / 2 - 1; q++) wall(p[q * 2], p[q * 2 + 1], p[q * 2 + 2], p[q * 2 + 3]); } }
     this.rails = new Grid(12); this.track = []; { const T = pack.lines('railway'); for (let i = 0; i < T.n; i++) { const p = T.of(i); for (let q = 0; q < p.length / 2 - 1; q++) { this.rails.add(this.track.length, p[q * 2], p[q * 2 + 1], p[q * 2 + 2], p[q * 2 + 3]); this.track.push([p[q * 2], p[q * 2 + 1], p[q * 2 + 2], p[q * 2 + 3]]); } } }
-    this.g = ground; this.rasters = new Map(); const s = pack.get('signals'); this.sig = new Map(); for (let i = 0; i < s.length; i += 4) { const e = s[i + 3]; if (!this.sig.has(e)) this.sig.set(e, []); this.sig.get(e).push([s[i], s[i + 1], s[i + 2]]); } const line = (e, x, z, y) => { const q = this.along(e, x, z), o = this.at(e, q); return { s: q, g: greenGroup(y), d: o.dx * Math.cos(y) + o.dz * Math.sin(y) < 0 ? -1 : 1 }; };
+    this.g = ground; this.rasters = new Map(); const s = pack.get('signals'); this.sig = new Map(); for (let i = 0; i < s.length; i += 4) { const e = s[i + 3]; if (!this.sig.has(e)) this.sig.set(e, []); this.sig.get(e).push([s[i], s[i + 1], s[i + 2]]); } this.phases([...this.sig.values()].flat()); const line = (e, x, z, y) => { const q = this.along(e, x, z), o = this.at(e, q); return { s: q, g: this.group(y, x, z), d: o.dx * Math.cos(y) + o.dz * Math.sin(y) < 0 ? -1 : 1 }; };
     for (const [e, L] of this.sig) this.sig.set(e, L.map(q => line(e, ...q))); // d: 1 for those who drive along the street as it is drawn, -1 for those who come the other way
     this.halt = new Map(); const b = gp.get('stops'); for (let i = 0; i < b.length; i += 7) if (b[i + 6] === 2) { const e = b[i + 4]; if (!this.halt.has(e)) this.halt.set(e, []); this.halt.get(e).push(line(e, b[i], b[i + 1], b[i + 2])); } deckWalls(this, gp);
   }
@@ -39,7 +39,13 @@ export class Streets {
   span(e) { const w = this.w[e] / 2, b = this.bike; return [b[e * 4] / 10 - w, w - b[e * 4 + 1] / 10]; }
   /** Lanes one way on street e, and how wide each is. A third lane of a two-way street is for turning, and nobody drives in it. */
   ways(e) { const [a, b] = this.span(e), W = b - a, one = this.one[e], n = b - a < this.w[e] ? Math.max(1, Math.min(this.lanes[e] || 1, Math.floor(W / 2.6))) : Math.max(1, this.lanes[e] || 1), k = one ? n : Math.max(1, Math.floor(n / 2)); return [k, Math.min(3.7, W / (one ? k : Math.max(2, n)))]; }
-  group(yaw) { return greenGroup(yaw); }
+  /** Streets that cross at a slant: which of the two directions a street belongs to is asked per junction, not by the compass, or two sides of one street could get different lights. lines: the stop lines, [x, z, compass way of the traffic]. */
+  phases(lines) {
+    const n = lines.length, of = lines.map((_, i) => i), top = i => { while (of[i] !== i) i = of[i] = of[of[i]]; return i; }; for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) if (Math.hypot(lines[i][0] - lines[j][0], lines[i][1] - lines[j][1]) < 38) of[top(i)] = top(j);
+    const by = new Map(); lines.forEach(([, , y], i) => { const k = top(i), o = by.get(k) || [0, 0]; o[0] += Math.sin(y * 4); o[1] += Math.cos(y * 4); by.set(k, o); }); this.turned = new Grid(48); lines.forEach(([x, z], i) => { const [s, c] = by.get(top(i)); this.turned.add({ x, z, a: Math.atan2(s, c) / 4 }, x, z, x, z); }); // a: how far the crossing is turned from the compass, at most 45 degrees
+  }
+  /** 0 or 1: which of the two directions of the junction at x, z the way yaw belongs to. */
+  group(yaw, x, z) { let a = 0, bd = 45; for (const o of this.turned.near(x, z, 45)) { const d = Math.hypot(o.x - x, o.z - z); if (d < bd) { bd = d; a = o.a; } } return greenGroup(yaw - a); }
   touches(e, nm) { for (const v of [this.a[e], this.b[e]]) for (const q of this.adj[v]) if (this.name[q] === nm) return true; return false; }
   post(x, z, r, up) { this.on(up).posts.add([x, z, r], x - r, z - r, x + r, z + r); }
   /** One wall, as [x, z, x, z]. */

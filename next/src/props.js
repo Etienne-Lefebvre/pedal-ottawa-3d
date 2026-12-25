@@ -58,6 +58,7 @@ export class Props {
   }
   update(x, z, t, all) {
     this.green?.update(x, z, t, all); const night = U.uNight.value, ph = lightState(0, t) + '' + lightState(1, t) + (t * 2 | 0) % 2, moved = !this.last || Math.hypot(this.last[0] - x, this.last[1] - z) > 7 || this.all !== all; if (moved || ph !== this.phase) { this.phase = ph; this.signals(x, z, t, all); }
+    { const d = VIEW.d, l = Math.hypot(d.x, d.z); if (l > .2 && (d.x * VIEW.x + d.z * VIEW.z) / l < .94) { VIEW.x = d.x / l; VIEW.z = d.z / l; for (const f of this.w.fleets) if (f instanceof Still) f.dirty = true; } } // turned round: other things are in sight
     if (!moved) return; this.last = [x, z]; this.all = all;
     const L = [...this.lampGrid.near(x, z, 45)].map(o => [o, (o.lx - x) ** 2 + (o.lz - z) ** 2]).sort((a, b) => a[1] - b[1]); this.pools.forEach((p, i) => { const o = L[i]?.[0]; p.intensity = o && night > .3 ? (o.tall > 5 ? 95 : 30) * night : 0; if (o) p.position.set(o.lx, o.tall - .2 + land(o.x, o.z, o.up), o.lz); });
   }
@@ -67,10 +68,10 @@ export class Props {
     for (const [id, list, n] of [['signal_arm', arms, 220], ['signal_head', heads, 440]]) if (list.length) { const f = await new Still(this.scene, id, list, { near: 34, far: 320, maxNear: 40, maxFar: n, farShadow: true }).load(); if (f) this.w.fleets.push(f); }
   }
   /** What people on foot see, in step with the cars beside them: 0 the hand, 1 the hand flashing, 2 walk. */
-  walking(o, t) { const p = (t + this.s.group(o.raw) * 17) % 34; return p < 7 ? 2 : p < 13 ? 1 : 0; }
+  walking(o, t) { const p = (t + (o.group ??= this.s.group(o.raw, o.x, o.z)) * 17) % 34; return p < 7 ? 2 : p < 13 ? 1 : 0; }
   signals(x, z, t, all) {
     const S = this.s, D = this.D ??= new THREE.Object3D(), C = this.C ??= new THREE.Color(), m = this.lights, W = this.walks, k = [0, 0]; let n = 0; D.scale.setScalar(1);
-    if (!all) for (const o of this.sigGrid.near(x, z, 340)) { const d = Math.hypot(o.x - x, o.z - z); if (d > 340 || n > 2390 || !o.heads) continue; const st = lightState(S.group(o.raw), t); D.rotation.set(0, -o.yaw, 0);
+    if (!all) for (const o of this.sigGrid.near(x, z, 340)) { const d = Math.hypot(o.x - x, o.z - z); if (d > 340 || n > 2390 || !o.heads) continue; const st = lightState(o.group ??= S.group(o.raw, o.x, o.z), t); D.rotation.set(0, -o.yaw, 0);
       for (const [hx, hy, hz] of o.heads) for (let i = 0; i < 3; i++) { const b = i === st ? 2.6 : .04, c = LIT[i]; D.position.set(hx - Math.sin(o.yaw) * GLASS, hy + (1 - i) * STEP, hz + Math.cos(o.yaw) * GLASS); D.updateMatrix(); m.setMatrixAt(n, D.matrix); m.setColorAt(n++, C.setRGB(c[0] * b, c[1] * b, c[2] * b)); }
       const w = this.walking(o, t); if (d < 130 && !(w === 1 && t % 1 > .5)) { const i = w === 2 ? 1 : 0; if (k[i] < 160) { D.position.set(...o.walk); D.updateMatrix(); W[i].setMatrixAt(k[i]++, D.matrix); } } }
     m.count = n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; for (const i of [0, 1]) { W[i].count = k[i]; W[i].instanceMatrix.needsUpdate = true; }

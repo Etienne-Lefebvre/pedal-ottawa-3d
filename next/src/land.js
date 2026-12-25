@@ -21,7 +21,9 @@ export const level = up => { LEVEL = up ? 1 : 0; cur = up ? GRID2 : GRID; };
 /** Does something with all heights on one level. */
 export const on = (up, f) => { const was = LEVEL; level(up); try { return f(); } finally { level(was); } };
 /** The height of the ground under x, z, or of the bridge if up is 1. */
-export const land = HILLS ? (x, z, up) => gridHeight(up === undefined ? cur : up ? GRID2 : GRID, x, z) : () => 0;
+export const land = HILLS ? (x, z, up) => { if (FROZEN.at !== null && !(up === undefined ? LEVEL : up)) { const h = FROZEN.at(x, z); if (h === h) return h; } return gridHeight(up === undefined ? cur : up ? GRID2 : GRID, x, z); } : () => 0;
+/** Ground that is there only in winter: the ice on the canal. at(x, z) gives its height, or NaN beside it (ice.js). */
+export const FROZEN = { at: null };
 /** How the ground lies under something that is 2a long (along the compass angle yaw) and 2b wide: its height in the middle, and the rise per metre ahead and to the right. */
 export function lie(x, z, yaw, a, b, out = { y: 0, ahead: 0, side: 0 }, up) {
   if (!HILLS) { out.y = out.ahead = out.side = 0; return out; } const s = Math.sin(yaw), c = Math.cos(yaw), f = land(x + s * a, z - c * a, up), r = land(x - s * a, z + c * a, up), l = land(x - c * b, z - s * b, up), q = land(x + c * b, z + s * b, up);
@@ -45,6 +47,8 @@ export function drape(g, ox = 0, oz = 0, tol = TOL) {
 }
 /** Where a model hides the ground (the Château's terrace), it is drawn no higher than this: dip.at(x, z). sights.js sets it. What the game asks of land() stays the same. */
 export const dip = { at: null };
+/** The ground as it is drawn there. */
+export const drawn = (x, z) => dip.at && !LEVEL ? Math.min(land(x, z), dip.at(x, z)) : land(x, z);
 const tri = (R, H) => THREE.ShapeUtils.triangulateShape(R.map(p => new THREE.Vector2(p[0], p[1])), H.map(h => h.map(p => new THREE.Vector2(p[0], p[1]))));
 /** The layers of one tile of ground, laid together. layers: [{ p, n, ix, y }], p and n as three numbers a corner; whatever does not lie flat at height y (the ramps of dropped kerbs) is cut on its own. */
 export function layTile(layers, ox, oz) {

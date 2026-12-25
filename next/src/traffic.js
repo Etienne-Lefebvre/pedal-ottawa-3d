@@ -101,7 +101,7 @@ export class Traffic {
     const min = still ? .45 : give > 1.3 ? .85 : .55, cr = give - Math.max(0, right - lr), cl = give - Math.max(0, ll - left), okR = cr > min, okL = cl > min; v.free = okR || okL ? 1 : 0; if (okL && (!okR || Math.abs(left - v.side) <= Math.abs(right - v.side) + .3)) v.pull = Math.max(left, ll); else if (okR) v.pull = Math.min(right, lr); else v.pull = clamp(v.side, ll, lr);
   }
   drive(dt, B, t) {
-    this.bx = B.x; this.bz = B.z; this.bl = B.up || 0; this.rest = (this.bv || 0) < .6 ? (this.rest || 0) + dt : 0; const S = this.s, cells = new Map(), ck = (x, z) => Math.floor(x / 24) * 9973 + Math.floor(z / 24), V = this.v, walk = this.people.walkingOver, bf = this.bf || [0, -1], bv = this.bv || 0, bike = [B.x, B.z, bf[0], bf[1], .9, .35];
+    this.bx = B.x; this.bz = B.z; this.bl = B.up || 0; this.rest = (this.bv || 0) < .6 ? (this.rest || 0) + dt : 0; const S = this.s, cells = new Map(), ck = (x, z) => Math.floor(x / 24) * 9973 + Math.floor(z / 24), V = this.v, walk = this.people.walkingOver, big = this.people.big = V.filter(v => this.types[v.t].L > 6 && v.B), bf = this.bf || [0, -1], bv = this.bv || 0, bike = [B.x, B.z, bf[0], bf[1], .9, .35];
     for (let i = V.length - 1; i >= 0; i--) if (Math.hypot(V[i].x - B.x, V[i].z - B.z) > 290) this.drop(i); for (const v of V) { const k = ck(v.x, v.z); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(v); v.B = this.box(v); v.up = S.up[v.e]; }
     // what each driver sees: lights, then the way as far as it takes to stop
     for (const v of V) {
