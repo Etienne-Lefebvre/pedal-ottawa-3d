@@ -404,7 +404,7 @@ def main():
     for x, z in T['bin']: add('bin', x, z, facing(x, z))
     for x, z in T['bollard']: add('bollard', x, z, facing(x, z))
     for x, z, name, shelter, ref in T['stop']: add('busstop', x, z, facing(x, z), name, shelter)
-    for x, z, ax, az, yaw in d['poles']: add('signal', x, z, math.atan2(-math.cos(yaw), -math.sin(yaw)), None, 0)
+    for x, z, ax, az, yaw in d['poles']: add('signal', x, z, math.atan2(-math.cos(yaw), -math.sin(yaw)), None, round(-ax * math.cos(yaw) + az * math.sin(yaw), 2))     # v: how far its arm reaches to the left of the traffic it stops
     for x, z, cap, form, roof in T['rack']:
         if form in ('wall_loops', 'handlebar_holder', 'shed'): n = max(1, min(6, cap // 2)); v = 2
         elif form == 'bollard' or form == 'post_hoop': n = max(1, min(6, cap // 2)); v = 1
@@ -477,7 +477,7 @@ def main():
     q = [(p[0], *keep[i], *p[3:]) for i, p in enumerate(pts) if i in keep]; s.add('pts', np.array(q, np.float32).ravel()); s.add('ptsup', [1 if i in top else 0 for i in range(len(pts)) if i in keep], np.uint8); s.add('tree', [v for i, m in enumerate(more) if m and i in keep for v in m], np.float32)
     log('kept', {KIND[k]: n for k, n in sorted(Counter(p[0] for p in q).items())})
     s.add('signals', [v for x, z, y, w, i, end, k in bars if k == 1 for v in (x, z, y, i)], np.float32)
-    s.save('streets.json', dict(names=names, hoods=d['hoods'], kinds=KIND))
+    s.save('streets.json', dict(names=names, hoods=d['hoods'], kinds=KIND, signs=d['signs']))
 
 # ---------------------------------------------------------------- buildings
 # our kinds of walls (js/wall-colours.js) in the engine's materials: 0 stock brick, 1 red brick, 2 stucco, 3 stone, 4 glass, 5 concrete, 6 plain
