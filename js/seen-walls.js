@@ -1,7 +1,7 @@
 // js/seen-walls.js — what the walls of single buildings look like, read off a public photograph of each, one building on a line:
 //   OpenStreetMap id | its look, in the words of js/look.js | the photograph | what it is
 // The photographs: k and a number is a street photo on KartaView (CC BY-SA 4.0, by its contributors; api.kartaview.org/2.0/photo/<number>), c and a name a file on Wikimedia Commons,
-// anything else an address. What a photo doesn't show, such as the back of a house, follows from the side it shows. Colours are chosen by eye and allow for the light of the day.
+// f and an id a photograph on Fotoshi (CC BY 4.0, by the photographers named in tools/data/building-photos.md), anything else an address. What a photo doesn't show, such as the back of a house, follows from the side it shows. Colours are chosen by eye and allow for the light of the day.
 // next/tools/split.mjs puts these into the ride: they come before js/known-walls.js and the guesses of js/wall-colours.js.
 const LINES = `
 w230598618 | concrete:aca08e L16 grid b3.1 w2.3x2.15 s.9 p2x1 top6.2 skip6.5 g8.3 columns blank13 in:98826a | c Pearkes_Building_main_tower_Rideau_Canal.jpg | National Defence, north tower
@@ -1973,5 +1973,93 @@ w153008507 | stucco:c5b69c L1 b4 w3x2.2 g4 glazed | c Parma Ravioli (26268200960
 w174767777 | stucco:d6d4cc L1 b3.4 w1.6x1.6 roof:8a5a52 | c This “heritage” property deteriorates as the new owner awaits the outcome of a development proposal. Among other things, it included a drive-thru beside a busy neighbourhood intersection. (27091090137).jpg | 70 Richmond Road, the old service station
 w155034927 | stone:7c756c L2 b3 w1.2x1.5 fr:e4e4e0 roof:4e4e52 | c Beautiful beach stone house on Patricia Ave. (40153275110).jpg | Stone house on Patricia Avenue
 w153107005 | brick:7a4038 L2 b2.8 w1.3x1.5 trim:cfc9bc cornice:cfc9bc low1:panel-d0c8b4 g3.6 glazed | c Along Wellington St. West (26143133115).jpg | Wellington Street West
+w1232068661 | panel:b9bdc0 L32 bands b3.2 w2.8x1.9 bal:x..x rail:glass slab:d5d7d8 low6:panel-5a5048 glass:8fa2ac | f zYbJuY9DigjQ6ElBddxEvaao | 314 Lett Street
+w1254363872 | panel:c9cbcc L25 bands b3.2 w2.6x1.9 bal:xx rail:glass slab:d9dadb low6:brick-a5563a | f 4kHOUU3v7VbyVGEFRaFOdQgq | Azure Westboro, 2070 Scott
+w1161110547 | glass:7d9093 L25 bands b3 w2.8x2 bal:xxx rail:glass rc:9fb5b5 slab:c9cccd fr:8f9699 g4.5 | f zyBRTkEx3cxcD9uMGL1OCsMg | Viù II, 199 Laurier (Gatineau)
+w251106475 | glass:7d9093 L20 bands b3 w2.8x2 bal:xxx rail:glass rc:9fb5b5 slab:c9cccd fr:8f9699 g4.5 | f 0j6vNXQnhWLFtzhAGR7a5BZA | Viù, 185 Laurier (Gatineau)
+w237613098 | brick:a98f72 L17 b3.3 w2x1.5 bal:xx. rail:glass rc:86a39c blank14 ends:concrete-b59a84 | f GSDT46cxOE0s31n3LlMV2QgG | Suites of Somerset, 52 Bayswater
+w68657378 | concrete:d8cdb8 L15 bands b3 w2.6x1.6 fr:8a8a86 blank14 ends:brick-a5572f | f GT7K1s6DVHSaoMJdHPLHMzdx | Interns' Residence, 751 Parkdale
+w738031030 | stone:e2d5c0 L12 punch b3.6 w2.2x2 fr:4a4a4c | f oTL3UdMomvHr7NSWB6lvqWBB | 1451 Wellington Street West
+w154350198 | stone:cfc4ae L10 b3.6 w2.6x2 p2x2 fr:2a2a2c | f Un8D5WAVHY5zjFkuTcFrd1EO | 1166 Wellington Street West (its street floors)
+w229874195 | concrete:a39c90 L12 b3.3 w1.6x1.4 bal:x.. rail:bars rc:4f5a5c fr:e6e6e6 | f cTH9vcSn5Hw1yKwkzKa9GHW2 | 1041 Wellington Street West
+w319953784 | panel:d5d3ce L9 b3.6 w2.2x2 fr:2c3038 up2:panel-4a4e57 low1:stone-b5ada0 bal:..x. rail:glass | f 1EB6wpUGgF4BQVM0P2cTl5jI | The Parkstone, 70 Richmond Road (being built)
+w237731519 | stucco:d8c9a4 L7 b3.6 w1.8x1.5 bal:xx rail:bars rc:1c1c1e ends:brick-7a4a38 | f 2yYTNAUFAJavihu8TrbIZBTv | Bayswater Apartments, 57 Bayswater
+w55411090 | metal:d9dbdb L6 bands b2 w1.8x1.5 p2x1 fr:4a4a48 ends:buff-a8926c blank13 | f Iwy36czdBHkdNaoF7phpl6Se | Centre d'hébergement, 273 Laurier (Gatineau)
+w264407662 | metal:2e2c2b L5 bands b1.5 w1.4x2 in:b39d78 g4.5 glazed | f fIa25DEd7jHmAjAiygnRu297 | 191 Promenade du Portage
+w1583709640 | brick:9b5a44 L6 b3.8 w2.4x2.1 p3x1 fr:1f2023 up1:panel-4c5249 bal:..x.. rail:glass | f BUwtlN4xUg2BHwqkHH6nep4V | 56 Bayswater
+w897311668 | stone:cdb98f L6 b3.4 w2x1.8 p2x2 fr:3a3c3f up2:panel-d9dbdb bal:...x rail:glass | f nmIRq1ALGTozpp8vUo8IYzhz | Element, 400 Kirkwood
+w238121076 | stucco:d4d7d9 L6 b3.4 w1.2x1.4 bal:..x rail:panel rc:5f6467 | f rTeXlvIAwgwAqPw5fluHh26N | 1 Hamilton Avenue North
+w694003097 | brick:ded9d0 L4 b4 w2.6x2 p3x2 fr:2a2b2e up1:panel-3a3c40 bal:...x rail:bars | f UzHqaoiJct8hqKrIyWlpFuee | Kensington Lofts, 99 Pinhey
+w272849967 | buff:9a7f58 L4 b2.8 w1.6x1.9 cornice:6b5a42 low1:panel-3b2c28 glazed | f 2rb6OdDm7UopUm0lhRHKO2H4 | 244 Queen
+w68657455 | buff:9c876a L2 plain low1:panel-d9d6cd g3.6 | f B31TUDbnv5c0LybeytRrU8wJ | Personnel Records Centre, 161 Goldenrod
+w128443376 | metal:93b39f L3 plain low1:brick-8a3f33 ends:brick-8a3f33 g5 columns | f nGEGF3ADd9S9oF4SpP4A3H09 | École secondaire Saint-Joseph, Hull
+w227865969 | brick:8a3a33 L3 b3.8 w1.6x2.3 p2x1 fr:c9c6bc trim:b5a58e cornice:2c3a36 | f z16CN89o7RqXRAou6h899nVQ | red-brick block of three floors
+w68657607 | buff:a07b4e L3 bands b3.2 w2.9x2.1 p3x2 fr:d9d7d0 | f 18v8Uoz7SuTral8Hz1jhbdan | school, 250 Holland
+w380698602 | stone:cbb893 L2 plain up1:brick-94755a | f N4IlMWpGJr8kEwEDUjenNVCr | Hinchey transformer station, 172 Carruthers
+w1267506027 | brick:cfcabf L4 b3.4 w1.8x1.8 fr:26282b bal:..x rail:bars rc:b5672f in:3c4047 | f vBnTpuitPhFk18MtfuiHMtyB | 177 Armstrong
+w167816797 | stone:a9a69d L3 b3.2 w1.2x1.9 fr:e8e6e0 trim:bdb9ae roof:b9bfc4 | f a7mrVCdDmsPTZqU4Ojn4XHXZ | the convent, 143 St. Patrick
+w454309045 | brick:a9553c L3 b2.6 w1.2x1.9 fr:e0ddd4 roof:3a3b3e low1:panel-7fb5a4 glazed g4 | f QcFVQeDtXIIkoF3B947QtAmL | York Street front of 39 Clarence
+w454071477 | brick:a04a3a L3 b3 w1.2x2 arch fr:e0ddd4 roof:6d7174 low1:panel-2f3a44 glazed g4 | f LERaZqEX6cSHfWEz7B6UwWCC | 27 York
+w454071478 | brick:a9553c L3 b2.6 w1.2x1.9 fr:e0ddd4 roof:3a3b3e low1:panel-7fb5a4 glazed g4 | f EtYUtWpYVWrPgaHUrtKirzbO | 25 York
+r3108458 | stone:8a8273 L3 b3.4 w1.1x2 fr:6a2f2c trim:6a2f2c roof:5e666e | f U7eQapo4P9o1eCORAPU7O0Qp | the Sisters of the Visitation's convent, 114 Richmond Road
+w161268610 | brick:6d3d30 L3 b4 w2.6x2.2 p3x2 fr:e4e2da trim:c2b69f cornice:c2b69f | f ye6NJkP7FQe36MRjx25JDnr7 | Devonshire school, 100 Breezehill North
+w739626290 | brick:7d362a L4 b3.4 w2x1.9 fr:6f93b5 bal:xx. rail:glass ends:panel-4a4543 | f VWSMmnGmrLkeZmp2okpqr1bm | 177 Carruthers
+w167692075 | stone:8d8a83 L3 b4.5 w2.6x1.6 fr:1c1c1e up1:panel-cbb59a | f gZ250eOorf3183yrwQktX0OG | York Street Spa, 11 York
+w316137329 | brick:8d352e L3 b2.2 w1.2x2.1 arch trim:b9584c cornice:9a3a32 low1:panel-2a3c48 g4.4 glazed | f ZOAcCXgMKgx6eWMSmwKopj4E | red brick with arched windows, William Street
+w477371940 | brick:a04a2f L3 b3 w1.3x2 fr:3a4a3c trim:8c8475 roof:4e5258 porch | f HodWZKJesnPBBvZHsQOZC92X | brick house with a round tower
+w234911879 | glass:5f8f96 L3 curtain b1.6 w1.5x3.4 fr:e6e8ea | f oHMqVE3DupRtmQBzLZcwrP9O | 50 Sussex
+w107602613 | brick:7f4234 L2 b3 w1.6x1.4 fr:3f6a5c | f emqee3npkxsqnJL4fb7HEpUT | Hintonburg Community Centre, 1064 Wellington West
+w441861890 | brick:9a4529 L3 b3.8 w1.4x1.8 lintel fr:e6dfcc trim:d8ccae cornice:d8ccae porch | f OMfZ6RJQcYMbZdIJ6WxYhQg2 | 31 Fairmont
+w128443373 | brick:7d3630 L3 b3 w1.3x2 fr:e8e8e4 trim:d9d6cc cornice:dedcd4 low1:brick-7d3630 glazed g4 | f u5FRyBQ0Q0VaUu4gHEHzMUvO | Maison du tourisme, 103 Laurier (Gatineau)
+w128240574 | stone:b7b4ac L3 b4.2 w1.3x1.5 fr:d9d9d6 | f KgdYflOFAU9PpZAx28pKKTpH | Embassy of Saudi Arabia, 201 Sussex
+w167692069 | brick:9b4c33 L3 b3.6 w1.5x2 in:1d1d1f fr:1d1d1f low1:stone-cfc9bd cap:1d1d1f | f FEvDDd8k82hELZbXJBii81Ic | Embassy of the Philippines, 30 Murray
+w231226746 | panel:e8ebef L2 b8 w5x2.2 fr:cfd5da | f aG9ZI3GG5CtFBuS9GDuXlA4Q | Delegation of the Ismaili Imamat, 199 Sussex
+w452937094 | brick:84503c L3 b3 w2x1.8 p2x1 fr:3c5240 low1:panel-4a2c24 glazed g4 | f HNXhpnsW6iigeimrA6urIo3D | 71 William
+w456963430 | brick:a8492f L3 b3 w1.3x2.1 fr:7a8074 cornice:6b5a48 roof:4a423c porch | f bFfTcd9RY5AHXTGiCJWt81UH | 174 St. Patrick
+w68657487 | buff:b8a27c L2 bands b3 w2.6x1.6 fr:d6d2c6 | f fYgBq5YEEGsaKFCLmvSCI6wa | Canadian Bank Note, 145 Richmond Road
+w161449632 | brick:7c4030 L3 b3 w1.1x1.6 fr:d8d2c4 roof:55585a | f MfRQOn7BXaZ7w2gB8w0LfGKy | 1284 Wellington Street West
+w313041865 | brick:9a4d33 L3 b3.2 w1.7x1.6 fr:2a2220 trim:b58a5e | f O6XBiBdrrIoegkKAdNbjH0XL | 903 Carling
+w307095141 | brick:94402f L1 plain cornice:2f5f95 | f ddBqKH5eBAi4KA0dasznYNpj | Orpheus Musical Theatre, 17 Fairmont
+w380490936 | brick:8f4238 L3 b3.2 w2x1.4 fr:e8e8e6 bal:x.. rail:bars rc:3a3a3a | f Kru3hiP3CLd8Z9vZkueolpjF | 76 Hinton North
+w385064076 | stucco:e2e0db L3 b4 w2.4x.9 fr:2b2b2b ends:brick-9a6a42 | f 9yhVFZjY7OAVRURAsjJVjCN8 | Riverton Park Apartments, 65 Burnside
+w575155503 | panel:d6cbbb L3 b3 w1.8x1.5 fr:2a2b2e low1:brick-4a4d50 ends:brick-6b6e70 | f Luk9u0M1XgHlzPocOgBaaCDV | 173 Armstrong
+w575155504 | panel:d6cbbb L3 b3 w1.8x1.5 fr:2a2b2e low1:brick-4a4d50 ends:brick-6b6e70 | f rp1cteAgCPejhmhs2cIgAQmI | 175 Armstrong
+w382915239 | stucco:b3aa9d L3 b3.6 w1.3x2.2 fr:efefec trim:7e766c roof:3a3533 | f 1s2OihxcX00FLo7X4JNluATt | 241 Laurier (Gatineau)
+w459082231 | brick:9c3c34 L3 b3 w1.2x2.2 arch fr:e6e6e2 cornice:d3cfc4 porch | f o2qj0eAf9An9OEBx8lNHJ1Vv | red-brick corner house of three floors
+w252962905 | brick:9b5a42 L2 plain trim:2a2724 cornice:2a2724 low1:panel-2b2826 glazed roof:6a625c | f FJeW4B3EINAf0EvlnmTLePz0 | brick shop building with dark trim
+w452937091 | brick:8f3f2c L3 b3 w1.3x1.9 fr:33463a low1:brick-8f3f2c glazed g4 | f fL0vX5hMorQS8KxL6GpZr0tx | 78 George
+w458600994 | stone:a89f90 L3 b3 w1.2x1.8 fr:6a655c trim:c3bbab roof:c0283c | f vx4RZ4sCMDIcECSv1ufWR0Uz | 125 Bruyère
+w155286389 | stucco:d6d2b0 L2 b4.5 w2.2x1.3 fr:e9e9e6 low1:brick-6a3c34 glazed g4.4 | f gFsAQzHGehxPBjImAJPHQy5k | 1350 Wellington Street West
+w155286523 | stucco:8f887c L2 b2.6 w1.5x1.5 fr:e4e4e0 porch | f WHwkLRqySK2iKopLERdsYixe | 1354 Wellington Street West
+w155519107 | brick:9c4a2c L2 b3 w1.3x2 fr:2f2a2a trim:b9793f cap:4a3a34 | f 8yiQA5hUC2qcPZCYOmASofPy | 193 Richmond Road
+w229927586 | stone:a9a193 L2 b3.4 w1.5x1.4 fr:e4e2dc roof:7a5a48 | f qBjTprUsw1dfEm4ZE2Tmg9ao | 480 Island Park Drive
+w386426599 | brick:7b5a40 L2 b3 w1.3x1.5 fr:e6e2da roof:5e3a30 porch | f rdDKdFs602B6yMMn8KDgs8b0 | 372 Piccadilly North
+w478970311 | stucco:cfcbbf L3 b3 w2.4x1.8 fr:26272a bal:x. rail:glass ends:metal-34363b | f I0e9V1iZvqAU0IHHAcDyimre | 366 Winona
+w232490084 | brick:93443a L1 b4 w1.6x4 p2x4 trim:cfccc2 | f eILO9JXRcqsevnkB1WMErqbS | the old substation, 340 Holland
+w674586863 | metal:c2512f L2 b5 w1x.8 | f k7hQufVWhhOFVRgCUMKlgRIV | orange metal building behind Wellington Street West
+w68661104 | brick:b3a58c L1 b6 w3x1.6 cap:8a8c8a | f HvlsVhCnpO7xKNuJ2KONL7Vw | low beige workshops
+w171648950 | brick:c0714a L2 b3 w1.1x2 arch fr:ece8dc trim:ded6c2 roof:8a7a6a porch | f Pc5bOg9HXxcDgJleSSlKWv42 | Abbeyfield House, 425 Parkdale
+w236476397 | brick:6e4636 L2 b3.6 w2.4x2 fr:e8e8e4 trim:b9b1a2 low1:panel-1f1f20 glazed g4.2 | f AJQSrtSmjjSjL2JgEy7MjCPM | 1255 Wellington Street West
+w237956068 | brick:8a4c38 L2 b2.6 w1.5x1.9 fr:9a2c30 trim:b3a48c cornice:b3a48c | f r0guyA4ZfDgh4Q4orPnvVxNQ | the old fire station, 424 Parkdale
+w381169724 | stone:77746c L3 b3.6 w1.1x1.9 fr:d7d7d2 roof:a3acb0 | f atvrICrELC4q82HG9NwX4DHH | Magee House, 1119 Wellington Street West
+w441865440 | stone:a8a39b L2 b2.4 w.7x1.9 roof:6f7276 | f XMt3QSYLbCubYgtbgwBuwye5 | 111 Breezehill North
+w460449454 | panel:222224 L2 b4 w2x1.2 glazed g4 | f tHvrWcTkgqxwLscFtsomp57z | Santini Gallery, 422 1/2 Preston
+w330554301 | brick:a04830 L2 b3.6 w1.3x1.6 fr:33423a roof:4a4a4c | f JbdWllmdL27To9p70y39XMFb | 3 Kent (Gatineau)
+w128240048 | concrete:c9c6be L2 b5 w4.6x2.2 p4x2 fr:1f2022 cap:3a3a3a | f r3owHRgMUo4AeGVAmp9ja3wx | 60 Boteler
+w294778074 | brick:7c362d L2 b3.2 w1.5x2.2 arch fr:e4e2dc cornice:c9c3b6 low1:stone-b3a690 glazed g4.4 | f MbvI9JAjAxRBEnG4I74SnOFV | 251 Dalhousie
+w295422565 | stone:8e8680 L3 b4.4 w3.4x1.6 p4x2 fr:e3ddcb trim:e3ddcb roof:86b59d | f kV6n8LtgxNR9LARpc82lXDTR | 260 St. Patrick
+w453416078 | stucco:cdc8ba L2 b2.4 w1x1.6 fr:7a4c30 trim:8a5a3a roof:55504a | f DHBGSbyyvvyJaGpkOO1PHk0A | 305 St. Patrick
+w454069412 | brick:b0623f L2 b2.6 w1.2x2 arch fr:33353a trim:2c3036 cornice:26282c | f ZVWem8MU1O2n96qX2TtE9OIT | 129 York
+w456963667 | siding:e2e0d8 L2 b2.2 w1.4x1.7 fr:f0f0ec roof:45474a porch | f W2MQoyLA8NHynFApBtHeRkFw | 166 St. Patrick
+w584077719 | siding:e2d9a8 L2 b2.6 w1x1.7 fr:eeeadc roof:3a3c40 | f w43YH21AOMPXYi56SOibiT0G | 123 Dalhousie
+w619344285 | brick:9a4434 L2 b2.8 w1.2x2 fr:e4e4e0 trim:2a2c2f roof:33353a porch | f NOxibxNWp0rVKXfXP3p8qYpg | 121 York
+w68657504 | buff:b48a54 L2 b5 w3.4x1.4 p4x1 cap:4a5a68 | f eDFRxSbo4Dc7IFsR6vytKyMh | 175 Richmond Road
+w152128866 | panel:cfcfc8 L1 plain cornice:565a58 | f vTI0D8pX7PRsPXTF8aoAFyIm | the supermarket at 345 Carleton Avenue
+w155286901 | siding:555a62 L2 b3 w1.8x1.6 fr:dcdedc roof:3c3f45 porch | f KBH1ot9d5UkHAlhFIxVa9uJB | 1391 Wellington Street West
+w155286938 | brick:9a3e30 L2 b3 w1.4x1.5 roof:3a3a3e glazed g3.6 | f gCKnuQbXB3ovRawZper9xMqG | 1385 Wellington Street West
+w153007076 | stucco:d2ccbd L2 b4.5 w2.2x1.6 glazed g4 | f gyAol1jtrBFowNgcSWAL4IMq | 1343 Wellington Street West
+w236476514 | brick:6e3029 L2 b4.6 w2.6x1.5 p3x1 fr:efeee9 trim:e6e1d3 roof:3d3a3c | f 2GaKz9ViXaoIxttPsGTmqOGn | 1276 Wellington Street West
+w238121407 | brick:a04e36 L2 b3 w1.5x1.4 fr:3d3a40 roof:5c5660 porch | f TBSqI7qDGHKisifFL6CKnjJb | 166 Huron North
+w68586772 | stucco:cdbd9e L1 plain cap:7d8588 | f 7JaB6z3yvuMXySavq79PDH8Q | Billings Bridge shopping centre, 2277 Riverside
 `;
 export const SEEN = new Map(LINES.trim().split('\n').filter(Boolean).map((l) => { const [id, look, source, what = ''] = l.split('|').map((s) => s.trim()); return [id, { look, source, what }]; }));
