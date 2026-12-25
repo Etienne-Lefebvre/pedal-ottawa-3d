@@ -146,9 +146,9 @@ export function kerbMat() { return patch(new THREE.MeshStandardMaterial(), 'kerb
 
 /** Thermoplastic paint: worn thin where tyres run, frayed at the edges, grubby. aU: metres along, metres across, half width; aP: colour and age. */
 const PAINT = `
-  vec2 w = vP.xz; vec4 wr = wear(w); float kd = wr.x; vec4 n1 = texture2D(tN, w / 9.), n2 = texture2D(tN, w / 2.1), n3 = texture2D(tN, w / .37); float e = vU.z - abs(vU.y) + (n3.r - .5) * .022 - .004, px = fwidth(vU.y), rub = n1.r * .45 + n2.r * .33 + n3.b * .10 + n3.r * .12, age = vPc.a; float a = smoothstep(-px * .6, px * .6 + .003, e) * smoothstep(age - .07, age + .05, rub);
+  vec2 w = vP.xz; vec4 wr = wear(w); float kd = wr.x; vec4 n1 = texture2D(tN, w / 9.), n2 = texture2D(tN, w / 2.1), n3 = texture2D(tN, w / .37); float e = vU.z - abs(vU.y) + (n3.r - .5) * .022 - .004, px = fwidth(vU.y), rub = n1.r * .45 + n2.r * .33 + n3.b * .10 + n3.r * .12, age = vPc.a > .6 ? vPc.a - .5 : vPc.a; float a = smoothstep(-px * .6, px * .6 + .003, e) * smoothstep(age - .07, age + .05, rub);
   vec3 c = vPc.rgb * (.74 + .36 * n1.g + .2 * (n3.r - .5)); c = mix(c, c * vec3(.62, .60, .56), smoothstep(.45, .7, n2.g) * .55); diffuseColor = vec4(c, a * (.88 + .12 * n3.g)); gRough = .62; vec2 nn = (texture2D(tAspN, w / 4.).xy * 2. - 1.) * .5; gN = normalize(vec3(nn.x, 1., nn.y));
-  ${WETTEN('.74', '.26', '0.')} if (a < .01) discard;`;
+  ${WETTEN('.74', '.26', '0.')} if (vPc.a > .6) diffuseColor.a *= 1. - smoothstep(.08, .3, lSnow.x); if (diffuseColor.a < .01) discard;`; // the line on a path nobody clears lies under the snow
 /** Decals: aA place (x, y, z, compass direction), aB (length, width, picture, seed), aC (repeats along, repeats across, slope, wear). */
 const DECAL = `
   vec3 uv = vec3(vD.xy, vD.z); vec4 a = texture(tDeco, uv), b = texture(tDecoN, uv); vec2 w = vP.xz; vec4 wr = wear(w), n2 = texture2D(tN, w / 2.1), n3 = texture2D(tN, w / .41); float kd = wr.x, al = a.a, k = vK.y; vec3 c = a.rgb / max(a.a, .02);

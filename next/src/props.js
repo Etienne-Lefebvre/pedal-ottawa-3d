@@ -6,16 +6,24 @@ import { Grid, lightState } from './streets.js';
 import { KERB } from './ground.js';
 import { weather } from './clutter/age.js';
 import { HEAD } from './models/lamp_tall.js';
+import { TOP } from './models/lamp_globe.js';
+import { TOP as FOUR } from './models/lamp_four.js';
 import { VIEW, Still, upright } from './still.js';
 import { ARM, WALK } from './models/traffic_light.js';
 import { STEP, LENS, GLASS } from './models/signal_head.js';
 import { land, on } from './land.js';
+import { unpackTrees } from './treelist.js';
 const Q = Math.PI / 2;
 
 // id: [how near the full model shows, how far the light one does, how many; width of the obstacle]
 const STREET = {
   lamp_tall: [{ near: 34, far: 360, maxNear: 60, maxFar: 1400, farShadow: false }, .11],
+  lamp_double: [{ near: 34, far: 360, maxNear: 20, maxFar: 200, farShadow: false }, .12],
   lamp_post: [{ near: 30, far: 260, maxNear: 60, maxFar: 900, farShadow: false }, .1],
+  lamp_globe: [{ near: 30, far: 420, maxNear: 30, maxFar: 260, farShadow: false }, .14],
+  lamp_globe_black: [{ near: 30, far: 300, maxNear: 30, maxFar: 200, farShadow: false }, .14],
+  lamp_four: [{ near: 30, far: 340, maxNear: 30, maxFar: 300, farShadow: false }, .14],
+  lamp_five: [{ near: 30, far: 340, maxNear: 30, maxFar: 300, farShadow: false }, .14],
   park_bench: [{ near: 24, far: 190, maxFar: 260 }],
   post_plain: [{ near: 20, far: 170, maxNear: 60, maxFar: 300, farShadow: false }, .1],
   bin_plain: [{ near: 20, far: 160 }, .27],
@@ -23,6 +31,9 @@ const STREET = {
   bike_hoop: [{ near: 20, far: 130, maxNear: 60, maxFar: 400, farShadow: false }],
   bike_ring: [{ near: 20, far: 130, maxNear: 50, maxFar: 300, farShadow: false }, .06],
   traffic_light: [{ near: 40, far: 320, maxNear: 30, maxFar: 220 }, .13],
+  repair_stand: [{ near: 26, far: 200, maxFar: 20 }, .16],
+  water_tap: [{ near: 24, far: 180, maxFar: 40 }, .14],
+  picnic_table: [{ near: 24, far: 220, maxFar: 120 }],
   stop_pole: [{ near: 36, far: 260 }, .06],
   stop_shelter: [{ near: 40, far: 320 }],
 };
@@ -30,11 +41,14 @@ const STREET = {
 const LEAN = { lamp_tall: [.006, .03], lamp_post: [.009, .04], park_bench: [.008], post_plain: [.02, .1], bin_plain: [.014, .06], bike_ring: [.02, .1], stop_pole: [.012, .08] };
 const lean = (id, L) => { const [a, bad = 0] = LEAN[id] || []; if (a) L.forEach(o => { const i = o.id, g = k => hash(i, k) + hash(i, k + 1) - 1, w = a * (hash(i, 77) < bad ? 3.2 : 1); o.pitch = g(70) * w * 1.6; o.roll = g(73) * w * 1.6; }); };
 
+/** The lamps by their kind, as next/tools/roadside.py found it from what the map says: [model, how tall it is drawn, how high its light hangs, how far out, the usual height where nobody recorded it]. */
+const LAMP = { 0: ['lamp_tall', 7.7, HEAD[1], HEAD[0], 9], 1: ['lamp_post', 4.3, 3.94, 0, 4.3], 4: ['lamp_globe', 4, TOP, 0, 4], 5: ['lamp_globe_black', 4, TOP, 0, 4], 6: ['lamp_four', 3.65, FOUR, 0, 3.65], 7: ['lamp_five', 4.4, FOUR, 0, 4.4], 8: ['lamp_double', 7.7, HEAD[1], 0, 9] };
+
 export class Props {
   constructor(pack, scene, T, streets, world) {
     // the trees of the whole city are there from the start; everything else comes with its block (stand)
-    this.kinds = pack.head.kinds; this.words = pack.head.names; this.scene = scene; this.s = streets; this.w = world; this.last = null; this.K = Object.fromEntries(this.kinds.map(k => [k, []])); const tree = pack.get('tree'); this.read(pack.get('trees'), pack.get('treeid'), null).tree.forEach((o, i) => { o.crown = tree[i * 3]; o.shape = tree[i * 3 + 1]; o.year = tree[i * 3 + 2]; this.K.tree.push(o); });
-    this.L = Object.fromEntries(Object.keys(STREET).map(k => [k, []])); this.each_ = {}; this.lampGrid = new Grid(48); this.sigGrid = new Grid(48); this.lit = new Grid(48); this.lit.n = 0; this.treeGrid = new Grid(48); for (const o of this.K.tree) { o.tall = o.v / 10; this.treeGrid.add(o, o.x, o.z, o.x, o.z); }
+    this.kinds = pack.head.kinds; this.words = pack.head.names; this.scene = scene; this.s = streets; this.w = world; this.last = null; this.K = Object.fromEntries(this.kinds.map(k => [k, []])); this.K.tree = unpackTrees(pack).map((o, i) => { const raw = ((o.x * 12.9898 + o.z * 78.233) % 6.283 + 6.283) % 6.283; return Object.assign(o, { y: KERB, raw, yaw: raw + Q, name: '', v: o.tall * 10, id: i, up: 0, state: {} }); });
+    this.L = Object.fromEntries(Object.keys(STREET).map(k => [k, []])); this.each_ = {}; this.lampGrid = new Grid(48); this.sigGrid = new Grid(48); this.lit = new Grid(48); this.lit.n = 0; this.treeGrid = new Grid(48); for (const o of this.K.tree) { this.treeGrid.add(o, o.x, o.z, o.x, o.z); }
     // the lit lamps in the heads of the traffic lights: each knows which street it stands on and which way the traffic it stops is going
     const m = this.lights = new THREE.InstancedMesh(new THREE.SphereGeometry(LENS, 14, 8).scale(1, 1, .28), new THREE.MeshBasicMaterial({ toneMapped: false }), 2400); m.count = 0; m.frustumCulled = false; scene.add(m); this.walks = [0, 1].map(w => { const q = new THREE.InstancedMesh(new THREE.PlaneGeometry(.37, .37).rotateY(Math.PI), new THREE.MeshBasicMaterial({ map: walkman(w), toneMapped: false }), 160); q.count = 0; q.frustumCulled = false; scene.add(q); return q; });
     this.pools = Array.from({ length: 6 }, () => { const l = new THREE.PointLight(0xffd6a0, 0, 24, 1.6); scene.add(l); return l; }); this.phase = ''; m.onBeforeRender = (r, s, cam) => cam.getWorldDirection(VIEW.d);
@@ -47,15 +61,15 @@ export class Props {
   *stand(b) {
     const S = this.s, P = b.s, K = this.read(P.get('pts'), P.get('ptsid'), P.get('ptsup')); for (const o of K.signal) o.yaw = o.raw - Q; yield; const L = yield* this.layout(K); for (const k in K) for (const o of K[k]) this.K[k].push(o);
     for (const [id, [, r]] of Object.entries(STREET)) { const list = L[id]; if (!list.length) continue; lean(id, list); for (const q of list) this.L[id].push(q); if (r) for (const q of list) S.post(q.x, q.z, r, q.up); this.fleet[id]?.more(list); yield; for (const f of this.each_[id] || []) for (const q of list) f(q); }
-    for (const o of [...L.lamp_tall, ...L.lamp_post]) this.lampGrid.add(o, o.lx, o.lz, o.lx, o.lz); for (const o of K.lamp) { this.lit.add(o, o.lx, o.lz, o.lx, o.lz); this.lit.n++; } for (const o of K.signal) this.sigGrid.add(o, o.x, o.z, o.x, o.z); yield; this.arms(K.signal); for (const [x, z, on] of P.head.signs) if (!on) S.post(x, z, .06); yield; yield* this.green.stand(b); this.last = null; return L;
+    for (const o of Object.values(LAMP).flatMap(([id]) => L[id])) this.lampGrid.add(o, o.lx, o.lz, o.lx, o.lz); for (const o of K.lamp) { this.lit.add(o, o.lx, o.lz, o.lx, o.lz); this.lit.n++; } for (const o of K.signal) this.sigGrid.add(o, o.x, o.z, o.x, o.z); yield; this.arms(K.signal); for (const [x, z, on] of P.head.signs) if (!on) S.post(x, z, .06); yield; yield* this.green.stand(b); this.last = null; return L;
   }
   /** Which model stands where. */
   *layout(K) { let n = 0; const rest = () => !(++n & 15);
     const S = this.s, L = Object.fromEntries(Object.keys(STREET).map(k => [k, []])), clear = (o, r) => !S.resolve({ x: o.x, z: o.z, up: o.up }, r);
-    for (const o of K.lamp) { if (rest()) yield; // the map says "bent mast" or "straight mast" for one lamp in three. The others: tall ones along the streets, low ones along the paths
-      if (o.v === 3) { o.tall = 3.2; o.lx = o.x; o.lz = o.z; o.gone = true; continue; } const q = S.nearest(o.x, o.z, 14, 6), high = o.v === 1 || (!o.v && q && q.d < S.w[q.e] / 2 + 6), l = high ? L.lamp_tall : L.lamp_post; l.push(o); o.tall = high ? HEAD[1] : 3.9; const c = high ? HEAD[0] : 0; o.lx = o.x + Math.sin(o.yaw) * c; o.lz = o.z - Math.cos(o.yaw) * c; }
+    for (const o of K.lamp) { if (rest()) yield; const kind = o.v % 10, high = Math.floor(o.v / 10) / 10; if (kind === 3) { o.tall = 3.2; o.lx = o.x; o.lz = o.z; o.gone = true; continue; }
+      const [id, own, light, out, usual] = LAMP[kind], h = high || usual, k = h / own, a = own > 6 ? Math.min(1.25, k) : kind === 1 ? 1 : Math.max(1, k); L[id].push(o); if (own > 6 || k > 1) { o.scale = [a, k, a]; o.tall = light * k; } else { o.y = KERB + h - own; o.tall = light + h - own; } /* a globe stays round: a lower lamp stands deeper */ o.lx = o.x + Math.sin(o.yaw) * out * a; o.lz = o.z - Math.cos(o.yaw) * out * a; }
     for (const o of K.bench) if (rest() && (yield), S.surface(o.x, o.z, o.up) !== 0) { L.park_bench.push(o); for (const a of [-.55, 0, .55]) S.post(o.x + Math.cos(o.yaw) * a, o.z + Math.sin(o.yaw) * a, .28, o.up); }
-    L.post_plain = K.bollard; L.bin_plain = K.bin; L.traffic_light = K.signal;
+    L.post_plain = K.bollard; L.bin_plain = K.bin; L.traffic_light = K.signal; L.repair_stand = K.fix; L.water_tap = K.tap; for (const o of K.table) if (clear(o, .9)) { L.picnic_table.push(o); for (const a of [-.55, 0, .55]) S.post(o.x + Math.cos(o.yaw) * a, o.z + Math.sin(o.yaw) * a, .7, o.up); }
     for (const o of K.busstop) { yield; const r = S.nearest(o.x, o.z, 30, 6); if (r) o.yaw = Math.atan2(r.x - o.x, -(r.z - o.z)); const roof = o.v && S.surface(o.x, o.z, o.up) !== 0 && clear(o, 1.9); (roof ? L.stop_shelter : L.stop_pole).push(o); if (roof) { const c = Math.cos(o.yaw), s = Math.sin(o.yaw), at = (a, b) => [o.x + c * a - s * b, o.z + s * a + c * b]; on(o.up, () => { S.wall(...at(-1.8, .75), ...at(1.8, .75)); for (const a of [-1.8, 1.8]) S.wall(...at(a, -.6), ...at(a, .75)); S.post(...at(2.35, -.25), .06); }); } }
     for (const o of K.rack) { if (rest()) yield; const hoop = o.v !== 1, bikes = hoop && hash(o.id, 44) < .3; (bikes ? L.bike_stand : hoop ? L.bike_hoop : L.bike_ring).push(o); if (hoop) for (const a of [-.36, 0, .36]) S.post(o.x - Math.sin(o.yaw) * a, o.z + Math.cos(o.yaw) * a, bikes ? .3 : .06, o.up); if (bikes) o.color = [0x23272c, 0x7d1b1e, 0x27466b, 0x2f5a46, 0xb9bcbc, 0x4d6c7c, 0x15161a, 0xd9d6cc][Math.floor(hash(o.id, 45) * 8)]; }
     return L;

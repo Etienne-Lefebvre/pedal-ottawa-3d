@@ -10,10 +10,10 @@ export const WHITE = [150, 148, 140], YELLOW = [150, 96, 14]; // out of 255, as 
 const BL = 512, Y = .010;
 
 class Buf { constructor() { this.n = 0; this.c = 4096; this.P = new Float32Array(this.c * 3); this.U = new Float32Array(this.c * 3); this.C = new Uint8Array(this.c * 4); this.I = []; }
-  v(x, z, u, v, c, w, h = .05) { if (this.n === this.c) { this.c *= 2; for (const k of 'PUC') { const a = new this[k].constructor(this[k].length * 2); a.set(this[k]); this[k] = a; } } const n = this.n++; this.P[n * 3] = x; this.P[n * 3 + 1] = Y; this.P[n * 3 + 2] = z; this.U[n * 3] = u; this.U[n * 3 + 1] = v * h; this.U[n * 3 + 2] = h; this.C[n * 4] = c[0]; this.C[n * 4 + 1] = c[1]; this.C[n * 4 + 2] = c[2]; this.C[n * 4 + 3] = w * 255; return n; } }
+  v(x, z, u, v, c, w, h = .05) { if (this.n === this.c) { this.c *= 2; for (const k of 'PUC') { const a = new this[k].constructor(this[k].length * 2); a.set(this[k]); this[k] = a; } } const n = this.n++; this.P[n * 3] = x; this.P[n * 3 + 1] = this.y; this.P[n * 3 + 2] = z; this.U[n * 3] = u; this.U[n * 3 + 1] = v * h; this.U[n * 3 + 2] = h; this.C[n * 4] = c[0]; this.C[n * 4 + 1] = c[1]; this.C[n * 4 + 2] = c[2]; this.C[n * 4 + 3] = w * 255; return n; } }
 export class Paint {
-  constructor() { this.b = new Map(); this.up = 0; } // up: 1 for paint on a bridge
-  at(x, z) { const k = Math.floor(x / BL) + ',' + Math.floor(z / BL) + (this.up ? 'up' : ''); let b = this.b.get(k); if (!b) { this.b.set(k, b = new Buf()); b.up = this.up; } return b; }
+  constructor() { this.b = new Map(); this.up = 0; this.lift = 0; } // up: 1 for paint on a bridge; lift: how far above the street it lies, on a path beside it
+  at(x, z) { const k = Math.floor(x / BL) + ',' + Math.floor(z / BL) + (this.up ? 'up' : ''); let b = this.b.get(k); if (!b) { this.b.set(k, b = new Buf()); b.up = this.up; } b.y = Y + this.lift; return b; }
   /** A straight mark centred on x, z: `len` metres along (dx, dz) and `wid` across. wear: .15 fresh to .5 nearly gone. */
   mark(x, z, dx, dz, len, wid, c = WHITE, wear = .3) { const b = this.at(x, z), l = len / 2, h = wid / 2, o = b.v(x - dx * l + dz * h, z - dz * l - dx * h, 0, -1, c, wear, h); b.v(x + dx * l + dz * h, z + dz * l - dx * h, len, -1, c, wear, h); b.v(x + dx * l - dz * h, z + dz * l + dx * h, len, 1, c, wear, h); b.v(x - dx * l - dz * h, z - dz * l + dx * h, 0, 1, c, wear, h); b.I.push(o, o + 2, o + 1, o, o + 3, o + 2); }
   bar(x1, z1, x2, z2, wid, c, wear) { const L = Math.hypot(x2 - x1, z2 - z1); if (L > .02) this.mark((x1 + x2) / 2, (z1 + z2) / 2, (x2 - x1) / L, (z2 - z1) / L, L, wid, c, wear); }
@@ -54,7 +54,7 @@ export function* markings({ S, sp, trim, sorted, k, near }) {
   // ---- stop bars, over the half of the street that arrives
   for (const [x, z, yaw, w, e] of stops) { const dx = Math.cos(yaw), dz = Math.sin(yaw), q = S.at(e, S.along(e, x, z), o), d = q.dx * dx + q.dz * dz < 0 ? -1 : 1, [A, B] = S.span(e), b = d > 0 ? B : -A, a = d > 0 ? A : -B, bar = (lo, hi) => { const m = (lo + hi) / 2; if (hi - lo > .8) P.mark(x - dz * m, z + dx * m, -dz, dx, hi - lo, .45, WHITE, age(e, 5)); }; if (S.rank[e] > 6) continue; P.up = S.up[e]; bar(S.one[e] ? a + EDGE : (a + b) / 2 + .15, b - EDGE); if (b < w / 2 - 1) bar(b + .5, w / 2 - EDGE); }
   { const H = sp.lines('hwy'), q = sp.get('hwyat'); for (let i = 0; i < H.n; i++) { const [w10, n, up] = q.subarray(i * 3, i * 3 + 3), p = H.of(i), w = w10 / 20 - .55, lw = Math.min(3.7, 2 * w / n); P.up = up; P.line(p, -w, .11, YELLOW, .24); P.line(p, w, .11, WHITE, .24); for (let k = 1; k < n; k++) dash(p, (k - n / 2) * lw, .26); } }
-  yield; paintTracks(P, sp, near); yield;
+  yield; paintTracks(P, sp, near, S); yield;
   return P;
 }
 /** The piece of a flat polyline between two distances. */
