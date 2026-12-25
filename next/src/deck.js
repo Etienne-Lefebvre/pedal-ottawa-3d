@@ -10,7 +10,7 @@ let D = null; // { list, rims, map, w, h, x0, z0 }
 /** A byte for every square metre, kept only for squares of 64 m that hold something: bridges cover little of the city. */
 class Sparse { constructor(w, h) { this.w = (w >> 6) + 1; this.a = new Array(this.w * ((h >> 6) + 1)).fill(null); } get(i, j) { const c = this.a[(j >> 6) * this.w + (i >> 6)]; return c ? c[(j & 63) << 6 | i & 63] : 0; } set(i, j, v) { (this.a[(j >> 6) * this.w + (i >> 6)] ??= new Uint8Array(4096))[(j & 63) << 6 | i & 63] = v; } }
 
-/** Reads the outlines from ground.json. */
+/** Reads the outlines from the map. */
 export function readDecks(gp) {
   const H = gp.head, [x0, z0, x1, z1] = H.bounds, w = Math.ceil(x1 - x0), h = Math.ceil(z1 - z0), map = new Sparse(w, h), R = gp.lines('rim'), of = gp.get('rimof'), rims = [];
   for (let i = 0; i < R.n; i++) { const p = R.of(i); let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (let k = 0; k < p.length; k += 2) { a = Math.min(a, p[k]); c = Math.max(c, p[k]); b = Math.min(b, p[k + 1]); d = Math.max(d, p[k + 1]); } rims.push({ p, n: of[i], a, b, c, d }); }

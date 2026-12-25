@@ -1,5 +1,5 @@
 // Ottawa's churches: the walls, windows, towers and spires of the first ride (js/churches.js), on this ride's ground and with roofs of slate, shingles or copper.
-// next/tools/gather.mjs puts the outlines, the survey's parts and the distance to the street in front of every wall into ground.json.
+// next/tools/gather.mjs puts the outlines, the survey's parts and the distance to the street in front of every wall into the map (split.mjs hands it out).
 import * as THREE from 'three';
 import { land } from './land.js';
 import { LandmarkModel } from '../ours/js/landmark-kit.js';
