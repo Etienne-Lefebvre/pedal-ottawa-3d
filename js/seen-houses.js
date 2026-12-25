@@ -1,14 +1,19 @@
 // js/seen-houses.js — what the walls of ordinary houses are made of, read off a street photo of each: OpenStreetMap id, code, number of the photo on KartaView (CC BY-SA 4.0, by its contributors; api.kartaview.org/2.0/photo/<number>).
 // Only the surface and its colour come from the photo, chosen by eye from the list below. Two codes with a stroke between them: the ground floor, and what is above it. Windows, doors and porches of these houses are the ride's own (next/src/facade/styles/redbrick_house.js).
 // Buildings that were looked at more closely have a line of their own in js/seen-walls.js, which comes first.
+import { HERITAGE } from './heritage-houses.js';
 export const WALLS = {
   r: 'brick:8a4638', R: 'brick:6f3a30', o: 'brick:a5633f', n: 'brick:7a5a48', d: 'brick:55423c', p: 'brick:a8786a', // red, dark red, orange, brown, dark brown, pinkish brick
   y: 'buff:b89a6c', t: 'buff:a08a6e', k: 'buff:4a4847', q: 'buff:d0ccc2', // buff and tan brick, brick painted black or white
   s: 'stone:9a958a', // grey stone
   W: 'siding:e0dfda', C: 'siding:d8cdb0', G: 'siding:9ea2a2', D: 'siding:5c6064', U: 'siding:7f93a3', E: 'siding:7d8f78', B: 'siding:a08c74', // boards: white, cream, grey, dark grey, blue, green, beige
-  u: 'stucco:d6cbb2', v: 'stucco:e0ddd5', g: 'stucco:b0aea8', b: 'stucco:b59c7c' }; // plaster: cream, white, grey, tan
-/** 'r/W' -> the words of js/look.js */
-export const houseLook = (code) => { const [a, b] = code.split('/'); for (const c of b ? [a, b] : [a]) if (!WALLS[c]) throw new Error(`not a wall: ${c} in "${code}"`); return `${WALLS[a]} house${b ? ' up2:' + WALLS[b].replace(':', '-') : ''}`; };
+  u: 'stucco:d6cbb2', v: 'stucco:e0ddd5', g: 'stucco:b0aea8', b: 'stucco:b59c7c',
+  h: 'brick:963f36', a: 'buff:cdb98f', j: 'buff:9b9b98', S: 'stone:b3a68c', z: 'stone:857866', T: 'stucco:6f7072', P: 'stucco:c69c84', // bright red or red paint, cream brick, grey paint; warm and brown stone; dark grey and pink plaster
+  e: 'siding:dccb8e', m: 'siding:7d3f36', N: 'siding:6e5443', K: 'siding:3c3f42', Q: 'siding:3f6a70', H: 'siding:35485c' }; // plaster: cream, white, grey, tan
+/** What porches and window frames are painted in */
+export const PAINT = { w: 'e8e6e0', k: '2c2e30', b: '5a4030', g: '2f5246', r: '7a2f2a', y: 'd8b25a', c: 'd9cfb4', s: '8d9296', u: '4f6d84' };
+/** 'r/W2+g', 'arch' -> the words of js/look.js: walls, then the storeys of the porch (0: none), + if it is as wide as the house, * if it has its own gable, and its paint; after ^ the paint of the wall under the roof, where that is boards */
+export const houseLook = (code, heads) => { const m = /^([A-Za-z])(?:\/([A-Za-z]))?(?:([012])(\+)?(\*)?([a-z])?)?(?:\^([a-z]))?$/.exec(code), [, a, b, n, wide, peak, paint, gable] = m ?? []; if (!m || !WALLS[a] || b && !WALLS[b] || paint && !PAINT[paint] || gable && !PAINT[gable]) throw new Error(`not a house: "${code}"`); return `${WALLS[a]} house${b ? ' up2:' + WALLS[b].replace(':', '-') : ''}${n ? ' porch' + n : ''}${wide ? ' wide' : ''}${peak ? ' peak' : ''}${heads ? ' heads:' + heads : ''}${paint ? ' paint:' + PAINT[paint] : ''}${gable ? ' gable:' + PAINT[gable] : ''}`; };
 const LINES = `
 w264390921 o 232324009
 w320910342 W 16618313
@@ -1165,3 +1170,4 @@ w482238151 o 39465150
 w413978397 W 14724054
 `;
 export const HOUSES = new Map(LINES.trim().split('\n').filter(Boolean).map((l) => { const [id, code, photo] = l.split(' '); return [id, { code, look: houseLook(code), source: 'k ' + photo }]; }));
+for (const [id, code, heads, entry] of HERITAGE) HOUSES.set(id, { code, look: houseLook(code, heads), source: 'r ' + entry });

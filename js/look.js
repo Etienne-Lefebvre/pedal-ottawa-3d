@@ -13,11 +13,11 @@
 //   bal:.xx.         balconies: which windows have one, repeated along the wall · rail:bars, panel or glass · rc:hex its colour · bd1.5 how far they stand out · inset: they lie in the wall
 //   mask:xx.         windows that are left out, repeated along the wall · blank9: walls narrower than this have no windows · blank:ne.sw nor have those that face these ways · ends:stucco-d8cfae their surface, where it is another one
 //   balon:ne.sw      balconies only on the walls that face these ways: n ne e se s sw w nw
-//   porch, noporch   for houses · roof:hex the colour of the roof · house: only the surface and its colour are known, the rest is drawn like any other house (js/seen-houses.js)
+//   porch0, porch1, porch2   for houses: none, one storey, two storeys · wide: as wide as the house · peak: it has a small gable of its own · gable:hex   the wall under a pitched roof is boards of this colour · heads:arch, stone or plain   what lies over the windows of a house · paint:hex   its porch and window frames · porch, noporch · roof:hex the colour of the roof · house: only the surface and its colour are known, the rest is drawn like any other house (js/seen-houses.js)
 export const SURFACES = { brick: 1, buff: 0, stucco: 2, stone: 3, glass: 7, concrete: 5, render: 6, metal: 7, panel: 8, granite: 9, siding: 12 };
 /** The materials of the map (next/tools/build_map.py): what rooms and roofs go with a wall */
 export const MATERIAL = { brick: 1, buff: 0, stucco: 2, stone: 3, glass: 4, concrete: 5, render: 2, metal: 5, panel: 5, granite: 3, siding: 2 };
-const KINDS = new Set(['punch', 'grid', 'bands', 'piers', 'curtain', 'plain']), GROUND = new Set(['columns', 'glazed', 'same', 'closed']), FLAGS = new Set(['arch', 'lintel', 'inset', 'porch', 'noporch', 'house']), COLOURS = new Set(['fr', 'in', 'trim', 'glass', 'cornice', 'cap', 'slab', 'rc', 'roof']);
+const KINDS = new Set(['punch', 'grid', 'bands', 'piers', 'curtain', 'plain']), GROUND = new Set(['columns', 'glazed', 'same', 'closed']), FLAGS = new Set(['arch', 'lintel', 'inset', 'porch', 'noporch', 'house', 'wide', 'peak']), COLOURS = new Set(['fr', 'in', 'trim', 'glass', 'cornice', 'cap', 'slab', 'rc', 'roof', 'paint', 'gable']);
 /* A phone takes the warm tint of daylight out of its pictures, and the ride's sun puts it back in: so a colour read off a photo has to lose it first */
 const hex = (s, t) => { if (!/^[0-9a-f]{6}$/.test(s)) throw new Error(`not a colour: ${s} in "${t}"`); const c = parseInt(s, 16), r = c >> 16, g = c >> 8 & 255, b = c & 255, l = r * .3 + g * .59 + b * .11, k = l < 100 ? .78 : l < 130 ? .78 + (l - 100) / 30 * .06 : .84 /* the ride's sun is brighter than a photo's, and dark walls gain most from it */; return Math.round(r * .96 * k) << 16 | Math.round(g * k) << 8 | Math.min(255, Math.round(b * 1.09 * k)); };
 /* The ride's brown brick takes a third of the colour out of what it is painted with (bricks() in next/src/facade/shader.js): put it in beforehand */
@@ -34,7 +34,7 @@ export function lookOf(text) {
     else if ((m = /^L(\d+)$/.exec(w))) o.levels = +m[1]; else if ((m = /^w([\d.]+)x([\d.]+)$/.exec(w))) o.win = [+m[1], +m[2]]; else if ((m = /^p(\d)x(\d)$/.exec(w))) o.panes = [+m[1], +m[2]];
     else if ((m = /^(bd|b|s|d|top|skip|g|blank)([\d.]+)$/.exec(w))) o[{ b: 'bay', s: 'sill', d: 'depth', g: 'groundH' }[m[1]] ?? m[1]] = +m[2];
     else if ((m = /^(low|up)(\d+):(\w+)-([0-9a-f]{6})$/.exec(w)) && m[3] in SURFACES) o[m[1]] = [+m[2], m[3], deep(m[3], hex(m[4], text))]; else if ((m = /^ends:(\w+)-([0-9a-f]{6})$/.exec(w)) && m[1] in SURFACES) o.ends = [m[1], deep(m[1], hex(m[2], text))];
-    else if ((m = /^(blank|balon):([a-z.]+)$/.exec(w))) o[m[1] === 'blank' ? 'shut' : 'balon'] = ways(m[2], text); else if ((m = /^(bal|mask):([x.]+)$/.exec(w))) o[m[1]] = m[2]; else if ((m = /^rail:(bars|panel|glass)$/.exec(w))) o.rail = m[1];
+    else if ((m = /^(blank|balon):([a-z.]+)$/.exec(w))) o[m[1] === 'blank' ? 'shut' : 'balon'] = ways(m[2], text); else if ((m = /^(bal|mask):([x.]+)$/.exec(w))) o[m[1]] = m[2]; else if ((m = /^rail:(bars|panel|glass)$/.exec(w))) o.rail = m[1]; else if ((m = /^porch([012])$/.exec(w))) o.porches = +m[1]; else if ((m = /^heads:(arch|stone|plain)$/.exec(w))) o.heads = m[1];
     else if ((m = /^(\w+):(\w+)$/.exec(w)) && COLOURS.has(m[1])) o[m[1]] = hex(m[2], text); else throw new Error(`not understood: ${w} in "${text}"`); }
   return o;
 }

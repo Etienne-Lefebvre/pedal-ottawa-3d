@@ -1,7 +1,7 @@
 // js/seen-walls.js — what the walls of single buildings look like, read off a public photograph of each, one building on a line:
 //   OpenStreetMap id | its look, in the words of js/look.js | the photograph | what it is
 // The photographs: k and a number is a street photo on KartaView (CC BY-SA 4.0, by its contributors; api.kartaview.org/2.0/photo/<number>), c and a name a file on Wikimedia Commons,
-// f and an id a photograph on Fotoshi (CC BY 4.0, by the photographers named in tools/data/building-photos.md), anything else an address. What a photo doesn't show, such as the back of a house, follows from the side it shows. Colours are chosen by eye and allow for the light of the day.
+// f and an id a photograph on Fotoshi (CC BY 4.0, by the photographers named in tools/data/building-photos.md), r and a number an entry of the City of Ottawa's Heritage Register (tools/heritage-register.mjs prints it), anything else an address. What a photo doesn't show, such as the back of a house, follows from the side it shows. Colours are chosen by eye and allow for the light of the day.
 // next/tools/split.mjs puts these into the ride: they come before js/known-walls.js and the guesses of js/wall-colours.js.
 const LINES = `
 w230598618 | concrete:aca08e L16 grid b3.1 w2.3x2.15 s.9 p2x1 top6.2 skip6.5 g8.3 columns blank13 in:98826a | c Pearkes_Building_main_tower_Rideau_Canal.jpg | National Defence, north tower
@@ -2180,5 +2180,33 @@ w264692941 | panel:b0b7bb L14 bands b4.5 w4.5x2.3 p3x1 glass:6a8796 fr:8f979c lo
 w131639101 | stone:b9b09f L10 b3 w2.3x2 p2x1 fr:3c3f41 cornice:8a8377 low2:granite-565250 g5 glazed | c Blackburn Building - 01.jpg | Pale stone with arches on the top storeys, the Blackburn Building, 85 Sparks Street
 w1213165315 | panel:d5cfc4 L26 b3 w1.7x1.8 bal:.xx. rail:bars fr:3a3a3a low6:panel-b08a5a g5 glazed | https://renx.ca/gwlra-ready-to-take-its-fourth-livmore-in-ottawa-to-market | A pale tower on a bronze foot, Livmore Westboro, 300 McRae Avenue, after the owner's drawing
 w1519953783 | panel:d6d7d5 L24 grid b3 w1.9x2 d.2 fr:26282b low2:siding-8a4232 g5 glazed | https://obj.ca/developer-mixes-hotel-apartment-units-in-24-storey-tower-proposed-for-rideau-street | A white grid over a red-brown foot, the AC Hotel, 201 Rideau Street, after the developer's drawing
+w131639112 | buff:8f6450 L18 piers b4 w2.8x1.9 in:a98c78 g5 | r 60_13021 | Carleton Tower (Sheraton Hotel), 150 Albert St
+w131908844 | brick:84503c L3 b2.3 w1.1x1.7 lintel cornice:4a3b33 trim:b5a690 | r 60_17056 | Wendell/Windsor Arms Apartments, 110 Gloucester St
+w167817026 | brick:8a4a38 L2 b2.4 w1.5x1.8 p2x2 fr:3a2a26 cornice:4a5a66 | r 60_16898 | 150 Gloucester St
+w266680069 | brick:7a463c L3 b3.4 w1.1x1.7 trim:d6c8ac ends:buff-c2a27c cap:5a4a3c | r 60_17054 | Desmond Apartments, 214 Gloucester St
+w481816908 | brick:a0513c L3 b2.6 w1x1.7 lintel cornice:8d5040 bal:.xx. rail:bars rc:e8e6e0 bd1.6 balon:w | r 60_17117 | 15 Macdonald St
+w167410333 | buff:c79d88 L6 b4.2 w3x1.9 p3x1 fr:5a6870 low1:panel-4a6070 cap:3a3f44 | r 60_16542 | 171 Nepean St
+w131908860 | brick:8a523c L3 b2.6 w1.3x1.6 trim:c9b597 cornice:6a4a3a | r 60_16541 | 155 O'Connor St
+w211819541 | brick:98492f L3 piers b3.4 w2.5x2.2 p4x3 in:98492f trim:c9b99a cornice:c9b99a fr:3c4650 | r 60_12821 | 88 Slater St
+w142846054 | buff:d6d4ce L3 b2.6 w1x1.7 cornice:2e3033 trim:2e3033 bal:.xx. rail:bars rc:2e3033 bd1.6 balon:n | r 60_16615 | 480 Cooper St
+w132680053 | buff:c3b08a L3 b2.9 w1.3x1.6 p2x2 trim:d8cdb4 cap:8a7d66 | r 60_17053 | 290 Gloucester St
+w482238181 | brick:7a3a30 L3 b2.4 w1x1.7 bal:.x. rail:bars rc:3a3c3e bd1.4 balon:se cornice:2e2c2c | r 60_16493 | 255 Nepean St
+w308499605 | brick:8a4c38 L3 b3 w1.2x1.6 bal:xx rail:bars rc:d9cba0 bd1.8 balon:s up3:buff-a58a66 cornice:5a4a38 | r 60_17221 | 447 Somerset St W
+w264549125 | buff:a8835c L3 b3.4 w1.6x1.5 p3x1 trim:8a4a38 cap:8a4a38 | r 60_7487 | 200 Laurier Ave E
+w584818054 | brick:94493a L2 b2.6 w1x1.9 arch cornice:3a3f3c | r 60_17102 | 270 Lyon St N
+w319808704 | brick:9a4434 L2 b3.4 w1.7x1.3 p3x2 cap:6a3a30 | r 60_17243 | 326 Lyon St N
+w481266877 | brick:9a4c38 L3 b2.6 w1x1.6 bal:xxx rail:bars rc:e6e3d8 bd2 balon:se cornice:d9d3c4 | r 60_16650 | 77 Florence St
+w479521683 | brick:95483c L3 b2.3 w1x1.6 bal:.x. rail:bars rc:ddd5c4 bd1.6 balon:w cornice:3a2c2a | r 60_7558 | 393 Nelson St
+w255223528 | brick:8f4a3a L3 b2.7 w1.1x1.6 trim:d8cfb8 cornice:4a5a48 | r 60_7729 | 2 Sweetland Ave
+w460394285 | stucco:cfc6b4 L3 b3 w1x1.7 up3:siding-5a5f64 | r 60_7698 | 259 B Wilbrod St
+w481435560 | brick:97463c L3 b2.8 w1.1x1.7 bal:xxx rail:bars rc:eceae4 bd2.2 balon:n up3:siding-3a3c40 cornice:e6e3da | r 60_7699 | Miskin, 278 Wilbrod St
+w244441762 | brick:6f3f30 L3 b2.8 w1.2x1.7 arch bal:x.x rail:bars rc:d9d2c2 bd1.4 balon:nw cap:3a2a24 | r 60_12698 | 470 Albert St
+w313341421 | buff:c49a62 L2 bands b3.6 w3x1.9 p3x1 g3.8 trim:d8c39a cap:e0d8c4 | r 60_16973 | 205 Catherine St
+w321748274 | brick:8f4a3c L3 b2.4 w1x1.6 bal:xxx rail:bars rc:e4e2da bd2.2 balon:ne cornice:3a403c trim:c9c2b2 | r 60_7435 | The Tiraymore, 362 Friel St
+w628364478 | buff:d6c49c L2 b2.4 w.95x1.6 trim:6a3f34 cornice:6a3f34 | r 60_412 | 285 King Edward Ave
+w479751961 | brick:7c4434 L3 b2.8 w1.7x1.5 p3x2 trim:c8b89c cap:9a8a74 | r 60_17172 | 575 MacLaren St
+w481266938 | brick:7a4a3a L3 b2.4 w1.2x1.6 trim:c4b69c cornice:4a3a32 | r 60_16669 | 441 McLeod St
+w479521495 | brick:703a32 L3 b2.5 w1x1.6 trim:c9bfae cap:c9bfae | r 60_7584 | 184 Osgoode St
+w466690339 | brick:9c5040 L3 b2.9 w1.6x1.4 p2x1 trim:d8d0c0 cornice:4a4a48 | r 60_7633 | 200 Stewart St
 `;
 export const SEEN = new Map(LINES.trim().split('\n').filter(Boolean).map((l) => { const [id, look, source, what = ''] = l.split('|').map((s) => s.trim()); return [id, { look, source, what }]; }));
