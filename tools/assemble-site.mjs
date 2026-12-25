@@ -20,7 +20,7 @@ export const versioned = (html, version) => html.replace(/((?:href|src)=")\.\/(c
 /** index.html that sends computers on to the new ride, with a link to it beside the credits */
 export const withChoice = (html) => {
   const script = fs.readFileSync(path.join(ROOT, 'tools/start-choice.js'), 'utf8').trim();
-  const links = [[/<head>/, () => `<head>\n  <script>\n${script}\n  </script>`], [/(<button id="btn-credits")/, () => '<a class="attribution-btn" href="./?ride=new" data-fr="La nouvelle balade">The new ride</a>\n    <button id="btn-credits"']];
+  const links = [[/<head>/, () => `<head>\n  <script>\n${script}\n  </script>`], [/(<button id="btn-credits")/, () => '<a class="attribution-btn" href="./?ride=new" data-fr="La nouvelle balade">The new ride</a> ·\n    <button id="btn-credits"']];
   for (const [at, text] of links) { if (!at.test(html)) throw new Error(`index.html has no ${at}`); html = html.replace(at, text); }
   return html;
 };
