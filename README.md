@@ -1,13 +1,13 @@
 # Slop Ottawa
 
-A bike ride through a 3D central Ottawa in the browser, at 1:1 and on the real relief.
+A bike ride through a 3D Ottawa in the browser, at 1:1 and on the real relief.
 
 **Ride it: https://etienne-lefebvre.github.io/slop-ottawa/** (a recent browser with WebGL 2, best on a computer). If it's slow, pick
 Medium or Low under Graphics in the menu.
 
-You start by bike at Elgin Street and Laurier Avenue. The map covers 2.0 × 2.4 km: Elgin, Laurier, the Rideau Canal, Parliament Hill,
-the Ottawa Locks, the ByWard Market and part of uOttawa. There are 27 sights to find and photograph, nine deliveries to ride, and a
-canal to skate on in winter. The page is in English and French.
+You start by bike at Elgin Street and Laurier Avenue. The map covers 52 km²: downtown, the Glebe, Hintonburg, Vanier, New Edinburgh, Carleton
+University and Hull across the river, with 874 km of streets and paths. There are 47 sights to find and photograph, 15 deliveries to ride, and
+the whole Rideau Canal to skate on in winter, from the locks to Dow's Lake and Hartwells. The page is in English and French.
 
 The ride runs on the engine of [Boris Bikes](https://github.com/terminum-labs/boris-bikes), a ride through London. Its light, walls,
 people, cars and sounds were changed for Ottawa's hills, streets, buildings and winter.
@@ -18,7 +18,7 @@ mrdoob. It is archived in this repository ([FIRST_RIDE.md](FIRST_RIDE.md)), and 
 
 ## What is real and what isn't
 
-**From data:** streets with their widths and lanes, bridges and the relief, 4,083 buildings with their heights and roofs, trees, street
+**From data:** streets with their widths and lanes, bridges and the relief, 43,208 buildings with their heights and roofs, trees, street
 lamps, benches, bus stops, traffic signals, protected bike lanes, and the names of the shops. OC Transpo's buses drive one weekday's
 timetable. The sun and the moon stand where they stand over Ottawa on that date and at that hour.
 
@@ -31,6 +31,9 @@ and ironwork are simplified, and follow openly licensed photographs listed in
 **Looked up one by one:** the walls of 183 buildings on and near Elgin, Bank, Lisgar, Laurier, Rideau and Wellington, with the source of each in
 [js/known-walls.js](js/known-walls.js). They come from [Capital Modern](https://capitalmodern.ca/), a few other sites and, for 126 buildings,
 mostly on Elgin, Bank and Lisgar, from photographs on Wikimedia Commons.
+
+**Missing:** the City of Ottawa's lists end at the river. In Gatineau no sidewalk was measured, trees have no species, and no STO buses drive.
+The landmarks outside the centre, such as the Museum of History, are plain buildings with their real outline and height.
 
 **Assumed:** the walls of all other buildings, which follow from their kind, height and size. So do porches, balconies, cornices and what
 stands on the roofs. The rooms and goods behind windows are made up, and so are the little stories of the deliveries. How busy the streets and parking lots are is a guess. Every protected

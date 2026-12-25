@@ -11,27 +11,46 @@ node next/serve.mjs          # http://127.0.0.1:8777/    ?at=x,z,compass starts 
 
 ## The map
 
-In this order, about 20 seconds in all once the downloads are there. `gather.mjs` reads the data of the current ride (`js/ottawa-geodata.js` and `tools/data/cache/`), the others only its result.
+The outline is in `js/ottawa-area.js`: about 10 × 8 km, 52 km², as the user drew it. Everything downloads by itself into `tools/data/cache/wide/` (about 700 MB, not in Git).
+
+**From the web**, needed once, or to bring the map up to date:
 
 ```sh
-npm run data:osm                                           # everything from OpenStreetMap; needed once, or to bring the map up to date
-node next/tools/gather.mjs                                 # tools/data/cache/next/ottawa.json
-.venv/Scripts/python.exe next/tools/build_map.py           # next/data/ground.json, buildings.json, streets.json
-node next/tools/ground.mjs                                 # next/data/ground.bin, a smooth surface for every street
+npm run data:osm                                                        # everything from OpenStreetMap, in pieces; goes on where it stopped
+.venv/Scripts/python.exe -I tools/fetch-wide-heights.py                 # the federal 1 m survey: ground, roofs and trees
+.venv/Scripts/python.exe -I tools/build-wide-ground.py                  # from it the 4 m terrain and the heights of the bridges
+.venv/Scripts/python.exe -I tools/fetch-ottawa-heights.py               # the City's building heights
+.venv/Scripts/python.exe -I tools/fetch-wide-sidewalks.py               # the City's sidewalks, for street widths
+.venv/Scripts/python.exe -I tools/fetch-wide-trees.py                   # the City's trees
+.venv/Scripts/python.exe -I tools/fetch-ottawa-buses.py [YYYY-MM-DD]    # next/data/buses.z, one day of OC Transpo's timetable
+```
+
+**The build**, in this order, about MINUTES minutes:
+
+```sh
+npm run data:geo                                    # tools/data/cache/wide/ottawa-geodata.js: buildings, streets, trees
+node next/tools/gather.mjs                          # tools/data/cache/wide/ottawa.json: what the ride needs of it
+.venv/Scripts/python.exe next/tools/build_map.py    # ground, houses and streets as shapes, into tools/data/cache/wide/built/
+node next/tools/ice.mjs                             # the skateway: middle line, widths, stairs, huts, rinks
+node next/tools/ground.mjs                          # a smooth surface for every street, and the bridge decks
+node next/tools/split.mjs                           # next/data/: map.z, far.z, ice.js and b/, one file for every 512 m
+node next/tools/french.mjs                          # next/data/french.json, the French names
 .venv/Scripts/python.exe next/tools/picture.py out.png [x0 z0 x1 z1] [pixels a metre]    # look at it from above
 ```
 
 Metres: x east, z south, origin and axes as in the first ride. Heights are above the street at Laurier and Elgin.
 
-After changing `js/ottawa-geodata.js`, `js/known-walls.js` or one of these tools, run `gather`, `build_map` and `ground` again, then `npm test`.
+After changing `js/known-walls.js` or one of these tools, run the build again from the step that reads it, then `npm test`.
+
+`OTTAWA_MAP=small` in front of any of these builds the centre alone from the first ride's data (`js/ottawa-geodata.js`), for a quick try. `split.mjs <folder>` writes elsewhere, and `OTTAWA_DATA=<folder> node next/serve.mjs` rides on that map without touching `next/data`.
 
 ### Files of the first ride
 
 The new ride and its tools read these in `js/`. Never delete one while clearing out what only the first ride needs:
 
-- **The map:** `ottawa-geodata.js`, `ottawa-frame.js`, `ottawa-locks.js`, `terrain.js`, `terrain-grid.js`, `street-names.js`, `building-shapes.js`, `known-walls.js`, `wall-colours.js`.
+- **The map:** `ottawa-area.js`, `ottawa-frame.js`, `ottawa-locks.js`, `terrain.js`, `terrain-grid.js`, `street-names.js`, `building-shapes.js`, `known-walls.js`, `wall-colours.js`.
 - **Models:** `churches.js` and every `landmark-*.js`, with what those import.
-- **Time:** `sun.js`, `winter.js`, `phenology.js`, and `ottawa-buses.js` for the timetable.
+- **Time:** `sun.js`, `winter.js`, `phenology.js`.
 
 `node next/check-imports.mjs` finds a missing one.
 
@@ -41,16 +60,18 @@ Each opens the ride in a test browser of its own. Only one runs at a time: a sec
 
 ```sh
 node next/check-imports.mjs   # every file and name that is asked for exists; no browser, one second
-node next/check-hills.mjs     # does everything lie on the ground?
+node next/check-hills.mjs     # does everything lie on the ground? One block in six; check-hills.mjs 1 takes all of them
 node next/check-steep.mjs     # rides down the steepest streets
-node next/check-ride.mjs      # is anything in the way on any street?
+node next/check-ride.mjs      # is anything in the way on any street? 5 minutes
 node next/check-bridges.mjs   # rides over and under every bridge
-node next/check-paths.mjs     # rides every bike path, and the footpaths over and under bridges
+node next/check-paths.mjs 6   # rides every sixth bike path, and footpath over and under bridges; without a number all of them
 node next/check-buses.mjs     # finds a way for every bus of the timetable and drives four places for 160 seconds
 node next/check-skate.mjs     # skates the canal both ways, uses every stair, and watches the other skaters
 node next/check-game.mjs      # finds and photographs every sight, rides every delivery
 node next/measure.mjs "" high,medium,low all    # pictures a second at fixed places
 node next/memory.mjs          # what fills the graphics memory
+node next/load-profile.mjs    # what the time goes into while the ride loads
+node next/stream-check.mjs    # rides fast through the city: does a picture ever wait for a block?
 node next/look.mjs <folder> name=x,z,compass name=x,z,height,compass,pitch,fov    # pictures: from the bike, or from anywhere
 ```
 
@@ -68,23 +89,27 @@ node next/serve.mjs 8780 <folder>     # looks at it at http://127.0.0.1:8780/
 
 ## How it works
 
+- **The city comes in blocks** of 512 m. `data/map.z` holds what the game needs everywhere from the first moment: streets, crossings, water, bridges, trees and the heights of the ground. `src/blocks.js` fetches the files in `data/b/` for what lies round the rider, builds them in small steps between two pictures and takes the shapes down again far behind. What the game's rules need (walls, lamps, curbs, parked cars) is added once and stays. `src/far.js` draws the city beyond as plain blocks from `data/far.z`.
+  - Whatever builds something for a block is a generator with a `yield` every millisecond or so. A module that needs to know about every block registers with `blocks.tell(fn)`.
+  - In the checks, `LDN.whole()` builds every block once, `LDN.around(x, z, r)` those near a point. With `?keep` in the address, shapes keep their numbers in memory after they went to the graphics card.
+  - `src/data.js` reads the `.z` files, `tools/ldn.mjs` writes them: a JSON head and lists of numbers.
 - **Heights.** Every height in the game means "above the street at this spot". The ground is added only where something is drawn (`src/land.js`): once for what stands still, every frame for what moves. Shaders take it off again with `landY` where they mean "above the street".
 - **Ground.** `src/lay.js` cuts streets and sidewalks into squares as large as the ground allows. `onTop` in `src/land.js` keeps paint above the street. Five layers: street, sidewalk, grass, gravel, asphalt path. `src/edge.js` carries land and river on past the map.
-- **Buildings.** `src/buildings.js` is our own. Walls and roofs are the measured ones (`js/building-shapes.js` of the current ride). All walls of a building keep the same storeys, and a street that runs into a building gets an archway or a garage door. Colour, storeys, shops and glass come from `js/known-walls.js` for the 183 researched buildings and from `js/wall-colours.js` for the others.
-- **Styles.** `src/facade/styles/` has ten for Ottawa: `redbrick_house`, `garage`, `walkup`, `main_street`, `stone_block`, `precast`, `balcony_tower`, `condo`, `glass_tower`, `court`. Each file says what it fits (`fits`), draws the wall (`layout`) and adds mouldings near you (`dress`), as in the engine's `docs/FACADES.md`. New here: `solids`, plain boxes for ribs, slabs, balconies, porches and cornices. `src/boxes.js` draws all of them from one small table, the big ones as far as you can see and the small ones only nearby. `room` in `data/buildings.json` keeps porches off paths and sidewalks.
+- **Buildings.** `src/buildings.js` is our own. Walls and roofs are the measured ones (`js/building-shapes.js`). All walls of a building keep the same storeys, and a street that runs into a building gets an archway or a garage door. Colour, storeys, shops and glass come from `js/known-walls.js` for the 183 researched buildings and from `js/wall-colours.js` for the others.
+- **Styles.** `src/facade/styles/` has ten for Ottawa: `redbrick_house`, `garage`, `walkup`, `main_street`, `stone_block`, `precast`, `balcony_tower`, `condo`, `glass_tower`, `court`. Each file says what it fits (`fits`), draws the wall (`layout`) and adds mouldings near you (`dress`), as in the engine's `docs/FACADES.md`. New here: `solids`, plain boxes for ribs, slabs, balconies, porches and cornices. `src/boxes.js` draws all of them from one small table, the big ones as far as you can see and the small ones only nearby. `room` in a block's file keeps porches off paths and sidewalks.
 - **Shops** stand where OpenStreetMap has them and carry their real names. A shop front nobody mapped becomes an office.
 - **Road markings** (`src/road/paint.js`) follow from the lanes, signals, stop signs and crosswalks in OpenStreetMap.
-- **Two levels.** `src/deck.js`: `data/decks.bin` holds the height of every bridge, on the same grid as the ground. Whatever moves carries `up`, 0 for the ground and more for a bridge, and `land(x, z, up)` and the walls ask for it. `src/deck-shapes.js` builds slabs, railings and piers. Where the piers stand is a guess (`make_piers` in `tools/build_map.py`), and so is the railing.
-- **Bike lanes.** `bike` in `data/streets.json` says for every street piece how wide the lanes are on each side and which way they go. `span(e)` in `src/streets.js` is what they leave to the cars: traffic, parking and paint use it. `src/road/cycling.js` paints the lanes and sets the curbs beside protected ones.
+- **Two levels.** `src/deck.js`: `map.z` holds the height of every bridge, on the same grid as the ground. Whatever moves carries `up`, 0 for the ground and more for a bridge, and `land(x, z, up)` and the walls ask for it. `src/deck-shapes.js` builds slabs, railings and piers. Where the piers stand is a guess (`make_piers` in `tools/build_map.py`), and so is the railing.
+- **Bike lanes.** `bike` in `map.z` says for every street piece how wide the lanes are on each side and which way they go. `span(e)` in `src/streets.js` is what they leave to the cars: traffic, parking and paint use it. `src/road/cycling.js` paints the lanes and sets the curbs beside protected ones.
 - **Stairs and rails** are in `src/road/ways.js`.
 - **Traffic lights** are in `src/props.js` (`arms`, `signals`, `walking`) with the models `traffic_light`, `signal_arm` and `signal_head`. `src/name-signs.js` hangs the street names on the poles.
-- **Buses.** `src/buses.js` reads `js/ottawa-buses.js` of the current ride, finds a way over the streets from stop to stop and puts a bus where the timetable has one at that moment (`src/clock.js`). `src/traffic.js` drives it like a car and pulls it in to the curb.
+- **Buses.** `src/buses.js` reads `data/buses.z`, finds a way over the streets from stop to stop and puts a bus where the timetable has one at that moment (`src/clock.js`). `src/traffic.js` drives it like a car and pulls it in to the curb.
 - **Parked cars.** `tools/parking.py` lays the stalls into the parking lots and the rows beside the streets where OpenStreetMap has parking. `src/parking.js` fills them.
 - **Shop floors.** A building has one floor level, but `level` in `src/buildings.js` starts each front with shops level with its own sidewalk.
-- **Landmarks.** `src/sights.js` puts the models of the current ride (`js/landmark-*.js`) on the map. `hide` in `data/buildings.json` names the plain buildings that give way: 1 keeps their walls as barriers, 2 leaves that to the model. Sizes on a model's corners (`aD`) are plain numbers: three.js turns them into half floats itself.
-- **Churches.** `src/churches.js` builds them with `js/churches.js` of the current ride: measured towers, windows between buttresses, roofs of slate or copper. `gather.mjs` puts their walls and the distance to the street into `ground.json`.
+- **Landmarks.** `src/sights.js` puts the models of the current ride (`js/landmark-*.js`) on the map. `hide` in a block's file names the plain buildings that give way: 1 keeps their walls as barriers, 2 leaves that to the model. Sizes on a model's corners (`aD`) are plain numbers: three.js turns them into half floats itself.
+- **Churches.** `src/churches.js` builds them with `js/churches.js` of the current ride: measured towers, windows between buttresses, roofs of slate or copper. `gather.mjs` puts their walls and the distance to the street into the map.
 - **Seasons.** `src/season.js` turns the day of the year into sun, moon, snow, ice, straw and leaves, with the plain-number files of the current ride (`js/sun.js`, `js/winter.js`, `js/phenology.js`). `season.show()` puts all of it into the shaders. The snow itself is in `src/light/`: a material with `NO_SNOW` in its `defines` stays bare.
-- **The canal and its ice.** `src/canal.js` has the water's middle line and edge in plain numbers, `src/ice.js` where one can skate, with stairs, huts and rinks. `src/skateway.js` draws it, `src/skating.js` is you on skates, `skater` and `glide` in `src/people.js` are the others.
+- **The canal and its ice.** `src/canal.js` has the water's middle line and edge in plain numbers from `data/ice.js` (written by `tools/ice.mjs`), `src/ice.js` where one can skate, with stairs, huts and rinks. `src/skateway.js` draws it, `src/skating.js` is you on skates, `skater` and `glide` in `src/people.js` are the others.
 - **The game.** `src/game.js` finds the way, runs deliveries and the camera. `src/sightlist.js` has the sights: every text needs both languages and a source in `src`. `src/jobs.js` has the deliveries, `src/goods.js` the models on the front rack. `tests/next-game.test.mjs` checks them.
 - **Shop windows.** The rooms, goods and bills behind and on the glass are one sheet of pictures, `data/shops.webp`: the engine's, with a row of Bank Street in place of the London street that the glass mirrored, and the British bills drawn anew in both languages (`tools/shopsheet.py`; it says which pictures it needs).
 - **Two languages.** `src/lang.js`: `tr('Map', 'Carte')` for a text, `named(o)` for something with `name` and `fr`, `place(n)` for a street or district (`data/french.json`, written by `tools/french.mjs`). New text needs both.

@@ -272,7 +272,29 @@ Seven more things were repaired in the night of 25 December 2026:
 - **War Memorial:** a floodlight at night, as in two photographs.
 - **Jolts:** the ground is ironed wherever a street or path bends sharply under a wheel, by at most 45 cm. The worst places were on the ramps to Mackenzie King Bridge (Slater Street -23,-130, Albert Street 36,-211 and 80,-239) and on Alexandra Bridge (-972,-1076).
 
-What still isn't right: around the map the land is an empty plain, and Alexandra Bridge ends in the river. The boundary between rock and lawn is patchy close up, for example at -516,-1315. A bicycle rack at 8,-304 and benches at the lookout at -686,-899 stand on ground that is too steep for them.
+What still isn't right: the boundary between rock and lawn is patchy close up, for example at -516,-1315. A bicycle rack at 8,-304 and benches at the lookout at -686,-899 stand on ground that is too steep for them.
+
+### The larger map, night of 25 December 2026
+
+The user drew a red line on a map of Ottawa and asked for everything inside it. It replaces the earlier decision to keep the map as it was. The outline is in `js/ottawa-area.js`: from Lac Leamy and Beechwood in the north to Vincent Massey Park in the south, and from the Champlain Bridge to St. Laurent, about 10 × 8 km with Hull on the other side of the river.
+
+| | Before | Now |
+|---|---|---|
+| Area | 4.8 km² | 52 km² |
+| Streets and paths | 90 km | 874 km |
+| Buildings | 4,083 | 43,208 |
+| Skateway | 2.1 km, up to the edge of the map | 6.2 km, all of it from the locks to Hartwells, with the arm on Dow's Lake |
+| Sights, deliveries, start places | 27, 9, 10 | 47, 15, 24 |
+| Buses | what crosses the centre | 4,539 trips on 73 lines |
+| Map files | all of it at the start | 6.6 MB at the start, then 59 kB for every 512 m block one comes near; 22 MB in all |
+
+**How.** The city is cut into blocks of 512 m. The rules of the game (streets, walls, signals, heights) are known everywhere from the start; shapes exist only within about 900 m of the rider and are built in small steps between two pictures. Beyond that stand plain houses on a coarse ground.
+
+**What there is no data for:**
+
+- **Gatineau.** The City of Ottawa's lists end at the river: no sidewalk outlines, no list of trees with their species, no building heights of its own. There the streets have usual widths, trees stand where OpenStreetMap or the federal survey sees them, and heights come from the survey. The buses of the STO aren't in OC Transpo's timetable, so none drive there.
+- **Walls** outside the old map follow from a building's kind, age where it is known, height and size. The 183 researched buildings are all in the centre.
+- **The landmarks out there** (Museum of History, War Museum, Supreme Court, Rideau Hall, Lansdowne) are plain buildings with their real outline and height, not models of their own.
 
 ## What changes in the way we work
 

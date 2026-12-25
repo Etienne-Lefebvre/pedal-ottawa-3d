@@ -1,10 +1,12 @@
 """Downloads the City of Ottawa's list of its own trees, from which tools/place-trees.mjs plants the ride's.
 
 Source: City of Ottawa, Forestry map service, layer 0 (Tree Inventory): trees on the streets and in the City's parks, with
-their species and trunk. Output: tools/data/cache/ottawa_trees.json, { "trees": [[E, N, species, trunk in cm], ...] },
+their species and trunk. Output: tools/data/cache/wide/trees.json, { "trees": [[E, N, species, trunk in cm], ...] },
 UTM 18N metres. Trees on federal land, such as Parliament Hill, aren't in it: those come from OpenStreetMap.
 
-usage: .venv/Scripts/python.exe -I tools/fetch-ottawa-trees.py
+For the whole map of the new ride. The first ride's own is tools/fetch-ottawa-trees.py. Gatineau's trees aren't in it either.
+
+usage: .venv/Scripts/python.exe -I tools/fetch-wide-trees.py
 """
 import json
 import os

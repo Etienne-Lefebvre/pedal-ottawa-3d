@@ -1,9 +1,11 @@
 """Downloads the City of Ottawa's surveyed sidewalk outlines, from which tools/build-ottawa-geodata.mjs measures street widths.
 
-Source: City of Ottawa, TopographicMapping map service, layer 5 (Sidewalks). Output: tools/data/cache/ottawa_sidewalks.json,
+Source: City of Ottawa, TopographicMapping map service, layer 5 (Sidewalks). Output: tools/data/cache/wide/sidewalks.json,
 { "sidewalks": [[[E, N], ...], ...] }: every ring in UTM 18N metres.
 
-usage: .venv/Scripts/python.exe -I tools/fetch-ottawa-sidewalks.py
+For the whole map of the new ride. The first ride's own is tools/fetch-ottawa-sidewalks.py. Gatineau has no such list.
+
+usage: .venv/Scripts/python.exe -I tools/fetch-wide-sidewalks.py
 """
 import json
 import os
