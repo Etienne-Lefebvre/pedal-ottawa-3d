@@ -1,7 +1,7 @@
 // Do OC Transpo's buses find their way? First every course of the timetable on this ride's streets, then the traffic itself at a few busy stops:
 //   node next/check-buses.mjs
 import { open } from './open.mjs';
-const g = await open({ size: [640, 360] }), R = await g.page.evaluate(() => {
+const g = await open({ size: [640, 360], whole: true }), R = await g.page.evaluate(() => {
   const B = LDN.traffic.buses, S = LDN.streets, D = B.trips.map(t => t.p), P = [...new Set(D)], bad = new Map(), long = []; let stops = 0, missed = 0, none = 0, km = 0;
   const name = B.names ??= null; for (const p of P) { const W = B.way(p[2]), n = Math.ceil(p[2].length / 3); stops += n; if (!W) { none++; missed += n; continue; } missed += W.missed; km += W.stops.at(-1).m / 1000; for (let i = 1; i < W.stops.length; i++) { const a = W.stops[i - 1], b = W.stops[i], pa = S.at(W.way[a.k] >> 1, W.way[a.k] & 1 ? a.s : S.len[W.way[a.k] >> 1] - a.s, {}), pb = S.at(W.way[b.k] >> 1, W.way[b.k] & 1 ? b.s : S.len[W.way[b.k] >> 1] - b.s, {}), d = Math.hypot(pa.x - pb.x, pa.z - pb.z), m = b.m - a.m; if (m > d * 1.9 + 120) { const k = [pa.x, pa.z, pb.x, pb.z].map(Math.round).join(' '); if (!bad.has(k)) bad.set(k, Math.round(m) + ' m instead of ' + Math.round(d)); } if (b.at - a.go > 5 && m / (b.at - a.go) > 16) long.push([Math.round(m), b.at - a.go]); } }
   const at = h => B.trips.filter(t => [h * 3600 - t.from, (h + 24) * 3600 - t.from].some(q => q >= 0 && q <= t.end - t.from)).length;

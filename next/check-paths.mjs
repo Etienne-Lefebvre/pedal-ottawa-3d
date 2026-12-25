@@ -1,7 +1,7 @@
 // Can the bike paths be ridden from end to end? node next/check-paths.mjs  A robot rides every bike path and pathway of the map, and every footway that passes over or under a bridge,
 // and reports where it gets stuck, what jolts it, and where a path is steep. The paths come from tools/data/cache/next/ottawa.json (next/tools/gather.mjs), because the ride itself only knows streets.
 import { open } from './open.mjs';
-const g = await open({ size: [640, 360] }), R = await g.page.evaluate(async () => {
+const g = await open({ size: [640, 360], whole: true }), R = await g.page.evaluate(async () => {
   const { land } = await import('/src/land.js'), { deckAt, rise } = await import('/src/deck.js'), S = LDN.streets, B = LDN.bike, [X0, Z0, X1, Z1] = LDN.ground.bounds, D = await (await fetch('/ours/tools/data/cache/next/ottawa.json')).json(), out = []; LDN.ride(); LDN.hold(true); LDN.A.traffic(0);
   const inside = ([x, z]) => x > X0 + 8 && x < X1 - 8 && z > Z0 + 8 && z < Z1 - 8; let metres = 0, dry = 0;
   for (const w of D.ways) {

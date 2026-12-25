@@ -14,7 +14,7 @@ const away = ({ box: [x0, z0, x1, z1] }, x, z) => Math.hypot(Math.max(x0 - x, 0,
 export class Blocks {
   /** reach: how far from the rider blocks are built, in metres. */
   constructor(renderer, scene, reach = 1000) {
-    this.r = renderer; this.scene = scene; this.reach = reach; this.all = new Map(); this.up = new Set(); this.known = new Set(); this.fns = []; this.job = null; this.asked = 0; this.at = [0, 0]; this.lost = 0; this.seen = new WeakSet(); this.waits = false;
+    this.r = renderer; this.scene = scene; this.reach = reach; this.all = new Map(); this.up = new Set(); this.known = new Set(); this.fns = []; this.job = null; this.asked = 0; this.at = [0, 0]; this.lost = 0; this.seen = new WeakSet(); this.waits = false; this.lean = true;
     for (const [x, z, bytes] of MAP.head.blocks) this.all.set(x + '_' + z, { k: x + '_' + z, x, z, bytes, box: [x * SIZE, z * SIZE, (x + 1) * SIZE, (z + 1) * SIZE], pack: null, asked: false, stood: false, curbs: [], paint: [] });
     // an empty stage for sending shapes to the graphics card before anybody sees them
     this.dot = new THREE.WebGLRenderTarget(1, 1); this.stage = new THREE.Scene(); this.eye = new THREE.Camera(); this.prop = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); this.prop.frustumCulled = false; this.stage.add(this.prop);
@@ -30,21 +30,21 @@ export class Blocks {
     catch (e) { b.tries = (b.tries || 0) + 1; this.lost++; console.warn('block ' + b.k + ': ' + e.message); setTimeout(() => { b.asked = false; }, Math.min(30000, 1000 * 2 ** b.tries)); } finally { this.asked--; }
   }
   *raise(b) {
-    const w = this.w, G = b.group = new THREE.Group(), first = !b.stood; G.name = 'block ' + b.k; G.visible = false; G.matrixAutoUpdate = false; this.scene.add(G); b.houses = new THREE.Group(); b.houses.matrixAutoUpdate = false; G.add(b.houses);
-    this.does = 'ground'; yield* w.ground.build(b); yield; this.does = 'houses'; const walls = yield* w.city.raise(b.k, b.b, b.box, b.houses); yield; if (first) { this.does = 'walls'; w.streets.solids(walls); yield; }
+    const w = this.w, G = b.group = new THREE.Group(), first = !b.stood; G.name = 'block ' + b.k; G.visible = false; G.matrixAutoUpdate = false; this.scene.add(G); b.houses = new THREE.Group(); b.houses.name = 'houses'; b.houses.matrixAutoUpdate = false; G.add(b.houses);
+    this.does = 'ground'; yield* w.ground.build(b); yield; this.does = 'houses'; const walls = yield* w.city.raise(b.k, b.b, b.box, b.houses); if (!this.lean) b.walls = walls; yield; if (first) { this.does = 'walls'; w.streets.solids(walls); yield; }
     this.does = 'road'; yield* w.ground.road.build(b); yield; this.does = 'names'; b.names = nameSigns(b.s.head.signs, G); yield; this.does = 'light'; w.sky.town.add(b.k, b.b); yield;
     if (first) { this.does = 'street furniture'; b.stood = true; b.L = yield* w.props.stand(b); yield; this.known.add(b); this.does = 'telling'; for (const f of this.fns) { f(b); yield; } }
     // shapes and pictures go to the graphics card now, a few at a time, so that no frame has to wait for all of them
-    this.does = 'sending'; const L = []; G.traverse(o => { if (o.isMesh) L.push(o); }); let n = 0; for (const o of L) { shed(o.geometry); for (const a of [...Object.values(o.geometry.attributes), o.geometry.index]) n += a?.array?.byteLength || 0; this.send(o.geometry); if (n > ONCE) { n = 0; yield; } }
+    this.does = 'sending'; const L = []; G.traverse(o => { if (o.isMesh) L.push(o); }); let n = 0; for (const o of L) { if (this.lean) shed(o.geometry); for (const a of [...Object.values(o.geometry.attributes), o.geometry.index]) n += a?.array?.byteLength || 0; this.send(o.geometry); if (n > ONCE) { n = 0; yield; } }
     for (const t of [...w.city.pictures(b.k), b.names?.map]) if (t) { this.r.initTexture(t); yield; }
     // and so do the programs of materials that nobody has used yet: the ride goes on while the graphics card makes them
     { const fresh = L.filter(o => [].concat(o.material).filter(m => !this.seen.has(m) && this.seen.add(m)).length); let busy = fresh.length; if (!this.w.compile) busy = 0; if (busy) this.w.compile({ traverse: f => fresh.forEach(f), traverseVisible() {} }).catch(() => {}).then(() => { busy = 0; }); while (busy) { this.waits = true; yield; } } /* not at the start, where all of them are made side by side */
-    G.updateMatrixWorld(true); G.updateMatrixWorld = still; G.visible = true; this.up.add(b);
+    G.updateMatrixWorld(true); G.updateMatrixWorld = still; G.visible = true; this.up.add(b); this.far?.set(b, true);
   }
   send(g) { const r = this.r, t = r.getRenderTarget(); this.prop.geometry = g; r.setRenderTarget(this.dot); r.render(this.stage, this.eye); r.setRenderTarget(t); this.prop.geometry = null; }
   /** Takes a block down. It is known what stands in it, and it can be built again. */
   drop(b) {
-    this.up.delete(b); this.scene.remove(b.group); b.group.traverse(o => { const g = o.geometry; if (!g) return; for (const k of g.userData.shared || []) g.deleteAttribute(k); if (g.userData.shared) g.setIndex(null); g.dispose(); });
+    this.up.delete(b); this.far?.set(b, false); this.scene.remove(b.group); b.group.traverse(o => { const g = o.geometry; if (!g) return; for (const k of g.userData.shared || []) g.deleteAttribute(k); if (g.userData.shared) g.setIndex(null); g.dispose(); });
     this.w.city.drop(b.k); this.w.sky.town.remove(b.k); b.names?.dispose(); b.group = b.houses = b.names = null; b.curbs = []; b.paint = [];
   }
   /** Which blocks are within r metres of a point, nearest first. */

@@ -1,6 +1,6 @@
 // Down the steepest streets: node next/check-steep.mjs [picture folder]  Counts the jolts of the rider and looks at kerbs, paint and headlights there.
 import fs from 'node:fs'; import { open } from './open.mjs';
-const out = process.argv[2], g = await open(), p = g.page; if (out) fs.mkdirSync(out, { recursive: true });
+const out = process.argv[2], g = await open({ whole: true }), p = g.page; if (out) fs.mkdirSync(out, { recursive: true });
 const spots = await p.evaluate(async () => { const { land, lie, tilt } = await import('/src/land.js'); window.land = land; const S = LDN.streets, [X0, Z0, X1, Z1] = LDN.ground.bounds, L = [], q = {}; for (let e = 0; e < S.n; e++) { if (S.len[e] < 45 || S.w[e] < 6 || S.rank[e] > 5) continue; for (let s = 18; s < S.len[e] - 18; s += 6) { const o = S.at(e, s, {}); if (o.x < X0 + 60 || o.x > X1 - 60 || o.z < Z0 + 60 || o.z > Z1 - 60) continue; const yaw = Math.atan2(o.dx, -o.dz), a = lie(o.x, o.z, yaw, 9, 1, q).ahead; if (Math.abs(a) < .08 || Math.abs(a) > .21) continue; let bad = false; for (let d = -14; d <= 14; d += 2) { const t = tilt(o.x + o.dx * d, o.z + o.dz * d, 2, [0, 0]); if (Math.hypot(...t) > .23) bad = true; } if (!bad) L.push([Math.abs(a), o.x, o.z, a > 0 ? yaw + Math.PI : yaw]); } }
   L.sort((a, b) => b[0] - a[0]); const far = []; for (const s of L) if (far.length < 4 && !far.some(f => Math.hypot(f[1] - s[1], f[2] - s[2]) < 150)) far.push(s); return far; });
 for (const [i, [rise, x, z, yaw]] of spots.entries()) {

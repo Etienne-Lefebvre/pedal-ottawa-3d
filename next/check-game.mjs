@@ -1,7 +1,7 @@
 // Plays the game by itself: finds every sight, photographs it from a street nearby, and rides every delivery. node next/check-game.mjs
 // Counts: sights that no street comes close enough to or that no street shows, deliveries without a way or that can't be finished, and gold times nobody could reach.
 import { open } from './open.mjs';
-const g = await open({ size: [960, 600], query: 'quality=low' }), p = g.page; let bad = 0; const say = (ok, t) => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'BAD ', t); };
+const g = await open({ size: [960, 600], query: 'quality=low', whole: true }), p = g.page; let bad = 0; const say = (ok, t) => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'BAD ', t); };
 await p.evaluate(() => { Object.assign(LDN.ui.saved, { time: 'noon', rain: 0, season: 'summer', found: [], album: {}, medals: {}, best: {} }); LDN.A.weather(); LDN.A.traffic(0); LDN.ride(); LDN.hold(true); });
 // ---- the sights
 const S = await p.evaluate(async () => {

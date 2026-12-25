@@ -1,7 +1,7 @@
 // Skates by itself: every stair of the canal, the whole canal there and back, and the rinks. node next/check-skate.mjs [picture folder]
 // Counts: stairs where skates can't be put on or the bike can't be reached again, places where the skater gets stuck or leaves the ice, and jolts of the eyes.
 import fs from 'node:fs'; import path from 'node:path'; import { open } from './open.mjs';
-const out = process.argv[2], g = await open({ size: [1280, 720] }), p = g.page; if (out) fs.mkdirSync(out, { recursive: true }); let bad = 0; const say = (ok, t) => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'BAD ', t); };
+const out = process.argv[2], g = await open({ size: [1280, 720], whole: true }), p = g.page; if (out) fs.mkdirSync(out, { recursive: true }); let bad = 0; const say = (ok, t) => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'BAD ', t); };
 const shot = async n => { if (!out) return; await new Promise(r => setTimeout(r, 1200)); await p.screenshot({ path: path.join(out, n + '.jpg'), type: 'jpeg', quality: 84 }); };
 await p.evaluate(async () => { LDN.ui.saved.time = 'noon'; LDN.ui.saved.rain = 0; LDN.ui.saved.season = 'winter'; LDN.A.weather(); LDN.ride(); window.ICE = await import('/src/ice.js'); window.LAND1 = await import('/src/land.js'); });
 // every stair: ride up to it, put skates on, take them off

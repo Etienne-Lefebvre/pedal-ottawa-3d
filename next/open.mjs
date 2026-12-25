@@ -9,7 +9,7 @@ async function turn() { for (let said = false; ;) { try { fs.writeFileSync(LOCK,
 function free() { try { if (+fs.readFileSync(LOCK, 'utf8') === process.pid) fs.unlinkSync(LOCK); } catch { } }
 /** The browser before this one may still be closing: then its folder is locked for a moment. */
 async function start(...a) { for (let k = 0; ; k++) try { return await chromium.launchPersistentContext(...a); } catch (e) { if (k > 4) throw e; await new Promise(r => setTimeout(r, 1500)); } }
-export async function open({ size = [2560, 1440], query = '', port = 8791, free: fast = false, init = null, profile = path.join(os.tmpdir(), 'slop-next-profile'), site = null, log = [], at = '', slow = 0, watch = null, flags = [], ...more } = {}) { /* site: a finished folder instead of the files as they are, log: what it was asked for, at: the page in it, slow: Mbit/s of the line */
+export async function open({ size = [2560, 1440], query = '', port = 8791, free: fast = false, init = null, profile = path.join(os.tmpdir(), 'slop-next-profile'), site = null, log = [], at = '', slow = 0, watch = null, flags = [], whole = false, ...more } = {}) { /* site: a finished folder instead of the files as they are, log: what it was asked for, at: the page in it, slow: Mbit/s of the line, whole: the whole city stands, not only the blocks round the start */
   await turn(); const server = await (site ? serveFolder(path.resolve(site), port, log) : serve(port)), b = await start(profile, { viewport: { width: size[0], height: size[1] }, channel: 'chrome', headless: true, ...more, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio', '--disable-background-timer-throttling', ...flags, ...(fast ? ['--disable-gpu-vsync', '--disable-frame-rate-limit'] : [])] });
   const page = b.pages()[0] || await b.newPage(), errors = [], notes = []; watch?.(page);
   page.on('pageerror', e => errors.push('page: ' + (e.stack || e).toString().slice(0, 600))); page.on('console', m => { const t = m.text(); if (m.type() === 'error') errors.push(t.slice(0, 1500)); else if (/buildings|LAND/.test(t)) notes.push(t); });
@@ -19,6 +19,7 @@ export async function open({ size = [2560, 1440], query = '', port = 8791, free:
   for (;;) { await new Promise(r => setTimeout(r, 200)); if (await page.evaluate(() => !!(window.LDN && LDN.mode) || !!document.querySelector('.err')).catch(() => false)) break; if (errors.some(e => e.startsWith('page:')) && Date.now() - t > 4000) break; /* an error while starting: no use waiting */ if (Date.now() - t > 100000) { errors.push('never ready'); break; } }
   const loaded = Date.now() - t; if (!await page.evaluate(() => !!window.LDN)) { console.log('did not start', errors.slice(0, 4).join('\n')); await close(); process.exit(1); }
   await page.evaluate(() => Promise.race([LDN.warm, new Promise(r => setTimeout(r, 120000))])); const warm = Date.now() - t;
+  if (whole) await page.evaluate(() => LDN.whole());
   await page.evaluate(() => { LDN.fly = null; LDN.ui.riding(true); LDN.ui.loadEl?.remove(); document.getElementById('ui').style.display = 'none'; });
   return { page, errors, notes, loaded, warm, marks: () => page.evaluate(() => MARKS), close };
 }

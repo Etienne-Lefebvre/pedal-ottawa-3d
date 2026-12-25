@@ -1,6 +1,6 @@
 import { ahead, mapHere } from './net.js'; // first: it opens the zipped data for everybody else
 import * as THREE from 'three';
-import { U, clamp, damp, lerp } from './data.js'; import { MAP, GP as gp, SP as sp } from './map.js'; import { Blocks } from './blocks.js';
+import { U, clamp, damp, lerp } from './data.js'; import { MAP, GP as gp, SP as sp } from './map.js'; import { Blocks } from './blocks.js'; import { Far } from './far.js';
 import { makeTextures } from './textures.js';
 import { buildGround } from './ground.js';
 import { dressRoads } from './road/index.js';
@@ -83,7 +83,7 @@ async function boot() {
   startStone(renderer);
   scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(66, innerWidth / innerHeight, .08, 9000); finish = new Finish(renderer); loadNames();
   const T = makeTextures(); T.wall = wallSurface(); /* brick and stone are unpacked beside all the rest */ setNoise(T.noise); mapHere(); ui.progress(.2, tr('Unfolding the map', 'On déplie le plan')); await wait();
-  blocks = new Blocks(renderer, scene, phone ? 600 : 900); sky = new Sky(renderer, scene, T.noise); dig(gp.head.zero); ground = buildGround(gp, T, scene); streets = new Streets(sp, ground, gp); city = new City(T, streets, scene); await document.fonts?.ready;
+  blocks = new Blocks(renderer, scene, phone ? 600 : 900); blocks.lean = lean; sky = new Sky(renderer, scene, T.noise); dig(gp.head.zero); ground = buildGround(gp, T, scene); streets = new Streets(sp, ground, gp); city = new City(T, streets, scene); await document.fonts?.ready;
   ui.progress(.3, tr('Mixing brick, stone and asphalt', 'On prépare la brique, la pierre et l’asphalte')); await wait(); const sights = new Sights(scene, gp, streets, T.noise); while (!sights.step()) await wait(); skateway = new Skateway(scene, gp); bike = new Bike(scene, streets); bike.skater = new Skater(bike, skateway); world = new World(scene, streets); world.lean = lean; await world.build(f => ui.progress(.34 + f * .06)); let nn = 0; const step = name => () => { nn++; ui.progress(.4 + .25 * Math.min(1, nn / 70), name); };
   props = new Props(sp, scene, T, streets, world); await props.build(step(tr('Planting the trees', 'On plante les arbres'))); dressRoads(ground, { renderer, camera, finish, streets, props, gp, sp, T, scene, blocks }); props.green.bake(renderer); const parking = new Parking(streets, scene, T); parking.lay(sp.head.rows); await parking.build(async f => { if (!await f.load()) return null; world.fleets.push(f); return f; });
   traffic = new Traffic(scene, streets); await traffic.load(step(tr('Starting the cars', 'On démarre les voitures'))); traffic.people.cam = camera; traffic.people.crossings(ground.cross); life = await new Life(scene, streets, world, props).build(step(tr('Feeding the pigeons', 'On nourrit les pigeons'))); await bike.load(); for (const o of [bike.root, bike.hero?.root]) o?.traverse(q => { for (const m of matsOf(q)) if (m.defines) m.defines.NO_SNOW = ''; }); /* no snow on whoever rides */
@@ -91,7 +91,8 @@ async function boot() {
   roads = roadMap(); A.quality(ui.saved.quality); A.weather(); sound.volume(ui.saved.vol); traffic.density = +ui.saved.city * q.cars; addEventListener('resize', () => quality(quality.k)); sky.raise({ lamps: props.lit, trees: props.treeGrid, streets }); sky.cars = traffic;
   // the blocks round the start; those further off are built while one rides
   blocks.w = { ground, city, streets, props, sky }; blocks.tell(b => { parking.lots(b.s.get('stalls'), b.s.get('stallid')); traffic.people.town(b.L); traffic.people.shops(b.b); game.houses(b.b); sound.houses(b.b); }); const S0 = STARTS[0], at = /[?&]at=([-\d.]+),([-\d.]+),([-\d.]+)/.exec(location.search)?.slice(1).map(Number) || [S0.x, S0.z]; // ?at=x,z,compass starts anywhere
-  await blocks.open(at[0], at[1], START, f => ui.progress(.65 + f * .3, tr('Laying bricks', 'On pose les briques'))); window.MARK?.('blocks'); if (at[2] === undefined) put(streets.nearest(S0.x, S0.z, 80, 5, S0.yaw * Math.PI / 180), S0.yaw); else bike.place(at[0], at[1], at[2] * Math.PI / 180); ground.road.start(bike.pos.x, bike.pos.z); sky.town.whole(bike.pos.x, bike.pos.z);
+  const far = new Far(scene, blocks).load(wait);
+  await blocks.open(at[0], at[1], START, f => ui.progress(.65 + f * .3, tr('Laying bricks', 'On pose les briques'))); window.MARK?.('blocks'); await far; window.MARK?.('far'); if (at[2] === undefined) put(streets.nearest(S0.x, S0.z, 80, 5, S0.yaw * Math.PI / 180), S0.yaw); else bike.place(at[0], at[1], at[2] * Math.PI / 180); ground.road.start(bike.pos.x, bike.pos.z); sky.town.whole(bike.pos.x, bike.pos.z);
   bike.traffic = traffic; sound.attach({ traffic, life, props, streets, sky, camera, gp, bounds: ground.bounds });
   world.prepare = async o => { await compile(o); o.traverse(q => { for (const m of matsOf(q)) if (waiting.delete(m)) m.visible = true; }); };
   ui.progress(.98, tr('Polishing the brass', 'On astique les cuivres')); await world.preload(bike.pos.x, bike.pos.z); window.MARK?.('preloaded'); city.relief.fill(bike.pos.x, bike.pos.z); for (const t = performance.now(); !city.surface.real && performance.now() - t < 3000;) await new Promise(r => setTimeout(r, 30)); window.MARK?.('walls ' + city.surface.real); await warm(); blocks.w.compile = compile; settleDown(scene, ground.group, []);

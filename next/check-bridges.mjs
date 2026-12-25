@@ -1,6 +1,6 @@
 // Over and under the bridges: node next/check-bridges.mjs  A robot rides every street and path that is a bridge, coming from the street before it, and everything that passes below one, and reports steps, jolts, walls and wrong levels.
 import { open } from './open.mjs';
-const g = await open({ size: [640, 360] }), R = await g.page.evaluate(async () => {
+const g = await open({ size: [640, 360], whole: true }), R = await g.page.evaluate(async () => {
   const { land } = await import('/src/land.js'), { deckAt, allDecks, rise } = await import('/src/deck.js'), S = LDN.streets, B = LDN.bike, D = allDecks(), [X0, Z0, X1, Z1] = LDN.ground.bounds, out = [], o = {}; LDN.ride(); LDN.hold(true); LDN.A.traffic(0);
   const inside = (x, z) => x > X0 + 8 && x < X1 - 8 && z > Z0 + 8 && z < Z1 - 8, name = e => S.names[S.name[e] - 1] || 'path ' + e, seen = new Set();
   // ways: lists of [edge, direction], 30 m before the bridge and as far after it

@@ -9,7 +9,8 @@ const THREE = path.join(CACHE, 'three-0.188/package');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
 const IMPORTS = '<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>';
 // where each kind of address may be found, the first that exists
-const ROOTS = [['/three/', [THREE]], ['/ours/tools/data/cache/', [CACHE]], ['/ours/', [OURS]], ['/', [NEXT, path.join(CACHE, 'boris-bikes'), path.join(CACHE, 'boris-bikes/public')]]];
+// OTTAWA_DATA: a folder whose map files win over those in next/data, to try another map
+const ROOTS = [...(process.env.OTTAWA_DATA ? [['/data/', [path.resolve(process.env.OTTAWA_DATA), path.join(NEXT, 'data'), path.join(CACHE, 'boris-bikes/public/data')]]] : []), ['/three/', [THREE]], ['/ours/tools/data/cache/', [CACHE]], ['/ours/', [OURS]], ['/', [NEXT, path.join(CACHE, 'boris-bikes'), path.join(CACHE, 'boris-bikes/public')]]];
 
 export function find(url) {
   const name = decodeURIComponent(new URL(url, 'http://x').pathname), [prefix, roots] = ROOTS.find(([p]) => name.startsWith(p));

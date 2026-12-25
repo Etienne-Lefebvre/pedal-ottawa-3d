@@ -1,7 +1,7 @@
 // A robot rides every street, on the lane at the curb and near the middle, and reports what stands in the way: node next/check-ride.mjs
 // It also looks where cars drive. Only things and walls that are solid in the game count.
 import { open } from './open.mjs';
-const g = await open({ size: [640, 360] }), R = await g.page.evaluate(() => {
+const g = await open({ size: [640, 360], whole: true }), R = await g.page.evaluate(() => {
   const S = LDN.streets, [X0, Z0, X1, Z1] = LDN.ground.bounds, hits = [], o = {}; let km = 0, spots = 0;
   const what = (x, z) => { let best = '', bd = 1.2; for (const [k, L] of Object.entries(LDN.props.L)) if (Array.isArray(L)) for (const q of L) { const d = Math.hypot(q.x - x, q.z - z); if (d < bd) { bd = d; best = k; } } for (const [k, L] of Object.entries(LDN.props.K)) if (Array.isArray(L)) for (const q of L) { const d = Math.hypot(q.x - x, q.z - z); if (d < bd) { bd = d; best = k; } } return best || 'post'; };
   for (let e = 0; e < S.n; e++) { const [n, lw] = S.ways(e), hw = S.w[e] / 2, lanes = new Set(); if (S.rank[e] > 7) lanes.add(0); else for (const side of S.one[e] ? [1] : [1, -1]) { lanes.add(side * Math.max(.6, hw - .9)); for (let i = 0; i < n; i++) lanes.add(S.one[e] ? (i - (n - 1) / 2) * lw : side * (n === 1 ? Math.min(2.7, Math.max(1.3, S.w[e] / 4)) : (i + .5) * lw)); }
