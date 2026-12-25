@@ -3,7 +3,7 @@ import test from 'node:test'; import assert from 'node:assert/strict'; import fs
 import { SEEN } from '../js/seen-walls.js'; import { SURFACES, faces, lookOf } from '../js/look.js';
 
 test('every description can be read, and says which photo it comes from', () => {
-  assert.ok(SEEN.size > 20); for (const [id, s] of SEEN) { assert.match(id, /^[wr]\d+(-\d+)?$/); const o = lookOf(s.look); assert.ok(o.surface in SURFACES, id); assert.match(s.source, /^(k \d+|c .+|https:\/\/.+)$/, `${id}: ${s.source}`); if (o.levels) assert.ok(o.levels >= 1 && o.levels < 60, id); if (o.bay && o.win) assert.ok(o.win[0] <= o.bay + 4, `${id}: windows wider than what they stand in`); }
+  assert.ok(SEEN.size > 20); for (const [id, s] of SEEN) { assert.match(id, /^[wr]\d+([-_]\d+)?$/); const o = lookOf(s.look); assert.ok(o.surface in SURFACES, id); assert.match(s.source, /^(k \d+|c .+|https:\/\/.+)$/, `${id}: ${s.source}`); if (o.levels) assert.ok(o.levels >= 1 && o.levels < 60, id); if (o.bay && o.win) assert.ok(o.win[0] <= o.bay + 4, `${id}: windows wider than what they stand in`); }
 });
 test('a word that is not known is an error, not a silent guess', () => { assert.throws(() => lookOf('brick:7c5a4e wobbly')); assert.throws(() => lookOf('wood:7c5a4e')); assert.throws(() => lookOf('brick:red')); assert.throws(() => lookOf('brick:7c5a4e blank:up')); });
 test('a wall knows which way it faces', () => { assert.ok(faces([0], 0, -1)); assert.ok(faces([90], 1, 0)); assert.ok(faces([180], 0, 1)); assert.ok(!faces([0, 90], -1, 0)); assert.ok(faces([45], .5, -.87)); });
