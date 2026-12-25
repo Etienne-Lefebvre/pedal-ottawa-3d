@@ -193,7 +193,7 @@ export const KNOWN_WALLS = new Map(Object.entries({
 
 // The sights of the larger map that are plain buildings, looked up in the same way. Only the new ride has them.
 export const KNOWN_FARTHER = new Map(Object.entries({
-  w103438401: { style: 'blank', colour: 0x96948c, source: `${PHOTO}Canadian_War_Museum_01.jpg` }, // the War Museum: raw concrete, hardly a window
+  w103438401: { style: 'blank', colour: 0x96948c, roof: '#5f7336', source: `${PHOTO}Canadian_War_Museum_01.jpg` }, // the War Museum: raw concrete, hardly a window, under a roof of grass
   w68586146: { style: 'blank', colour: 0xcdb26a, roof: '#a9adb0', source: `${PHOTO}Aberdeen_Pavilion_–_Lansdowne.jpg` }, // the Aberdeen Pavilion: yellow, under a silver roof
   w110560917: { style: 'glass', glass: 4, source: `${PHOTO}Ottawa_Train_Station.JPG` }, // the station: glass between dark steel
   w165790945: { style: 'brick', colour: 0xc2a06c, roof: '#43494d', source: `${PHOTO}Laurier_House.jpg` }, // Laurier House: buff brick under dark slate
