@@ -4,15 +4,15 @@ export const meta = { id: 'redbrick_house', name: 'Red-brick house', chimneys: t
 const FRAME = [0xe6e2d8, 0xe6e2d8, 0xdcd6c6, 0x2c3b33, 0x3a2622, 0x1f2123], PORCH = [0xe2ddd1, 0xd8d3c6, 0x5a3a30, 0x3b4a44, 0xb9b4a8, 0x7b8488], DOOR = [0x3b1d1a, 0x1d2f28, 0x20303f, 0x5a4632, 0x141516, 0x7a2e25, 0x8a8d86];
 export function fits(p) { return p.wall === 'brick' && p.use === 'house' && p.H < 13.5 && (p.what === 1 || p.area < 300 && p.what !== 5) ? 1 : 0; }
 function plan(f, h) {
-  const p = f.plot, n = f.W < 2.2 ? 0 : f.main ? (f.W < 4 ? 1 : f.W < 7.4 ? 2 : Math.round(f.W / 2.9)) : Math.floor(f.W / 3.6), kind = h.pick(p, 'kind', ['arched', 'arched', 'lintel', 'lintel', 'plain']), units = Math.max(1, Math.round(f.W / 7)), side = h.chance(p, 'side', .5) ? 0 : 1;
+  const p = f.plot, street = f.k === 2 && f.e >= 0, n = f.W < (street ? 1.8 : 2.2) ? 0 : f.main ? (f.W < 4 ? 1 : f.W < 7.4 ? 2 : Math.round(f.W / 2.9)) : street ? Math.max(1, Math.round(f.W / 3.3)) : Math.floor(f.W / 3.6), kind = h.pick(p, 'kind', ['arched', 'arched', 'lintel', 'lintel', 'plain']), units = Math.max(1, Math.round(f.W / 7)), side = h.chance(p, 'side', .5) ? 0 : 1;
   const B = f.W / Math.max(1, n), doors = f.main && n ? Array.from({ length: Math.min(units, n) }, (_, u) => { const a = Math.floor(u * n / units), b = Math.max(a, Math.floor((u + 1) * n / units) - 1); return side ? b : a; }) : [], sill = f.pave > 4.2 ? .48 : .2;
-  const room = Math.min(f.pave - 2.8, p.room - .25), porch = f.main && n && f.H > 5 && room > 1.1 && h.chance(p, 'porch', .78) ? Math.min(2, room) : 0, two = porch && f.H > 6.4 && h.chance(p, 'two', .22), wide = h.chance(p, 'wide', .5); return { p, n, kind, B, doors, sill, porch, two, wide };
+  const room = Math.min(f.pave - 2.8, p.room - .25), porch = f.main && n && f.H > 5 && room > 1.1 && h.chance(p, 'porch', .78) ? Math.min(2, room) : 0, two = porch && f.H > 6.4 && h.chance(p, 'two', .22), wide = h.chance(p, 'wide', .5); return { p, n, kind, B, doors, sill, porch, two, wide, street };
 }
 export function layout(f, h) {
-  const { p, n, kind, B, doors, sill, porch, two, wide } = plan(f, h), flat = p.roof === 'parapet', hs = h.storeys(f.H - (flat && f.H > 5 ? .7 : .3)), arch = kind === 'arched' ? .3 : 0, sash = { cols: 1, rows: 2, meet: 1, fw: .06, depth: .11, arch };
+  const { p, n, kind, B, doors, sill, porch, two, wide, street } = plan(f, h), flat = p.roof === 'parapet', hs = h.storeys(f.H - (flat && f.H > 5 ? .7 : .3)), arch = kind === 'arched' ? .3 : 0, sash = { cols: 1, rows: 2, meet: 1, fw: .06, depth: .11, arch };
   const floors = hs.map((H, i) => ({ h: H, n, head: kind === 'lintel' ? 'stone' : 'brick', headH: kind === 'lintel' ? .22 : .24, win: { ...sash, w: Math.min(i || !f.main ? .98 : B < 2.4 ? 1 : 1.5, B - .7), h: Math.min(i ? 1.6 : 1.65, H - 1.1), sill: i ? .72 : Math.max(.85, sill + .45), arch: i || !f.main ? arch : kind === 'arched' ? .22 : 0 } })), g = floors[0];
   if (doors.length) { g.doors = doors; g.door = { w: .95, h: Math.min(2.42, hs[0] - sill - .2), fan: .34, sill, color: h.pick(p, 'door', DOOR), kind: h.chance(p, 'glazed', .4) ? 'glazed' : 'panel', depth: .16 }; }
-  if (!f.main && n) { const b = []; for (let i = 0; i < Math.min(n, 12); i++) if (h.hash(p.seed + i, 31) < .35) b.push(i); for (const q of floors) q.blanks = b; }
+  if (!f.main && n) { const b = []; for (let i = 0; i < Math.min(n, 12); i++) if (h.hash(p.seed + i, 31) < (street ? n > 2 ? .2 : 0 : .35)) b.push(i); for (const q of floors) q.blanks = b; }
   const trim = kind === 'lintel' ? h.pick(p, 'stone', [0xb9ae9a, 0xa89d88, 0xc4bba8]) : p.color, frame = h.pick(p, 'frame', FRAME), paint = h.pick(p, 'porchc', PORCH), solids = [];
   if (flat && f.H > 5) solids.push(bar(0, f.W, f.H - .62, f.H - .5, .12, paint, 10), bar(0, f.W, f.H - .5, f.H - .28, .34, paint, 10), bar(0, f.W, f.H - .28, f.H - .2, .4, paint, 10)); // a wooden cornice under a flat roof
   if (porch) for (const i of wide ? [doors[0]] : doors) {
