@@ -2,7 +2,7 @@
 
 Archived on 25 December 2026, when the user decided to build only on the new ride (`next/`). This file keeps its story and how it works. Its plan and data sources are in `OTTAWA_PORT.md`.
 
-- From the next publishing on, the site shows it at https://etienne-lefebvre.github.io/slop-ottawa/first/, always as it was at the Git tag `first-ride`. `tools/assemble-site.mjs` takes it from there, so nothing changed since can break it.
+- Since 25 December 2026 the site shows it at https://etienne-lefebvre.github.io/slop-ottawa/first/, always as it was at the Git tag `first-ride`. `tools/assemble-site.mjs` takes it from there, so nothing changed since can break it.
 - Its page is `index.html` with `css/`, `js/` and `data/`. `npm run serve:first` shows it at http://127.0.0.1:8766/.
 - Don't build on it any more. But many files in `js/` belong to the new ride as well: the map data, landmarks, churches, researched walls, buses, sun, winter and tree years. `next/README.md` lists them all, under "Files of the first ride": never delete one of those.
 

@@ -234,7 +234,7 @@ What is assumed or left out here:
 
 ### Results of step 10, night of 24 December 2026
 
-Published at the test address on 25 December 2026, when the user asked for it. The start page then still opened the first ride. On the real site both open without errors, and a browser that has never seen the new ride needs about 20 seconds. The flight down to the bike then takes 6.5 seconds, and the keys work after it.
+Published at the test address on 25 December 2026, when the user asked for it. The start page then still opened the first ride. Later that day, also at the user's request, the new ride with the larger map became the start page. At the test address both rides opened without errors, and a browser that has never seen the new ride needs about 20 seconds. The flight down to the bike then takes 6.5 seconds, and the keys work after it.
 
 | Check | Result |
 |---|---|

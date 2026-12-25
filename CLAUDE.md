@@ -14,7 +14,7 @@ All ten steps of `ENGINE_PLAN.md` are built. On 25 December 2026 the user said t
 
 Open:
 
-- **Publishing.** The new ride is at the test address https://etienne-lefebvre.github.io/slop-ottawa/next/ since 25 December 2026. The next publishing makes it the start page for every device and moves the first ride to `first/`. It waits for the user's OK.
+- **Published** on 25 December 2026, with the user's OK: the new ride with the larger map is the start page for every device, https://etienne-lefebvre.github.io/slop-ottawa/, and the first ride is at `first/`. The larger map hasn't been tried on a real phone yet.
 - **iPhone.** The first ride loses the display on a friend's iPhone 15 Pro. Nobody has tried the new one on an iPhone, a Mac or a weaker computer.
 - **Bank and Lisgar.** The user hasn't said whether the buildings there look right. `OTTAWA_PORT.md` lists which walls are still a guess.
 - **French.** The user hasn't read it over yet.
