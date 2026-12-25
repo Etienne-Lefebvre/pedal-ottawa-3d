@@ -50,7 +50,7 @@ function buildStairs(B) {
 const HUT = 2.9;
 function buildHuts(B) {
   for (const h of huts()) { const f = { x: h.x, y: iceHeight(), z: h.z, yaw: h.yaw }, w = h.long, d = h.wide; B.add(f, 'paint', RED, w, HUT, d, 0, .25 + HUT / 2, 0); B.add(f, 'timber', DARK, w + .3, .25, d + 1.6, 0, .125, .65); B.add(f, 'paint', WHITE, w + .7, .22, d + 1, 0, HUT + .36, 0); for (const x of [-w / 2, w / 2]) for (const z of [-d / 2, d / 2]) B.add(f, 'paint', WHITE, .18, HUT, .18, x, .25 + HUT / 2, z);
-    const n = Math.max(3, Math.floor(w / 3)); for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * w / n, door = i % 3 === 1; B.add(f, 'paint', WHITE, door ? 1.24 : 1.5, door ? 2.24 : 1.1, .08, x, door ? 1.37 : 1.85, d / 2); if (door) B.add(f, 'paint', 0x5b1715, 1.05, 2.12, .12, x, 1.31, d / 2); else B.add(f, 'window', 0x23272b, 1.3, .9, .12, x, 1.85, d / 2); } }
+    const n = Math.max(3, Math.floor(w / 3)); for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * w / n, door = i % 3 === 1; B.add(f, 'paint', WHITE, door ? 1.24 : 1.5, door ? 2.24 : 1.1, .08, x, door ? 1.37 : 1.85, d / 2); if (door) B.add(f, 'paint', 0x5b1715, 1.05, 2.12, .12, x, 1.31, d / 2); else B.add(f, 'glow', 0x6b5232, 1.3, .9, .12, x, 1.85, d / 2); /* lit from inside in the evening; the slot 'window' would light only parts of a pane this small */ } }
 }
 /** Signs at the top of the stairs and on the huts. The Skateway is open while anybody can see them. */
 const SIGN = { w: 1.25, h: .84, px: 512, py: 344 };

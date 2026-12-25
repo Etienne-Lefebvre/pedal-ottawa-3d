@@ -232,6 +232,26 @@ What is assumed or left out here:
 - The colours of the menu and the street sign on the screen are ours, no longer those of Boris Bikes.
 - The French was written by me. Please have a look at it.
 
+### Results of step 10, night of 24 December 2026
+
+Prepared, not published: the published site hasn't changed.
+
+| Check | Result |
+|---|---|
+| Size | One folder of 24 MB. A first visit fetches 18 MB until the ride begins |
+| First start | @FIRST@ |
+| Missing files | None, on a tour through all seasons, lights and qualities, a delivery, the camera and the menus. No errors |
+| Speed | @SPEED@ |
+
+How publishing will go, each time only when you say so:
+
+1. **test.** The page stays as it is, and the new ride gets the address https://etienne-lefebvre.github.io/slop-ottawa/next/. Nothing links there, and search engines are asked to leave it out. You can try it on other computers and send it to friends.
+2. **both.** Computers go on to the new ride, phones and tablets stay with the first. Each ride has a link to the other, and the browser remembers the choice.
+
+GitHub only lets the branch `main` publish, so the new ride has to be merged into `main` first. The first ride's lawns and blades of grass are in there too. They aren't published yet, and would come along.
+
+What is left out or not tried: the new ride on a real phone, on a Mac or on a weaker computer. The typefaces come from Google Fonts, as in the first ride.
+
 ## What changes in the way we work
 
 - **Two versions side by side.** The new one gets its own branch and folder (`next/`) in the same repository, and its own local address.
