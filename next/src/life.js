@@ -5,14 +5,16 @@ import { Fleet, has } from './world.js';
 import { Air } from './air.js';
 export class Life {
   constructor(scene, streets, world, props) { this.s = streets; this.w = world; this.scene = scene; this.props = props; this.live = []; this.birds = []; this.gulls = []; this.flap = 0; }
-  async fleet(id, list, o) { if (!has(id) || !list.length) return null; const f = await new Fleet(this.scene, id, list, { live: true, maxFar: 0, ...o }).load(); if (f) this.live.push(f); return f; }
+  async fleet(id, list, o) { if (!has(id)) return null; const f = await new Fleet(this.scene, id, list, { live: true, maxFar: 0, ...o }).load(); if (f) this.live.push(f); return f; }
+  /** The pigeons beside one bench, if it has any. */
+  flock(o) {
+    if (hash(o.id, 61) > .14) return; const S = this.s, f = o.id, hop = { x: o.x, z: o.z }, x0 = o.x + Math.sin(o.yaw) * 2.6, z0 = o.z - Math.cos(o.yaw) * 2.6, k = 3 + Math.floor(hash(o.id, 62) * 8);
+    for (let i = 0; i < k; i++) { const a = hash(f, i) * 6.283, r = .4 + Math.sqrt(hash(i, f + 50)) * 2.6, x = x0 + Math.cos(a) * r, z = z0 + Math.sin(a) * r; if (S.surface(x, z) < 1) continue; this.birds.push({ hop, x, y: KERB, z, yaw: hash(i, f) * 6.283, phase: hash(i, 9) * 8, state: { fly: 0 }, f: 0, i, fl: f, home: [x, z] }); }
+  }
   async build(say) {
-    const S = this.s, bench = this.props.L.park_bench, T = S.g.tile; let n = 0; // tile by tile, or the ground map would be drawn anew for every flock
-    for (const o of [...bench].sort((a, b) => Math.floor(a.x / T) - Math.floor(b.x / T) || Math.floor(a.z / T) - Math.floor(b.z / T))) { if (hash(o.id, 61) > .14) continue; const f = n++, hop = { x: o.x, z: o.z }, x0 = o.x + Math.sin(o.yaw) * 2.6, z0 = o.z - Math.cos(o.yaw) * 2.6, k = 3 + Math.floor(hash(o.id, 62) * 8);
-      for (let i = 0; i < k; i++) { const a = hash(f, i) * 6.283, r = .4 + Math.sqrt(hash(i, f + 50)) * 2.6, x = x0 + Math.cos(a) * r, z = z0 + Math.sin(a) * r; if (S.surface(x, z) < 1) continue; this.birds.push({ hop, x, y: KERB, z, yaw: hash(i, f) * 6.283, phase: hash(i, 9) * 8, state: { fly: 0 }, f: 0, i, fl: f, home: [x, z] }); } }
-    await this.fleet('pigeon', this.birds, { near: 34, far: 110, maxNear: 40, maxFar: 60, farShadow: false }); say?.();
-    const nuts = this.props.K.tree.filter(o => o.id % 5 === 0 && o.tall > 7 && !S.nearest(o.x, o.z, 16, 6)).slice(0, 300).map(o => ({ x: o.x + .9, y: KERB, z: o.z + .5, yaw: o.id, phase: o.id, state: {} })); await this.w.add('squirrel', nuts, { near: 22, far: 22, maxFar: 0, maxNear: 10 }); say?.();
-    const v = S.water || []; this.gulls = v.map(([x, z], i) => ({ cx: x, cz: z, x, y: 9, z, yaw: 0, phase: i * 1.7, state: { fly: 1 }, r: 16 + hash(i, 1) * 22, h: 5 + hash(i, 2) * 9, w: (.16 + hash(i, 3) * .1) * (i & 1 ? 1 : -1) })); await this.fleet('gull', this.gulls, { near: 110, far: 110, maxNear: 6 }); say?.();
+    const S = this.s; this.pigeons = await this.fleet('pigeon', this.birds, { near: 34, far: 110, maxNear: 40, maxFar: 60, farShadow: false }); say?.(); this.props.each('park_bench', o => this.flock(o));
+    const nuts = this.props.K.tree.filter(o => o.id % 5 === 0 && o.tall > 7 && !S.nearest(o.x, o.z, 16, 6)).map(o => ({ x: o.x + .9, y: KERB, z: o.z + .5, yaw: o.id, phase: o.id, state: {} })); await this.w.add('squirrel', nuts, { near: 22, far: 22, maxFar: 0, maxNear: 10 }); say?.();
+    const v = S.water || []; this.gulls = v.map(([x, z], i) => ({ cx: x, cz: z, x, y: 9, z, yaw: 0, phase: i * 1.7, state: { fly: 1 }, r: 16 + hash(i, 1) * 22, h: 5 + hash(i, 2) * 9, w: (.16 + hash(i, 3) * .1) * (i & 1 ? 1 : -1) })); if (this.gulls.length) await this.fleet('gull', this.gulls, { near: 110, far: 110, maxNear: 6 }); say?.();
     this.air = new Air(this.scene, this.props); return this;
   }
   update(dt, x, z, t, high, speed) {

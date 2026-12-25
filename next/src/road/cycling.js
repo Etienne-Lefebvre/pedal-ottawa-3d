@@ -29,11 +29,12 @@ export function paintTracks(P, sp, busy) {
   for (let i = 0; i < T.n; i++) { const [, one, centre, street, up] = q.subarray(i * 5, i * 5 + 5), p = T.of(i); P.up = up; if (centre) dashes(p, 1.5, 2.5, 0, .1, YELLOW, .25); if (!street) continue; if (one) signs(p, 0, 1, false, P, .24, 6, busy); else for (const d of [1, -1]) signs(p, d * .62, d, false, P, .24, 6, busy); }
   P.up = 0; const X = sp.lines('ride'), a = sp.get('rideat'); for (let i = 0; i < X.n; i++) { const [w, dash, centre] = a.subarray(i * 3, i * 3 + 3), p = X.of(i); if (dash) for (const s of [-1, 1]) dashes(p, .4, .4, s * w / 20, .4, WHITE, .24); if (centre) dashes(p, 1.5, 2.5, 0, .1, YELLOW, .25); }
 }
-/** The curbs with their posts, in blocks of the city. */
+let MATS; const mats = noise => MATS ??= [masonry(noise), new THREE.MeshStandardMaterial({ color: 0xc9cac6, roughness: .55 }), new THREE.MeshStandardMaterial({ color: 0x8f9698, roughness: .3, metalness: .3 })];
+/** The curbs with their posts, in one block of the city. */
 export function buildCurbs(sp, noise, group) {
-  const L = sp.lines('sep'), up = sp.get('sepup'), B = new Map(), out = [], hard = masonry(noise), white = new THREE.MeshStandardMaterial({ color: 0xc9cac6, roughness: .55 }), grey = new THREE.MeshStandardMaterial({ color: 0x8f9698, roughness: .3, metalness: .3 });
+  const L = sp.lines('sep'), up = sp.get('sepup'), B = new Map(), out = [], M = mats(noise);
   for (let i = 0; i < L.n; i++) { const p = L.of(i); let next = 1.2; on(up[i], () => walk(p, (x, z, dx, dz, len, s0) => {
     const k = Math.floor(x / 200) + ',' + Math.floor(z / 200); let b = B.get(k); if (!b) B.set(k, b = [new Shape(), new Shape(), new Shape()]); const n = Math.ceil(len / 3), at = s => { const X = x + dx * s, Z = z + dz * s; return [X, land(X, Z) - .03, Z]; }; for (let j = 0; j < n; j++) b[0].bar(at(len * j / n), at(len * (j + 1) / n - (n > 1 ? .02 : 0)), CURB.w, CURB.h + .03);
     for (; next < s0 + len; next += POST.every) { const [X, y, Z] = at(next - s0), Y = y + CURB.h; b[1].post(X, Z, Y, Y + POST.h, POST.w, dx, dz); for (const h of [.52, .68]) b[2].post(X, Z, Y + h, Y + h + .07, POST.w + .008, dx, dz); } })); }
-  for (const b of B.values()) b.forEach((s, j) => { const m = s.mesh([hard, white, grey][j]); if (m) { m.geometry.computeBoundingSphere(); m.castShadow = j < 2; m.reach = j ? 160 : 320; group.add(m); out.push(m); } }); return out;
+  for (const b of B.values()) b.forEach((s, j) => { const m = s.mesh(M[j]); if (m) { m.geometry.computeBoundingSphere(); m.castShadow = j < 2; m.reach = j ? 160 : 320; group.add(m); out.push(m); } }); return out;
 }

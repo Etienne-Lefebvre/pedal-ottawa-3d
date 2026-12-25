@@ -59,8 +59,12 @@ export class Game {
   // ---- the camera
   /** A coarse map of how high the houses stand, to tell what hides a sight. */
   heights() {
-    const [x0, z0, x1, z1] = this.bounds, W = this.W = Math.ceil((x1 - x0) / CELL) + 1, H = Math.ceil((z1 - z0) / CELL) + 1, a = this.high = new Float32Array(W * H).fill(-1e3), R = this.bp.lines('ring'), rs = this.bp.get('rings'), h = this.bp.get('h');
-    for (let i = 0; i < h.length; i++) { const p = R.of(rs[i]), n = p.length / 2; for (let j = 0; j < n; j++) { const q = (j + 1) % n, dx = p[q * 2] - p[j * 2], dz = p[q * 2 + 1] - p[j * 2 + 1], c = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 4)); for (let u = 0; u < c; u++) { const X = Math.floor((p[j * 2] + dx * u / c - x0) / CELL), Z = Math.floor((p[j * 2 + 1] + dz * u / c - z0) / CELL); if (X >= 0 && Z >= 0 && X < W && Z < H) a[Z * W + X] = Math.max(a[Z * W + X], h[i]); } } }
+    const [x0, z0, x1, z1] = this.bounds, W = this.W = Math.ceil((x1 - x0) / CELL) + 1, H = Math.ceil((z1 - z0) / CELL) + 1; this.high = new Float32Array(W * H).fill(-1e3);
+  }
+  /** The houses of one block go into it. */
+  houses(P) {
+    const [x0, z0] = this.bounds, W = this.W, a = this.high, H = a.length / W, R = P.lines('ring'), rs = P.get('rings'), h = P.get('h');
+    for (let i = 0; i < P.head.own; i++) { const p = R.of(rs[i]), n = p.length / 2; for (let j = 0; j < n; j++) { const q = (j + 1) % n, dx = p[q * 2] - p[j * 2], dz = p[q * 2 + 1] - p[j * 2 + 1], c = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 4)); for (let u = 0; u < c; u++) { const X = Math.floor((p[j * 2] + dx * u / c - x0) / CELL), Z = Math.floor((p[j * 2 + 1] + dz * u / c - z0) / CELL); if (X >= 0 && Z >= 0 && X < W && Z < H) a[Z * W + X] = Math.max(a[Z * W + X], h[i]); } } }
   }
   /** Is the line from the camera to x, y, z free of houses and hills, up to `stop` metres before it? */
   free(C, x, y, z, stop) { const dx = x - C.x, dz = z - C.z, d = Math.hypot(dx, dz), [x0, z0] = this.bounds; for (let s = 9; s < d - stop; s += 4) { const k = s / d, X = Math.floor((C.x + dx * k - x0) / CELL), Z = Math.floor((C.z + dz * k - z0) / CELL); const Y = C.y + (y - C.y) * k; if (this.high[Z * this.W + X] > Y || (s & 7) === 1 && land(C.x + dx * k, C.z + dz * k, 0) > Y + .5) return false; } return true; }

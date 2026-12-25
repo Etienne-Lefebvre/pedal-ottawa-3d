@@ -42,7 +42,7 @@ const cut = p => { const out = []; let from = 0, L = 0; for (let k = 2; k < p.le
 const LINES = { track: ['trackat', 5], hwy: ['hwyat', 3], stair: ['stairat', 3, true], railway: [null, 0], sep: ['sepup', 1], ride: ['rideat', 3, true] };
 for (const [name, [also, n, whole]] of Object.entries(LINES)) { const L = S.lines(name), a = also && S.get(also); for (let i = 0; i < L.n; i++) for (const p of whole ? [L.of(i)] : cut(L.of(i))) (at(key(...middle(p))).lines[name] ??= []).push([p, a ? a.subarray(i * n, i * n + n) : null]); }
 function street(b, o) {
-  const T = pts.constructor; o['s.pts'] = join(T, b.pts.map(i => pts.subarray(i * 6, i * 6 + 6))); o['s.ptsup'] = Uint8Array.from(b.pts, i => up[i]); o['s.ptsid'] = Uint32Array.from(b.pts); o['s.stalls'] = join(stalls.constructor, b.stalls.map(i => stalls.subarray(i, i + 4)));
+  const T = pts.constructor; o['s.pts'] = join(T, b.pts.map(i => pts.subarray(i * 6, i * 6 + 6))); o['s.ptsup'] = Uint8Array.from(b.pts, i => up[i]); o['s.ptsid'] = Uint32Array.from(b.pts); o['s.stalls'] = join(stalls.constructor, b.stalls.map(i => stalls.subarray(i, i + 4))); o['s.stallid'] = Uint32Array.from(b.stalls, i => i / 4);
   for (const [name, [also, n]] of Object.entries(LINES)) { const L = b.lines[name] || []; polylines(o, 's.' + name, L.map(q => q[0]), S.get(name + '.xy').constructor); if (also) o['s.' + also] = join(S.get(also).constructor, L.map(q => q[1])); } return { signs: b.signs };
 }
 

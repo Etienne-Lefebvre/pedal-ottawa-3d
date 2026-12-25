@@ -19,12 +19,15 @@ export class People {
     this.walkers = ['ped_man', 'ped_woman', 'ped_city', 'ped_young'].map(id => ({ id, size: 1.75, a: { items: [], meshes: [] }, get list() { return this.a.items; }, place() {}, draw() {} })); this.kind = Object.fromEntries(this.walkers.map(w => [w.id, w]));
   }
   async load(say) { const L = await bodies(); this.crowd = new Crowd(L.map(b => ({ ...b })), things()); this.B = Object.fromEntries(this.crowd.bodies.map(b => [b.id, b])); this.ids = IDS.filter(i => this.B[i]); this.scene.add(this.crowd); this.walkers[0].a.meshes.push(this.crowd); say?.(); return this; }
-  /** Where people stop: L is the list of street furniture, cross the painted crossings (x, z, road direction, road width, 1 for a zebra). */
-  town(L, cross) {
+  /** Where people stop, for the street furniture of one block. */
+  town(L) {
     const S = this.s, add = (o, lx, lz, turn, how) => { const f = [Math.sin(o.yaw), -Math.cos(o.yaw)], x = o.x - f[1] * lx - f[0] * lz, z = o.z + f[0] * lx - f[1] * lz; this.spots.add({ x, z, up: o.up || 0, yaw: o.yaw + turn, id: this.nspot = (this.nspot || 0) + 1, ...how }, x, z, x, z); };
     for (const [k, n] of [['stop_shelter', 6], ['stop_pole', 3]]) for (const o of L[k] || []) for (let i = 0; i < n; i++) add(o, (n > 3 ? -1.5 : -2.4) + i * .82, (n > 3 ? .05 : -.1) + hash(o.id, i) * .4, .35 + hash(o.id, i + 9) * .7, { how: 'bus', p: .62 });
     for (const o of L.park_bench || []) for (const x of [-.55, .5]) add(o, x, -.02, 0, { how: 'sit', seat: .42, p: .3 });
-    if (cross) for (let i = 0; i < cross.length; i += 5) { const [x, z, a, w, kind] = cross.subarray(i, i + 5), c = Math.cos(a), s = Math.sin(a); if (w < 3 || w > 24) continue; let g = S.group(Math.atan2(c, -s), x, z); if (kind !== 1) { const q = S.nearest(x, z, 8, 6), L = q && S.sig.get(q.e); if (L) { let b = 16; for (const o of L) if (Math.abs(o.s - q.s) < b) { b = Math.abs(o.s - q.s); g = o.g; } } } /* go by the lamp that drivers see */ this.cross.add({ i: i / 5, x, z, c, s, w, zebra: kind === 1, g, shut: 0 }, x, z, x, z); }
+  }
+  /** The painted crossings of the whole city: { x, z, a: road direction, w: road width, kind: 1 for a zebra }. */
+  crossings(cross) { const S = this.s;
+    for (const [i, { x, z, a, w, kind }] of cross.entries()) { const c = Math.cos(a), s = Math.sin(a); if (w < 3 || w > 24) continue; let g = S.group(Math.atan2(c, -s), x, z); if (kind !== 1) { const q = S.nearest(x, z, 8, 6), L = q && S.sig.get(q.e); if (L) { let b = 16; for (const o of L) if (Math.abs(o.s - q.s) < b) { b = Math.abs(o.s - q.s); g = o.g; } } } /* go by the lamp that drivers see */ this.cross.add({ i, x, z, c, s, w, zebra: kind === 1, g, shut: 0 }, x, z, x, z); }
   }
   rnd() { return hash(this.k++, 991); }
   clear() { for (const p of this.p) this.free.push(p.row); this.p.length = 0; this.used.clear(); this.k = 1; for (const [, L] of this.cross.m) for (const c of L) c.shut = 0; this.free.sort((a, b) => b - a); }

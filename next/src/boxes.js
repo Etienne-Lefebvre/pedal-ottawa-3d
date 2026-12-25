@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { SKIN, SOAK, surfaces } from './facade/shader.js';
 
-const TILE = 256, PX = 1500; // a detail is left out where it would be thinner than about one dot of the screen: PX times its size in metres away
+let UNIT; const TILE = 256, PX = 1500; // a detail is left out where it would be thinner than about one dot of the screen: PX times its size in metres away
 /** A box from 0 to 1 in x (along the wall), y (up) and z (out from it), without its back; and the inner sides of a railing. aF: 0 side, 1 top or bottom, 2 inside of a railing. */
 function unit() {
   const P = [], N = [], F = [], I = [], f = (n, k, ...c) => { const o = P.length / 3; for (const p of c) { P.push(...p); N.push(...n, 0); F.push(k); } I.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); };
@@ -15,7 +15,7 @@ const HEAD = 'attribute float aF; attribute vec3 iP; attribute vec4 iS, iC; attr
 /** kind (iS.w): 0 a box on a wall, 1 a railing (open on top, seen from both sides), 2 a box that stands free (with a back). */
 const PLACE = `vec3 bs = iS.xyz * .01, bt = vec3(iT.x, 0., iT.y), bo = vec3(-iT.y, 0., iT.x); float bk = mod(iS.w, 4.), show = aF < .5 ? 1. : aF < 1.5 ? step(abs(bk - 1.), .5) < .5 ? 1. : 0. : aF < 2.5 ? step(abs(bk - 1.), .5) : step(1.5, bk);
   vec3 bl = position * bs; if (aF > 1.5 && aF < 2.5) bl += normal * .03; vec3 transformed = iP + (bt * bl.x + vec3(0., bl.y, 0.) + bo * bl.z) * show;`;
-function materials(T) {
+export function materials(T) {
   const m = new THREE.MeshStandardMaterial({ roughness: .9 }); m.name = 'boxes'; m.customProgramCacheKey = () => 'boxes';
   m.onBeforeCompile = s => { Object.assign(s.uniforms, surfaces(T));
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + HEAD).replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(iT.x, 0., iT.y) * normal.x + vec3(0., normal.y, 0.) + vec3(-iT.y, 0., iT.x) * normal.z;').replace('#include <begin_vertex>', PLACE + ' bN = objectNormal; bC = vec4(iC.rgb, iC.a * 255.); float bh = floor(iS.w / 4.) * .37; bQ = vec3(abs(normal.x) > .5 ? bl.z + bh : bl.x + bh, abs(normal.y) > .5 ? bl.z : transformed.y, iS.w);');
@@ -27,16 +27,17 @@ function materials(T) {
   const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.BasicDepthPacking, side: THREE.DoubleSide }); d.customProgramCacheKey = () => 'boxes-depth'; d.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + HEAD).replace('#include <begin_vertex>', PLACE); }; return [m, d];
 }
 export class Boxes {
-  constructor(T) { this.T = T; this.tiles = new Map(); this.n = 0; }
+  /** mats: what materials() gives, shared by the whole city. */
+  constructor(mats) { this.mats = mats; this.tiles = new Map(); this.n = 0; }
   /** x, y, z: the corner at the start of the wall, on the wall, at the foot. tx, tz: the way along the wall; out from it is (-tz, tx). w, h, d: along, up, out. */
   add(x, y, z, tx, tz, w, h, d, c, mat, kind = 0, seed = 0, far = 0) { const k = Math.floor(x / TILE) + ',' + Math.floor(z / TILE); let t = this.tiles.get(k); if (!t) this.tiles.set(k, t = []); const a = Math.max(w, h), b = Math.min(w, h); t.push([x, y, z, tx, tz, w, h, d, c, mat, kind, seed & 1023, far || (kind === 1 ? h : Math.max(b, Math.min(a, d)))]); this.n++; }
-  flush(group) {
-    const U = unit(), [mat, depth] = materials(this.T); this.meshes = [];
+  *flush(group) {
+    const U = UNIT ??= unit(), [mat, depth] = this.mats; this.meshes = [];
     for (const [key, L] of this.tiles) {
       L.sort((a, b) => b[12] - a[12]); const n = L.length, p = new Float32Array(n * 3), s = new Uint16Array(n * 4), t = new Int16Array(n * 2), c = new Uint8Array(n * 4), size = new Float32Array(n), box = new THREE.Box3(), v = new THREE.Vector3();
       L.forEach(([x, y, z, tx, tz, w, h, d, col, m, kind, seed, k], i) => { p.set([x, y, z], i * 3); s.set([w * 100, h * 100, d * 100, seed * 4 + kind], i * 4); t.set([tx * 32767, tz * 32767], i * 2); c.set([col >> 16, col >> 8 & 255, col & 255, m], i * 4); size[i] = k; box.expandByPoint(v.set(x, y, z)); box.expandByPoint(v.set(x + tx * w - tz * d, y + h, z + tz * w + tx * d)); });
       const g = new THREE.InstancedBufferGeometry(), at = (a, k, norm) => new THREE.InstancedBufferAttribute(a, k, norm); g.setAttribute('position', U.p); g.setAttribute('normal', U.n); g.setAttribute('aF', U.f); g.setIndex(U.i); g.setAttribute('iP', at(p, 3)); g.setAttribute('iS', at(s, 4)); g.setAttribute('iT', at(t, 2, true)); g.setAttribute('iC', at(c, 4, true)); g.instanceCount = n; g.boundingBox = box; g.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
-      const m = new THREE.Mesh(g, mat); m.customDepthMaterial = depth; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'boxes ' + key; m.userData.size = size; group.add(m); this.meshes.push(m); }
+      const m = new THREE.Mesh(g, mat); m.customDepthMaterial = depth; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'boxes ' + key; m.userData.size = size; group.add(m); this.meshes.push(m); yield; }
     this.tiles = null; return this.n;
   }
   /** How much of every square is worth drawing from here. */

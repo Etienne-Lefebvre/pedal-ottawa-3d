@@ -27,28 +27,34 @@ export function follow(S, e, s, way, d, o = {}) { s += way * d; for (let k = 0; 
 
 const DASH = [3, 9], EDGE = .3; // metres painted and left out between lanes; how far a line across the street stays from the curb
 
-/** Everything painted that follows from the map. */
-export function markings({ S, gp, sp, cross }) {
-  const P = new Paint(), trim = sp.get('trim'), look = gp.get('cstyle'), stops = gp.get('stops'), o = {}, on = new Map();
+/** Which crosswalks lie on which street, and which streets, crosswalks and stop bars belong to which block of the city (key: where the middle lies). Asked once. */
+export function sort(S, cross, stops, key) {
+  const on = new Map(), at = new Map(), o = {}, by = (x, z) => { const k = key(x, z); if (!at.has(k)) at.set(k, { edges: [], cross: [], stops: [] }); return at.get(k); };
+  for (const c of cross) { const q = S.nearest(c.x, c.z, 6, 7); c.up = q ? S.up[q.e] : 0; if (q) { if (!on.has(q.e)) on.set(q.e, []); on.get(q.e).push(q.s); } by(c.x, c.z).cross.push(c); }
+  for (let e = 0; e < S.n; e++) { S.at(e, S.len[e] / 2, o); by(o.x, o.z).edges.push(e); } for (let i = 0; i < stops.length; i += 7) by(stops[i], stops[i + 1]).stops.push(stops.subarray(i, i + 7)); return { on, at };
+}
+/** Everything painted in one block that follows from the map. sorted: from sort(), k: the block's name there, near(x, z): whether a crosswalk is within 4 m. */
+export function* markings({ S, sp, trim, sorted, k, near }) {
+  const P = new Paint(), { on } = sorted, { edges, cross, stops } = sorted.at.get(k) || { edges: [], cross: [], stops: [] }, o = {};
   const age = (e, k = 0) => .20 + .17 * hash(S.name[e] || e, 61 + k), dash = (p, off, wear) => { let next = 0, s = 0; for (let k = 2; k < p.length; k += 2) { const ax = p[k - 2], az = p[k - 1], dx = p[k] - ax, dz = p[k + 1] - az, L = Math.hypot(dx, dz); if (L < 1e-4) continue; while (next + DASH[0] <= s + L + .01) { const t = Math.max(0, next + DASH[0] / 2 - s) / L; P.mark(ax + dx * t - dz / L * off, az + dz * t + dx / L * off, dx / L, dz / L, DASH[0], .11, WHITE, wear); next += DASH[0] + DASH[1]; } s += L; if (next < s) next = s; } };
   // ---- crosswalks, from curb to curb the way people walk, which isn't always square to the street
-  cross.forEach((c, i) => {
-    const kind = look[i * 2], q = S.nearest(c.x, c.z, 6, 7); P.up = q ? S.up[q.e] : 0; const wear = .18 + .18 * hash(Math.round(c.x), 64); if (q) { if (!on.has(q.e)) on.set(q.e, []); on.get(q.e).push(q.s); }
-    let ax = Math.cos(look[i * 2 + 1]), az = Math.sin(look[i * 2 + 1]); const nx = -c.s, nz = c.c, across = ax * nx + az * nz; if (Math.abs(across) < .5) { ax = nx; az = nz; } else if (across < 0) { ax = -ax; az = -az; } const sin = Math.abs(ax * nx + az * nz), lo = -(c.side[0]?.t ?? c.w / 2) / sin + EDGE, hi = (c.side[1]?.t ?? c.w / 2) / sin - EDGE, m = (lo + hi) / 2, len = hi - lo; if (len < 2) return;
+  cross.forEach(c => {
+    const kind = c.look; P.up = c.up; const wear = .18 + .18 * hash(Math.round(c.x), 64);
+    let ax = Math.cos(c.way), az = Math.sin(c.way); const nx = -c.s, nz = c.c, across = ax * nx + az * nz; if (Math.abs(across) < .5) { ax = nx; az = nz; } else if (across < 0) { ax = -ax; az = -az; } const sin = Math.abs(ax * nx + az * nz), lo = -(c.side[0]?.t ?? c.w / 2) / sin + EDGE, hi = (c.side[1]?.t ?? c.w / 2) / sin - EDGE, m = (lo + hi) / 2, len = hi - lo; if (len < 2) return;
     const at = (u, v) => [c.x + ax * u + c.c * v, c.z + az * u + c.s * v], W = kind === 2 ? 0 : 1.4; // half the space between the two lines
     if (kind < 2) for (const v of [-W, W]) { const [x, z] = at(m, v); P.mark(x, z, ax, az, len, .15, WHITE, wear); }
     if (kind > 0) { const n = Math.max(2, Math.round(len / 1.2)), st = len / n; for (let k = 0; k < n; k++) { const [x, z] = at(lo + st * (k + .5), 0); P.mark(x, z, c.c, c.s, 2.7, .55, WHITE, wear + .05 * hash(k, Math.round(c.z))); } }
   });
   // ---- lines along the street, between the stop bars at its two ends and never through a crosswalk
-  for (let e = 0; e < S.n; e++) {
-    const r = S.rank[e], L = S.len[e]; const bikes = S.bike[e * 4 + 2] || S.bike[e * 4 + 3]; if (r > 5 && !bikes) continue; P.up = S.up[e]; const [n, lw] = S.ways(e), [A, B] = S.span(e), mid = (A + B) / 2, one = S.one[e], both = !one && r < 4 && B - A > 6; if (!both && n < 2 && !bikes) continue;
-    const gaps = (on.get(e) || []).sort((a, b) => a - b), pieces = []; let a = trim[e * 2]; for (const s of [...gaps, 1e9]) { const b = Math.min(L - trim[e * 2 + 1], s - 2.6); if (b - a > 2.5) pieces.push([a, b]); a = Math.max(a, s + 2.6); }
+  yield; let done = 0; for (const e of edges) {
+    if (++done % 12 === 0) yield; const r = S.rank[e], L = S.len[e]; const bikes = S.bike[e * 4 + 2] || S.bike[e * 4 + 3]; if (r > 5 && !bikes) continue; P.up = S.up[e]; const [n, lw] = S.ways(e), [A, B] = S.span(e), mid = (A + B) / 2, one = S.one[e], both = !one && r < 4 && B - A > 6; if (!both && n < 2 && !bikes) continue;
+    const gaps = (on.get(e) || []).slice().sort((a, b) => a - b), pieces = []; let a = trim[e * 2]; for (const s of [...gaps, 1e9]) { const b = Math.min(L - trim[e * 2 + 1], s - 2.6); if (b - a > 2.5) pieces.push([a, b]); a = Math.max(a, s + 2.6); }
     for (const [a, b] of pieces) { const p = cutLine(S.pts.of(e), a, b); if (!p) continue; if (both) for (const off of n > 1 ? [-.12, .12] : [0]) P.line(p, mid + off, .11, YELLOW, age(e)); if (one) for (let i = 1; i < n; i++) dash(p, mid + (i - n / 2) * lw, age(e, 2)); else for (let i = 1; i < n; i++) { dash(p, mid + i * lw, age(e, 2)); dash(p, mid - i * lw, age(e, 2)); } if (bikes) paintLanes(P, S, e, p, a, age(e, 3)); }
   }
   // ---- stop bars, over the half of the street that arrives
-  for (let i = 0; i < stops.length; i += 7) { const [x, z, yaw, w, e] = stops.subarray(i, i + 7), dx = Math.cos(yaw), dz = Math.sin(yaw), q = S.at(e, S.along(e, x, z), o), d = q.dx * dx + q.dz * dz < 0 ? -1 : 1, [A, B] = S.span(e), b = d > 0 ? B : -A, a = d > 0 ? A : -B, bar = (lo, hi) => { const m = (lo + hi) / 2; if (hi - lo > .8) P.mark(x - dz * m, z + dx * m, -dz, dx, hi - lo, .45, WHITE, age(e, 5)); }; if (S.rank[e] > 6) continue; P.up = S.up[e]; bar(S.one[e] ? a + EDGE : (a + b) / 2 + .15, b - EDGE); if (b < w / 2 - 1) bar(b + .5, w / 2 - EDGE); }
+  for (const [x, z, yaw, w, e] of stops) { const dx = Math.cos(yaw), dz = Math.sin(yaw), q = S.at(e, S.along(e, x, z), o), d = q.dx * dx + q.dz * dz < 0 ? -1 : 1, [A, B] = S.span(e), b = d > 0 ? B : -A, a = d > 0 ? A : -B, bar = (lo, hi) => { const m = (lo + hi) / 2; if (hi - lo > .8) P.mark(x - dz * m, z + dx * m, -dz, dx, hi - lo, .45, WHITE, age(e, 5)); }; if (S.rank[e] > 6) continue; P.up = S.up[e]; bar(S.one[e] ? a + EDGE : (a + b) / 2 + .15, b - EDGE); if (b < w / 2 - 1) bar(b + .5, w / 2 - EDGE); }
   { const H = sp.lines('hwy'), q = sp.get('hwyat'); for (let i = 0; i < H.n; i++) { const [w10, n, up] = q.subarray(i * 3, i * 3 + 3), p = H.of(i), w = w10 / 20 - .55, lw = Math.min(3.7, 2 * w / n); P.up = up; P.line(p, -w, .11, YELLOW, .24); P.line(p, w, .11, WHITE, .24); for (let k = 1; k < n; k++) dash(p, (k - n / 2) * lw, .26); } }
-  paintTracks(P, sp, (x, z) => cross.some(c => Math.hypot(c.x - x, c.z - z) < 4));
+  yield; paintTracks(P, sp, near); yield;
   return P;
 }
 /** The piece of a flat polyline between two distances. */

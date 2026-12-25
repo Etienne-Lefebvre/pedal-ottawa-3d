@@ -9,7 +9,6 @@ import { HEAD } from './models/lamp_tall.js';
 import { VIEW, Still, upright } from './still.js';
 import { ARM, WALK } from './models/traffic_light.js';
 import { STEP, LENS, GLASS } from './models/signal_head.js';
-import { nameSigns } from './name-signs.js';
 import { land, on } from './land.js';
 const Q = Math.PI / 2;
 
@@ -29,22 +28,32 @@ const STREET = {
 };
 // nothing that has stood outside for twenty winters is quite upright: radians, and how many are far worse
 const LEAN = { lamp_tall: [.006, .03], lamp_post: [.009, .04], park_bench: [.008], post_plain: [.02, .1], bin_plain: [.014, .06], bike_ring: [.02, .1], stop_pole: [.012, .08] };
-const lean = (id, L) => { const [a, bad = 0] = LEAN[id] || []; if (a) L.forEach((o, i) => { const g = k => hash(i, k) + hash(i, k + 1) - 1, w = a * (hash(i, 77) < bad ? 3.2 : 1); o.pitch = g(70) * w * 1.6; o.roll = g(73) * w * 1.6; }); };
+const lean = (id, L) => { const [a, bad = 0] = LEAN[id] || []; if (a) L.forEach(o => { const i = o.id, g = k => hash(i, k) + hash(i, k + 1) - 1, w = a * (hash(i, 77) < bad ? 3.2 : 1); o.pitch = g(70) * w * 1.6; o.roll = g(73) * w * 1.6; }); };
 
 export class Props {
   constructor(pack, scene, T, streets, world) {
-    const P = pack.get('pts'), kinds = pack.head.kinds, names = pack.head.names, tree = pack.get('tree'), up = pack.get('ptsup'); this.scene = scene; this.names = pack.head.signs || []; this.s = streets; this.w = world; this.last = null; const by = kinds.map(() => []); let nt = 0;
-    for (let i = 0; i < P.length; i += 6) { const yaw = P[i + 3], k = kinds[P[i]], o = { x: P[i + 1], y: KERB, z: P[i + 2], raw: yaw, yaw: yaw + Q, name: P[i + 4] ? names[P[i + 4] - 1] : '', v: P[i + 5], id: i / 6, up: up[i / 6], state: {} }; if (k === 'tree') { o.crown = tree[nt * 3]; o.shape = tree[nt * 3 + 1]; o.year = tree[nt * 3 + 2]; nt++; } by[P[i]].push(o); }
-    this.K = Object.fromEntries(kinds.map((k, i) => [k, by[i]]));
+    // the trees of the whole city are there from the start; everything else comes with its block (stand)
+    this.kinds = pack.head.kinds; this.words = pack.head.names; this.scene = scene; this.s = streets; this.w = world; this.last = null; this.K = Object.fromEntries(this.kinds.map(k => [k, []])); const tree = pack.get('tree'); this.read(pack.get('trees'), pack.get('treeid'), null).tree.forEach((o, i) => { o.crown = tree[i * 3]; o.shape = tree[i * 3 + 1]; o.year = tree[i * 3 + 2]; this.K.tree.push(o); });
+    this.L = Object.fromEntries(Object.keys(STREET).map(k => [k, []])); this.each_ = {}; this.lampGrid = new Grid(48); this.sigGrid = new Grid(48); this.lit = new Grid(48); this.lit.n = 0; this.treeGrid = new Grid(48); for (const o of this.K.tree) { o.tall = o.v / 10; this.treeGrid.add(o, o.x, o.z, o.x, o.z); }
     // the lit lamps in the heads of the traffic lights: each knows which street it stands on and which way the traffic it stops is going
-    const m = this.lights = new THREE.InstancedMesh(new THREE.SphereGeometry(LENS, 14, 8).scale(1, 1, .28), new THREE.MeshBasicMaterial({ toneMapped: false }), 2400); m.count = 0; m.frustumCulled = false; scene.add(m); this.walks = [0, 1].map(w => { const q = new THREE.InstancedMesh(new THREE.PlaneGeometry(.37, .37).rotateY(Math.PI), new THREE.MeshBasicMaterial({ map: walkman(w), toneMapped: false }), 160); q.count = 0; q.frustumCulled = false; scene.add(q); return q; }); for (const o of this.K.signal) o.yaw = o.raw - Q; this.sigGrid = gridOf(this.K.signal);
+    const m = this.lights = new THREE.InstancedMesh(new THREE.SphereGeometry(LENS, 14, 8).scale(1, 1, .28), new THREE.MeshBasicMaterial({ toneMapped: false }), 2400); m.count = 0; m.frustumCulled = false; scene.add(m); this.walks = [0, 1].map(w => { const q = new THREE.InstancedMesh(new THREE.PlaneGeometry(.37, .37).rotateY(Math.PI), new THREE.MeshBasicMaterial({ map: walkman(w), toneMapped: false }), 160); q.count = 0; q.frustumCulled = false; scene.add(q); return q; });
     this.pools = Array.from({ length: 6 }, () => { const l = new THREE.PointLight(0xffd6a0, 0, 24, 1.6); scene.add(l); return l; }); this.phase = ''; m.onBeforeRender = (r, s, cam) => cam.getWorldDirection(VIEW.d);
   }
+  /** Points of the map by their kind. */
+  read(P, ids, up) { const K = Object.fromEntries(this.kinds.map(k => [k, []])), names = this.words; for (let i = 0; i < ids.length; i++) { const [n, x, z, yaw, name, v] = P.subarray(i * 6, i * 6 + 6); K[this.kinds[n]].push({ x, y: KERB, z, raw: yaw, yaw: yaw + Q, name: name ? names[name - 1] : '', v, id: ids[i], up: up ? up[i] : 0, state: {} }); } return K; }
+  /** Does something with every one of a kind, those that stand already and those to come. */
+  each(k, f) { for (const q of this.L[k]) f(q); (this.each_[k] ??= []).push(f); }
+  /** Puts up what stands on the streets of one block. Its houses are there already. */
+  stand(b) {
+    const S = this.s, P = b.s, K = this.read(P.get('pts'), P.get('ptsid'), P.get('ptsup')); for (const o of K.signal) o.yaw = o.raw - Q; const L = this.layout(K); for (const k in K) for (const o of K[k]) this.K[k].push(o);
+    for (const [id, [, r]] of Object.entries(STREET)) { const list = L[id]; if (!list.length) continue; lean(id, list); for (const q of list) this.L[id].push(q); if (r) for (const q of list) S.post(q.x, q.z, r, q.up); this.fleet[id]?.more(list); for (const f of this.each_[id] || []) for (const q of list) f(q); }
+    for (const o of [...L.lamp_tall, ...L.lamp_post]) this.lampGrid.add(o, o.lx, o.lz, o.lx, o.lz); for (const o of K.lamp) { this.lit.add(o, o.lx, o.lz, o.lx, o.lz); this.lit.n++; } for (const o of K.signal) this.sigGrid.add(o, o.x, o.z, o.x, o.z); this.arms(K.signal); for (const [x, z, on] of P.head.signs) if (!on) S.post(x, z, .06); this.green.stand(b); this.last = null; return L;
+  }
   /** Which model stands where. */
-  layout() {
-    const { K, s: S } = this, L = Object.fromEntries(Object.keys(STREET).map(k => [k, []])), clear = (o, r) => !S.resolve({ x: o.x, z: o.z, up: o.up }, r);
+  layout(K) {
+    const S = this.s, L = Object.fromEntries(Object.keys(STREET).map(k => [k, []])), clear = (o, r) => !S.resolve({ x: o.x, z: o.z, up: o.up }, r);
     for (const o of K.lamp) { // the map says "bent mast" or "straight mast" for one lamp in three. The others: tall ones along the streets, low ones along the paths
-      if (o.v === 3) { o.tall = 3.2; o.gone = true; continue; } const q = S.nearest(o.x, o.z, 14, 6), high = o.v === 1 || (!o.v && q && q.d < S.w[q.e] / 2 + 6), l = high ? L.lamp_tall : L.lamp_post; l.push(o); o.tall = high ? HEAD[1] : 3.9; const c = high ? HEAD[0] : 0; o.lx = o.x + Math.sin(o.yaw) * c; o.lz = o.z - Math.cos(o.yaw) * c; }
+      if (o.v === 3) { o.tall = 3.2; o.lx = o.x; o.lz = o.z; o.gone = true; continue; } const q = S.nearest(o.x, o.z, 14, 6), high = o.v === 1 || (!o.v && q && q.d < S.w[q.e] / 2 + 6), l = high ? L.lamp_tall : L.lamp_post; l.push(o); o.tall = high ? HEAD[1] : 3.9; const c = high ? HEAD[0] : 0; o.lx = o.x + Math.sin(o.yaw) * c; o.lz = o.z - Math.cos(o.yaw) * c; }
     for (const o of K.bench) if (S.surface(o.x, o.z, o.up) !== 0) { L.park_bench.push(o); for (const a of [-.55, 0, .55]) S.post(o.x + Math.cos(o.yaw) * a, o.z + Math.sin(o.yaw) * a, .28, o.up); }
     L.post_plain = K.bollard; L.bin_plain = K.bin; L.traffic_light = K.signal;
     for (const o of K.busstop) { const r = S.nearest(o.x, o.z, 30, 6); if (r) o.yaw = Math.atan2(r.x - o.x, -(r.z - o.z)); const roof = o.v && S.surface(o.x, o.z, o.up) !== 0 && clear(o, 1.9); (roof ? L.stop_shelter : L.stop_pole).push(o); if (roof) { const c = Math.cos(o.yaw), s = Math.sin(o.yaw), at = (a, b) => [o.x + c * a - s * b, o.z + s * a + c * b]; on(o.up, () => { S.wall(...at(-1.8, .75), ...at(1.8, .75)); for (const a of [-1.8, 1.8]) S.wall(...at(a, -.6), ...at(a, .75)); S.post(...at(2.35, -.25), .06); }); } }
@@ -52,8 +61,8 @@ export class Props {
     return L;
   }
   async build(say) {
-    const { w, s: S } = this, L = this.L = this.layout(); await this.arms(); nameSigns(this.names, this.scene, S); for (const [id, [o, r]] of Object.entries(STREET)) { const list = L[id]; if (!list.length) continue; lean(id, list); if (r) for (const q of list) S.post(q.x, q.z, r, q.up); const f = await w.add(id, list, o); weather(f); say?.(); }
-    this.lampGrid = new Grid(48); for (const o of [...L.lamp_tall, ...L.lamp_post]) this.lampGrid.add(o, o.lx, o.lz, o.lx, o.lz);
+    const { w } = this; this.fleet = {}; for (const [id, n] of [['signal_arm', 220], ['signal_head', 440]]) { const f = await new Still(this.scene, id, [], { near: 34, far: 320, maxNear: 40, maxFar: n, farShadow: true }).load(); if (f) { w.fleets.push(f); this.fleet[id] = f; } }
+    for (const [id, [o]] of Object.entries(STREET)) { const f = this.fleet[id] = await w.add(id, [], o); weather(f); say?.(); }
     this.green = await new Greenery(this).build(say);
   }
   update(x, z, t, all) {
@@ -63,9 +72,9 @@ export class Props {
     const L = [...this.lampGrid.near(x, z, 45)].map(o => [o, (o.lx - x) ** 2 + (o.lz - z) ** 2]).sort((a, b) => a[1] - b[1]); this.pools.forEach((p, i) => { const o = L[i]?.[0]; p.intensity = o && night > .3 ? (o.tall > 5 ? 95 : 30) * night : 0; if (o) p.position.set(o.lx, o.tall - .2 + land(o.x, o.z, o.up), o.lz); });
   }
   /** The arms over the lanes and the yellow heads: one at the end of the arm, 5 m clear of the street, one on the pole. */
-  async arms() {
-    const arms = [], heads = []; for (const o of this.K.signal) { const y = land(o.x, o.z, o.up) + KERB, lx = Math.sin(o.raw), lz = -Math.cos(o.raw), fx = Math.sin(o.yaw), fz = -Math.cos(o.yaw), a = o.v || 2; arms.push({ x: o.x, z: o.z, m: upright(o.x, y + ARM, o.z, a < 0 ? o.yaw + Math.PI : o.yaw, Math.abs(a)) }); o.y0 = y; o.heads = [[o.x + lx * (a - Math.sign(a) * .3) + fx * .16, y + ARM - .34, o.z + lz * (a - Math.sign(a) * .3) + fz * .16], [o.x + fx * .3, y + 3.7, o.z + fz * .3]]; for (const [x, h, z] of o.heads) heads.push({ x, z, m: upright(x, h, z, o.yaw) }); o.walk = [o.x + fx * .418, y + WALK, o.z + fz * .418]; }
-    for (const [id, list, n] of [['signal_arm', arms, 220], ['signal_head', heads, 440]]) if (list.length) { const f = await new Still(this.scene, id, list, { near: 34, far: 320, maxNear: 40, maxFar: n, farShadow: true }).load(); if (f) this.w.fleets.push(f); }
+  arms(list) {
+    const arms = [], heads = []; for (const o of list) { const y = land(o.x, o.z, o.up) + KERB, lx = Math.sin(o.raw), lz = -Math.cos(o.raw), fx = Math.sin(o.yaw), fz = -Math.cos(o.yaw), a = o.v || 2; arms.push({ x: o.x, z: o.z, m: upright(o.x, y + ARM, o.z, a < 0 ? o.yaw + Math.PI : o.yaw, Math.abs(a)) }); o.y0 = y; o.heads = [[o.x + lx * (a - Math.sign(a) * .3) + fx * .16, y + ARM - .34, o.z + lz * (a - Math.sign(a) * .3) + fz * .16], [o.x + fx * .3, y + 3.7, o.z + fz * .3]]; for (const [x, h, z] of o.heads) heads.push({ x, z, m: upright(x, h, z, o.yaw) }); o.walk = [o.x + fx * .418, y + WALK, o.z + fz * .418]; }
+    this.fleet.signal_arm?.more(arms); this.fleet.signal_head?.more(heads);
   }
   /** What people on foot see, in step with the cars beside them: 0 the hand, 1 the hand flashing, 2 walk. */
   walking(o, t) { const p = (t + (o.group ??= this.s.group(o.raw, o.x, o.z)) * 17) % 34; return p < 7 ? 2 : p < 13 ? 1 : 0; }
@@ -83,4 +92,4 @@ function walkman(go) { const c = document.createElement('canvas'); c.width = c.h
   if (go) { g.beginPath(); g.arc(66, 24, 10, 0, 7); g.fill(); L(17, 64, 48, 60, 72); L(11, 60, 74, 74, 92, 80, 112); L(11, 58, 74, 52, 94, 36, 110); L(9, 66, 46, 82, 62, 94, 64); L(9, 58, 46, 42, 58, 36, 72); }
   else { for (const [x, y] of [[46, 30], [59, 22], [72, 24], [84, 33]]) L(10, x, 66, x, y); g.beginPath(); g.roundRect(41, 58, 48, 48, 14); g.fill(); L(11, 44, 84, 28, 64); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
-function gridOf(list) { const g = new Grid(48); for (const o of list) g.add(o, o.x, o.z, o.x, o.z); return g; }
+

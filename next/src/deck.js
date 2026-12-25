@@ -6,19 +6,21 @@ import { MIDDLE, along, nearest } from './canal.js';
 export const HEAD = 2.3; // headroom somebody needs to pass; where there is less, the bridge stands on solid ground
 export const RAIL = 1.1; // height of the railings and walls beside a deck
 const STEP = .3; // a deck that lies this much higher than the ground beside it needs a railing
-let D = null; // { list, rims, box, map, w, h, x0, z0 }
+let D = null; // { list, rims, map, w, h, x0, z0 }
+/** A byte for every square metre, kept only for squares of 64 m that hold something: bridges cover little of the city. */
+class Sparse { constructor(w, h) { this.w = (w >> 6) + 1; this.a = new Array(this.w * ((h >> 6) + 1)).fill(null); } get(i, j) { const c = this.a[(j >> 6) * this.w + (i >> 6)]; return c ? c[(j & 63) << 6 | i & 63] : 0; } set(i, j, v) { (this.a[(j >> 6) * this.w + (i >> 6)] ??= new Uint8Array(4096))[(j & 63) << 6 | i & 63] = v; } }
 
 /** Reads the outlines from ground.json. */
 export function readDecks(gp) {
-  const H = gp.head, [x0, z0, x1, z1] = H.bounds, w = Math.ceil(x1 - x0), h = Math.ceil(z1 - z0), map = new Uint8Array(w * h), R = gp.lines('rim'), of = gp.get('rimof'), rims = [];
+  const H = gp.head, [x0, z0, x1, z1] = H.bounds, w = Math.ceil(x1 - x0), h = Math.ceil(z1 - z0), map = new Sparse(w, h), R = gp.lines('rim'), of = gp.get('rimof'), rims = [];
   for (let i = 0; i < R.n; i++) { const p = R.of(i); let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (let k = 0; k < p.length; k += 2) { a = Math.min(a, p[k]); c = Math.max(c, p[k]); b = Math.min(b, p[k + 1]); d = Math.max(d, p[k + 1]); } rims.push({ p, n: of[i], a, b, c, d }); }
   D = { list: H.decks.map((q, n) => ({ ...q, n })), rims, map, w, h, x0, z0 };
-  for (let n = 0; n < H.decks.length; n++) { const L = rims.filter(r => r.n === n); for (let j = Math.max(0, Math.floor(Math.min(...L.map(r => r.b)) - z0)); j <= Math.min(h - 1, Math.max(...L.map(r => r.d)) - z0); j++) { const z = z0 + j + .5, X = []; for (const { p } of L) for (let k = 2; k < p.length; k += 2) if (p[k - 1] > z !== p[k + 1] > z) X.push(p[k - 2] + (p[k] - p[k - 2]) * (z - p[k - 1]) / (p[k + 1] - p[k - 1])); X.sort((a, b) => a - b); for (let k = 1; k < X.length; k += 2) for (let i = Math.max(0, Math.ceil(X[k - 1] - x0 - .5)); i <= Math.min(w - 1, X[k] - x0 - .5); i++) map[j * w + i] = n + 1; } }
-  for (const { p } of rims) for (let k = 2; k < p.length; k += 2) { const L = Math.hypot(p[k] - p[k - 2], p[k + 1] - p[k - 1]), m = Math.ceil(L * 2) || 1; for (let q = 0; q <= m; q++) { const i = Math.floor(p[k - 2] + (p[k] - p[k - 2]) * q / m - x0), j = Math.floor(p[k - 1] + (p[k + 1] - p[k - 1]) * q / m - z0); for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (i + a >= 0 && j + b >= 0 && i + a < w && j + b < h) map[(j + b) * w + i + a] = 255; } }
+  for (let n = 0; n < H.decks.length; n++) { const L = rims.filter(r => r.n === n); for (let j = Math.max(0, Math.floor(Math.min(...L.map(r => r.b)) - z0)); j <= Math.min(h - 1, Math.max(...L.map(r => r.d)) - z0); j++) { const z = z0 + j + .5, X = []; for (const { p } of L) for (let k = 2; k < p.length; k += 2) if (p[k - 1] > z !== p[k + 1] > z) X.push(p[k - 2] + (p[k] - p[k - 2]) * (z - p[k - 1]) / (p[k + 1] - p[k - 1])); X.sort((a, b) => a - b); for (let k = 1; k < X.length; k += 2) for (let i = Math.max(0, Math.ceil(X[k - 1] - x0 - .5)); i <= Math.min(w - 1, X[k] - x0 - .5); i++) map.set(i, j, n % 254 + 1); } }
+  for (const { p } of rims) for (let k = 2; k < p.length; k += 2) { const L = Math.hypot(p[k] - p[k - 2], p[k + 1] - p[k - 1]), m = Math.ceil(L * 2) || 1; for (let q = 0; q <= m; q++) { const i = Math.floor(p[k - 2] + (p[k] - p[k - 2]) * q / m - x0), j = Math.floor(p[k - 1] + (p[k + 1] - p[k - 1]) * q / m - z0); for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (i + a >= 0 && j + b >= 0 && i + a < w && j + b < h) map.set(i + a, j + b, 255); } }
 }
 /** The bridge at x, z: its number from 1 on, or 0. */
 export function deckAt(x, z) {
-  if (!D) return 0; const i = Math.floor(x - D.x0), j = Math.floor(z - D.z0); if (i < 0 || j < 0 || i >= D.w || j >= D.h) return 0; const m = D.map[j * D.w + i]; if (m < 255) return m;
+  if (!D) return 0; const i = Math.floor(x - D.x0), j = Math.floor(z - D.z0); if (i < 0 || j < 0 || i >= D.w || j >= D.h) return 0; const m = D.map.get(i, j); if (!m) return 0; if (m < 255 && D.list.length < 255) return m;
   let c = false, n = 0; for (const r of D.rims) { if (x < r.a || x > r.c || z < r.b || z > r.d) continue; const p = r.p; for (let k = 2; k < p.length; k += 2) if (p[k - 1] > z !== p[k + 1] > z && x < p[k - 2] + (p[k] - p[k - 2]) * (z - p[k - 1]) / (p[k + 1] - p[k - 1])) { c = !c; n = r.n + 1; } } return c ? n : 0;
 }
 /** How far the deck lies above the ground. */
@@ -58,9 +60,8 @@ export function deckWalls(S, gp) {
 export function piers(gp) { if (piers.all) return piers.all; const P = gp.get('pier'), out = piers.all = []; for (let i = 0; i < P.length; i += 5) { let [n, x, z, a, w] = P.subarray(i, i + 5); const t = .55, [m, off] = nearest(MIDDLE, x, z), o = along(MIDDLE, m, {}); if (off < o.half + 5) { /* in the canal they follow the water, as far as the deck above lets them */ let d = Math.atan2(o.dz, o.dx) - a - Math.PI / 2; d = Math.atan2(Math.sin(2 * d), Math.cos(2 * d)) / 2; d = Math.max(-1, Math.min(1, d)); a += d; w = w / Math.cos(d) - t * Math.tan(Math.abs(d)); } const c = Math.cos(a), s = Math.sin(a); out.push({ n, x, z, a, w, ring: [[-t, -w], [t, -w], [t, w], [-t, w]].map(([u, v]) => [x + c * u - s * v, z + s * u + c * v]) }); } return out; }
 export { STEP };
 
-/** For the light: how high the deck lies above the ground (two bytes for 0 to 32 m) and how much it covers, for a map of W x H spots of `res` metres from x0, z0. */
-export function deckPicture(x0, z0, W, H, res) {
-  const a = new Uint8Array(W * H * 4), c = new Float32Array(W * H), at = (i, j) => [x0 + (i + .5) * res, z0 + (j + .5) * res]; for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const [x, z] = at(i, j); let n = 0; for (const [u, v] of [[-.3, -.3], [.3, -.3], [-.3, .3], [.3, .3]]) n += deckAt(x + u * res, z + v * res) ? .25 : 0; c[j * W + i] = n; }
-  for (let j = 2; j < H - 2; j++) for (let i = 2; i < W - 2; i++) { let near = 0; for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) near = Math.max(near, c[(j + v) * W + i + u]); if (!near) continue; const [x, z] = at(i, j), h = Math.max(0, Math.min(65535, Math.round(rise(x, z) / 32 * 65535))), k = (j * W + i) * 4; a[k] = h >> 8; a[k + 1] = h & 255; a[k + 2] = c[j * W + i] * 255; }
-  const p = new THREE.DataTexture(a, W, H); p.needsUpdate = true; return p;
+/** For the light: which spots of a map of N x N, res metres each, from x0, z0 lie under a bridge, white on black. */
+export function coverPicture(x0, z0, N, res) {
+  const c = new OffscreenCanvas(N, N), g = c.getContext('2d', { alpha: false }), by = new Map(), x1 = x0 + N * res, z1 = z0 + N * res; g.fillStyle = '#000'; g.fillRect(0, 0, N, N); g.fillStyle = '#fff'; for (const r of D.rims) if (r.a < x1 && r.c > x0 && r.b < z1 && r.d > z0) { if (!by.has(r.n)) by.set(r.n, []); by.get(r.n).push(r.p); }
+  for (const L of by.values()) { g.beginPath(); for (const p of L) { for (let k = 0; k < p.length; k += 2) k ? g.lineTo((p[k] - x0) / res, (p[k + 1] - z0) / res) : g.moveTo((p[0] - x0) / res, (p[1] - z0) / res); g.closePath(); } g.fill('evenodd'); } return c;
 }
