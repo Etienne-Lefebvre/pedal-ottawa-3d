@@ -1791,5 +1791,187 @@ w130330555 | panel:cfccc4 L2 b5 w4x1.2 skip1 | https://carleton.ca/campus/buildi
 w1223914681 | panel:e6e6e4 L9 b2.4 w1x2.6 fr:b03a34 glass:353c42 | https://carleton.ca/campus/buildings/rideau-house/ | Rideau House, Carleton University
 w24762885 | brick:9a6244 L6 b3.2 w1.6x1.6 up1:stucco-aeaaa0 low2:brick-54423c | https://carleton.ca/campus/buildings/leeds-house/ | Leeds House, Carleton University
 w1000386026 | metal:94827a L5 piers b1.5 w1.1x3.6 d.4 glass:4f6470 in:4f6470 g5 glazed | https://carleton.ca/campus/buildings/nicol-building/ | Nicol Building, Carleton University
+w480207692 | brick:7c5648 L4 b3.4 w1.7x1.5 fr:d8d8d4 up2:brick-a5876c bal:..x. rail:bars | https://ccochousing.org/building/10-stevens-avenue/ | 10 Stevens Avenue
+w460206592 | brick:b07a48 L4 b3.2 w1.6x1.6 fr:e0ddd6 bal:.x.. rail:panel slab:4a3a30 | https://ccochousing.org/building/20-robinson-avenue/ | 20 Robinson Avenue
+w264545489 | concrete:8a8c8e L6 b3.4 w1.2x1.4 trim:b8683f bal:x... rail:panel | https://ccochousing.org/building/511-bronson-avenue/ | 511 Bronson Avenue
+w613826663 | stone:8f8b86 L6 b4 w2.6x1.9 trim:5f7f78 bal:xx. rail:panel d.4 | https://ccochousing.org/building/258-argyle-avenue/ | 258 Argyle Avenue
+w481805237 | stucco:c0b29a L2 b3 w1.2x1.7 trim:d8d2c4 | https://ccochousing.org/building/29-rochester-street/ | 29 Rochester Street
+w167822581 | stucco:c2ac84 L3 b3 w1.1x1.7 trim:7c8480 | https://ccochousing.org/building/33-rochester-street/ | 33 Rochester Street
+w31813313 | concrete:8c8578 L21 piers b4 w3x2 in:6a6258 bal:x.xx rail:panel bd1.4 | https://www.districtrealty.com/commercial-for-sale/420-440-gloucester-st-bronson-place/ | 440 Gloucester Street
+w585752200 | brick:9c4030 L2 b2.8 w1x1.7 lintel trim:c5bba6 cornice:6f7a68 | https://ccochousing.org/building/530-540-mcleod-street/ | 530 McLeod Street
+w585752196 | brick:9c4030 L2 b2.8 w1x1.7 lintel trim:c5bba6 cornice:6f7a68 | https://ccochousing.org/building/530-540-mcleod-street/ | 540 McLeod Street
+w585752199 | brick:9c4030 L2 b2.8 w1x1.7 lintel trim:c5bba6 cornice:6f7a68 | https://ccochousing.org/building/530-540-mcleod-street/ | 532 McLeod Street
+w585752198 | brick:9c4030 L2 b2.8 w1x1.7 lintel trim:c5bba6 cornice:6f7a68 | https://ccochousing.org/building/530-540-mcleod-street/ | 534 McLeod Street
+w585752197 | brick:9c4030 L2 b2.8 w1x1.7 lintel trim:c5bba6 cornice:6f7a68 | https://ccochousing.org/building/530-540-mcleod-street/ | 536 McLeod Street
+w479044019 | brick:9c4030 L2 b2.8 w1x1.7 lintel trim:c5bba6 cornice:6f7a68 | https://ccochousing.org/building/530-540-mcleod-street/ | 538 McLeod Street
+w264396860 | brick:7c5246 L10 b3.6 w1.6x1.7 trim:9a7462 bal:x.. rail:bars | https://www.districtrealty.com/commercial-for-sale/341-maclaren-street/ | 341 MacLaren Street
+w479044030 | brick:9a3f34 L2 b3.4 w1.1x1.9 trim:d5cfc0 cornice:6c7d68 | https://ccochousing.org/building/542-544-mcleod-street/ | 542 McLeod Street
+w585752201 | brick:9a3f34 L2 b3.4 w1.1x1.9 trim:d5cfc0 cornice:6c7d68 | https://ccochousing.org/building/542-544-mcleod-street/ | 544 McLeod Street
+w481263740 | brick:d5d0c8 L2 b3 w1x1.8 trim:e2ded6 | https://ccochousing.org/building/539-mcleod-street/ | 539 McLeod Street
+w481793688 | brick:8a5640 L2 b3 w1x1.8 trim:8f6a58 cornice:4e4a48 | https://ccochousing.org/building/133-primrose-avenue/ | 133 Primrose Avenue
+w258419048 | brick:8f7860 L4 b4.6 w2.4x1 fr:dcdcd8 trim:7c6a58 | https://ccochousing.org/building/54-primrose-avenue/ | 54 Primrose Avenue East
+w481367007 | brick:924a3a L2 b3.4 w1.8x1.5 fr:e4e2dc trim:e0dcd2 | https://ccochousing.org/building/50-waverley-street/ | 50 Waverley Street
+w481439903 | brick:9a4c38 L3 b3 w1.1x1.8 trim:cfc6b0 up1:siding-b59a5c roof:5a4c44 | https://ccochousing.org/building/369-stewart-avenue/ | 369 Stewart Street
+w314216749 | brick:b39360 L2 b4.5 w1.8x1.6 fr:e2e2de low1:render-d0a488 | https://ccochousing.org/building/123-stirling-avenue/ | 123 Stirling Avenue
+w264545490 | brick:b06a44 L7 b3.6 w1.6x1.5 cornice:d2ccc0 slab:cfc9be bal:xx.. rail:bars | https://ccochousing.org/building/520-bronson-avenue/ | 520 Bronson Avenue
+w482248226 | brick:a2583c L2 b3 w1x1.8 lintel trim:6f7480 roof:4c4c50 | https://ccochousing.org/building/41-florence-street/ | 41 Florence Street
+w244374394 | brick:a0523c L8 b3 w1.6x1.7 slab:c5bcb0 fr:dcd9d2 bal:...x rail:glass | https://ccochousing.org/building/455-lisgar-street/ | 455 Lisgar Street
+w1101218888 | panel:d8d8d6 L3 b3.2 w1.6x1.7 in:c26038 glass:33383c low1:brick-4c4c4e | https://ccochousing.org/building/159-forward-avenue/ | 159 Forward Avenue
+w60974191 | brick:a5785a L7 b3.4 w1.8x1.6 slab:cfc8bc bal:.x.x rail:panel | https://ccochousing.org/building/2100-scott-street/ | 2100 Scott Street
+w481805227 | brick:8c5040 L2 b3 w1x1.7 trim:c5bfb2 | https://ccochousing.org/building/135-primrose-avenue/ | 135 Primrose Avenue
+w589548160 | brick:a45a3a L2 b3 w1x1.8 arch trim:5e6a58 | https://ccochousing.org/building/474-482-gilmour-street/ | 474 Gilmour Street
+w589548163 | brick:a45a3a L2 b3 w1x1.8 arch trim:5e6a58 | https://ccochousing.org/building/474-482-gilmour-street/ | 482 Gilmour Street
+w460106033 | brick:a45a3a L2 b3 w1x1.8 arch trim:5e6a58 | https://ccochousing.org/building/474-482-gilmour-street/ | 476 Gilmour Street
+w589548161 | brick:a45a3a L2 b3 w1x1.8 arch trim:5e6a58 | https://ccochousing.org/building/474-482-gilmour-street/ | 478 Gilmour Street
+w589548162 | brick:a45a3a L2 b3 w1x1.8 arch trim:5e6a58 | https://ccochousing.org/building/474-482-gilmour-street/ | 480 Gilmour Street
+w460106028 | brick:a5583a L2 b3 w1x1.9 arch trim:7a7470 roof:4a4c50 | https://ccochousing.org/building/500-504-gilmour-street/ | 500 Gilmour Street
+w589548164 | brick:a5583a L2 b3 w1x1.9 arch trim:7a7470 roof:4a4c50 | https://ccochousing.org/building/500-504-gilmour-street/ | 504 Gilmour Street
+w589549990 | brick:a35638 L2 b2.4 w.9x1.8 fr:e6e4de cornice:4e4038 | https://ccochousing.org/building/706-712-gilmour-street/ | 706 Gilmour Street
+w589549988 | brick:a35638 L2 b2.4 w.9x1.8 fr:e6e4de cornice:4e4038 | https://ccochousing.org/building/706-712-gilmour-street/ | 712 Gilmour Street
+w589549989 | brick:a35638 L2 b2.4 w.9x1.8 fr:e6e4de cornice:4e4038 | https://ccochousing.org/building/706-712-gilmour-street/ | 708 Gilmour Street
+w479752162 | brick:a35638 L2 b2.4 w.9x1.8 fr:e6e4de cornice:4e4038 | https://ccochousing.org/building/706-712-gilmour-street/ | 710 Gilmour Street
+w596261223 | brick:a45c3c L2 b3 w1.2x1.6 fr:e2dfd8 roof:5a4c44 | https://ccochousing.org/building/594-604-gladstone-avenue/ | 594 Gladstone Avenue
+w549656057 | brick:a45c3c L2 b3 w1.2x1.6 fr:e2dfd8 roof:5a4c44 | https://ccochousing.org/building/594-604-gladstone-avenue/ | 604 Gladstone Avenue
+w596261222 | brick:a45c3c L2 b3 w1.2x1.6 fr:e2dfd8 roof:5a4c44 | https://ccochousing.org/building/594-604-gladstone-avenue/ | 596 Gladstone Avenue
+w596261221 | brick:a45c3c L2 b3 w1.2x1.6 fr:e2dfd8 roof:5a4c44 | https://ccochousing.org/building/594-604-gladstone-avenue/ | 598 Gladstone Avenue
+w596261220 | brick:a45c3c L2 b3 w1.2x1.6 fr:e2dfd8 roof:5a4c44 | https://ccochousing.org/building/594-604-gladstone-avenue/ | 600 Gladstone Avenue
+w596261219 | brick:a45c3c L2 b3 w1.2x1.6 fr:e2dfd8 roof:5a4c44 | https://ccochousing.org/building/594-604-gladstone-avenue/ | 602 Gladstone Avenue
+w260665860 | stucco:77797c L3 b3 w1.3x1.4 fr:e4e4e2 up1:panel-dfe2e4 trim:b0502f | https://ccochousing.org/building/147-hinchey-avenue/ | 147 Hinchey Avenue
+w305171607 | brick:8e4a38 L6 b4 w2.2x1.5 bal:xxx. rail:panel slab:c9c3b8 bd1.4 | https://ccochousing.org/building/50-james-street/ | 50 James Street
+w481263767 | siding:d5cba6 L2 b3 w1x1.7 fr:e8e6de roof:6a5a4c | https://ccochousing.org/building/283-arlington-street/ | 283 Arlington Avenue
+w237315149 | brick:a58a68 L2 b5 w2.2x2 g3.4 glazed up1:stucco-c8b48e | https://www.districtrealty.com/commercial-for-sale/89-holland-avenue/ | 89 Holland Avenue
+w481266930 | brick:9a4c36 L2 b3 w1.1x1.8 trim:5c6f64 roof:55544f | https://ccochousing.org/building/90-james-street/ | 90 James Street
+w481266762 | brick:a04c38 L3 b4.5 w1.2x1.5 trim:7c4a3a | https://ccochousing.org/building/92-james-street/ | 92 James Street
+w258283007 | brick:844438 L2 b3.4 w1.7x1.4 fr:e4e2de trim:dcd8ce | https://www.districtrealty.com/commercial-for-sale/97-irving-avenue/ | 97 Irving Avenue
+w244441764 | brick:905040 L2 b3.2 w1.2x1.9 trim:d8d6d0 cornice:d8d6d0 roof:34343a | https://www.districtrealty.com/commercial-for-sale/478-albert-street/ | 478 Albert Street
+w479507404 | brick:7a4236 L3 b3 w1.7x1.4 fr:dedcd6 trim:c9c2b4 cap:c9c2b4 | https://ccochousing.org/building/298-arlington-avenue/ | 298 Arlington Avenue
+w684646555 | panel:dadcde L10 b3.2 w2x2.2 fr:3c4248 in:6c7278 low4:brick-7a4438 | https://www.districtrealty.com/commercial-for-sale/265-laurier-ave-east-the-annex/ | 265 Laurier Avenue East
+w481266767 | brick:a2583c L2 b3 w1.2x1.8 lintel trim:cfc6b2 roof:56605a | https://ccochousing.org/building/163-james-street/ | 163 James Street
+w244441495 | brick:5f6470 L2 b3 w1.1x1.8 trim:d5d5d2 roof:6c5c4e | https://www.districtrealty.com/commercial-for-sale/467-slater-street/ | 467 Slater Street
+w250270681 | brick:a05840 L5 b3.6 w1.4x1.4 trim:4a3c36 bal:x... rail:bars | https://ccochousing.org/building/170-booth-street/ | 170 Booth Street
+w320910144 | brick:7c4a40 L2 b3.6 w1.8x1.5 up1:siding-dcdcda | https://www.districtrealty.com/commercial-for-sale/949-north-river-road/ | 949 North River Road
+w460106035 | brick:a5583c L2 b3 w1.1x1.8 trim:c9b08a roof:4c6054 | https://ccochousing.org/building/388-390-kent-street/ | 388 Kent Street
+w616176676 | brick:a5583c L2 b3 w1.1x1.8 trim:c9b08a roof:4c6054 | https://ccochousing.org/building/388-390-kent-street/ | 390 Kent Street
+w459066598 | stucco:8c8474 L2 b2.6 w1x1.8 fr:e6e6e2 trim:e2e2de | https://www.districtrealty.com/commercial-for-sale/52-st-andrew-street/ | 52 St. Andrew Street
+w482251191 | brick:7c4436 L2 b3.4 w1.6x1.5 fr:e2e0da cap:5c7a6e | https://ccochousing.org/building/140-bronson-avenue/ | 140 Bronson Avenue
+w155028527 | panel:4c4644 L1 b5 w4x2.4 g3.6 glazed | https://www.districtrealty.com/commercial-for-sale/1242-wellington-street-west/ | 1242 Wellington Street West
+w459662278 | brick:8c5246 L2 b3 w1.3x1.9 trim:cbb79a roof:5c6266 | https://www.districtrealty.com/commercial-for-sale/488-maclaren-street/ | 488 MacLaren Street
+w478971887 | brick:8a4c3a L3 b3.4 w2x1.8 trim:d8d6d0 bal:x. rail:bars | https://ccochousing.org/building/287-loretta-avenue-south/ | 287 Loretta Avenue South
+w55411728 | panel:cdbb9c L11 b3.2 w2.4x2.2 grid glass:6f94b0 g4.5 glazed | https://www.districtrealty.com/commercial-for-sale/141-laurier-avenue-west/ | 141 Laurier Avenue West
+w571867924 | stucco:d2c49e L3 b3 w1.2x1.4 fr:e8e6de low1:stone-908c88 | https://www.districtrealty.com/commercial-for-sale/5-wolff-street-ottawa/ | 5 Wolff Street
+w482248198 | brick:aa6640 L2 b3 w1.1x1.9 trim:d5c8ae roof:5c6c62 | https://ccochousing.org/building/100-102-flora-street/ | 100 Flora Street
+w180132293 | brick:3e3a3c L13 b3 w1.8x1.5 fr:c9cacc ends:concrete-b9b5ac bal:x.. rail:panel slab:c9c6be | https://www.districtrealty.com/commercial-for-sale/420-parkdale-avenue/ | 420 Parkdale Avenue
+w255223529 | brick:c2a878 L6 b3.2 w1.7x1.5 fr:8a8478 bal:...x rail:glass low1:panel-6a7070 | https://www.districtrealty.com/commercial-for-sale/280-laurier-avenue/ | 280 Laurier Avenue East
+w479043848 | brick:a34c34 L2 b3 w1.1x1.8 trim:cfc0a4 roof:5a5450 | https://ccochousing.org/building/202-flora-street/ | 202 Flora Street
+w479739617 | brick:a58c74 L1 b6 w3x2.6 | https://www.districtrealty.com/commercial-for-sale/255-ste-anne-avenue-ottawa/ | 255 Ste-Anne Avenue
+w255234691 | brick:8a4c40 L3 b3 w1.2x1.7 up1:siding-55585c low1:panel-3a3c40 | https://www.districtrealty.com/commercial-for-sale/238-laurier-avenue-east/ | 238 Laurier Avenue East
+w589548159 | brick:aa5a36 L2 b3 w1.1x1.8 trim:7c8c78 roof:5c6660 | https://ccochousing.org/building/472-gilmour-street/ | 472 Gilmour Street
+w478859119 | brick:8c5040 L3 b3.4 w1.4x2 up1:siding-b8727a bal:x.x rail:bars | https://www.districtrealty.com/commercial-for-sale/46-carlyle-avenue-ottawa/ | 46 Carlyle Avenue
+w481435528 | brick:b5a68e L2 b3 w1x1.8 trim:cfc8b8 roof:9aa0a4 | https://www.districtrealty.com/commercial-for-sale/245-laurier-ave-east-ottawa/ | 245 Laurier Avenue East
+w482248232 | brick:9c5238 L2 b3 w1.3x1.8 trim:d8d0c0 up1:render-c9bda4 roof:5c4c44 | https://www.districtrealty.com/commercial-for-sale/226-argyle-avenue/ | 226 Argyle Avenue
+w478631021 | brick:84503f L3 b3 w1.4x1.8 fr:dedcd4 roof:6c5844 | https://www.districtrealty.com/residential-leasing/216-rideau-terrace/ | 216 Rideau Terrace
+w31813298 | render:8c8880 L13 b3.2 w2x1.6 fr:3c4044 low2:brick-d8d6d0 bal:..x rail:bars | https://www.districtrealty.com/residential-leasing/335-maclaren-st/ | 335 MacLaren Street
+w264391963 | render:d5c4a2 L9 b3.6 w2.4x1.4 fr:dadad6 rc:3e3c3c bal:x. rail:bars | https://www.districtrealty.com/residential-leasing/360-frank-st/ | 360 Frank Street
+w480207703 | concrete:a89c90 L8 piers b3 w2x1.7 in:8c7c70 glass:6f8a98 slab:c0b8ac | https://www.districtrealty.com/residential-leasing/411-north-river-rd-terrasses-gabrielle/ | 411 North River Road
+w68661180 | concrete:85888c L14 b3.4 w2.2x1.6 fr:dedede | https://www.districtrealty.com/residential-leasing/285-loretta-the-dowsview/ | 285 Loretta Avenue South
+w601090809 | brick:6c4440 L14 b3 w2.2x2.2 glass:6c8494 fr:3c4046 bal:..x rail:glass low2:stone-c0b8aa | https://www.condodork.com/en/ottawa/1140-wellington | 1140 Wellington Street West
+w236799189 | brick:8a4438 L3 b3 w1.3x1.8 trim:d8d4ca cornice:d8d4ca | https://www.condodork.com/en/ottawa/1140-wellington | 1140 Wellington Street West
+w463921215 | stone:cdc8ba L1 b4 w2.6x2 up1:siding-7f8c94 | https://www.condodork.com/en/ottawa/117-murray-st | 117 Murray Street
+w474458984 | brick:8e3f3a L4 b4 w2.6x2.2 fr:3a3c40 bal:x. rail:bars up1:panel-c5c8c4 slab:d2d2ce | https://www.condodork.com/en/ottawa/174-glebe | 174 Glebe Avenue
+w237733831 | brick:7a5444 L11 piers b3.6 w2.6x2 glass:3f6058 in:3f5a52 bal:.x. rail:glass | https://www.condodork.com/en/ottawa/40-arthur-st | 40 Arthur Street
+w480204458 | stone:b8a584 L3 b4 w2.2x1.7 fr:e2e0da | https://www.condodork.com/en/ottawa/blake-boulevard-404-blake-blvd | 404 Blake Boulevard
+w264547193 | brick:93785e L10 b3.4 w1.8x1.5 trim:7c6450 bal:..xx rail:panel slab:d5d0c4 | https://www.condodork.com/en/ottawa/burnside-terrace-110-forward-ave | 110 Forward Avenue
+w481367371 | brick:4c3f38 L3 b3 w2x2.2 glass:3a4246 fr:2f2c2a bal:.x. rail:glass | https://www.condodork.com/en/ottawa/canal-111-111-echo-dr | 111 Echo Drive
+w600095888 | brick:4c3f38 L3 b3 w2x2.2 glass:3a4246 fr:2f2c2a bal:.x. rail:glass | https://www.condodork.com/en/ottawa/canal-111-111-echo-dr | 111 Echo Drive
+w600095889 | brick:4c3f38 L3 b3 w2x2.2 glass:3a4246 fr:2f2c2a bal:.x. rail:glass | https://www.condodork.com/en/ottawa/canal-111-111-echo-dr | 111 Echo Drive
+w600095891 | brick:4c3f38 L3 b3 w2x2.2 glass:3a4246 fr:2f2c2a bal:.x. rail:glass | https://www.condodork.com/en/ottawa/canal-111-111-echo-dr | 111 Echo Drive
+w600095894 | brick:4c3f38 L3 b3 w2x2.2 glass:3a4246 fr:2f2c2a bal:.x. rail:glass | https://www.condodork.com/en/ottawa/canal-111-111-echo-dr | 111 Echo Drive
+w600095897 | brick:4c3f38 L3 b3 w2x2.2 glass:3a4246 fr:2f2c2a bal:.x. rail:glass | https://www.condodork.com/en/ottawa/canal-111-111-echo-dr | 111 Echo Drive
+w600095899 | brick:4c3f38 L3 b3 w2x2.2 glass:3a4246 fr:2f2c2a bal:.x. rail:glass | https://www.condodork.com/en/ottawa/canal-111-111-echo-dr | 111 Echo Drive
+w1526483898 | brick:4c3f38 L3 b3 w2x2.2 glass:3a4246 fr:2f2c2a bal:.x. rail:glass | https://www.condodork.com/en/ottawa/canal-111-111-echo-dr | 111 Echo Drive
+w1526483899 | brick:4c3f38 L3 b3 w2x2.2 glass:3a4246 fr:2f2c2a bal:.x. rail:glass | https://www.condodork.com/en/ottawa/canal-111-111-echo-dr | 111 Echo Drive
+w1526483900 | brick:4c3f38 L3 b3 w2x2.2 glass:3a4246 fr:2f2c2a bal:.x. rail:glass | https://www.condodork.com/en/ottawa/canal-111-111-echo-dr | 111 Echo Drive
+w1526483901 | brick:4c3f38 L3 b3 w2x2.2 glass:3a4246 fr:2f2c2a bal:.x. rail:glass | https://www.condodork.com/en/ottawa/canal-111-111-echo-dr | 111 Echo Drive
+w481366971 | brick:7c4034 L4 b3 w1.5x1.6 fr:d5d0c6 roof:4a4644 | https://www.condodork.com/en/ottawa/canal-view-place-5-frank-st | 5 Frank Street
+w1526470394 | stone:c4baa6 L6 b4 w3x2.3 glass:7c9a98 slab:e0ddd4 bal:xx. rail:glass bd1.8 | https://www.condodork.com/en/ottawa/echo-condos-115-echo-dr | 115 Echo Drive
+w172677258 | brick:8a4c3c L4 b2.6 w1.1x2.1 trim:cfc6b2 cornice:c9bfa8 low1:stone-a39c8e | https://www.condodork.com/en/ottawa/ecole-guigues-159-murray-st | 159 Murray Street
+w264415450 | brick:9a5040 L15 b3.2 w1.6x1.6 fr:d8d6d0 low4:brick-b89668 bal:...x rail:bars slab:d8d4ca | https://www.condodork.com/en/ottawa/falling-waters-131-wurtemburg-st | 131 Wurtemburg Street
+w1058395854 | stone:c5bcae L6 b3.8 w2.8x2.4 fr:44484c up2:panel-8c9094 bal:.x. rail:glass g4.2 | https://www.condodork.com/en/ottawa/fifth-and-bank-99-fifth-ave | 99 Fifth Avenue
+w292444375 | brick:8c6248 L3 b4.4 w2.4x1.8 trim:cfc6b2 g4 glazed arch | https://www.condodork.com/en/ottawa/glebe-court-108-third-ave | 108 Third Avenue
+w618131467 | brick:924c38 L4 b3 w1.4x1.7 fr:e4e2dc trim:cfc8ba up1:panel-9aa09c | https://www.condodork.com/en/ottawa/governors-gate-11-durham-private | 11 Durham Private
+w307250529 | siding:b8a898 L3 b4 w1.8x1.6 trim:5f6c58 bal:.x rail:panel | https://www.condodork.com/en/ottawa/hart-av-20-hart-ave | 20 Hart Avenue
+w266483015 | brick:8a4236 L17 b3.2 w2x1.9 glass:5a6c78 fr:3a3c40 bal:..x rail:glass ends:brick-94463a g5 glazed | https://www.condodork.com/en/ottawa/hintonburg-connection-rental-apartment-ottawa-175-carruthers-ave | 175 Carruthers Avenue
+w315019152 | brick:cdbd9c L3 b2.8 w1.4x1.9 trim:b8ac94 low1:stone-b8b2a4 | https://www.condodork.com/en/ottawa/les-lofts-du-montfort-297-dupuis-st | 297 Dupuis Street
+w131639130 | brick:84493a L12 b3 w1.5x1.6 bal:.x.x rail:bars slab:6e4034 low2:brick-7a4438 | https://www.condodork.com/en/ottawa/metropolitan-phase-2-374-cooper-st | 374 Cooper Street
+w131639126 | brick:844a3c L8 b3.2 w1.8x1.8 bal:.x.x rail:bars low2:stone-b8aa94 up1:panel-8c9498 | https://www.condodork.com/en/ottawa/the-metropolitan-phase-1-364-cooper-st | 364 Cooper Street
+w691505347 | panel:d2d3d0 L22 b3 w1.7x1.9 fr:33363a rc:33363a mask:x.xx | https://www.condodork.com/en/ottawa/nuovo-518-rochester-st | 518 Rochester Street
+w620209991 | stucco:7c7a78 L3 b3.6 w2x2.2 fr:2f3234 g4 glazed bal:x.. rail:bars | https://www.condodork.com/en/ottawa/one-seventy-preston-170-preston-st | 170 Preston Street
+w480207641 | brick:9a4838 L4 b3.6 w2x1.6 cap:e0e0dc bal:.xx rail:glass | https://www.condodork.com/en/ottawa/rideau-gate-939-river-rd-n | 939 North River Road
+w481678269 | stone:dcdad2 L4 b3.4 w2x2 fr:3a3634 up2:siding-9a5c38 bal:.x rail:glass | https://www.condodork.com/en/ottawa/rideau-walk-140-springhurst-ave | 140 Springhurst Avenue
+w474372382 | brick:7c5a44 L3 b3.6 w1.8x1.3 in:dcdad4 bal:..x rail:bars | https://www.condodork.com/en/ottawa/rockcliffe-terrace-272-beechwood-ave | 272 Beechwood Avenue
+w474372383 | brick:7c5a44 L3 b3.6 w1.8x1.3 in:dcdad4 bal:..x rail:bars | https://www.condodork.com/en/ottawa/270-beechwood-ave | 270 Beechwood Avenue
+w161971138 | brick:7c4a3a L3 b3.6 w2.6x2 fr:55604f trim:9c8c78 | https://www.condodork.com/en/ottawa/school-house-lofts-19-melrose-ave | 19 Melrose Avenue
+w307235302 | stone:b0a592 L3 b3.4 w1.8x2.2 fr:4a4640 roof:6c4c40 | https://www.condodork.com/en/ottawa/stone-abbey-15-aylmer-ave | 15 Aylmer Avenue
+w68665125 | brick:8c4434 L6 b4 w1.4x1.5 bal:x... rail:bars slab:6e382c | https://www.condodork.com/en/ottawa/strathcona-place-555-wilbrod-st | 555 Wilbrod Street
+w731204871 | glass:4f5c66 L4 b3.4 w2.8x2.6 grid fr:34383c low2:brick-a04838 bal:..x rail:glass | https://www.condodork.com/en/ottawa/the-queen-elizabeth-1-fifth-ave | 1 Fifth Avenue
+w68665253 | brick:d8d0bc L4 b2.8 w1.2x1.9 trim:c5bba2 roof:3a3a3c cornice:5c6058 | https://www.condodork.com/en/ottawa/wallis-house-589-rideau-st | 589 Rideau Street
+w742299496 | panel:55595e L6 b4 w2.8x2.2 fr:2f3336 slab:e2e2e0 low1:brick-8a4236 bal:x. rail:glass | https://www.condodork.com/en/ottawa/zibi-kanaal-320-miwate-private | 320 Mìwàte Private
+w231384535 | brick:a04c36 L4 b2.8 w1x1.7 lintel fr:d8d4ca cornice:4c3a34 trim:cfc6b4 | https://www.condodork.com/en/ottawa/244-charlotte-st | 244 Charlotte Street
+w460432544 | brick:7a5842 L6 bands s1.3 b3 slab:8c6a50 | https://www.condodork.com/en/ottawa/515-st-laurent-blvd | 515 St-Laurent Boulevard
+w262867618 | brick:a25a40 L7 b3.6 w1.8x1.7 trim:5f9488 glass:5f8c88 bal:.x. rail:glass | https://www.condodork.com/en/ottawa/540-cambridge-st-s | 540 Cambridge Street South
+w478971962 | brick:a07858 L3 b4 w1.2x1.6 fr:2f2c2a | https://www.condodork.com/en/ottawa/259-botanica-private | 259 Botanica Private
+w258419343 | brick:8a4638 L4 b4 w1.8x1.8 fr:e2e0d8 up2:stucco-c5b896 bal:.x rail:bars roof:5c5c60 | https://www.condodork.com/en/ottawa/400-mcleod-st | 400 McLeod Street
+w1426131178 | glass:8fa4b0 L22 b3 w2.6x2.4 fr:55606a slab:e2e4e4 bal:xxx. rail:glass bd1.6 low2:panel-dcdcd8 g6 glazed | https://www.condodork.com/en/ottawa/70-nicholas-st | 70 Nicholas Street
+w1426131179 | glass:8fa4b0 L22 b3 w2.6x2.4 fr:55606a slab:e2e4e4 bal:xxx. rail:glass bd1.6 low2:panel-dcdcd8 g6 glazed | https://www.condodork.com/en/ottawa/70-nicholas-st | 74 Nicholas Street
+w1144573701 | brick:3f4144 L4 b3.4 w2.2x2 fr:2c2e30 bal:.x rail:glass g4.5 glazed | https://www.condodork.com/en/ottawa/180-metcalfe-st | 180 Metcalfe Street
+w1144573700 | glass:6c7c88 L21 piers b1.8 w1.2x2.6 in:5a6a76 | https://www.condodork.com/en/ottawa/180-metcalfe-st | 180-metcalfe
+w1076182512 | panel:d2d4d6 L4 b3.6 w1.8x1.8 fr:3a3c44 in:4a4a5c low1:brick-6c6a6c | https://www.condodork.com/en/ottawa/center-park-638-center-st | 638 Center Street
+w615315341 | brick:55524f L6 b3 w1.9x2.1 fr:2a2a2a d.35 g4 | https://www.condodork.com/en/ottawa/foundry-12-hamilton-ave-n | 12 Hamilton Avenue North
+w172232245 | stone:a59c8c L3 b3.6 w1.7x1.7 trim:c5bdac roof:5a5c5c bal:.x. rail:bars | https://www.condodork.com/en/ottawa/jefferson-hall-130-glebe-ave | 130 Glebe Avenue
+w1144573698 | panel:3c3a3a L27 b2.6 w1.7x2.2 fr:2c2c2e glass:7c8c98 bal:x.... rail:glass g6 glazed | https://www.condodork.com/en/ottawa/loop-condo-70-gloucester-st | 70 Gloucester Street
+w1144573699 | panel:3c3a3a L27 b2.6 w1.7x2.2 fr:2c2c2e glass:7c8c98 bal:x.... rail:glass g6 glazed | https://www.condodork.com/en/ottawa/loop-condo-70-gloucester-st | 89 Nepean Street
+w690791012 | brick:5c4c44 L9 b3.2 w2.4x2.3 glass:6f8a94 fr:34363a low2:stone-c5bba8 slab:d2cdc2 bal:..x rail:glass | https://www.condodork.com/en/ottawa/the-river-terraces-ii-at-greystone-village-530-de-mazenod-ave | 530 Mazenod Avenue
+w481816888 | brick:9a4c38 L3 b3 w1.2x1.8 trim:c9c0ae roof:5c5450 | https://www.clvgroup.com/fr/appartements/50-52-maclaren/ | 50 MacLaren Street
+w481816916 | brick:9a4c38 L3 b3 w1.2x1.8 trim:c9c0ae roof:5c5450 | https://www.clvgroup.com/fr/appartements/50-52-maclaren/ | 52 MacLaren Street
+w481816949 | brick:a5603f L3 b3.8 w2x1.5 fr:6c625a trim:cfc6b4 cap:c9c4b8 low1:render-cfc4ac | https://www.clvgroup.com/fr/appartements/135-rue-maclaren/ | 135 MacLaren Street
+w255234682 | brick:b8955f L6 b3.6 w2.6x1.5 fr:c5c5c0 | https://www.clvgroup.com/apartments/255-stewart-street/ | 255 Stewart Street
+w55411727 | render:dcd6c8 L12 b3.6 w2.8x1.4 fr:8c8c88 bal:xx. rail:glass slab:cfc8ba ends:render-dedad0 | https://www.clvgroup.com/fr/appartements/173-cooper/ | 173 Cooper Street
+w628344309 | brick:d8d2c6 L2 b3 w1.2x1.8 trim:9c8c7c roof:6c5444 | https://www.clvgroup.com/fr/appartements/120-wurtemburg/ | 120 Wurtemburg Street
+w257711745 | brick:8c4c3c L4 b3.2 w1.5x1.6 fr:dedcd6 trim:b8a890 | https://www.clvgroup.com/fr/appartements/45-somerset-st-w/ | 45 Somerset Street West
+w481816889 | brick:9c4c3a L3 b3 w1.3x1.8 lintel trim:e0dcd2 cornice:e0dcd2 | https://www.clvgroup.com/fr/appartements/46-maclaren/ | 46 MacLaren Street
+w482238204 | brick:8c4032 L2 b3 w1.6x1.6 fr:e2dccc trim:ddd5c2 | https://www.clvgroup.com/apartments/233-nepean-street/ | 233 Nepean Street
+w482238178 | brick:d8d6d2 L2 b2.6 w1x1.8 arch trim:e4e2de | https://www.clvgroup.com/apartments/227-nepean-street/ | 227 Nepean Street
+w237101293 | brick:8a4c3c L2 b3.4 w1.8x1.5 trim:cfc8ba | https://www.clvgroup.com/fr/appartements/288-byron-avenue/ | 288 Byron Avenue
+w481375187 | stucco:cfcdc8 L2 b4 w1x1.7 trim:e2e0dc cap:55504c | https://www.clvgroup.com/listings/289-cyr-avenue-ottawa-ontario-k1l-7n6-30439350/ | 289 Cyr Avenue
+w478830055 | render:cfc8b8 L2 b4 w3x1.9 fr:2f3840 cornice:3a3c40 low1:panel-2c3c5c | https://www.clvgroup.com/listings/141-rideau-street-ottawa-ontario-k1n-5x4-29305650/ | 141 Rideau Terrace
+w578250752 | stone:d0ccc2 L6 b3.8 w2.6x2.2 in:4a4a4e fr:3a3c40 rc:4a4a4e d.5 g4.5 glazed bal:.x. rail:glass | https://www.condodork.com/en/ottawa/129-main-street | The Corners On Main
+w167707907 | brick:8f4c38 L5 b3.4 w1.7x1.6 fr:3a3634 trim:7c4434 bal:..x rail:bars | https://www.condodork.com/en/ottawa/somerset-court-215-somerset-st-w | Somerset Court
+w368333091 | stucco:c5b98f L3 b4.6 w2.8x2.2 trim:d8d0b4 fr:4a5058 p3x1 | https://www.condodork.com/en/ottawa/the-pullman-coach-flats-509-gladstone-ave | The Pullman
+w358282100 | glass:7c8c92 L12 b3 w2.2x2.3 fr:5c6266 rc:9a4438 in:6c7074 bal:..x. rail:glass low3:panel-9a4438 | https://www.condodork.com/en/ottawa/the-vibe-118-holmwood-ave | 125 Marché Way
+w460112163 | brick:9a5c44 L5 b3.6 w2x1.8 fr:44403c in:6c5c50 trim:cbb48a bal:.x. rail:glass low1:stone-c5ac80 | https://www.condodork.com/en/ottawa/waterstreet-316-bruyere-st | 316 St. Andrew Street
+w937099095 | panel:d2ccc4 L8 b4.2 w3.4x2.4 grid glass:6c7478 fr:4a4844 d.6 g4.5 glazed | https://www.condodork.com/en/ottawa/wellington-west-lofts-16-hamilton-ave-n | 18 Hamilton Avenue North
+w255230688 | brick:a2553c L3 b3 w1.2x2 arch trim:7c4434 roof:4c4c50 | https://www.condodork.com/en/ottawa/419-laurier-ave-e | 419-laurier
+w571867921 | brick:8a644e L4 b3.8 w1.8x1.6 fr:e0e0dc trim:5f8c80 bal:.x. rail:bars up1:stucco-c5baa4 | https://www.condodork.com/en/ottawa/1-columbus-ave | The Waterbrooke
+w789735625 | metal:5c4a3c L21 b1.5 w1.05x2.6 d.15 glass:6f7e88 g8 glazed low2:brick-a8a294 | https://www.condodork.com/en/ottawa/arthaus-20-daly-ave | arthaus
+w761353275 | panel:c8ccd0 L28 b1.9 w1.1x1.9 fr:4a5058 glass:6f7f8a rc:33373c mask:xx.xxxx g5 glazed | https://storeys.com/forum-reiif-alma-byward-ottawa/ | Alma, 256 Rideau Street
+w1011572423 | panel:dadbd8 L22 grid b2.6 w1.8x2 d.3 fr:4a4e52 ends:panel-4c5052 bal:....x rail:glass g5 glazed | https://renx.ca/trinity-begins-building-its-huge-ottawa-development-pipeline | Rideau and Chapel
+w227852624 | siding:8a4c42 L2 b3 w1x1.7 trim:4c5c52 roof:8c867a | c Heritage House, No. 60.JPG | Heritage House, Experimental Farm
+w227866904 | glass:a9c2be L1 curtain b1 fr:d8dedc roof:b5c9c8 | c Main Greenhouse Range.JPG | Main greenhouses, Experimental Farm
+w768585982 | glass:a9c2be L1 curtain b1 fr:d8dedc roof:b5c9c8 | c Main Greenhouse Range.JPG | Main greenhouses, Experimental Farm
+w768585981 | glass:a9c2be L1 curtain b1 fr:d8dedc roof:b5c9c8 | c Main Greenhouse Range.JPG | Main greenhouses, Experimental Farm
+w227875833 | siding:7f949a L2 b2.4 w1x1.6 fr:e0e2de roof:50524f | c Building 54 CEF Ottawa.jpg | Building 54, Experimental Farm
+w227872947 | brick:9a5038 L2 b2.8 w1.4x1.5 trim:c9c0ac roof:7a7a66 | c Building 75 CEF Ottawa.jpg | Building 75, Experimental Farm
+w242709932 | siding:6c3230 L1 b3.6 w1.3x1.7 fr:e4e2da roof:6c6660 | c Carpenters Shop CEF Ottawa.jpg | Carpenters' shop, Experimental Farm
+w242708620 | brick:6a3c38 L2 b3 w1.6x1.5 fr:dcdcd8 roof:555c64 | c Arc Biotech Building (No. 34) - 1.jpg | Building 34, Experimental Farm
+w68661188 | brick:96765a L3 b3 w1.7x2 fr:d5d0c0 trim:cfc8b6 cornice:cfc8b6 | c William Saunders building, Central Experimental Farm, Ottawa (20140919-IMG 9847).jpg | William Saunders Building
+w68999444 | brick:8a5a44 L5 b4.6 w3.4x1.6 p3x1 fr:d0cdc5 | c Ottawa Canada Post Administration B Building damage.jpg | Canada Post building, 720 Heron Road
+w171578830 | stone:8c7a66 L2 b4 w2x1.5 trim:d0c8b8 fr:dcd8cc roof:8c5a48 | c Residence Peruvian Ambassador Ottawa, Island Park Drive.jpg | Embassy of Peru
+w238904302 | siding:e4e4e0 L2 b2.6 w1x1.6 trim:2c2e30 roof:55565a | c Billings Estate (20170819 100846).jpg | Billings Estate
+w238904301 | siding:e4e4e0 L2 b2.8 w1x1.4 trim:2c2e30 roof:55565a | c Billings Estate (20170819 101050).jpg | Billings Estate
+w164389398 | siding:e6e6e4 L2 b4.6 w1.1x1.6 trim:4a5c54 roof:4a4c4e | c Defensible Lockmaster’s House.jpg | Defensible lockmaster's house
+w153008507 | stucco:c5b69c L1 b4 w3x2.2 g4 glazed | c Parma Ravioli (26268200960).jpg | Parma Ravioli
+w174767777 | stucco:d6d4cc L1 b3.4 w1.6x1.6 roof:8a5a52 | c This “heritage” property deteriorates as the new owner awaits the outcome of a development proposal. Among other things, it included a drive-thru beside a busy neighbourhood intersection. (27091090137).jpg | 70 Richmond Road, the old service station
+w155034927 | stone:7c756c L2 b3 w1.2x1.5 fr:e4e4e0 roof:4e4e52 | c Beautiful beach stone house on Patricia Ave. (40153275110).jpg | Stone house on Patricia Avenue
+w153107005 | brick:7a4038 L2 b2.8 w1.3x1.5 trim:cfc9bc cornice:cfc9bc low1:panel-d0c8b4 g3.6 glazed | c Along Wellington St. West (26143133115).jpg | Wellington Street West
 `;
 export const SEEN = new Map(LINES.trim().split('\n').filter(Boolean).map((l) => { const [id, look, source, what = ''] = l.split('|').map((s) => s.trim()); return [id, { look, source, what }]; }));
