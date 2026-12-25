@@ -207,11 +207,9 @@ w167637394 | brick:5c3c33 L4 b4 w2.6x1.9 p3x2 trim:bdb29c low1:stone-cfc5b0 glaz
 w264388273 | stone:938873 L7 piers b4.2 w2.4x2.6 p3x2 d.4 cornice:8a7f6e | k 23599194 | Connaught Building, 555 Mackenzie Avenue
 w264381912 | brick:b47a62 L6 b3.6 w2.2x1.5 low1:concrete-b5b0a8 glazed | k 21098386 | Novotel, 33 Nicholas Street
 w46016942 | stone:a3977f L4 b3 w1.2x1.6 lintel roof:5a5650 | k 20933565 | The old Carleton County Gaol, 75 Nicholas Street
-w55448742 | brick:7a5246 L4 b3.4 w1.3x2.2 arch cornice:4f4a48 | k 55713277 | Academic Hall, University of Ottawa
 w255235227 | buff:b5a68e L9 b3.6 w2.2x1.6 bal:xx. rail:panel rc:8a8fa5 | k 55932943 | 27 Henderson Avenue
 w60923582 | buff:b09a74 L4 b7 w5x1.1 p3x1 columns | k 35773087 | 130 Louis-Pasteur Private, University of Ottawa
 w68710222 | concrete:a9a496 L4 piers b1.9 w1.5x1.8 d.3 in:4a5566 | k 35773087 | 30 Marie-Curie Private, University of Ottawa
-w164257817 | glass:332c28 L4 curtain b1.6 trim:4a3a30 low1:concrete-b5ac98 cornice:cfc8b8 | k 35773099 | Lamoureux Hall, University of Ottawa
 w68665290 | concrete:a9a595 L6 b5.2 w3.6x2 p3x1 mask:xx.x | k 19135079 | Morisset Hall, University of Ottawa
 w1353212025 | concrete:b0b0ae L9 grid b1.8 w1.45x2.4 p1x2 d.3 | k 56044168 | 80 Elgin Street
 w264223339 | panel:d8cdbd L22 piers b4.5 w3.6x3.4 p3x2 d.15 fr:2f5068 in:35586f roof:7fa58a | https://www.skyscrapercenter.com/building/performance-court/24843 | Performance Court, 150 Elgin Street
@@ -313,7 +311,6 @@ w326903642 | brick:b08a74 L9 b3.4 w1.8x1.6 bal:..x rail:glass | k 25859182 | 80 
 w477371947 | stone:a89a7c L8 plain | c E.B Eddy Digester Tower | E. B. Eddy digester tower
 w638327782 | concrete:9a9896 L5 piers b1.6 w1.3x2.6 d.3 in:565e70 | c Vanier Hall | Vanier Hall, University of Ottawa
 w264398861 | panel:d5dedb L6 b2.4 w2.1x2.6 fr:3f6f8c in:6fa5b0 mask:xx.xx.x | c CAREG | CAREG, University of Ottawa
-w68665368 | buff:d3c8a8 L5 b2.8 w1.6x1.7 | c Simard Hall | Simard Hall, University of Ottawa
 w264225731 | glass:5a6a70 L11 curtain b1.5 trim:8a9599 columns | c Ninety-Nine Metcalfe | 99 Metcalfe Street
 w131639097 | stone:a59f92 L7 b2.6 w1.9x2.2 p2x1 trim:b5ae9e cornice:a8a294 | c 73 North | Hope Building, Sparks Street
 w40836247 | stone:c3b599 L7 b3 w1.5x2 p2x2 cornice:b5a888 roof:8ab09e | c Central Post Office (2934884365) | Central Post Office, 59 Sparks Street
@@ -653,15 +650,9 @@ w68586531 | brick:a08878 L7 bands trim:dcdad4 | k 34447711 | 1355 Bank Street
 w68586165 | buff:9a8c7e L21 b3.2 w2x1.6 bal:.x rail:panel rc:cfc8bc | k 43280018 | 2201 Riverside Drive
 w68586891 | buff:a89c8c L17 b3.2 w1.6x1.6 bal:x. rail:bars fr:d0d0cc | k 9105912 | 1365 Bank Street
 w130330991 | glass:7fa5a5 L4 bands low1:brick-4a4a4c | k 21672288 | Carleton University, Colonel By Drive
-w24763071 | brick:6e4c44 L3 b5 w1.6x2 d.4 trim:dcd8d0 slab:dcd8d0 | k 243414171 | Carleton University, Colonel By Drive
-w24762927 | brick:84665a L6 b3.4 w1.8x1.5 | k 44970775 | Carleton University, Colonel By Drive
-w220485352 | brick:a5764c L5 b3.4 w1.6x1.7 | k 243359213 | Carleton University, Colonel By Drive
 w220485351 | brick:7c6a66 L7 b5 w4x1.8 p4x1 | k 243377921 | Carleton University, Colonel By Drive
 w671842709 | panel:8f9a94 L5 bands | k 44959005 | Carleton University, Colonel By Drive
-w89181645 | brick:6a5048 L22 b1.8 w.9x2.4 | k 17795639 | Dunton Tower, Carleton University
-w68999465 | concrete:7a6450 L4 bands | k 243403897 | Carleton University, Colonel By Drive
 w89181642 | brick:6e5f58 L4 b5 w4x1.2 p3x1 fr:d0d4d4 | k 44970424 | Carleton University, Colonel By Drive
-w244435010 | glass:4f6070 L5 curtain trim:7a5048 | k 243381265 | Carleton University, Colonel By Drive
 w242713818 | brick:7c6a68 L6 b5 w3.6x1.8 p4x1 | k 243408143 | Carleton University, Colonel By Drive
 w68586854 | concrete:b5b2a2 L11 b4.4 w3.4x2 p3x1 d.5 | k 33699509 | office building, Confederation Heights
 w671607069 | concrete:cdcfbe L5 b3 w1.8x2.6 d.4 | k 143912877 | office building, Confederation Heights
@@ -828,7 +819,6 @@ w131639558 | brick:7d4a3e L4 b3 w1.1x1.6 trim:c5b8a4 | k 95228013 | 235 Cooper S
 w585000643 | brick:8a6a48 L3 b2.6 w1x1.7 | k 59399953 | 228 Elgin Street
 w239932164 | brick:6a4a40 L4 b3.4 w1.2x1.6 cornice:c5b8a0 | k 55946805 | 61 Cartier Street
 w460673436 | concrete:cbb894 L3 b5 w1x1.4 | k 40908937 | yes
-w172333296 | concrete:c5b89c L3 bands glass:2e3032 trim:7a4038 | k 5888112 | 801 King Edward Avenue
 w481782835 | brick:4e3e3a L4 b3.4 w1.4x1.7 trim:9a8a70 | k 70027791 | 130 MacLaren Street
 w257710774 | stone:8a7c70 L1 b3 w2x2.4 | k 275162805 | commercial
 w204071758 | brick:8a7258 L2 plain | k 48039228 | Jack Purcell Community Centre
@@ -1380,15 +1370,10 @@ w68999447 | stucco:c5ad80 L2 b3.4 w2.2x1.5 roof:6a6258 trim:4a3a30 low1:brick-8a
 w259151799 | panel:b5b0a4 L2 b3 w2.8x1.6 p3x1 low1:glass-4a4644 cornice:a08568 | k 220845123 | 474 Holland Avenue
 w68999452 | buff:9a7f60 L2 b3.6 w1.1x1.7 trim:d0c8b8 roof:6a6a6e low1:buff-8a7058 | k 1338408401 | Canada Agriculture and Food Museum
 w68999477 | brick:8a4a38 L1 b7 w5x3 in:e0dbc8 cornice:a03a34 | k 9432278 | yes
-w204254786 | brick:7a5038 L3 b4 w1.8x1.4 trim:c5b8a5 | k 243268363 | Carleton University
 w68999467 | brick:7a5a4a L3 b4.4 w1.6x1.6 | k 243258579 | Carleton University
-w68999437 | brick:8f4a34 L3 b4 w1.4x2 trim:cfd0d0 | k 243356889 | Carleton University
-w68999435 | buff:7a5a44 L3 bands s1.8 b1.6 glass:4a5058 | k 243343289 | Carleton University
-w671623111 | brick:9a6054 L3 b6 w1x1.8 | k 243461701 | Carleton University
 w130299329 | concrete:b0aca0 plain | k 37450572 | Carleton University, athletics
 w68999459 | metal:9aa8b0 plain | k 21672216 | Carleton University
 w130338054 | concrete:c5c0ae L2 b6 w5x3 in:5a4238 | k 21672297 | Carleton University
-w68999478 | brick:9a664a L4 b3 w1.2x1.3 trim:b5a894 | k 46547870 | Carleton University
 w68999462 | concrete:a59f94 L3 b5.4 w4.4x1.7 | k 1338406977 | 1101 Prince of Wales Drive
 w1098012913 | glass:4a5450 L13 curtain b1.6 w1.4x2.4 trim:dfe2e2 up11:panel-c6cacc columns g8 | c 90 Sparks Street - 01.jpg | Thomas D'Arcy McGee Building, 90 Sparks Street
 w68657562 | brick:6e2c26 L6 b3.2 w1.5x2 lintel trim:cfc4a8 cornice:cfc4a8 low1:stone-c4baa2 | c Civic Hospital, Ottawa.JPG | The Ottawa Hospital, Civic Campus
@@ -1744,5 +1729,67 @@ w1248949426 | panel:e4e6e8 L22 b3 w2.4x2.2 bal:x.xx.x rail:glass slab:eceeee gla
 w1298616535 | glass:3c4c58 L31 grid b3 w2.7x2.5 bal:x.x. rail:glass slab:7a848a fr:1e2226 glazed cap:22262a | https://allthingshome.ca/new-homes/rental-developments/parkdale-collective-hintonburg/ | Parkdale Collective, 159 Parkdale (builder's drawing)
 w585989674 | panel:b4b2ab L25 grid b3 w1.9x1.9 d.15 bal:..x. rail:glass fr:2e3034 glazed low3:panel-5c5a58 | https://renx.ca/index.php/cbp-betting-big-on-rental-market-in-ottawa-with-new-development | Westboro Connection, 1960 Scott (in the drawing of the tower beside it)
 w264538297 | panel:b3aea6 L13 bands b1.6 w1.6x2 s.9 fr:8fa3a6 in:b3aea6 trim:c2beb6 cap:62666c g6 glazed | c Tabaret Hall - 02.jpg | Desmarais Building, 55 Laurier Avenue East
+w485160762 | stucco:d9cfb4 L4 b4.6 w3x1.4 p3x1 fr:6b7478 low1:brick-9a4a34 trim:9a4a34 | https://www.uottawa.ca/about-us/administration-services/facilities/campus-maps/brooks-residence | Brooks Complex, 100 Thomas More Private
+w55448742 | stone:a5988a L4 b3.4 w1.2x2.2 p2x2 arch trim:b5a898 cornice:4f4a48 | https://www.uottawa.ca/about-us/administration-services/facilities/campus-maps/academic-hall-smn | Academic Hall, University of Ottawa
+w460374513 | brick:a5482e L2 b3 w1.1x2 arch trim:c9a878 roof:5a5654 porch | https://www.uottawa.ca/about-us/administration-services/facilities/campus-maps/seraphin-marion-buildings | Alex Trebek Alumni Hall, 157 Séraphin-Marion Private
+w460374514 | brick:a5482e L2 b3 w1.1x2 arch trim:c9a878 roof:5a5654 porch | https://www.uottawa.ca/about-us/administration-services/facilities/campus-maps/seraphin-marion-buildings | 147 Séraphin-Marion Private
+w460374515 | brick:a5482e L2 b3 w1.1x2 arch trim:c9a878 roof:5a5654 porch | https://www.uottawa.ca/about-us/administration-services/facilities/campus-maps/seraphin-marion-buildings | 145 Séraphin-Marion Private
+w460374516 | brick:a5482e L2 b3 w1.1x2 arch trim:c9a878 roof:5a5654 porch | https://www.uottawa.ca/about-us/administration-services/facilities/campus-maps/seraphin-marion-buildings | 143 Séraphin-Marion Private
+w164257817 | concrete:d2cbbb L4 b2.4 w1.3x1.1 d.4 columns | https://www.uottawa.ca/about-us/administration-services/facilities/campus-maps/lamoureux-hall-lmx | Lamoureux Hall, University of Ottawa
+w172333296 | metal:5a6078 L2 bands b3.4 w3x1.6 p3x2 fr:d8dada low1:stone-c0a878 | https://www.uottawa.ca/about-us/administration-services/facilities/campus-maps/minto-sports-complex | Minto Sports Complex, 801 King Edward Avenue
+w68665368 | buff:b8ac98 L4 b2.8 w1.6x1.7 | https://www.uottawa.ca/about-us/administration-services/facilities/campus-maps/simard-hall-smd | Simard Hall, University of Ottawa
+w638327766 | panel:dde2e6 L8 b3 w.8x.8 blank:sw.w ends:glass-4a7ab0 low1:brick-4a4c50 | https://www.uottawa.ca/about-us/administration-services/facilities/campus-maps/stem-complex | STEM Complex, 150 Louis-Pasteur Private
+w638327780 | panel:b9b3b0 L6 b1.7 w1x3 p1x1 mask:xx.xxx. g5.5 glazed up5:glass-5a6a72 | https://www.uottawa.ca/about-us/administration-services/facilities/campus-maps/learning-crossroads-crx | Learning Crossroads, 100 Louis-Pasteur Private
+w34244676 | concrete:d0ccc0 L5 piers b7 w5.6x3.2 p4x3 d.6 in:1f4a3c fr:2a5a4a | https://www.uottawa.ca/about-us/administration-services/facilities/campus-maps/site | SITE, 800 King Edward Avenue
+w1095291061 | panel:dfe2e2 L5 b2 w.95x2.3 p1x1 mask:xx.xxx.x g5 glazed cap:c8cccc | https://www.uottawa.ca/about-us/administration-services/facilities/campus-maps/200-lees-fhs | Faculty of Health Sciences, 200 Lees Avenue
+w1080122815 | panel:8f969a L20 bands b3 w2.8x1.7 p3x1 fr:c5cacd bal:...x inset rail:bars | https://bpa.ca/projects/192-bronson-avenue-the-beckett-apartments/ | The Beckett, 192 Bronson Avenue
+r9255601 | concrete:cdb98f L9 bands b4 w3.4x1.6 p3x1 fr:5a6462 up4:panel-707c7a | https://plenary.com/project/royal-ottawa-hospital-facility | Royal Ottawa Mental Health Centre, 1145 Carling Avenue
+w485160759 | brick:9a4a38 L4 b3.2 w1.4x1.5 p2x2 trim:d3c6a8 | https://www.uottawa.ca/about-us/administration-services/facilities/campus-maps/brooks-residence | Brooks Complex, 636 King Edward Avenue
+w485160760 | brick:9a4a38 L4 b3.2 w1.4x1.5 p2x2 trim:d3c6a8 | https://www.uottawa.ca/about-us/administration-services/facilities/campus-maps/brooks-residence | Brooks Complex, 81 Louis-Pasteur Private
+w485160763 | brick:9a4a38 L4 b3.2 w1.4x1.5 p2x2 trim:d3c6a8 | https://www.uottawa.ca/about-us/administration-services/facilities/campus-maps/brooks-residence | Brooks Complex, 622 King Edward Avenue
+w485160764 | brick:9a4a38 L4 b3.2 w1.4x1.5 p2x2 trim:d3c6a8 | https://www.uottawa.ca/about-us/administration-services/facilities/campus-maps/brooks-residence | Brooks Complex, 632 King Edward Avenue
+w638327770 | brick:9a4a38 L4 b3.2 w1.4x1.5 p2x2 trim:d3c6a8 | https://www.uottawa.ca/about-us/administration-services/facilities/campus-maps/brooks-residence | Brooks Complex, 101 Louis-Pasteur Private
+w638327772 | brick:9a4a38 L4 b3.2 w1.4x1.5 p2x2 trim:d3c6a8 | https://www.uottawa.ca/about-us/administration-services/facilities/campus-maps/brooks-residence | Brooks Complex, 630 King Edward Avenue
+w638327773 | brick:9a4a38 L4 b3.2 w1.4x1.5 p2x2 trim:d3c6a8 | https://www.uottawa.ca/about-us/administration-services/facilities/campus-maps/brooks-residence | Brooks Complex, 99 Louis-Pasteur Private
+w638327774 | brick:9a4a38 L4 b3.2 w1.4x1.5 p2x2 trim:d3c6a8 | https://www.uottawa.ca/about-us/administration-services/facilities/campus-maps/brooks-residence | Brooks Complex, 628 King Edward Avenue
+w638327775 | brick:9a4a38 L4 b3.2 w1.4x1.5 p2x2 trim:d3c6a8 | https://www.uottawa.ca/about-us/administration-services/facilities/campus-maps/brooks-residence | Brooks Complex, 626 King Edward Avenue
+w638327776 | brick:9a4a38 L4 b3.2 w1.4x1.5 p2x2 trim:d3c6a8 | https://www.uottawa.ca/about-us/administration-services/facilities/campus-maps/brooks-residence | Brooks Complex, 620 King Edward Avenue
+w638327777 | brick:9a4a38 L4 b3.2 w1.4x1.5 p2x2 trim:d3c6a8 | https://www.uottawa.ca/about-us/administration-services/facilities/campus-maps/brooks-residence | Brooks Complex, 79 Louis-Pasteur Private
+w638327778 | brick:9a4a38 L4 b3.2 w1.4x1.5 p2x2 trim:d3c6a8 | https://www.uottawa.ca/about-us/administration-services/facilities/campus-maps/brooks-residence | Brooks Complex, 624 King Edward Avenue
+w638327779 | brick:9a4a38 L4 b3.2 w1.4x1.5 p2x2 trim:d3c6a8 | https://www.uottawa.ca/about-us/administration-services/facilities/campus-maps/brooks-residence | Brooks Complex, 75 Louis-Pasteur Private
+w244434905 | brick:6a4a46 L2 b5 w4.4x1.2 g6 glazed roof:55524e cornice:3a3734 | https://carleton.ca/campus/buildings/azrieli-theatre/ | Azrieli Theatre, Carleton University
+w220485353 | brick:5e4640 L3 bands s1.6 b4 glass:3d464c slab:b5b0a6 rc:b5b0a6 g4.5 columns | https://carleton.ca/campus/buildings/architecture-building/ | Architecture Building, Carleton University
+w24763071 | panel:cfccc2 L3 bands s1.5 b2 glass:5c7a74 | https://carleton.ca/campus/buildings/carleton-technology-and-training-centre/ | Carleton Technology and Training Centre
+w242712137 | metal:5a4a3c L4 b2.4 w.9x2.8 glass:3c4a52 g4.5 glazed | https://carleton.ca/campus/buildings/arise-building/ | ARISE Building, Carleton University
+w89181645 | brick:6e5046 L22 curtain b1.6 glass:39424a mask:.xxxx. | https://carleton.ca/campus/buildings/dunton-tower/ | Dunton Tower, Carleton University
+w130299326 | panel:c9c9c4 L3 bands s1.4 b3 glass:5a6c74 g5 glazed | https://carleton.ca/campus/buildings/athletics-physical-recreation-centre/ | Athletics Building, Carleton University
+w68999457 | brick:8a4a3c L4 b3.2 w1.4x1.4 lintel trim:d2ccc0 | https://carleton.ca/campus/buildings/grenville-russell-house/ | Grenville House, Carleton University
+w204254786 | brick:8a4a3c L4 b3.2 w1.4x1.4 lintel trim:d2ccc0 | https://carleton.ca/campus/buildings/grenville-russell-house/ | Russell House, Carleton University
+w68999413 | brick:8c4a3c L12 piers b3.2 w1.8x1.6 in:d6d2c8 | https://carleton.ca/campus/buildings/glengarry-house/ | Glengarry House, Carleton University
+w130330773 | brick:7c625c L2 b5 w2x1.6 glass:51606a | https://carleton.ca/campus/buildings/h-h-j-nesbitt-biology-building/ | Nesbitt Biology Building, Carleton University
+w68999478 | brick:a8764a L4 b3 w1.2x1.3 trim:b5a894 | https://carleton.ca/campus/buildings/lanark-house/ | Lanark House, Carleton University
+w244435744 | brick:6a4c4a L4 b2.4 w.9x2.4 fr:c8c2b6 slab:c8c2b6 | https://carleton.ca/campus/buildings/herzberg-laboratories/ | Herzberg Laboratories, Carleton University
+w242712134 | glass:8fa6b2 L5 bands s1.6 b1.8 glass:5f7884 rc:c5ccd0 blank:n | https://carleton.ca/campus/buildings/human-computer-interaction/ | Human Computer Interaction Building, Carleton University
+w587766145 | panel:d5d4ce L8 b2 w.9x3.2 glass:46545e g5 glazed | https://carleton.ca/campus/buildings/health-sciences-building/ | Health Sciences Building, Carleton University
+w68999439 | glass:2c3c50 L6 curtain b1.8 low1:brick-7c625c | https://carleton.ca/campus/buildings/minto-case/ | Minto Centre for Advanced Studies in Engineering, Carleton University
+w220485352 | brick:7a4644 L5 b2.6 w1x1.8 slab:cfcac0 | https://carleton.ca/campus/buildings/mackenzie-engineering-building/ | Mackenzie Building, Carleton University
+w242712135 | brick:7a4a3e L8 bands s1.7 b2.4 glass:3a4046 | https://carleton.ca/campus/buildings/loeb-building/ | Loeb Building, Carleton University
+w89181640 | panel:dedbd2 L4 b1.8 w.7x2.4 in:a08a6c low1:brick-54423c cornice:4a4642 | https://carleton.ca/campus/buildings/paterson-hall/ | Paterson Hall, Carleton University
+w89181638 | concrete:9a9892 L3 b4 w1.8x1.8 glass:56707a | https://carleton.ca/campus/buildings/nideyinan/ | Nideyinàn, Carleton University
+w68999470 | brick:6e4a3e L5 piers b3 w2x2 glass:33393e up1:concrete-c4beb2 g5 columns | https://carleton.ca/campus/buildings/pigiarvik/ | Pigiarvik, Carleton University
+w68999437 | brick:9a5c40 L4 b3.4 w1.4x1.5 trim:cfd0d0 | https://carleton.ca/campus/buildings/renfrew-house/ | Renfrew House, Carleton University
+w24762927 | brick:9a5e42 L6 b3.4 w1.9x1.5 fr:e0dfda | https://carleton.ca/campus/buildings/prescott-house/ | Prescott House, Carleton University
+w68999435 | brick:7a5a44 L4 b3.2 w1.5x1.5 glass:4a5058 | https://carleton.ca/campus/buildings/stormont-dundas-house/ | Stormont House, Carleton University
+w204254785 | brick:7a5a44 L4 b3.2 w1.5x1.5 glass:4a5058 | https://carleton.ca/campus/buildings/stormont-dundas-house/ | Dundas House, Carleton University
+w68999436 | brick:84503f L3 b2.4 w.8x2.8 glass:333a40 up1:panel-cfcac0 | https://carleton.ca/campus/buildings/social-sciences-research-building/ | Social Sciences Research Building, Carleton University
+w242713817 | brick:6e504c L5 bands s.5 b3 slab:c8c2b6 mask:x... | https://carleton.ca/campus/buildings/steacie-building/ | Steacie Building, Carleton University
+w244435010 | glass:6a8ca4 L5 curtain b1.6 fr:8e9498 g4.5 glazed | https://carleton.ca/campus/buildings/tory-building/ | Tory Building, Carleton University
+w671623111 | glass:7690a0 L3 curtain b2 fr:8c9094 | https://carleton.ca/campus/buildings/teraanga-commons/ | Teraanga Commons, Carleton University
+w68999465 | brick:6e4c4a L4 b2.6 w1x2.4 fr:c4beb2 slab:c4beb2 | https://carleton.ca/campus/buildings/southam-hall/ | Southam Hall, Carleton University
+w242712133 | brick:8a8884 L4 b3.4 w1.8x1.8 glass:6e8894 | https://carleton.ca/campus/buildings/visualization-and-simulation-building/ | Visualization and Simulation Building, Carleton University
+w130330555 | panel:cfccc4 L2 b5 w4x1.2 skip1 | https://carleton.ca/campus/buildings/ice-house/ | Carleton Ice House
+w1223914681 | panel:e6e6e4 L9 b2.4 w1x2.6 fr:b03a34 glass:353c42 | https://carleton.ca/campus/buildings/rideau-house/ | Rideau House, Carleton University
+w24762885 | brick:9a6244 L6 b3.2 w1.6x1.6 up1:stucco-aeaaa0 low2:brick-54423c | https://carleton.ca/campus/buildings/leeds-house/ | Leeds House, Carleton University
+w1000386026 | metal:94827a L5 piers b1.5 w1.1x3.6 d.4 glass:4f6470 in:4f6470 g5 glazed | https://carleton.ca/campus/buildings/nicol-building/ | Nicol Building, Carleton University
 `;
 export const SEEN = new Map(LINES.trim().split('\n').filter(Boolean).map((l) => { const [id, look, source, what = ''] = l.split('|').map((s) => s.trim()); return [id, { look, source, what }]; }));
