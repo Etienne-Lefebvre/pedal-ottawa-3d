@@ -288,7 +288,7 @@ The user drew a red line on a map of Ottawa and asked for everything inside it. 
 | Buses | what crosses the centre | 4,539 trips on 73 lines |
 | Map files | all of it at the start | 6.6 MB at the start, then 59 kB for every 512 m block one comes near; 22 MB in all |
 | Speed at 2560 × 1440 | High 49 to 97 pictures a second, Medium 51 to 100, Low 97 to 204. The slowest is still Bank Street in the rain at night; the new districts are as fast as the centre or faster |
-| Memory | 1.8 GB on the graphics card right after the start, 1.0 GB at a phone's settings. The page itself takes about 430 MB on a phone, 80 more than the small map, and no more after twenty jumps across the city |
+| Memory | 1.8 GB on the graphics card right after the start, 1.0 GB at a phone's settings. The page itself takes about 410 to 430 MB at a phone's settings, 80 more than the small map, and about 500 after seven districts, then no more |
 
 **How.** The city is cut into blocks of 512 m. The rules of the game (streets, signals, heights) are known everywhere from the start, the walls of the houses once their block has been built for the first time; shapes exist only within about 900 m of the rider and are built in small steps between two pictures. Beyond that stand plain houses on a coarse ground.
 
@@ -304,6 +304,7 @@ The user drew a red line on a map of Ottawa and asked for everything inside it. 
 - A path at 2854,630 ends in the abutment of a footbridge: OpenStreetMap draws it that way.
 - The ground's heights are 4 m apart. Where two streets lie closer than that at different heights, with a wall between them, the edge of one lane tilts: Leslie Avenue above the Transitway (1784,3237), Rue Vaudreuil (-2211,-811) and Echo Drive above Colonel By Drive (1088,2520). `node next/check-steps.mjs` lists such places. For the same reason 65 bridge ends start 3 to 23 m earlier than in OpenStreetMap.
 - Bridges have one level above the ground, not two. The small bridges over Brewery Creek at Boulevard Montclair, which pass below the motorway's, lie on the ground.
+- Where mapped paving runs onto a steep bank, its edge follows squares of 4 m. From above that looks ragged west of the Supreme Court and beside West Block.
 - Buses can't reach 523 of the 32,876 stops in their timetable and go on without them. Most lie behind the tunnel on Boulevard Maisonneuve, which the ride leaves out, or on private ground.
 - The survey of the canal south of Pretoria Bridge was flown on another day, with the water a metre lower. The ride gives the canal one level from the locks to Hartwells, as it has when it is open, and raises the banks where they would stand under water.
 

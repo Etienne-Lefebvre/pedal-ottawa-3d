@@ -21,6 +21,7 @@ PAST = 250      # the city goes on this far past the outline of the whole map, m
 TILE, T0 = 256.0, time.time(); sys.stdout.reconfigure(encoding='utf-8', errors='replace')      # (names such as Kichi Zībī)
 def log(*a): print('%5.1fs' % (time.time() - T0), *a, flush=True)
 RANK = {k: i for i, k in enumerate(['motorway', 'primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street', 'service', 'pedestrian', 'cycleway', 'footway', 'path'])}
+PLANTED = {'w103438401'}   # the War Museum: grass grows on its roof, which rises out of the ground (warmuseum.ca, fact sheet "1 Vimy Place")
 DWELL = {'house', 'detached', 'semidetached_house', 'terrace', 'residential', 'residence', 'apartments', 'bungalow', 'duplex'}
 HARD = re.compile(r'^(paving_stones|concrete|asphalt|sett|paved|acrylic|tartan)')
 LOOSE = re.compile(r'^(gravel|fine_gravel|dirt|ground|unpaved|compacted|woodchips|earth|mud|sand|grass)')
@@ -464,13 +465,14 @@ def main():
         for p in polys(local.buffer(r).buffer(-r).difference(local.buffer(.02))):
             if .2 < p.area < 34 and p.centroid.distance(Point(x, z)) < R * .8: (high if below.contains(p.centroid) else corners).append(p)
     # ---- the ground between the streets
-    bld = []; dwell, town = [], []
+    bld = []; dwell, town, planted = [], [], []
     for b in d['buildings']:
         for p in b['parts']:
             g = poly(p['r'], p['h'])
             if g.is_empty or p['y'] >= 2.4: continue
             bld.append(g)
         g = poly(b['parts'][0]['r']) if len(b['parts']) == 1 else unary_union([poly(p['r']) for p in b['parts']])
+        if b['id'] in PLANTED: planted.append(g)
         (dwell if b['kind'] in DWELL and b['h'] < 16 and not b['shops'] else town if g.area > 70 else []).append(g)
     lots = [poly(l['ring']) for l in d['lots']]; walk = [poly(r[0], r[1:]) for r in d['sidewalks'] if len(r[0]) > 2]; grass, hard, loose, paths, trails = [], [], [], [], []     # trails: the paths of asphalt, or named ones nobody recorded the surface of
     for p in d['parks']:
@@ -495,7 +497,7 @@ def main():
         return out
     walk = [q for g in walk for q in level(g)]; log('scraps of sidewalk between steep places left out: %d, %d m2' % (len(scraps), sum(q.area for q in scraps))); hard = [q for g in hard for q in (polys(g.difference(sheer)) if sheer.intersects(g) else [g]) if q.area > .5]
     walk, tar = split_walks(walk, trails); log('pathways in the City\'s outlines', round(sum(g.area for g in tar)), 'm2')
-    towny = unary_union([g.buffer(11, quad_segs=2) for g in town]).difference(unary_union([g.buffer(4.5, quad_segs=2) for g in dwell])); log('roads', len(roads), 'corners', len(corners), 'lots', len(lots), 'sidewalks', len(walk), 'paths', len(paths))
+    towny = unary_union([g.buffer(11, quad_segs=2) for g in town]).difference(unary_union([g.buffer(4.5, quad_segs=2) for g in dwell] + planted)); log('roads', len(roads), 'corners', len(corners), 'lots', len(lots), 'sidewalks', len(walk), 'paths', len(paths))
     # ---- crosswalks, where they are mapped; signals and stop signs at the ends of streets
     kinds = {'lines': 0, 'ladder': 1, 'zebra': 2}; hit = defaultdict(list); found = []
     for c in d['crossings']:
