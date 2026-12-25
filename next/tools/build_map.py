@@ -9,7 +9,7 @@ import json, math, os, re, sys, time
 from collections import Counter, defaultdict
 from multiprocessing import Pool
 import numpy as np, shapely
-from shapely.geometry import LineString, MultiLineString, Point, Polygon, box
+from shapely.geometry import LineString, MultiLineString, MultiPoint, Point, Polygon, box
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
 import mapbox_earcut as earcut
@@ -246,22 +246,23 @@ def make_piers(k, water, ways, RANK):
 # bridges that OpenStreetMap ends too early: [the bridge, the street after it, metres]. Colonel By Drive passes under the last metres of the first one
 LONGER = [('w76424504', 'w514434475', 9)] + ([('w76730376', 'w1182202912', 13), ('w680262319', 'w680262320', 10), ('w680262523', 'w680262321', 10), ('w1182202914', 'w1182202918', 13), ('w1182202915', 'w1182202919', 13), ('w76443947', 'w76445665', 14), ('w76445161', 'w76443800', 14)] if WIDE else [])   # Bank Street over Colonel By Drive, Nicholas Street over Greenfield Avenue
 # where next/check-bridges.mjs found a jolt because a bridge ends right beside a street, a path or water below it
-BESIDE = [(-1604, -871), (361, 4341), (1833, 2433), (-1584, -732), (-1617, -725), (-244, 2956), (2148, 2004), (-275, 3041), (-1882, 1486), (-1574, -863), (1883, 403), (786, 1038), (2179, 1924), (-1614, 736), (-2024, -137), (1188, -1860), (-1976, 1504), (-2822, -1288), (1155, 279), (856, 1457), (845, 1443)]
+BESIDE = [(-1604, -871), (361, 4341), (1833, 2433), (-1584, -732), (-1617, -725), (-244, 2956), (2148, 2004), (-275, 3041), (-1882, 1486), (-1574, -863), (1883, 403), (786, 1038), (2179, 1924), (-1614, 736), (-2024, -137), (1188, -1860), (-1976, 1504), (-2822, -1288), (1155, 279), (856, 1457), (845, 1443), (373, 4333), (-262, 2962), (-5050, 1338), (1838, 3149), (1833, 3161)]
 def early(ways):
     """A bridge that ends right beside something lower. On the ride's grid of 4 m the ground cannot fall that fast, so such a bridge starts some metres earlier: [the bridge, the way after it, metres]"""
     by = defaultdict(list); out = []
     for w in ways:
         if len(w['p']) > 1:
             for i in set(w['n']): by[i].append(w)
-    below = [w for w in ways if len(w['p']) > 1 and not w['bridge'] and w['kind'] != 'steps' and w['gate'] < 0 and not w['inStreet']]; ls = [LineString(w['p']) for w in below]; tree = STRtree(ls); done = {(a, b) for a, b, _ in LONGER}
+    below = [w for w in ways if len(w['p']) > 1 and not w['bridge'] and w['kind'] != 'steps' and w['gate'] < 0 and not w['inStreet'] and not re.search('sidewalk|crossing', w['walk'] or '')]; ls = [LineString(w['p']) for w in below]; tree = STRtree(ls); done = {(a, b) for a, b, _ in LONGER}
     for a in ways:
         if not a['bridge'] or a['kind'] in ('steps', 'motorway') or a['tunnel'] or a['id'] in AT_GRADE or len(a['p']) < 2 or not a['ys']: continue
         for end in (0, -1):
             n, P, Q = a['n'][end], a['p'][end], a['p'][1 if end == 0 else -2]
             if min(math.dist(P, q) for q in BESIDE) > 24: continue
-            next_ = [w for w in by[n] if w is not a]; y = a['ys'][end]
-            if len(next_) != 1 or next_[0]['bridge'] or next_[0]['tunnel'] or next_[0]['kind'] in ('steps', 'motorway'): continue
+            next_ = sorted((w for w in by[n] if w is not a), key=lambda w: (w['name'] != a['name'], -w['w'])); y = a['ys'][end]     # (a slip road or a path may begin there too: `lengthen` takes it along)
+            if not next_ or any(w['bridge'] or w['tunnel'] or w['kind'] in ('steps', 'motorway') or n not in (w['n'][0], w['n'][-1]) or w['n'][0] == w['n'][-1] for w in next_): continue
             b = next_[0]
+            if any(LineString(w['p']).length < 40 for w in next_[1:]): continue
             if (a['id'], b['id']) in done: continue
             if n not in (b['n'][0], b['n'][-1]) or b['n'][0] == b['n'][-1]: continue
             p, ids = (b['p'], b['n']) if b['n'][0] == n else (b['p'][::-1], b['n'][::-1]); free = 0
@@ -274,11 +275,14 @@ def early(ways):
             for i in tree.query(head(0).buffer(14)):
                 w = below[i]
                 if w is b or n in w['n']: continue
-                q = ls[i].interpolate(ls[i].project(Point(P)))
-                if ground_at(q.x, q.y) < y - 1.5: low.append((ls[i], w['w'] / 2 + 6.5))
-            m = 4 if not low else next((m for m in range(3, 13) if all(head(m).distance(g) >= d for g, d in low)), 8); m = min(m, free - 1.5)
-            if m >= 2: out.append((a['id'], b['id'], m))
-    return out
+                s = ls[i].project(Point(P)); deep = [q for q in (ls[i].interpolate(s + k) for k in range(-40, 41, 2) if 0 <= s + k <= ls[i].length)]; at = [k for k, q in enumerate(deep) if ground_at(q.x, q.y) < y - 1.5]; deep = deep[at[0]:at[-1] + 1] if at else []     # (only as far as it runs lower: a path may climb beside the bridge. Between two such places the survey may show a hump that the bridge left)
+                if deep and min(q.distance(Point(P)) for q in deep) < 20: small = w['kind'] in ('footway', 'path', 'cycleway'); low.append((MultiPoint(deep), w['w'] / 2 + (6.5 if small else 9), .4 if small else 1))
+            lack = lambda m: sum(max(0, d - head(m).distance(g)) * k for g, d, k in low)     # how much too close it is
+            m = 4 if not low else next((m for m in range(3, 27) if lack(m) < .1), None) or min(range(3, 17), key=lambda m: lack(m) + m * .1); m = min(m, free - 1.5)
+            out.append((a['id'], b['id'], m, P, u, free - 1.5))
+    # the carriageways, sidewalks and bike paths of one bridge start side by side
+    wide = [(a, b, min(f, max(o[2] for o in out if math.dist(o[3], P) < 16 and o[4][0] * u[0] + o[4][1] * u[1] > .9))) for a, b, m, P, u, f in out]
+    return [q for q in wide if q[2] >= 2]
 def lengthen(ways):
     by = {w['id']: w for w in ways}; more = early(ways) if WIDE else []; log('bridges that start a little earlier', len(more))
     for a, b, m in LONGER + more:
@@ -294,7 +298,14 @@ def lengthen(ways):
         p = [x + (X - x) * m / L, z + (Z - z) * m / L]; La = sum(math.dist(p, q) for p, q in zip(a['p'], a['p'][1:])); rise = (a['ys'][-1] - a['ys'][0]) / La * m
         if auto: g = ground_at(*p); rise = g - a['ys'][-1] if abs(g - a['ys'][-1] - rise) < .5 else rise
         n = max(1, round(m / La * (len(a['ys']) - 1))); a['ys'] = [a['ys'][0] + (a['ys'][-1] + rise - a['ys'][0]) * k / 40 for k in range(41)] if len(a['ys']) == 2 else a['ys'] + [a['ys'][-1] + rise * k / n for k in range(1, n + 1)]
-        a['p'].append(p); a['n'].append('end of ' + a['id'] + ' ' * flip_a); b['p'][0] = p; b['n'][0] = a['n'][-1]
+        n = b['n'][0]; a['p'].append(p); a['n'].append('end of ' + a['id'] + ' ' * flip_a); b['p'][0] = p; b['n'][0] = a['n'][-1]
+        for w in ways if auto else []:     # what else begins there begins at the new end
+            if w is a or w is b or len(w['p']) < 2 or n not in (w['n'][0], w['n'][-1]): continue
+            back = w['n'][-1] == n
+            if back: w['p'].reverse(); w['n'].reverse()
+            while len(w['p']) > 2 and ((w['p'][1][0] - p[0]) * (X - x) + (w['p'][1][1] - p[1]) * (Z - z)) / L < 2: del w['p'][1], w['n'][1]
+            w['p'][0] = p; w['n'][0] = b['n'][0]
+            if back: w['p'].reverse(); w['n'].reverse()
         cut, long = long - LineString(b['p']).length, LineString(b['p']).length; b['sep'] = [q for q in ([max(0, s - (0 if flip_b else cut)), min(long, t - (0 if flip_b else cut)), side] for s, t, side in b['sep']) if q[1] - q[0] > 1]     # (the curbs of its bike lanes, in metres along it)
         for w, flip in ((a, flip_a), (b, flip_b)):
             if flip: w['p'].reverse(); w['n'].reverse(); w['ys'].reverse()

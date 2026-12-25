@@ -4,9 +4,12 @@ import { open } from './open.mjs';
 const g = await open({ size: [640, 360], whole: true }), every = +process.argv[2] || 1, town = process.env.OTTAWA_MAP === 'small' ? 'next' : 'wide', R = await g.page.evaluate(async ([every, town]) => {
   const { land } = await import('/src/land.js'), { deckAt, rise } = await import('/src/deck.js'), S = LDN.streets, B = LDN.bike, [X0, Z0, X1, Z1] = LDN.ground.bounds, D = await (await fetch(`/ours/tools/data/cache/${town}/ottawa.json`)).json(), out = []; LDN.ride(); LDN.hold(true); LDN.A.traffic(0);
   const inside = ([x, z]) => LDN.inside(x, z); let metres = 0, dry = 0, nth = 0;
+  const joints = new Set(D.ways.filter(w => w.bridge).flatMap(w => [w.n[0], w.n.at(-1)]));
   for (const w of D.ways) {
     if (!/^(cycleway|path|footway|pedestrian)$/.test(w.kind) || w.gate >= 0 || w.area || w.p.length < 2) continue; const P = []; let under = 0, over = 0;
     for (let k = 1; k < w.p.length; k++) { const [a, b] = [w.p[k - 1], w.p[k]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L)); for (let i = k > 1 ? 1 : 0; i <= n; i++) { const x = a[0] + (b[0] - a[0]) * i / n, z = a[1] + (b[1] - a[1]) * i / n; if (deckAt(x, z) && rise(x, z) > 1.5) w.bridge ? over++ : under++; P.push([x, z]); } }
+    // (the map builder lets some bridges start a few metres earlier: a path that runs onto one begins where the bridge now does)
+    if (!w.bridge) { if (joints.has(w.n[0])) while (P.length && deckAt(...P[0])) P.shift(); if (joints.has(w.n.at(-1))) while (P.length && deckAt(...P.at(-1))) P.pop(); }
     if (P.length < 8 || !P.every(inside) || w.tunnel && !under || /^(footway|pedestrian)$/.test(w.kind) && !under && !over) continue; if (nth++ % every) continue; const lvl = over ? 1 : 0;
     // (every way both directions would only find the same things twice)
     B.place(P[0][0], P[0][1], Math.atan2(P[2][0] - P[0][0], P[0][1] - P[2][1]), lvl); let at = 0, hit = 0, last = null, slope = null, jolt = 0, steep = 0, worst = null, wrong = 0, far = 0; metres += P.length;
