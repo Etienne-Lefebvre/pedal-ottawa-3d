@@ -82,7 +82,23 @@ export const MORE_CHURCHES = {
   // The Assumption, Olmstead Street: yellow brick, 1940
   r9363391: plain(wall('brick', 'b3945f', 'cdbf9d'), ROUND, '5d5851', 'https://teresa-httpsitesgooglecomsitefaithful.blogspot.com/2022/08/church-history-in-vanier.html', { towers: [{ at: [2482, -1427], turn: -.5025, u: [-3, 2.7], v: [-2.8, 3.3], top: 14.8, spire: 24.6, tip: 26, bends: [[18.4, .72], [21, .58]], cover: '8d9693' }] }),
 
+  // Immaculate Heart of Mary, Alta Vista: a needle on a shingled foot, over the front gable
+  w336762878: plain(wall('brick', 'c2a26c', '75675a'), POINTED, '5c5250', 'https://www.capitalmodern.ca/modern-places/immaculate-heart-mary-catholic-church', { low: [[2387, 2063.5, 3.4]], towers: [{ at: [2382.6, 2062.5], turn: -.1, u: [-1.2, 1.2], v: [-1.2, 1.2], from: 11, top: 13.6, spire: 20.2, tip: 21.6, cover: '5f6d68', sides: 4, pinnacles: false, bends: [[15.4, .34]], walls: wall('render', '5d5049', '5f6d68') }] }),
+  // St. Hyacinth, LeBreton Street: a steep roof down to the lawn, 1957
+  w242715505: plain(wall('brick', '6e413a', 'c9c3b6'), RECT, '6f6d6a', 'https://swjacek.ca/en/parish-history', { towers: [{ at: [-1056.8, 1720.7], turn: -.4, u: [-.7, .7], v: [-.7, .7], from: 12.6, top: 14.4, spire: 17, tip: 18.6, cover: '4b4643', sides: 4, pinnacles: false, walls: wall('render', '4b4643', '4b4643') }] }),
+  // The Annunciation, the Orthodox cathedral on LeBreton Street: a brick gable for the bell above the front
+  w68588661: plain(wall('brick', '5d3a35', 'c9beab'), ROUND, '57504d', 'https://www.doorsopenontario.on.ca/ottawa/annunciation-to-the-theotokos-saint-nicholas-orthodox-cathedral', { towers: [{ at: [-1216.6, 1270.6], turn: -.389, u: [-2, 2], v: [-.7, .7], from: 14.6, top: 19.4, pinnacles: false }] }),
+  // The Ascension, Echo Drive: a small bell turret, flared, under copper
+  w481677598: plain(wall('brick', '835140', '93513f'), POINTED, '5a5450', 'https://www.doorsopenontario.on.ca/ottawa/church-of-the-ascension', { low: [[908.7, 1130.3, 8.6]], towers: [{ at: [906.6, 1134.4], turn: -.541, u: [-1, 1], v: [-1, 1], from: 8, top: 10.6, spire: 13.4, tip: 15, cover: '6b9181', sides: 4, pinnacles: false, bends: [[12.9, .7]], walls: wall('render', '8d4a3c', '8d4a3c') }] }),
+  // Kitchissippi United, Island Park Drive: a square brick tower beside the gable
+  w68850612: plain(wall('brick', '7b6350', 'c3cccc'), RECT, '5e5b58', 'https://www.capitalmodern.ca/modern-places/kitchissippi-united-church', { towers: [{ at: [-3190.4, 3454.4], turn: .5, u: [-2.2, 2.2], v: [-2.2, 2.2], top: 12.9, crown: false, cross: false }] }),
+
   // ---------- walls and roofs only
+  w307235302: plain(wall('rubble', 'aca18b', 'bab5a8'), POINTED, '6f675f', 'https://www.doorsopenontario.on.ca/ottawa/southminster-united-church', { buttress: true }),
+  w259456332: plain(wall('brick', '7c4a3e', 'cfc4ae'), POINTED, '4b4b4e', 'https://doorsopenontario.on.ca/ottawa/trinity-anglican-church'),
+  w249272479: plain(wall('brick', '70423a', 'c4b69f'), POINTED, '55504d', 'https://amp.cbc.ca/news/canada/ottawa/old-ottawa-south-church-finds-new-life-as-mosque-1.6703484'),
+  w68665144: plain(wall('brick', '946b52', '6d3a34'), RECT, '454344', 'https://www.capitalmodern.ca/modern-places/marie-mediatrice-communaute-chretienne-saint-frere-andre'),
+  w68661941: plain(wall('brick', '6b4835', '8f8a80'), RECT, '8d9496', 'https://www.capitalmodern.ca/modern-places/st-pauls-anglican-church'),
   w68657432: plain(wall('brick', '624c39', 'c6c0b3'), POINTED, '4e4c49', 'c St George\'s Church - Ottawa, ON.jpg'),
   w87372403: plain(wall('stone', 'b2b0a7'), RECT, '6a5b4d', 'c Ottawa (Westboro), Ontario - Chapel of the Holy Spirit, All Saints Anglican Church - 1.jpg'),
   w307246798: plain(wall('stone', 'b6a18f'), RECT, '857a70', 'c Parkdale Baptist Church, Ottawa - 2025 - 1.jpg'),

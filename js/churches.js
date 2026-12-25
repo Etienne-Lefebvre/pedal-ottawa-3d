@@ -89,7 +89,11 @@ export const besideTowers = (parts, { towers }) => parts.filter(({ r }) => {
 });
 
 /** The parts cut off level where a dome stands on them */
-export const capped = (parts, { cap }) => cap ? parts.filter((p) => (p.y || 0) < cap - 0.5).map((p) => ({ ...p, p: [...p.p, [cap, 0, 0]] })) : parts;
+const holds = (r, x, z) => { let c = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if ((r[i + 1] > z) !== (r[j + 1] > z) && x < (r[j] - r[i]) * (z - r[i + 1]) / (r[j + 1] - r[i + 1]) + r[i]) c = !c; return c; };
+export const capped = (parts, { cap, low = [] }) => {
+  if (low.length) parts = parts.map((p) => { const l = low.find(([x, z]) => holds(p.r, x, z)); return l ? { ...p, p: [...p.p.filter(() => l[3]), [l[2], 0, 0]] } : p; }); // where a tree stood over the church when it was measured
+  return cap ? parts.filter((p) => (p.y || 0) < cap - 0.5).map((p) => ({ ...p, p: [...p.p, [cap, 0, 0]] })) : parts;
+};
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 

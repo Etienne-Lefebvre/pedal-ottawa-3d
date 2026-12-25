@@ -12,7 +12,6 @@ w255396939 | brick:7c5a4e L5 b3.4 w1.7x1.4 bal:xx. rail:panel rc:8c2c2c blank14 
 w231248419 | buff:b59d74 L6 b3.6 w2x1.4 bal:x rail:bars rc:2a2a2a blank12 | k 19134865 | Youville Court, 180 Bruyère
 w68588372 | buff:8a7052 L12 b3.5 w1.7x1.7 bal:x rail:panel rc:94826a blank15 in:c9b68e | k 16122339 | 110 Boteler
 w68588618 | buff:857355 L13 b3.5 w2.2x1.5 bal:x rail:panel rc:a69c88 slab:b3a994 blank15 | k 40352567 | 100 Boteler
-w68588374 | brick:86483a L13 grid b3.5 w2.8x1.9 d.12 p2x1 fr:dcdad3 | k 156151093 | The Sussex, 40 Boteler
 w645789784 | stone:8f8d86 L5 b3.6 w1.3x1.8 lintel closed | k 216763943 | the old E. B. Eddy building at Place du Portage
 w68588595 | stone:cabfa5 L4 bands b8 w8x2 d.5 columns | k 216763847 | Canadian Museum of History
 w68588601 | stone:cfc4a8 L5 bands b8 w8x1.7 d.6 | k 216763879 | Canadian Museum of History, curatorial building
@@ -112,7 +111,6 @@ w264225733 | glass:2f3c48 L12 curtain b1.6 trim:1c2126 | k 256472675 | 77 Metcal
 w131639099 | brick:4f3f36 L8 b2.4 w1.3x1.9 low2:stone-b0a88e lintel cornice:b0a88e | k 25904057 | 56 Sparks Street
 w668692405 | glass:4a5f72 L19 curtain b1.6 trim:2a3138 | k 232323701 | 55 Metcalfe Street
 w131639100 | concrete:8d7a6c L8 b1.9 w.5x2.6 d.3 | k 59243411 | 67 Sparks Street
-w55439781 | concrete:a89e78 L11 grid b1.9 w1.1x2.6 d.5 | k 38371061 | office building at Metcalfe and Queen
 w55439780 | granite:b08c82 L19 grid b4 w3x2 p2x1 fr:5c8a80 d.15 | k 137092843 | 130 Albert Street
 w264236215 | concrete:d6d5d0 L8 piers b6 w4.8x2.9 p3x1 d.5 fr:2a2d30 top3 | k 336237951 | white office building on Queen Street
 w264238499 | glass:5f8f88 L18 curtain b1.6 trim:b9c4bf | k 56044180 | World Exchange Plaza, 45 O'Connor Street
@@ -138,8 +136,6 @@ w264181602 | metal:34322f L22 piers b1.5 w1.2x2.3 d.15 fr:1f1e1d | k 232323857 |
 w40836250 | glass:5f8490 L12 curtain b1.6 trim:3c5a5c | k 216764617 | Bank of Canada, 234 Wellington Street
 w40836253 | glass:4f7f76 L13 curtain b1.6 trim:dfe5e0 | k 25859312 | C. D. Howe Building, 240 Sparks Street
 w629334339 | concrete:a3988a L9 grid b3 w2.5x2 d.3 p2x1 | k 232323857 | 292 Albert Street
-w66923914 | concrete:8f8270 L20 grid b2.9 w2x2.1 d.7 | k 225631981 | 275 Slater Street
-w167409816 | concrete:9c917f L10 grid b3.2 w2.6x2 p2x1 d.35 | k 232323859 | 280 Albert Street
 w66923924 | concrete:9a8a7b L20 grid b1.9 w1.4x2 d.4 | k 202812553 | Jean Edmonds Tower, 300 Slater Street
 w167409812 | glass:8a9694 L16 curtain b1.7 trim:d8dcd8 | k 104995139 | 255 Albert Street
 w167409819 | panel:d5dad3 L14 bands b5 w5x1.7 p3x1 fr:3a403e | k 32969489 | 222 Queen Street
@@ -153,7 +149,6 @@ w264198622 | panel:dfddd4 L22 grid b1.7 w1.3x1.8 d.15 | k 17801590 | Esplanade L
 w264198623 | panel:dfddd4 L22 grid b1.7 w1.3x1.8 d.15 | k 13631385 | Esplanade Laurier, second tower
 w171269925 | concrete:9a9a94 L12 piers b1.5 w.7x1.9 d.3 low2:metal-7f8583 | k 256472649 | 151 Slater Street
 w55439782 | glass:3b5a60 L11 curtain b1.6 trim:56605f columns | k 94342035 | 123 Slater Street
-w131639118 | granite:8f6a56 L13 piers b3 w2x2.4 d.5 | k 42890509 | 130 Slater Street
 w59377359 | glass:3c4a50 L15 curtain b1.6 trim:7a8688 | k 6449885 | 220 Laurier Avenue West
 w264388849 | brick:5a3f36 L6 piers b3 w2.4x1.8 d.4 blank:nw.se | k 32746369 | 100 Gloucester Street
 w59377348 | concrete:b5a88d L19 bands b5 w5x1.6 p4x1 d.2 | k 69610243 | Sir Richard Scott Building, 191 Laurier Avenue West
@@ -166,11 +161,9 @@ w55411726 | concrete:938a80 L14 piers b1.6 w.9x2.8 d.3 | k 165955317 | 170 Lauri
 w585000646 | concrete:b9aa90 L10 b4 w2.8x2 bal:x rail:glass balon:nw.se | k 49503788 | 180 Cooper Street
 w264397148 | buff:a8937a L11 b3.6 w2x1.5 blank:ne low1:stone-4a525c | k 70027265 | 131 Cooper Street
 w55411731 | concrete:cfd0cf L15 b3.6 w2x1.6 bal:.x rail:panel | k 56247979 | 30 Cartier Street
-w31813259 | brick:63504a L11 b3.4 w2x1.5 blank:nw bal:x.. rail:bars | k 77706937 | 25 Cartier Street
 w68588423 | brick:9c4c40 L3 b3.1 w1.3x2.1 arch lintel trim:b9a58a cornice:6a4a3a rc:3c4048 | k 54738884 | Cartier Square Drill Hall, 2 Queen Elizabeth Driveway
 w264497539 | concrete:9d958a L15 piers b3.3 w2.6x2 p2x1 d.5 fr:3a3c40 | k 77706947 | 111 Cooper Street
 w31813275 | buff:bcae9c L13 b4 w2x1.5 p2x1 bal:x. rail:bars slab:dfe0dd | k 77959603 | The Elizabeth, 86 Somerset Street West
-w31813255 | concrete:a5a49f L20 b4 w2.8x2 bal:xx. rail:panel | k 91026197 | 71 Somerset Street West
 w31813256 | concrete:a09a90 L17 b4 w2.4x2 bal:x rail:bars | k 91026195 | 10 The Driveway
 w31813257 | brick:5f4a42 L17 b4 w2x1.5 bal:x. rail:panel | k 55995751 | 20 The Driveway
 w31813258 | brick:8a5e4a L17 b3.6 w2x1.5 bal:x. rail:panel slab:e0d8cc | k 20932253 | 40 The Driveway
@@ -219,7 +212,6 @@ w40836246 | stone:b29a6c L4 b3 w1.5x2.6 arch trim:a88f60 cornice:a08a5c roof:4a4
 w167464019 | brick:6f5044 L10 b2.7 w1.4x1.7 low3:stone-a89c84 trim:b5a88f cornice:9a8a74 | k 25904017 | Victoria Building, 140 Wellington Street
 w264223331 | concrete:c3c4be L26 grid b3.2 w2.6x1.8 p3x1 d.2 | k 83929367 | Delta Ottawa City Centre
 w264401051 | glass:4a6a8c L19 curtain b1.5 trim:5a7894 | k 256472523 | Constitution Square
-w167409820 | metal:26272a L6 piers b1.5 w1.25x2.4 d.2 fr:1b1c1e | k 14684411 | Copeland Building, 294 Albert Street
 w264388284 | stone:aca085 L5 b3 w1.2x1.6 cornice:b5a98e | k 283685195 | 203 Queen Street
 w167409815 | granite:8f7060 L18 grid b3 w2.2x2.2 fr:2a3a48 d.2 | k 79967617 | Standard Life Centre, 280 Slater Street
 w264534315 | glass:6f7c80 L8 curtain b3 trim:c3c6c7 | k 225632051 | Telus Building, 215 Slater Street
@@ -235,7 +227,6 @@ w55439783 | brick:8a5f4f L14 piers b3 w1.8x1.9 d.5 | k 43501299 | Barrister Hous
 w55411724 | concrete:9a9c94 L8 b3.6 w2.6x1.6 p4x1 bal:.x rail:panel rc:b5b9b4 | k 70028073 | 125 Somerset Street West
 w307247853 | panel:5a5f5a L5 b6 w4x2.6 p4x2 fr:3a5a54 cap:e4e6e6 glazed | k 59393765 | Advanced Research Complex, 25 Templeton Street
 w55448737 | brick:8a463a L6 b4.2 w2.6x1.2 s1.2 p3x1 bal:x. rail:bars slab:d8d5cc fr:e8e8e6 | k 70028015 | 99 Cartier Street
-w264538968 | concrete:a08f84 L12 grid b2.9 w2x2.2 d.8 | k 18808910 | PSAC Building, 233 Gilmour Street
 w131639147 | brick:6a4238 L7 b3.5 w1.6x1.6 p2x1 trim:cfc7ba low1:stone-b9b0a0 | k 42416436 | 260 Metcalfe Street
 w264396863 | concrete:b5b3aa L11 b4 w3x2 bal:x rail:panel slab:d5d5cf | k 52000487 | 270 Somerset Street West
 w131639561 | brick:54403e L6 b4 w2x1.9 bal:x. rail:bars trim:9a9088 | k 82513449 | 300 Cooper Street
@@ -266,7 +257,6 @@ w231262594 | concrete:cbbd9f L15 b4 w2.6x1.7 blank:sw.ne | k 232323387 | 200 Bay
 w264390922 | brick:8a5c3c L13 b5 w3.4x1.8 bal:xx.. rail:panel rc:b5a283 | k 232324205 | 151 Bay Street
 w231262167 | concrete:8f8c90 L12 b4 w3x2 bal:x rail:panel rc:a09d9f | k 4238114 | 435 Albert Street
 w229465580 | brick:8a4038 L11 b3.5 w1.8x1.6 blank:sw bal:..x rail:bars | k 50923696 | 402 Queen Street
-w231262166 | concrete:b39d78 L11 grid b2.5 w1.7x1.9 d.25 columns | k 232324049 | 473 Albert Street
 w231260598 | concrete:c9c7c2 L12 bands b5 w5x1.4 p4x1 low4:brick-95807a | k 50923692 | 434 Queen Street
 w264390499 | concrete:a39c90 L13 b4 w2.4x1.7 bal:x. rail:panel | k 38078487 | 100 Bronson Avenue
 w953846026 | brick:6f5f58 L6 b4 w2.8x1.9 p3x1 bal:..x rail:glass | k 53156572 | 300 Lett Street, north part
@@ -365,7 +355,6 @@ w620515964 | brick:a5604f L2 b2.8 w1.2x1.7 roof:6a6c70 trim:8a90a0 porch | c 34-
 w259633283 | render:e4e5e6 L3 b2.4 w1.1x1.6 cornice:6a5a5c porch | c 30 - 36 Stewart St.jpg | 30 Stewart Street
 w264398863 | concrete:a8a59a L20 b3.4 w1.8x1.5 d.4 | c Thompson Residence.jpg | Thompson Residence, University of Ottawa
 w34244686 | panel:e0e0dc L3 bands b6 w6x2 p4x1 columns | c Jock Turcot University Centre.jpg | Jock Turcot University Centre
-w638327787 | concrete:b5b2a8 L1 plain | c Academic Writing Help Centre.jpg | Academic Writing Help Centre
 w162799164 | concrete:d5d3cb L3 bands b8 w8x3 p6x2 glazed | c Montpetit Hall.jpg | Montpetit Hall, University of Ottawa
 w98894185 | concrete:c0bfb5 L17 b4 w3x1.8 bal:xx. rail:panel | c Elgin Square Apartments.jpg | Elgin Square Apartments
 w68710184 | concrete:c0b5a8 L4 bands b6 w5x1.5 | c 474 Elgin.jpg | Ottawa Police Headquarters, 474 Elgin Street
@@ -526,7 +515,6 @@ w688066042 | brick:6a4a38 L26 b2.4 w1.6x1.6 d.3 | k 248741117 | Terrasses de la 
 w116412826 | brick:6e4a3c L7 b3 w1.8x1.8 | k 34034402 | 1, promenade du Portage
 w688066041 | brick:5e3d33 L18 b2.4 w1.6x1.6 d.3 | k 27709034 | Édifice Jules-Léger
 w116643581 | concrete:a9a8a1 L5 b1.8 w1.2x1.8 d.4 | k 94369297 | 120, promenade du Portage
-w480692666 | concrete:b0aea6 L10 b1.8 w1.2x1.8 d.4 | k 91394965 | 140, promenade du Portage
 w68665379 | buff:847b74 L10 b4 w3.2x1.5 p3x2 fr:e8e8e8 | k 275167171 | 85 Range Road
 w68588682 | buff:b09a6c L3 b4 w2x2.4 p2x2 | k 326117003 | 4 Booth Street
 w984725238 | buff:cfc6b2 L4 b3.6 w1.3x2 arch | k 326116979 | old mill building, Chaudière
@@ -547,16 +535,11 @@ w465222771 | panel:dcdee0 L5 b3.8 w2x1.9 bal:x. rail:glass rc:8c2a30 | k 2699546
 w696925338 | brick:c8c7c2 L3 b3 w1x1.9 low1:brick-5a5350 | k 166738683 | 951 Gladstone Avenue
 w262866932 | glass:6f9a98 L11 bands trim:d5d8d8 | k 362936927 | 343 Preston Street
 r13572864_1 | brick:5c4540 L5 b4 w1.4x2 low1:concrete-a0a090 | k 9434591 | Booth Street complex
-w674571688 | buff:8d7c6c L5 b3.6 w2.6x1.6 p3x1 trim:c5c0b5 | k 95097011 | 555 Booth Street
 w262867822 | brick:a8644a L12 b3.4 w2x1.7 bal:x rail:bars blank:se | k 228328565 | 311 Bell Street South
 w358282103 | panel:7d8388 L4 b8 w6x1.6 p4x1 | k 24999815 | Cineplex, 325 Marché Way
 w584306511 | brick:b08868 L4 b5 w3x2.4 p3x1 low1:stone-d5d0c4 | k 148436007 | 225 Marché Way
 w262867474 | brick:94705a L8 b4.4 w2.8x1.7 d.5 | k 265221895 | 265 Carling Avenue
 w264547977 | buff:a09a88 L6 b3.6 w2x2.2 p2x2 | k 131379003 | 290 Powell Avenue
-w232951503 | brick:7c5f4f L8 b2.6 w1.1x1.3 | k 258081841 | 601 Booth Street
-w232951505 | buff:8d7a6c L7 b2.2 w1.6x1.5 | k 7956933 | 615 Booth Street
-w232951506 | buff:8a7768 L7 b2.2 w1.6x1.5 | k 55946511 | 601 Booth Street
-w68660888 | buff:8f7558 L4 b3 w1.2x1.6 | k 14787032 | 588 Booth Street
 w453444621 | concrete:6e5848 L21 b1.8 w1x2.2 d.3 | k 14787029 | 580 Booth Street
 w258272081 | stucco:d8c48c L3 b3.4 w1.6x1.6 fr:4a3c34 roof:4a4440 | k 9446257 | 95 Beech Street
 w632754024 | panel:cbb488 L28 b3 w1.4x1.8 | k 63172893 | 101 Champagne Avenue South
@@ -607,7 +590,6 @@ w237731513 | brick:6e5040 L16 b3 w1.8x1.5 ends:stone-a8a095 fr:dcd8d0 | k 283928
 w68657427 | brick:6c5f5a L26 b2 w1.3x1.8 d.3 | k 298871489 | R.H. Coats Building, 100 Tunney's Pasture Driveway
 w300112926 | concrete:cdb593 L13 b5 w3.6x1.7 p4x1 fr:4a4440 | k 283928963 | 170 Tunney's Pasture Driveway
 w79879851 | buff:a08f78 L4 b3 w1.2x2 | k 98823115 | 150 Tunney's Pasture Driveway
-w68588408 | concrete:8a7f78 L22 b1.6 w1x2 d.4 | k 298870959 | Jeanne Mance Building, 200 Eglantine Driveway
 w68657446 | brick:8a6450 L4 b5 w3.6x1.8 p4x1 | k 326113663 | 251 Sir Frederick Banting Driveway
 w68657591 | buff:b08a62 L4 bands | k 298871187 | 101 Goldenrod Driveway
 w68657718 | buff:b5906c L9 b3.6 w1.8x1.8 bal:.x rail:bars low2:brick-9a5c4c rc:6a7a74 | k 9458945 | 35 Holland Avenue
@@ -629,7 +611,6 @@ w153026588 | brick:57565e L6 b3.6 w1.8x1.9 bal:..x rail:glass trim:c8b088 | k 20
 w153025598 | brick:55585e L6 b3.6 w2.2x2 bal:.x rail:glass trim:b5b8bc | k 5341837 | 1433 Wellington Street West
 w324382161 | buff:b09878 L6 b3.6 w2x1.7 bal:..x rail:bars trim:cfc0a4 | k 5341838 | 1422 Wellington Street West
 w155028065 | stucco:cbbda5 L7 b4 w3x1.4 bal:.x ends:brick-a05c40 rail:panel | k 363710385 | 1278 Wellington Street West
-w237736167 | panel:5f6f85 L9 b3.6 w1.8x1.6 | k 265221341 | 199 Holland Avenue
 w68586761 | brick:5a4a44 L12 b3.6 w2.6x1.9 bal:x rail:panel rc:3c5048 slab:e5e8e2 | k 200103893 | 1833 Frobisher Lane
 w318665946 | glass:5a7590 L7 bands trim:d8dce0 | k 228336797 | 1870 Alta Vista Drive
 w305408830 | stone:a59e94 L9 b3.6 w2.4x2 bal:..x rail:glass glazed | k 220925965 | 98 Richmond Road
@@ -670,7 +651,6 @@ w458600993 | brick:7a3a30 L4 b2.4 w1x1.6 trim:cfc8b8 | k 21097236 | 167 Dalhousi
 w584077710 | stucco:a5977f L3 b3.4 w1x1.3 up3:siding-d0ccc8 | k 42409072 | 143 Dalhousie Street
 w294775706 | buff:a08a72 L1 b5 w3x2 | k 20894520 | apartments
 w584069879 | brick:7d4238 L4 b3 w1.2x1.6 trim:c5b8a8 | k 32995342 | 80 Bolton Street
-w68588592 | brick:6a5450 L3 b2.4 w.9x1.6 | k 42644334 | 255 Sussex Drive
 w303677864 | stone:c0b49c L1 b3.6 w3x2.6 | k 119505559 | 61 Rue Laurier
 w188855552 | stone:c2beb4 L2 b3 w.9x.9 | k 72479637 | 333 Sussex Drive
 w456965014 | stone:b0aaa2 L2 b3 w1x1.8 | k 49506611 | 150 St. Patrick Street
@@ -1367,7 +1347,6 @@ w68999447 | stucco:c5ad80 L2 b3.4 w2.2x1.5 roof:6a6258 trim:4a3a30 low1:brick-8a
 w259151799 | panel:b5b0a4 L2 b3 w2.8x1.6 p3x1 low1:glass-4a4644 cornice:a08568 | k 220845123 | 474 Holland Avenue
 w68999452 | buff:9a7f60 L2 b3.6 w1.1x1.7 trim:d0c8b8 roof:6a6a6e low1:buff-8a7058 | k 1338408401 | Canada Agriculture and Food Museum
 w68999477 | brick:8a4a38 L1 b7 w5x3 in:e0dbc8 cornice:a03a34 | k 9432278 | yes
-w68999467 | brick:7a5a4a L3 b4.4 w1.6x1.6 | k 243258579 | Carleton University
 w130299329 | concrete:b0aca0 plain | k 37450572 | Carleton University, athletics
 w68999459 | metal:9aa8b0 plain | k 21672216 | Carleton University
 w130338054 | concrete:c5c0ae L2 b6 w5x3 in:5a4238 | k 21672297 | Carleton University
@@ -1762,7 +1741,6 @@ w89181645 | brick:6e5046 L22 curtain b1.6 glass:39424a mask:.xxxx. | https://car
 w130299326 | panel:c9c9c4 L3 bands s1.4 b3 glass:5a6c74 g5 glazed | https://carleton.ca/campus/buildings/athletics-physical-recreation-centre/ | Athletics Building, Carleton University
 w68999457 | brick:8a4a3c L4 b3.2 w1.4x1.4 lintel trim:d2ccc0 | https://carleton.ca/campus/buildings/grenville-russell-house/ | Grenville House, Carleton University
 w204254786 | brick:8a4a3c L4 b3.2 w1.4x1.4 lintel trim:d2ccc0 | https://carleton.ca/campus/buildings/grenville-russell-house/ | Russell House, Carleton University
-w68999413 | brick:8c4a3c L12 piers b3.2 w1.8x1.6 in:d6d2c8 | https://carleton.ca/campus/buildings/glengarry-house/ | Glengarry House, Carleton University
 w130330773 | brick:7c625c L2 b5 w2x1.6 glass:51606a | https://carleton.ca/campus/buildings/h-h-j-nesbitt-biology-building/ | Nesbitt Biology Building, Carleton University
 w68999478 | brick:a8764a L4 b3 w1.2x1.3 trim:b5a894 | https://carleton.ca/campus/buildings/lanark-house/ | Lanark House, Carleton University
 w244435744 | brick:6a4c4a L4 b2.4 w.9x2.4 fr:c8c2b6 slab:c8c2b6 | https://carleton.ca/campus/buildings/herzberg-laboratories/ | Herzberg Laboratories, Carleton University
@@ -1774,7 +1752,6 @@ w242712135 | brick:7a4a3e L8 bands s1.7 b2.4 glass:3a4046 | https://carleton.ca/
 w89181640 | panel:dedbd2 L4 b1.8 w.7x2.4 in:a08a6c low1:brick-54423c cornice:4a4642 | https://carleton.ca/campus/buildings/paterson-hall/ | Paterson Hall, Carleton University
 w89181638 | concrete:9a9892 L3 b4 w1.8x1.8 glass:56707a | https://carleton.ca/campus/buildings/nideyinan/ | Nideyinàn, Carleton University
 w68999470 | brick:6e4a3e L5 piers b3 w2x2 glass:33393e up5:concrete-c4beb2 g5 columns | https://carleton.ca/campus/buildings/pigiarvik/ | Pigiarvik, Carleton University
-w68999437 | brick:9a5c40 L4 b3.4 w1.4x1.5 trim:cfd0d0 | https://carleton.ca/campus/buildings/renfrew-house/ | Renfrew House, Carleton University
 w24762927 | brick:9a5e42 L6 b3.4 w1.9x1.5 fr:e0dfda | https://carleton.ca/campus/buildings/prescott-house/ | Prescott House, Carleton University
 w68999435 | brick:7a5a44 L4 b3.2 w1.5x1.5 glass:4a5058 | https://carleton.ca/campus/buildings/stormont-dundas-house/ | Stormont House, Carleton University
 w204254785 | brick:7a5a44 L4 b3.2 w1.5x1.5 glass:4a5058 | https://carleton.ca/campus/buildings/stormont-dundas-house/ | Dundas House, Carleton University
@@ -2147,5 +2124,57 @@ w1056537122 | brick:a5503f L9 b3.6 w2.4x2 fr:26272a bal:..x rail:bars | https://
 w975128320 | panel:cfcdc6 L6 b3.5 w1.5x1.5 fr:2a2a2c low2:brick-8b5a50 | https://glebeannex.ca/archives/3428 | John Howard Society, 289 Carling
 w1206600094 | brick:a0492f L6 b3.5 w2x2 fr:26272a up6:panel-2d3036 | https://www.csv.ca/residential-market/project-three-sng7y-xrge2 | The Posthouse, 377 Winona
 w1594180065 | stone:b9b0a2 L22 b3 w1.6x2 bal:..x rail:glass fr:2b2c2e low5:brick-7d5a45 | https://bpa.ca/projects/126-york-street-hotel-and-apartments/ | behind the Major building, 126 York, after the drawing
+w714846766 | glass:5f8790 L7 bands b3 fr:c9cbc8 low3:panel-c4c5c0 g4.5 glazed | https://groupeheafey.com/actifs/ | An office of blue-green glass bands over three light grey storeys, 60 rue Laval
+w1245392339 | panel:3b3d40 L13 grid b3.4 bal:.x.x rail:glass g4.5 glazed low1:brick-8d4a38 | https://groupeheafey.com/actifs/ | Dark grey panels and glass over a brick ground storey, Le W/E, after the owner's drawing
+w1318134560 | panel:d6d7d6 L29 bands b3.4 glass:3c4a55 slab:e6e6e4 bal:x..x rail:glass g4.5 glazed | https://groupeheafey.com/actifs/ | Pale slabs with dark glass, Le W/E's tower, after the owner's drawing
+w314036101 | panel:c3c5c4 L2 piers b2.6 glass:39434a low1:brick-3f4042 | https://groupeheafey.com/actifs/ | A light grey block with upright dark windows over a dark ground storey, 165 rue Wellington
+w583840442 | buff:d6c197 L15 b3 w1.5x1.6 bal:.x.x rail:bars up12:panel-dcdddd fr:4a4a4a low1:stone-d9d4c6 | https://www.cima.ca/en/project/les-terrasses-francesca/ | Buff brick with white panels on top, Les Terrasses Francesca, after the architects' drawing
+w293729617 | brick:4b4643 L9 b3.2 w1.7x1.8 fr:2a2a2c g4.8 glazed cornice:3a3a3a up8:panel-8f8f8d | https://www.condodork.com/en/ottawa/westboro-connection-phase-2-1960-scott-st | Dark brick over shop windows, Westboro Connection, after the developer's drawing
+w68665305 | brick:8f4a36 L2 b5.6 w4.4x1.7 fr:c9ccca glass:b9c6c6 cornice:3c4248 low1:brick-8f4a36 | https://www.capitalmodern.ca/modern-places/200-wilbrod | Red brick with bands of glass blocks, 200 Wilbrod Street
+w131639149 | stucco:e3dcc4 L13 b5.6 w4.6x1.9 bal:xx rail:panel slab:ece7d6 low2:brick-7a5640 g3.4 columns | https://www.capitalmodern.ca/modern-places/263-maclaren | Pale balconies across the whole front, 263 MacLaren Street
+w264545491 | render:d9d6c4 L8 b4.6 w3.6x1.9 bal:xx rail:bars slab:e2dfd0 columns | https://www.capitalmodern.ca/modern-places/artista-flats | Eight storeys of open balconies on columns, Artista Flats, 341 Flora Street
+w319808831 | buff:6f5344 L3 b3.8 w2.9x1.4 fr:e8e6e0 cornice:3a3532 blank:sw | https://www.capitalmodern.ca/modern-places/bronson-terrace | Brown brick with white panels between the windows, Bronson Terrace, 212 Bronson Avenue
+w68665166 | brick:9c5a3a L4 b4.4 w1.5x2.4 d.3 fr:2c2c2c low1:brick-9c5a3a | https://www.capitalmodern.ca/modern-places/ecole-secondaire-publique-de-la-salle | Orange-red brick with arches at street level, De La Salle school
+w131639117 | stone:b9aa94 L6 b3.3 w1.9x1.9 d.25 fr:3b3a38 cornice:a99a84 g4.8 glazed | https://www.capitalmodern.ca/modern-places/empire-building | Carved limestone with shops below, the Empire Building, 124 O'Connor Street
+w131639563 | buff:d8d5cc L5 piers b4 w1.7x2.4 fr:4a5560 glass:6d8291 columns cornice:3d3f42 | https://www.capitalmodern.ca/modern-places/halifax-building | White brick with upright strips of glass, the Halifax Building, 309 Cooper Street
+w789366444 | concrete:c3bcac L2 bands b3.2 glass:4b4a44 fr:3a3833 columns | https://www.capitalmodern.ca/modern-places/jock-turcot-university-centre | Concrete bands on columns, the Jock Turcot University Centre
+w68665260 | brick:94553f L4 b3.4 w1.5x1.6 fr:c8c8c4 cornice:cfc3ab | https://www.capitalmodern.ca/modern-places/leblanc-residence | Red brick, the Leblanc residence
+w264398854 | brick:8a4632 L18 b3.1 w2.2x1.5 fr:d5d2ca blank9 cornice:5b4437 | https://www.capitalmodern.ca/modern-places/marchand-residence | Red brick slabs with a window strip between them, the Marchand residence
+w264236214 | concrete:b0a596 L10 grid b2.7 w2x2.4 d.4 glass:3f4649 top1 cornice:7c4b40 g5 glazed blank:e | https://www.capitalmodern.ca/modern-places/montreal-trust-building | A grid of concrete with dark windows, the Montreal Trust Building, 100 Sparks Street
+w264223326 | panel:dcd8cd L3 bands b3 glass:4a4f52 columns | https://www.capitalmodern.ca/modern-places/the-carlisle | White bands over a colonnade, the foot of The Carlisle, 221 Lyon Street
+w308499604 | stone:b8ab93 L2 b6 w1.6x3.2 s1.4 fr:4b4f52 blank6 | https://www.capitalmodern.ca/modern-places/the-royal-canadian-legion-kent-st | Rough stone, the Royal Canadian Legion, 330 Kent Street
+w153234461 | buff:d3bd7f L5 b4.2 w3.4x2 fr:4d6476 cornice:c7b074 g4.6 glazed low1:stone-d8d6cf | https://www.capitalmodern.ca/modern-places/wesley-building | Yellow brick with large windows round the corner, the Wesley Building, 120 Holland Avenue
+w167409820 | stone:b3a994 L6 b5 w3.4x1.8 p2x1 fr:3b3733 cornice:c9c1ae g4.4 glazed | https://www.capitalmodern.ca/modern-places/copeland-building | Grey-beige stone with paired windows, the Copeland Building, 294 Albert Street
+w167409816 | stone:b9ae9b L10 piers b3 w2.7x1.6 in:4d7489 low2:stone-b9ae9b up10:stone-b9ae9b fr:c9c6bd | https://www.capitalmodern.ca/modern-places/concord-building | Blue panels under the windows, the Concord Building, 280 Albert Street
+w131639118 | granite:a2694c L13 piers b3 w2x2.4 d.5 g4.6 glazed | https://www.capitalmodern.ca/modern-places/the-national-building | Orange-brown granite, the National Building, 130 Slater Street
+w237736167 | panel:8ba6c4 L9 b3.6 w1.8x1.6 bal:..x rail:bars | https://www.capitalmodern.ca/modern-places/holland-court | Pale blue panels, Holland Court, 199 Holland Avenue
+w55411140 | buff:c5c5c0 L11 piers b3 w1.5x2 in:41464a g4.5 glazed low1:granite-3a3a3c | https://www.capitalmodern.ca/modern-places/elgar-building | Pale grey brick with upright strips of windows, the Elgar Building, 200 Elgin Street
+w68588408 | concrete:9a8d7b L22 b1.6 w1x2 d.4 | https://www.capitalmodern.ca/modern-places/jeanne-mance-building | Jeanne Mance Building, 200 Eglantine Driveway
+w68999467 | brick:85503f L3 b4.4 w1x2 | https://www.capitalmodern.ca/modern-places/st-patricks-building | St. Patrick's Building, Carleton University
+w231262166 | panel:46484b L11 grid b2.5 w1.4x2 d.25 fr:2a2b2d g5 glazed | https://www.capitalmodern.ca/modern-places/the-trebla-building | Dark grey since it became apartments, the Trebla Building, 473 Albert Street
+w66923914 | concrete:b09f88 L20 grid b2.9 w2x2.1 d.7 | https://www.capitalmodern.ca/modern-places/275-slater | 275 Slater Street
+w480692666 | panel:cdc8bd L10 b1.9 w1.4x1.5 low1:stone-565a60 g5.5 | https://www.capitalmodern.ca/modern-places/place-du-portage-iv | Pale panels over a dark ground storey, Place du Portage IV, 140 Promenade du Portage
+w68588374 | brick:8f4c38 L13 b3.8 w2.6x2.2 p2x1 bal:x.. rail:glass fr:3a4644 | https://www.capitalmodern.ca/modern-places/40-boteler | Orange-red brick with balconies at the corners, 40 Boteler Street
+w68588592 | brick:7d5145 L3 b2.4 w.9x1.6 | https://www.capitalmodern.ca/modern-places/embassy-of-japan-in-canada | Embassy of Japan, 255 Sussex Drive
+w68999437 | brick:ae7549 L4 b3.4 w1.4x1.5 | https://www.capitalmodern.ca/modern-places/renfrew-house | Orange brick, Renfrew House, Carleton University
+w68999413 | brick:80493a L12 piers b3.2 w1.8x1.6 in:d6d2c8 slab:dcdad2 | https://www.capitalmodern.ca/modern-places/glengarry-house | Red brick in a white frame, Glengarry House, Carleton University
+w31813259 | brick:8a5c48 L11 b3.4 w2x1.5 blank:nw bal:x.. rail:panel rc:b9bab8 g4.4 glazed | https://www.capitalmodern.ca/modern-places/embassy-hotel | The Embassy Hotel, 25 Cartier Street
+w255223531 | buff:cfc9bb L6 piers b4.2 w3.4x1.5 in:41597a fr:c8c9c6 | https://www.capitalmodern.ca/modern-places/the-summit | White brick with blue panels under the windows, The Summit, 286 Wilbrod Street
+w31813255 | buff:857b72 L20 b4 w2.8x2 bal:xx. rail:panel | https://www.capitalmodern.ca/modern-places/ann-manor | Grey-brown brick, Ann Manor, 71 Somerset Street West
+w68709953 | concrete:cbc3b2 L5 bands b6 w6x1.6 fr:46515a | https://www.capitalmodern.ca/modern-places/marion-hall | Rows of windows between pale concrete, Marion Hall
+w638327787 | concrete:d8d4c8 L1 b3.4 w2.8x2.2 fr:4a4a48 | https://www.capitalmodern.ca/modern-places/academic-writing-help-centre | Academic Writing Help Centre
+w232951505 | buff:b08a66 L8 b2.2 w1.7x1.4 trim:d3ccbd slab:d3ccbd | https://www.capitalmodern.ca/modern-places/geological-survey-of-canada-building | Golden brick with a white ledge under every row of windows, 615 Booth Street
+w232951506 | buff:b08a66 L8 b2.2 w1.7x1.4 trim:d3ccbd slab:d3ccbd | https://www.capitalmodern.ca/modern-places/geological-survey-of-canada-building | Golden brick with a white ledge under every row of windows, 601 Booth Street
+w232951503 | buff:aa8562 L8 b2.6 w1.1x1.3 | https://www.capitalmodern.ca/modern-places/surveys-and-mapping-building | Golden brick, the older wing of the Geological Survey, 601 Booth Street
+w674571688 | buff:b28e61 L5 b3.6 w2.6x1.6 p3x1 trim:c9c4b6 | https://www.capitalmodern.ca/modern-places/chemical-radioactive-ores-building | Golden brick, 555 Booth Street
+w68660888 | buff:a8855a L4 b3 w1.2x1.6 | https://www.capitalmodern.ca/modern-places/administration-building-booth-street | Golden brick, 588 Booth Street
+w55439781 | concrete:958066 L11 grid b1.9 w1.1x2.6 d.5 | https://www.capitalmodern.ca/modern-places/royal-trust-building | Brown concrete, the Royal Trust Building, 116 Albert Street
+w264538968 | concrete:96786c L12 grid b2.9 w2x2.2 d.8 | https://www.capitalmodern.ca/modern-places/public-service-alliance-of-canada-building | The round tower of the Public Service Alliance, 233 Gilmour Street
+w481367056 | brick:7d4c3e L3 b4.4 w1.7x2 fr:8c3034 trim:b8ae9b | https://www.capitalmodern.ca/modern-places/canadian-nurses-association-headquarters | Brown brick with bay windows of rough concrete, the Canadian Nurses Association, 50 The Driveway
+w68710235 | metal:303134 L2 curtain b1.8 glass:3c4248 trim:26272a | https://www.capitalmodern.ca/modern-places/power-plant | Black steel and glass, the power plant, 720 King Edward Avenue
+w68609342 | brick:6f4b3e L2 b3.6 w1.6x2.4 fr:e4e6e2 cornice:e9eae6 slab:e9eae6 | https://www.capitalmodern.ca/modern-places/centre-jules-leger | Brown brick in a white frame, the Centre Jules-Léger, 281 Lanark Avenue
+w10320309 | concrete:b9b3a8 L4 b1.5 w1.35x2.8 p1x3 fr:cfd0cc trim:cfd0cc low1:stone-a59f94 | https://www.capitalmodern.ca/modern-places/national-printing-bureau | A wall of tall glazing in pale metal over a stone base, the National Printing Bureau
+w258269796 | panel:d8d1c1 L2 piers b2.6 w1.8x1.6 fr:6a5a4c glass:7fa6bd ends:brick-7c5040 cornice:5d5046 g4 glazed low1:brick-7c5040 | https://www.capitalmodern.ca/modern-places/prescott-realty-building | Pale panels between brick ends, the Prescott Realty Building, 427 Preston Street
+w264390047 | brick:7d5a50 L3 b5 w3x1.8 g5 glazed | https://www.capitalmodern.ca/modern-places/inn-of-the-provinces | Brown brick, the foot of the Inn of the Provinces, 361 Queen Street
 `;
 export const SEEN = new Map(LINES.trim().split('\n').filter(Boolean).map((l) => { const [id, look, source, what = ''] = l.split('|').map((s) => s.trim()); return [id, { look, source, what }]; }));
