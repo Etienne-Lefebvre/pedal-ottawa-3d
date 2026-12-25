@@ -32,7 +32,6 @@ w452480950 | brick:8f4a35 L4 b3.2 w1.9x1.6 p2x1 | k 21097461 | The Caulin Block,
 w252963684 | brick:7a3f35 L4 b3.6 w1.6x2.2 low1:stone-b5a888 | k 165924541 | Résidence Montfort Renaissance, 162 Murray Street
 w231246394 | brick:6e4a3c L7 b4.5 w1.4x1.5 up7:siding-9b9fa0 | k 33405365 | 312 Cumberland Street
 w252992172 | brick:8a4236 L8 b4.3 w1.1x1.5 arch bal:x.xx.. rail:bars rc:4a4a46 blank:nw | k 59393935 | 309 Cumberland Street
-w167816703 | concrete:a9a294 L15 grid b5.8 w4.8x2.3 p3x1 bal:x rail:glass inset rc:cfd3d0 in:6f8a86 | k 165924609 | York Plaza, 134 York Street
 w379230663 | siding:d2d3cf L6 b4.5 w2.2x2 bal:x. rail:panel rc:3c4043 low1:brick-6e4a3c up6:siding-8d8f90 | k 165924625 | 360 Lofts, Cumberland Street
 w89174263 | brick:8a3f35 L14 b4 w2.6x1.7 p2x1 fr:e4e4e0 bal:xxx... rail:glass rc:cfd6d6 slab:c9c6be | k 165924609 | East Market 1, 180 York Street
 w264201876 | brick:8f4434 L11 b4.2 w3x1.8 p2x1 fr:dcdcd8 bal:xxx... rail:glass rc:c5cfcf slab:bdb9b0 | k 10445375 | East Market 2, 383 Cumberland Street
@@ -91,7 +90,6 @@ w1417648426 | concrete:ddd3bf L22 b3.6 w2x1.6 low6:brick-5f4a42 | k 35328327 | h
 w264377763 | concrete:ddd3bf L21 b3.6 w2.2x1.6 p2x1 fr:55514a low5:brick-5f4a42 | k 35328334 | hotel tower at 33 Nicholas Street
 r14526702 | brick:7a4a3e L19 b3.6 w1.6x1.4 bal:.xx. rail:bars rc:2c2c2e | k 46869683 | Les Suites Hotel, 130 Besserer Street
 w68588388 | stone:a89e84 L3 b3.4 w1.2x2.2 | k 65085899 | Arts Court, 2 Daly Avenue
-w264538297 | glass:93a7b0 L13 curtain b1.6 trim:b9c2c4 blank28 ends:panel-83868a | k 147691609 | Desmarais Building, 55 Laurier Avenue East
 w55448862 | brick:5f4b45 L8 b4 w1.4x1 slab:d8d5cc bal:x balon:nw.se rail:panel rc:d8d5cc | k 56044067 | Canadiana Apartments, 60 Daly Avenue
 w68665449 | stone:8d877a L4 b4 w1.8x2.2 p2x2 cornice:9a9486 | k 57370947 | Tabaret Hall, 550 Cumberland Street
 w68665287 | stone:a39c90 L4 b3.4 w1.4x2.1 p2x1 cornice:4a5058 | k 55932981 | 100 Laurier Avenue East
@@ -196,7 +194,6 @@ w264389421 | concrete:b9b5aa L4 piers b1.7 w1.4x1.9 d.25 in:8f9f52 fr:4a4a48 | k
 w167409825 | panel:d5dad6 L12 bands b5 w5x1.5 p4x1 | k 52004449 | 222 Nepean Street
 w258418976 | brick:8f7a66 L14 b4 w2.4x1.6 slab:cfc9bc blank:ne.sw bal:x rail:bars | k 25903500 | 210 Gloucester Street
 w244374615 | brick:a0523c L11 b3.6 w1.5x1.7 trim:e4e0d6 up10:stucco-dfd8cc | k 52004449 | 375 Lisgar Street
-w258419186 | concrete:c3c3c4 L24 b4 w3x2 bal:x rail:panel | k 18816448 | 324 Laurier Avenue West
 w167410336 | buff:bfb092 L24 b4 w3x1.7 p3x1 bal:.x. rail:panel | k 143913451 | 199 Kent Street
 w167409880 | concrete:9c978c L11 b1.7 w1.4x1.6 d.5 columns | k 41268210 | 360 Laurier Avenue West
 w84462704 | glass:2f4154 L13 curtain b1.5 trim:3b4a58 | k 47262415 | 200 Kent Street
@@ -204,9 +201,7 @@ w264388276 | buff:9a8f7c L4 b4.5 w1.3x1.8 | k 33482246 | 55 Murray Street
 w264388279 | brick:7d4a3c L8 b3.2 w2x1.6 trim:b9b0a0 | k 37507570 | 144 Clarence Street
 w255241416 | brick:7a5a50 L8 b3.7 w2.4x1.6 bal:xx. rail:bars slab:d9d7d2 | k 9434075 | 363 Besserer Street
 w237756912 | buff:cbb893 L14 b3.6 w2.2x1.8 p2x1 bal:x.x rail:glass slab:e4dccb | k 36933850 | The Galleria II, 238 Besserer Street
-w264388272 | panel:8a929c L24 grid b3 w2.5x1.9 fr:2a3038 d.15 | k 56044080 | The St. George, 160 George Street
 w226284619 | brick:7a5648 L5 b4.2 w2.9x2 p3x2 low1:stone-cfc2a2 cornice:5a4038 | k 37268763 | The Major Building, 126 York Street
-w264399319 | buff:b5aa98 L22 b3.4 w2x1.8 p2x1 bal:..x.. rail:glass | k 35328170 | 90 George Street
 w167637392 | brick:5f4238 L5 b4.4 w3x1.9 p3x2 trim:bdb29c low2:stone-c3b9a4 glazed cornice:5a4038 | k 165924807 | Clarendon Lanes, Sussex Drive
 w167637394 | brick:5c3c33 L4 b4 w2.6x1.9 p3x2 trim:bdb29c low1:stone-cfc5b0 glazed cornice:5a4038 | k 37268606 | Clarendon Lanes, George Street
 w264388273 | stone:938873 L7 piers b4.2 w2.4x2.6 p3x2 d.4 cornice:8a7f6e | k 23599194 | Connaught Building, 555 Mackenzie Avenue
@@ -290,7 +285,6 @@ w167468371 | brick:8a5a48 L4 piers b2 w.8x2.4 d.3 | k 143913395 | 441 MacLaren S
 w31813288 | brick:6f655c L18 b3 w1.6x1.5 bal:x..x rail:panel rc:b5ada0 | k 53156824 | 395 Somerset Street West
 w264220226 | stone:a59a92 L6 bands b8 w7x1.6 p7x1 | k 166740547 | 359 Kent Street
 w31813292 | brick:a86f50 L9 b2.7 w1x1.5 p2x1 | k 56044235 | 400 Cooper Street
-w264220227 | brick:a04a34 L6 b4 w2.4x1.6 blank:sw.ne bal:x rail:panel | k 25001841 | 446 Gilmour Street
 w167410343 | brick:8f4f42 L6 b3.6 w1.6x1.8 bal:.xx rail:bars glazed | k 15203657 | 415 Gilmour Street
 w258419107 | concrete:b5aea2 L8 b5 w3.6x1.7 p3x1 | k 52004410 | 21 James Street
 w308499587 | concrete:c5c8b8 L9 b5 w3.6x1.7 p3x1 fr:4f6a5a | k 6389546 | 371 Gilmour Street
@@ -568,7 +562,6 @@ w232951506 | buff:8a7768 L7 b2.2 w1.6x1.5 | k 55946511 | 601 Booth Street
 w68660888 | buff:8f7558 L4 b3 w1.2x1.6 | k 14787032 | 588 Booth Street
 w453444621 | concrete:6e5848 L21 b1.8 w1x2.2 d.3 | k 14787029 | 580 Booth Street
 w258272081 | stucco:d8c48c L3 b3.4 w1.6x1.6 fr:4a3c34 roof:4a4440 | k 9446257 | 95 Beech Street
-w258070395 | brick:6a5c50 L12 b3.4 w2x1.7 | k 63172913 | 100 Champagne Avenue South
 w632754024 | panel:cbb488 L28 b3 w1.4x1.8 | k 63172893 | 101 Champagne Avenue South
 w364833626 | panel:9aa0a6 L21 b3.2 w2.4x2.2 bal:.x. rail:glass glazed trim:d8dadc | k 220896307 | 111 Champagne Avenue South
 w237733116 | brick:6c5248 L6 b3.4 w.9x2.2 | k 229690909 | 560 Rochester Street
@@ -584,7 +577,6 @@ w68586634 | brick:b08468 L8 b3.6 w1.8x1.8 bal:.x rail:panel rc:d8d0c4 | k 708822
 w68586323 | brick:b5906c L7 b3.8 w1.8x1.7 bal:.x rail:bars rc:5c7a6c | k 70882211 | 500 St-Laurent Boulevard
 w460432540 | panel:b0a692 L13 b3.4 w1.4x2 bal:..x rail:glass trim:4a4a50 | k 48040024 | 460 St-Laurent Boulevard
 w319341342 | buff:b5955c L10 b4 w2x1.8 bal:..x rail:glass glazed | k 16933873 | 222 Beechwood Avenue
-w618131473 | brick:7a4c3e L7 b4 w1.1x1.9 arch | k 41958494 | 100 Rideau Terrace
 w58592635 | buff:b09474 L10 b3.6 w1.8x1.4 fr:dcd8cc | k 46178734 | 124 Springfield Road
 w58592620 | buff:b5ac9a L12 b3.6 w2x1.6 bal:x.. rail:bars | k 56247188 | 80 Rideau Terrace
 w68586469 | brick:5c4038 L5 b4 w2x1.7 up5:metal-3e5a54 fr:c8ccd0 | k 91429743 | 275 Perrier Avenue
@@ -637,7 +629,6 @@ w359677649 | brick:7a5c46 L10 b3.6 w1.6x1.7 bal:x rail:bars rc:c8b898 slab:c8b89
 w153012308 | brick:7a6250 L7 b3.4 w1.3x1.8 bal:..x rail:bars trim:c0a880 | k 201567127 | 1277 Wellington Street West
 w264547480 | panel:b5bfbc L33 b3 w2.4x2.2 glazed glass:6f8a8a | k 14413104 | Minto Metropole, 38 Metropole Private
 w153026588 | brick:57565e L6 b3.6 w1.8x1.9 bal:..x rail:glass trim:c8b088 | k 201938403 | 101 Richmond Road
-w305408732 | panel:5f666c L9 b3.2 w2.6x2.4 glazed bal:..x rail:glass trim:b5ada0 | k 201938397 | 88 Richmond Road
 w153025598 | brick:55585e L6 b3.6 w2.2x2 bal:.x rail:glass trim:b5b8bc | k 5341837 | 1433 Wellington Street West
 w324382161 | buff:b09878 L6 b3.6 w2x1.7 bal:..x rail:bars trim:cfc0a4 | k 5341838 | 1422 Wellington Street West
 w155028065 | stucco:cbbda5 L7 b4 w3x1.4 bal:.x ends:brick-a05c40 rail:panel | k 363710385 | 1278 Wellington Street West
@@ -645,7 +636,6 @@ w237736167 | panel:5f6f85 L9 b3.6 w1.8x1.6 | k 265221341 | 199 Holland Avenue
 w68586761 | brick:5a4a44 L12 b3.6 w2.6x1.9 bal:x rail:panel rc:3c5048 slab:e5e8e2 | k 200103893 | 1833 Frobisher Lane
 w318665946 | glass:5a7590 L7 bands trim:d8dce0 | k 228336797 | 1870 Alta Vista Drive
 w305408830 | stone:a59e94 L9 b3.6 w2.4x2 bal:..x rail:glass glazed | k 220925965 | 98 Richmond Road
-w305408831 | buff:a8957a L9 b3.6 w2.4x2 bal:..x rail:glass glazed low1:stone-b0a898 | k 9422836 | 108 Richmond Road
 w153197097 | buff:a8937a L6 b3.6 w2.6x2.2 p2x1 low1:stone-c5c0b5 | k 199668015 | 111 Richmond Road
 w205623087 | buff:b5aa9a L8 b3.6 w2.2x2.2 bal:x.. rail:glass glazed | k 228325691 | 236 Richmond Road
 w155425180 | brick:7a6c62 L4 bands trim:d8c89a | k 279180175 | 300 Richmond Road
@@ -980,7 +970,6 @@ w340934497 | brick:6a4638 L2 b3.6 w1.8x1.6 trim:d8ccb0 | k 127733899 | 75 Beechw
 w68586181 | panel:7d8286 L1 b5 w4.4x3.4 cornice:b5b8ba | k 48357689 | Metro, 50 Beechwood Avenue
 w300976572 | brick:7a3a34 L2 bands b5 w5x1.7 d.1 | k 16935517 | commercial
 w319340907 | brick:7a3c30 L3 b3.2 w1.4x1.8 roof:5a9a88 | k 16935407 | 2 Beechwood Avenue
-w640360596 | brick:7a4438 L4 b4 w1.8x1.4 bal:x.. rail:bars trim:d0c8b8 | k 49505824 | 320 Crichton Street
 w458608125 | brick:8a4c30 L3 b4 w1.2x1.3 | k 16109893 | 297 Crichton Street
 w1204686454 | stucco:8a8c84 L2 b4 w1.4x1.3 | k 101634015 | apartments
 w68588399 | buff:8f8060 L3 bands b5 w5x1.6 d.1 | k 12103881 | 255 Rue Saint-Rédempteur
@@ -1315,7 +1304,6 @@ w264547196 | buff:b58f50 L4 b4.4 w1.8x1.6 trim:8a6e4a | k 52000316 | 202 Hinchey
 w385064079 | stucco:9a9a9c L2 b4 w1.1x1.6 roof:6a6a70 trim:c5c5c8 | k 52000306 | 173 Hinchey Avenue
 r1077469 | concrete:8f7654 L2 b14 w1.8x5 | k 201362005 | ribbed brown concrete
 w68657413 | brick:8f5a50 L2 b5 w3.6x2.6 trim:c5b594 | k 9458948 | Holland Cross, podium
-w237604485 | buff:a58e64 L3 b3.4 w1.6x2 low1:concrete-b5aca0 cornice:5a4a3a | k 266314425 | 45 Spencer Street
 w237604480 | stucco:8f9a7c L1 b4 w2.4x1.4 cornice:a5ad92 | k 218545586 | commercial
 w237604481 | stucco:d5d3cd L2 b4 w1.3x1.3 roof:9a9a9a | k 10382455 | commercial
 w196504530 | stucco:c5cdd5 L2 b4 w1x1.7 | k 166734509 | 223 Armstrong Street
@@ -1402,5 +1390,359 @@ w68999459 | metal:9aa8b0 plain | k 21672216 | Carleton University
 w130338054 | concrete:c5c0ae L2 b6 w5x3 in:5a4238 | k 21672297 | Carleton University
 w68999478 | brick:9a664a L4 b3 w1.2x1.3 trim:b5a894 | k 46547870 | Carleton University
 w68999462 | concrete:a59f94 L3 b5.4 w4.4x1.7 | k 1338406977 | 1101 Prince of Wales Drive
+w1098012913 | glass:4a5450 L13 curtain b1.6 w1.4x2.4 trim:dfe2e2 up11:panel-c6cacc columns g8 | c 90 Sparks Street - 01.jpg | Thomas D'Arcy McGee Building, 90 Sparks Street
+w68657562 | brick:6e2c26 L6 b3.2 w1.5x2 lintel trim:cfc4a8 cornice:cfc4a8 low1:stone-c4baa2 | c Civic Hospital, Ottawa.JPG | The Ottawa Hospital, Civic Campus
+w68657697 | brick:7a3228 L7 bands b4 w3x1.8 p2x1 in:6e7076 trim:c8c4ba low1:panel-c8c6be | c Ottawa Heart Institute.JPG | University of Ottawa Heart Institute
+w1228470399 | panel:d8d6d0 L29 grid b3.2 w2.5x2.3 d.4 glazed up17:glass-5a7284 | https://condos.ca/ottawa/relev-400-albert-st-391-slater-st | Relevé Ottawa, 400 albert st 391 slater st
+w1455598142 | panel:d9d8d4 L26 b3.1 w2x2 in:3a3234 cap:3a3234 glazed | https://condos.ca/ottawa/claridge-royale-180-george-st | Claridge Royale, 180 george st
+w632754023 | panel:c4beb6 L25 b3.4 w1.5x1.8 low5:brick-3a3436 cornice:4a4444 glazed | https://condos.ca/ottawa/capital-hall-105-champagne-ave-s | Envie Student, 105 champagne ave s
+w264388272 | glass:6f7f92 L24 curtain b1.5 trim:8e979f bal:...x rail:glass low1:concrete-9a948c | https://condos.ca/ottawa/the-st-george-160-george-st | The St. George, 160 george st
+w258419186 | glass:6a7f88 L23 curtain b1.5 trim:c8ccca bal:x rail:glass slab:c9cdcb low3:glass-5f8f88 glazed | https://condos.ca/ottawa/the-mondrian-324-laurier-ave-w | Mondrian, 324 laurier ave w
+w264399319 | panel:b4b4b2 L20 piers b3.4 w2.4x2.3 d.4 bal:..x rail:glass trim:c9c9c6 low3:stone-b0a898 | https://condos.ca/ottawa/90-george-90-george-st | 90 George Street, 90 george st
+w264390491 | panel:d6d8da L20 b3 w2x1.6 bal:..x. rail:glass low1:brick-6a4a40 | https://condos.ca/ottawa/cathedral-hill-416-438-sparks-st | Cathedral Hill, 416 438 sparks st
+w264164462 | stone:c8bba4 L22 piers b3 w1.7x2.4 d.5 in:8a8d8c low3:panel-3a3a3c bal:....x rail:glass | https://condos.ca/ottawa/the-merit-108-lisgar-st | The Merit, 108 lisgar st
+w727341209 | panel:3e4044 L23 b3.4 w2.4x2 bal:..x rail:panel rc:d8d8d8 glazed | https://condos.ca/ottawa/soba-condos-203-catherine-st | Soba, 203 catherine st
+w68709962 | concrete:cdbfa2 L24 piers b3.4 w1.9x1.5 d.4 bal:...x rail:panel rc:c3b497 | https://condos.ca/ottawa/riviera-1500-riverside-dr | Club Riviera, 1500 riverside dr
+w264170760 | glass:6c7478 L22 curtain b2.6 w2.3x2.5 trim:2c2e30 fr:2c2e30 glazed | https://condos.ca/ottawa/the-slater-199-slater-st | The Slater, 199 slater st
+w671842707 | panel:c8c6c0 L20 grid b3 w2.4x2.3 glazed trim:3a3c3e bal:....x rail:glass | https://condos.ca/ottawa/the-rideau-1035-bank-st | The Rideau, 1035 bank st
+w264223322 | glass:7c8688 L18 curtain b1.6 trim:55595c bal:xx. rail:glass slab:b8b8b4 glazed | https://condos.ca/ottawa/the-bowery-condos-lofts-255-bay-st | Bowery, 255 bay st
+w68665176 | concrete:a59a8c L18 b3.6 w2.6x1.5 bal:x rail:panel rc:8a5f50 blank14 | https://condos.ca/ottawa/chateau-vanier-condos-158-158b-mcarthur-ave | Chateau Vanier Condos, 158 158b mcarthur ave
+w68665431 | concrete:a59a8c L18 b3.6 w2.6x1.5 bal:x rail:panel rc:8a5f50 blank14 | https://condos.ca/ottawa/chateau-vanier-condos-158-158b-mcarthur-ave | Chateau Vanier Condos, 158 158b mcarthur ave
+w68665473 | concrete:a59a8c L18 b3.6 w2.6x1.5 bal:x rail:panel rc:8a5f50 blank14 | https://condos.ca/ottawa/chateau-vanier-condos-158-158b-mcarthur-ave | Chateau Vanier Condos, 158 158b mcarthur ave
+w264181604 | panel:3c3a3e L17 b3.4 w2.4x2 bal:.x rail:panel rc:d4d4d2 glazed | https://condos.ca/ottawa/gotham-224-lyon-st-n-324-338-gloucester-st | Gotham, 224 lyon st n 324 338 gloucester st
+w167816703 | panel:b9bec2 L15 b3.2 w1.6x1.8 glazed | https://condos.ca/ottawa/york-plaza-134-york-st-150-york-st | York Plaza, 134 york st 150 york st
+w258070395 | buff:b08a64 L12 b3.4 w1.8x2.1 bal:.x. rail:glass cornice:8b847c low1:stone-c3b59c | https://condos.ca/ottawa/hom-urban-condos-100-116-champagne-ave-s-143-hickory-st | Hom Urban Condos, 100 116 champagne ave s 143 hickory st
+w319808885 | brick:8a4636 L9 grid b3.6 w2.9x2.4 d.5 glazed bal:.x. rail:glass up5:brick-3c3c40 fr:2c2c2e | https://condos.ca/ottawa/james-house-390-bank-st | James House, 390 bank st
+w258069673 | brick:b0503a L9 b3.4 w1.6x2 bal:..x. rail:bars trim:d6cdbb low1:stone-d2ccc0 up8:panel-c9c8c4 cornice:cfcac0 | https://condos.ca/ottawa/the-norfolk-330-loretta-ave-s | The Norfolk, 330 loretta ave s
+w255301156 | buff:c48f4c L11 b3.6 w2x1.5 bal:...x rail:glass low1:stone-9a8a76 | https://condos.ca/ottawa/373-laurier-avenue-condos-373-laurier-ave-e | 373 Laurier Avenue Condos, 373 laurier ave e
+w305408732 | concrete:c8bca8 L9 b3.4 w2.3x2.2 bal:.xx. rail:glass low1:stone-c6bba6 glass:8aa3a0 | https://condos.ca/ottawa/q-west-88-108-richmond-rd | 98, 88 108 richmond rd
+w305408831 | concrete:c8bca8 L9 b3.4 w2.3x2.2 bal:.xx. rail:glass low1:stone-c6bba6 glass:8aa3a0 | https://condos.ca/ottawa/q-west-88-108-richmond-rd | Q West, 88 108 richmond rd
+w595866021 | concrete:a89e92 L11 bands b4 w3x1.4 bal:..x rail:panel rc:b0a89c blank16 | https://condos.ca/ottawa/chateau-cartier-60-mcleod-st | Chateau Cartier, 60 mcleod st
+w264198637 | brick:7a4334 L8 grid b3.6 w2.9x2.4 d.5 glazed bal:.x.x rail:bars up6:brick-3a3a3e fr:2c2c2e | https://condos.ca/ottawa/hideaway-340-mcleod-st | Central 3 - Hideaway, 340 mcleod st
+w257697470 | concrete:c6b9a8 L10 bands b4 w3.2x1.4 bal:xxx. rail:panel rc:c9beb0 blank14 low1:buff-a88f70 | https://condos.ca/ottawa/somerset-place-141-somerset-st-w | Somerset Place, 141 somerset st w
+w258069674 | brick:b8553a L9 b3.4 w1.6x2 bal:..x. rail:bars trim:d6cdbb low1:stone-d2ccc0 up8:panel-c9c8c4 cornice:cfcac0 | https://condos.ca/ottawa/the-radcliffe-327-breezehill-ave-s | Radcliffe, 327 breezehill ave s
+w237604484 | stucco:c9b48c L8 b3.8 w1.6x1.8 fr:2c3444 low1:stone-cfc6b4 cornice:4a443c | https://condos.ca/ottawa/parkdale-lofts-45-spencer-st-320-parkdale-ave | Parkdale Lofts, 45 spencer st 320 parkdale ave
+w237604485 | stucco:c9b48c L3 b4 w2.2x2 fr:2c3444 low1:stone-cfc6b4 cornice:4a443c | https://condos.ca/ottawa/parkdale-lofts-45-spencer-st-320-parkdale-ave | Parkdale Lofts, 45 spencer st 320 parkdale ave
+w255234692 | brick:b9b8b6 L9 b3.6 w1.7x1.5 bal:.xx. rail:glass cap:e4e4e2 low1:stone-8c867e | https://condos.ca/ottawa/nelson-place-apartments-305-nelson-st | Nelson Place Apartments, 305 nelson st
+w264198639 | brick:8f4038 L7 b3.6 w2.8x2.2 p3x1 lintel trim:c9bfa9 up5:glass-6c7c80 low1:brick-8f4038 glazed | https://condos.ca/ottawa/100-isabella-condos-100-isabella-st | 100 Isabella Condos, 100 isabella st
+w264547188 | brick:9a5f4e L7 b4 w1.4x1.4 bal:.x.. rail:bars columns blank12 | https://condos.ca/ottawa/191-parkdale-avenue-191-parkdale-ave | 191 Parkdale Avenue, 191 parkdale ave
+w58592632 | brick:9a5a42 L5 b3.6 w1.3x1.9 arch trim:7a5a4c up5:metal-6a5a54 roof:6a5a54 | https://condos.ca/ottawa/springfield-mews-125-135-springfield-rd-100-rideau-terrace-39-putman-ave | Springfield Mews, 125 135 springfield rd 100 rideau terrace 39 putman ave
+w618131473 | brick:9a5a42 L5 b3.6 w1.3x1.9 arch trim:7a5a4c up5:metal-6a5a54 roof:6a5a54 | https://condos.ca/ottawa/springfield-mews-125-135-springfield-rd-100-rideau-terrace-39-putman-ave | Springfield Mews, 125 135 springfield rd 100 rideau terrace 39 putman ave
+w1519671044 | stone:a79a84 L6 b3.6 w2x2 up4:glass-5a5e60 slab:b0aba2 rail:glass roof:4c4a48 | https://condos.ca/ottawa/stone-abbey-11-galt-st | Stone Abbey, 11 galt st
+w458182092 | brick:ad5236 L6 b3.4 w1.6x1.4 bal:..x. rail:bars | https://condos.ca/ottawa/bytown-place-222-guigues-ave | Bytown Place, 222 guigues ave
+w460432542 | brick:8a6e54 L4 bands b4 w3x1.4 trim:a08c70 low1:concrete-a89a80 | https://condos.ca/ottawa/the-highlands-505-525-st-laurent-blvd | The Highlands, 505 525 st laurent blvd
+w460434713 | brick:8a6e54 L4 bands b4 w3x1.4 trim:a08c70 low1:concrete-a89a80 | https://condos.ca/ottawa/the-highlands-505-525-st-laurent-blvd | The Highlands, 505 525 st laurent blvd
+w264220227 | brick:a04a3a L5 b3.8 w2x1.5 bal:..x rail:bars cap:d8d4cc low1:brick-8a3c30 | https://condos.ca/ottawa/446-gilmour-street-442-gilmour-st-446-gilmour-st | 446 Gilmour Street, 442 gilmour st 446 gilmour st
+w167484748 | brick:7a4c3e L6 b3.8 w1.6x1.4 slab:c9c0b0 blank12 cap:c9c0b0 | https://condos.ca/ottawa/canal-one-eleven-111-echo-dr | Canal One Eleven, 111 echo dr
+w167484753 | brick:7a4c3e L6 b3.8 w1.6x1.4 slab:c9c0b0 blank12 cap:c9c0b0 | https://condos.ca/ottawa/canal-one-eleven-111-echo-dr | Canal One Eleven, 111 echo dr
+w1526483902 | brick:7a4c3e L6 b3.8 w1.6x1.4 slab:c9c0b0 blank12 cap:c9c0b0 | https://condos.ca/ottawa/canal-one-eleven-111-echo-dr | Canal One Eleven, 111 echo dr
+w319341216 | brick:7c5444 L6 b3.2 w1.6x2.4 fr:2c2a28 glazed | https://condos.ca/ottawa/st-charles-market-135-barrette-st | Église Saint-Charles, 135 barrette st
+w68657405 | brick:4c3630 L4 b4.6 w3.4x2 p3x2 trim:b9b3a8 cornice:c2bcb0 bal:...x rail:bars | https://condos.ca/ottawa/yard-station-12-stirling-ave | Yard Station, 12 stirling ave
+w262941553 | brick:a04c36 L5 b3.8 w1.9x1.8 bal:..x rail:bars low2:stone-d4cfc4 up5:metal-3c3a3a trim:d4cfc4 roof:3c3a3a fr:2a2a2a | https://condos.ca/ottawa/stonework-lofts-323-winona-ave | Stonework Lofts, 323 winona ave
+w264546081 | brick:b0603c L4 b3.8 w1.6x1.8 up3:metal-5a5c62 bal:...x rail:bars glazed | https://condos.ca/ottawa/z6-urban-lofts-390-booth-st | Z6 Urban Lofts, 390 booth st
+w478830225 | brick:a8523a L5 b3.8 w2.6x2.2 bal:..x rail:glass rc:6fae98 up5:glass-6c7c84 trim:cfc4b0 low1:stone-c9bda6 | https://condos.ca/ottawa/mackay-house-295-mackay-st | MacKay House, 295 mackay st
+w257710230 | brick:ad4a34 L5 b3.6 w1.4x1.5 fr:ecebe6 bal:...x rail:bars roof:454a50 | https://condos.ca/ottawa/one-thirty-queen-elizabeth-130-queen-elizabeth-driveway | One Thirty Queen Elizabeth, 130 queen elizabeth driveway
+w604017206 | stone:d2ccbe L4 b4.4 w2.8x2.4 bal:..x rail:glass up4:panel-6e6862 fr:3a3634 | https://condos.ca/ottawa/queen-elizabeth-custom-residences-364-queen-elizabeth-driveway-372-queen-elizabeth-driveway | The Queen Elizabeth, 364 queen elizabeth driveway 372 queen elizabeth driveway
+w264548319 | buff:b59c7e L4 b4 w2.2x1.8 fr:2c3444 bal:.x. rail:bars cornice:3a3632 low1:stone-cbbfa8 | https://condos.ca/ottawa/second-avenue-west-808-bronson-ave | Second Avenue West, 808 bronson ave
+w68661009 | stucco:c6ab84 L4 b3.6 w1.5x2 fr:2c3444 cornice:3a3632 | https://condos.ca/ottawa/the-powell-lofts-300-powell-ave | The Powell Lofts, 300 powell ave
+w264545488 | brick:a04a38 L4 b4.4 w2x1.9 bal:.x. rail:bars slab:2e2c2c fr:26262a cornice:2a2a2c lintel trim:b8b0a4 | https://condos.ca/ottawa/dwell-457-mcleod-st | Dwell, 457 mcleod st
+w452722335 | brick:a5593c L3 b3.2 w1.1x1.7 lintel trim:b9a98f cornice:8a4a34 low1:brick-7c5a52 | https://condos.ca/ottawa/117-murray-street-117-murray-st | 117 Murray Street, 117 murray st
+w481793709 | panel:dfe4e6 L4 b4.2 w2.1x1.7 fr:d8dcdc low1:stone-6e6c6a d.35 | https://condos.ca/ottawa/edge-lebreton-flats-22-perkins-st | Edge Lebreton Flats, 22 perkins st
+w237315362 | siding:c9bfae L4 b3.4 w2x1.9 bal:.x rail:bars fr:2c2a2a low1:panel-9a7f60 up4:panel-e2e2e0 | https://condos.ca/ottawa/92-holland-avenue-92-holland-ave | 92 Holland Avenue, 92 holland ave
+w584069881 | brick:a4513b L2 b4.2 w1x2 arch trim:eceae4 cornice:e9e7e0 fr:f0f0ec | https://condos.ca/ottawa/bolton-carriage-homes-52-bolton-st | Bolton Carriage Homes, 52 bolton st
+w458790314 | buff:c39a68 L3 b3.8 w1.8x1.8 fr:2f5a78 cornice:35505a lintel trim:c9b28c | https://condos.ca/ottawa/84-st-andrew-84-st-andrew-st | 84 St Andrew, 84 st andrew st
+w359677486 | brick:a24e38 L2 b4 w2.6x2.6 fr:c8ccca lintel trim:b86a50 cornice:7a3c2c | https://condos.ca/ottawa/school-house-lofts-17-melrose-ave-19-melrose-ave | School House Lofts, 17 melrose ave 19 melrose ave
+w255230687 | brick:a4523f L4 b4 w1.8x1.8 bal:..x rail:bars fr:4a6a66 slab:9a8f82 | https://condos.ca/ottawa/the-marlborough-405-laurier-ave-e | The Marlborough, 405 laurier ave e
+w321748373 | brick:a3463a L3 b4.6 w2.4x1.7 lintel trim:e3d3a2 cornice:d9c999 fr:e8e2cc | https://condos.ca/ottawa/177-179-wilbrod-street-177-rue-wilbrod-st-179-rue-wilbrod-st | 177, 179 wilbrod street 177 rue wilbrod st 179 rue wilbrod st
+w460374520 | brick:a3463a L3 b4.6 w2.4x1.7 lintel trim:e3d3a2 cornice:d9c999 fr:e8e2cc | https://condos.ca/ottawa/177-179-wilbrod-street-177-rue-wilbrod-st-179-rue-wilbrod-st | 177, 179 wilbrod street 177 rue wilbrod st 179 rue wilbrod st
+w481367161 | brick:9b4a3c L2 b3.4 w1.7x2.1 fr:f0f0ee trim:ece8e0 roof:3c3a3c lintel | https://condos.ca/ottawa/montcalm-havelock-townhomes-2-montcalm-st-69-havelock-st | Montcalm Havelock Townhomes, 2 montcalm st 69 havelock st
+w481367039 | brick:9b4a3c L2 b3.4 w1.7x2.1 fr:f0f0ee trim:ece8e0 roof:3c3a3c lintel | https://condos.ca/ottawa/montcalm-havelock-townhomes-2-montcalm-st-69-havelock-st | Montcalm Havelock Townhomes, 2 montcalm st 69 havelock st
+w242714989 | brick:a85f45 L4 b4 w1.5x1.6 bal:..x. rail:panel slab:cfc8bc fr:4a4038 | https://condos.ca/ottawa/kippewa-house-7-kippewa-dr | Kippewa House, 7 kippewa dr
+w478830336 | stucco:a59078 L3 b4.4 w3x1.8 fr:2a2a2e cap:d6d2ca slab:d6d2ca | https://condos.ca/ottawa/39-vaughan-street-39-vaughan-st | 39 Vaughan Street, 39 vaughan st
+w479751938 | stucco:e4e2de L3 b3.8 w1.3x1.8 trim:9a8c78 low1:stone-9c8d78 roof:3a3838 | https://condos.ca/ottawa/345-bronson-345-bronson-ave | 345 Bronson, 345 bronson ave
+w257845742 | brick:b0463a L4 b4.2 w2.4x1.8 bal:.x. rail:panel slab:b9998a trim:c99a86 fr:e6e4e0 cornice:d3ccb9 | https://condos.ca/ottawa/45-argyle-avenue-45-argyle-ave | 45 Argyle Avenue, 45 argyle ave
+w584306506 | stone:c3bcb0 L4 b4.8 w2x2 bal:.x rail:glass fr:2e2c2c up4:panel-6b6660 | https://condos.ca/ottawa/lansdowne-8-116-holmwood-ave | Lansdowne, 8 116 holmwood ave
+w584481545 | stone:c3bcb0 L4 b4.8 w2x2 bal:.x rail:glass fr:2e2c2c up4:panel-6b6660 | https://condos.ca/ottawa/lansdowne-8-116-holmwood-ave | Lansdowne, 8 116 holmwood ave
+w481440063 | brick:8f4c3a L4 b4.6 w3.4x1.9 bal:x.x rail:bars slab:cfcac0 fr:eceae6 cornice:3a3230 low1:brick-8f4c3a | https://condos.ca/ottawa/10-tormey-street-10-tormey-st | 10 Tormey Street, 10 tormey st
+w292444897 | stone:c6ad84 L3 b4.4 w2.8x1.9 fr:22242a up3:glass-4a5a66 low1:stone-c9c2b6 cap:2c2c30 | https://condos.ca/ottawa/81-fourth-81-fourth-ave | 81 Fourth, 81 fourth ave
+w481677776 | brick:b4543c L2 b4.6 w2.4x2.3 fr:3a4654 low1:stone-c0b6a4 cap:4a525c cornice:565e68 | https://condos.ca/ottawa/27-33-first-avenue-27-33-first-ave | 27, 33 first avenue 27 33 first ave
+w604017202 | brick:b4543c L2 b4.6 w2.4x2.3 fr:3a4654 low1:stone-c0b6a4 cap:4a525c cornice:565e68 | https://condos.ca/ottawa/27-33-first-avenue-27-33-first-ave | 27, 33 first avenue 27 33 first ave
+w450026850 | buff:a08a68 L3 b4 w1.4x1.8 fr:e8e6e0 lintel trim:b8a888 | https://condos.ca/ottawa/274-daly-avenue-condos-274-daly-ave | 274 Daly Avenue Condos, 274 daly ave
+w481435562 | brick:bc5a38 L3 b3.6 w1.3x1.8 lintel trim:c97a56 cornice:6a4630 fr:3c4a44 roof:3e3c40 | https://condos.ca/ottawa/16-sweetland-avenue-16-sweetland-ave | 16 Sweetland Avenue, 16 sweetland ave
+w633050362 | brick:6c6a6e L3 b3.8 w1.9x1.9 bal:.x rail:bars fr:efefef slab:8a4a34 in:9a9a9c cornice:c9c7c2 roof:6a6866 | https://condos.ca/ottawa/192-forward-190-forward-ave-192-forward-ave | 192 Forward, 190 forward ave 192 forward ave
+w633050361 | brick:6c6a6e L3 b3.8 w1.9x1.9 bal:.x rail:bars fr:efefef slab:8a4a34 in:9a9a9c cornice:c9c7c2 roof:6a6866 | https://condos.ca/ottawa/192-forward-190-forward-ave-192-forward-ave | 192 Forward, 190 forward ave 192 forward ave
+w478830207 | brick:a3483e L4 b3.6 w1.3x2.1 fr:22242a low1:stone-c8b698 lintel trim:d2c4a6 cornice:2c2a2c | https://condos.ca/ottawa/29-31-springfield-road-29-springfield-rd-31-springfield-rd | 29, 31 springfield road 29 springfield rd 31 springfield rd
+w633747287 | brick:a3483e L4 b3.6 w1.3x2.1 fr:22242a low1:stone-c8b698 lintel trim:d2c4a6 cornice:2c2a2c | https://condos.ca/ottawa/29-31-springfield-road-29-springfield-rd-31-springfield-rd | 29, 31 springfield road 29 springfield rd 31 springfield rd
+w459071412 | siding:9c9c90 L3 b4 w2x1.4 bal:.x rail:panel slab:a7a698 fr:6a4030 low1:brick-7a4a3a | https://condos.ca/ottawa/cathcart-mews-290-cathcart-st | Cathcart Mews, 290 cathcart st
+w478858531 | siding:9a6236 L3 b3.8 w2.2x2 fr:22242a low1:brick-a8433a cornice:3e4046 | https://condos.ca/ottawa/104-hopewell-avenue-104-hopewell-ave | 104 Hopewell Avenue, 104 hopewell ave
+w478631527 | brick:a9422f L2 b4.6 w2x1.8 fr:efefed trim:d8d0c4 roof:5a5452 | https://condos.ca/ottawa/edinburgh-common-240-300-meilleur-private | Edinburgh Common, 240 300 meilleur private
+w478631206 | brick:a9422f L2 b4.6 w2x1.8 fr:efefed trim:d8d0c4 roof:5a5452 | https://condos.ca/ottawa/edinburgh-common-240-300-meilleur-private | Edinburgh Common, 240 300 meilleur private
+w630270700 | brick:9c4232 L4 b5 w2.6x2.2 bal:.x rail:bars fr:22242a up3:panel-dedcd6 cornice:3a3c42 slab:6a4a30 | https://condos.ca/ottawa/rupert-place-62-fifth-ave-2-6-rupert-st | Rupert Place, 62 fifth ave 2 6 rupert st
+w630270699 | brick:9c4232 L4 b5 w2.6x2.2 bal:.x rail:bars fr:22242a up3:panel-dedcd6 cornice:3a3c42 slab:6a4a30 | https://condos.ca/ottawa/rupert-place-62-fifth-ave-2-6-rupert-st | Rupert Place, 62 fifth ave 2 6 rupert st
+w630270698 | brick:9c4232 L4 b5 w2.6x2.2 bal:.x rail:bars fr:22242a up3:panel-dedcd6 cornice:3a3c42 slab:6a4a30 | https://condos.ca/ottawa/rupert-place-62-fifth-ave-2-6-rupert-st | Rupert Place, 62 fifth ave 2 6 rupert st
+w231159193 | brick:a94a36 L3 b3.2 w1.2x2 arch trim:c8a070 ends:siding-b9bfc2 fr:2c2c2e cornice:3c3a3c | https://condos.ca/ottawa/139-guigues-avenue-139-guigues-ave | 139 Guigues Avenue, 139 guigues ave
+w150682841 | brick:bba088 L3 b4 w1.6x2 fr:ecebe6 low1:stone-c9bda4 roof:6a625a trim:d8ccb4 cornice:d8d2c4 | https://condos.ca/ottawa/metro-towns-120-198-lanark-ave-2-65-metropole-private | Metro Towns, 120 198 lanark ave 2 65 metropole private
+w58120251 | brick:bba088 L3 b4 w1.6x2 fr:ecebe6 low1:stone-c9bda4 roof:6a625a trim:d8ccb4 cornice:d8d2c4 | https://condos.ca/ottawa/metro-towns-120-198-lanark-ave-2-65-metropole-private | Metro Towns, 120 198 lanark ave 2 65 metropole private
+w565474482 | brick:bba088 L3 b4 w1.6x2 fr:ecebe6 low1:stone-c9bda4 roof:6a625a trim:d8ccb4 cornice:d8d2c4 | https://condos.ca/ottawa/metro-towns-120-198-lanark-ave-2-65-metropole-private | Metro Towns, 120 198 lanark ave 2 65 metropole private
+w565474504 | brick:bba088 L3 b4 w1.6x2 fr:ecebe6 low1:stone-c9bda4 roof:6a625a trim:d8ccb4 cornice:d8d2c4 | https://condos.ca/ottawa/metro-towns-120-198-lanark-ave-2-65-metropole-private | Metro Towns, 120 198 lanark ave 2 65 metropole private
+w633753037 | siding:c0b4a4 L2 b4.2 w2.4x1.6 fr:e6e2da ends:brick-9c5a44 slab:9a7a62 | https://condos.ca/ottawa/belvedere-crescent-townhomes-21-60-belvedere-crescent-1092-1100-lisgar-rd-2-20-maple-ln | Belvedere Crescent Townhomes, 21 60 belvedere crescent 1092 1100 lisgar rd 2 20 maple ln
+w633753025 | siding:c0b4a4 L2 b4.2 w2.4x1.6 fr:e6e2da ends:brick-9c5a44 slab:9a7a62 | https://condos.ca/ottawa/belvedere-crescent-townhomes-21-60-belvedere-crescent-1092-1100-lisgar-rd-2-20-maple-ln | Belvedere Crescent Townhomes, 21 60 belvedere crescent 1092 1100 lisgar rd 2 20 maple ln
+w633753012 | siding:c0b4a4 L2 b4.2 w2.4x1.6 fr:e6e2da ends:brick-9c5a44 slab:9a7a62 | https://condos.ca/ottawa/belvedere-crescent-townhomes-21-60-belvedere-crescent-1092-1100-lisgar-rd-2-20-maple-ln | Belvedere Crescent Townhomes, 21 60 belvedere crescent 1092 1100 lisgar rd 2 20 maple ln
+w474425464 | siding:c0b4a4 L2 b4.2 w2.4x1.6 fr:e6e2da ends:brick-9c5a44 slab:9a7a62 | https://condos.ca/ottawa/belvedere-crescent-townhomes-21-60-belvedere-crescent-1092-1100-lisgar-rd-2-20-maple-ln | Belvedere Crescent Townhomes, 21 60 belvedere crescent 1092 1100 lisgar rd 2 20 maple ln
+w474425468 | siding:c0b4a4 L2 b4.2 w2.4x1.6 fr:e6e2da ends:brick-9c5a44 slab:9a7a62 | https://condos.ca/ottawa/belvedere-crescent-townhomes-21-60-belvedere-crescent-1092-1100-lisgar-rd-2-20-maple-ln | Belvedere Crescent Townhomes, 21 60 belvedere crescent 1092 1100 lisgar rd 2 20 maple ln
+w633753060 | siding:c0b4a4 L2 b4.2 w2.4x1.6 fr:e6e2da ends:brick-9c5a44 slab:9a7a62 | https://condos.ca/ottawa/belvedere-crescent-townhomes-21-60-belvedere-crescent-1092-1100-lisgar-rd-2-20-maple-ln | Belvedere Crescent Townhomes, 21 60 belvedere crescent 1092 1100 lisgar rd 2 20 maple ln
+w481367093 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w481367204 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w481367253 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542642 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542643 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542644 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542645 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542646 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542647 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542648 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542649 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542650 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542651 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542652 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542653 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542654 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w481367097 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w481367364 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542656 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542657 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542658 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542659 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542660 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542661 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w481367020 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w481367385 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542662 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542663 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542664 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542665 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542666 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542667 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542668 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542669 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542670 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542671 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542672 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542673 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542674 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w481367299 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w481367397 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542675 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542676 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542677 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542678 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542679 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542680 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542681 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542682 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542683 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w585542684 | brick:b0613f L3 b4.6 w1.8x1.5 bal:.x rail:panel slab:b4ac9c up3:siding-b9b2a4 fr:e0dcd0 | https://condos.ca/ottawa/110-havelock-110-havelock-st-26-30-montcalm-st-60-greenfield-ave | 110 Havelock, 110 havelock st 26 30 montcalm st 60 greenfield ave
+w581043635 | brick:a84232 L3 b3.4 w1.6x2 fr:eeeeea trim:d8cfc0 roof:6a6664 low1:brick-a84232 | https://condos.ca/ottawa/beechwood-village-20-charlevoix-st | Beechwood Village, 20 charlevoix st
+w581043637 | brick:a84232 L3 b3.4 w1.6x2 fr:eeeeea trim:d8cfc0 roof:6a6664 low1:brick-a84232 | https://condos.ca/ottawa/beechwood-village-20-charlevoix-st | Beechwood Village, 20 charlevoix st
+w581043639 | brick:a84232 L3 b3.4 w1.6x2 fr:eeeeea trim:d8cfc0 roof:6a6664 low1:brick-a84232 | https://condos.ca/ottawa/beechwood-village-20-charlevoix-st | Beechwood Village, 20 charlevoix st
+w581043641 | brick:a84232 L3 b3.4 w1.6x2 fr:eeeeea trim:d8cfc0 roof:6a6664 low1:brick-a84232 | https://condos.ca/ottawa/beechwood-village-20-charlevoix-st | Beechwood Village, 20 charlevoix st
+w581043644 | brick:a84232 L3 b3.4 w1.6x2 fr:eeeeea trim:d8cfc0 roof:6a6664 low1:brick-a84232 | https://condos.ca/ottawa/beechwood-village-20-charlevoix-st | Beechwood Village, 20 charlevoix st
+w581043651 | brick:a84232 L3 b3.4 w1.6x2 fr:eeeeea trim:d8cfc0 roof:6a6664 low1:brick-a84232 | https://condos.ca/ottawa/beechwood-village-20-charlevoix-st | Beechwood Village, 20 charlevoix st
+w255269203 | brick:a94a34 L3 b4.4 w2x1.7 fr:2a2422 roof:4a4442 cornice:5a4a40 | https://condos.ca/ottawa/222-russell-avenue-condos-222-russell-ave | 222 Russell Avenue Condos, 222 russell ave
+w255234688 | brick:a4593f L4 b4 w1.8x1.6 bal:..x. rail:panel slab:c09a78 fr:3a3a3c low1:stone-c2a67e trim:c89a78 cornice:6a6664 | https://condos.ca/ottawa/201-laurier-avenue-east-201-laurier-ave-e | 201 Laurier Avenue East, 201 laurier ave e
+w255403895 | brick:9e4330 L4 b4.2 w1.6x1.6 bal:...x rail:panel slab:cfc9c0 trim:b86a4e fr:e4e2dc bd1.6 | https://condos.ca/ottawa/village-square-310-crichton-st-320-crichton-st | Village Square, 310 crichton st 320 crichton st
+w640360596 | brick:9e4330 L4 b4.2 w1.6x1.6 bal:...x rail:panel slab:cfc9c0 trim:b86a4e fr:e4e2dc bd1.6 | https://condos.ca/ottawa/village-square-310-crichton-st-320-crichton-st | Village Square, 310 crichton st 320 crichton st
+w480207649 | brick:9c3a34 L3 b3.8 w2x2 bal:..x rail:bars fr:e8e6e2 trim:d9d1c4 cornice:cfc8bc lintel | https://condos.ca/ottawa/river-court-lofts-950-marguerite-ave | River Court, 950 marguerite ave
+w307099562 | brick:9c4838 L3 b3.4 w2.4x2.3 fr:26282c trim:d8d0c4 lintel low1:brick-8a4236 cornice:cfc6b8 | https://condos.ca/ottawa/the-district-lebreton-flats-152-154-spruce-st-16-17-tuscan-private | The District Lebreton Flats, 152 154 spruce st 16 17 tuscan private
+w631413276 | brick:7c5444 L3 b4.4 w2.6x1.9 bands s.9 fr:d8d6d0 slab:6e4a3c | https://condos.ca/ottawa/botanica-253-265-botanica-private-2-summershade-private | Botanica, 253 265 botanica private 2 summershade private
+w631413266 | brick:7c5444 L3 b4.4 w2.6x1.9 bands s.9 fr:d8d6d0 slab:6e4a3c | https://condos.ca/ottawa/botanica-253-265-botanica-private-2-summershade-private | Botanica, 253 265 botanica private 2 summershade private
+w387271662 | brick:9c6244 L3 b4.2 w1.8x1.5 bal:.x rail:bars slab:5a4030 fr:4a3228 roof:5a4038 up3:siding-7a5a44 | https://condos.ca/ottawa/island-park-mews-535-hilson-ave-537-hilson-ave | Island Park Mews, 535 hilson ave 537 hilson ave
+w387271665 | brick:9c6244 L3 b4.2 w1.8x1.5 bal:.x rail:bars slab:5a4030 fr:4a3228 roof:5a4038 up3:siding-7a5a44 | https://condos.ca/ottawa/island-park-mews-535-hilson-ave-537-hilson-ave | Island Park Mews, 535 hilson ave 537 hilson ave
+w387271669 | brick:9c6244 L3 b4.2 w1.8x1.5 bal:.x rail:bars slab:5a4030 fr:4a3228 roof:5a4038 up3:siding-7a5a44 | https://condos.ca/ottawa/island-park-mews-535-hilson-ave-537-hilson-ave | Island Park Mews, 535 hilson ave 537 hilson ave
+w387271670 | brick:9c6244 L3 b4.2 w1.8x1.5 bal:.x rail:bars slab:5a4030 fr:4a3228 roof:5a4038 up3:siding-7a5a44 | https://condos.ca/ottawa/island-park-mews-535-hilson-ave-537-hilson-ave | Island Park Mews, 535 hilson ave 537 hilson ave
+w387271671 | brick:9c6244 L3 b4.2 w1.8x1.5 bal:.x rail:bars slab:5a4030 fr:4a3228 roof:5a4038 up3:siding-7a5a44 | https://condos.ca/ottawa/island-park-mews-535-hilson-ave-537-hilson-ave | Island Park Mews, 535 hilson ave 537 hilson ave
+w387271682 | brick:9c6244 L3 b4.2 w1.8x1.5 bal:.x rail:bars slab:5a4030 fr:4a3228 roof:5a4038 up3:siding-7a5a44 | https://condos.ca/ottawa/island-park-mews-535-hilson-ave-537-hilson-ave | Island Park Mews, 535 hilson ave 537 hilson ave
+w479743665 | brick:6e4a48 L3 b3.8 w1.5x1.4 bal:x..x rail:bars slab:c8a272 fr:eeeeea low1:stucco-cfc8ba roof:4a4246 | https://condos.ca/ottawa/522-riverdale-522-riverdale-ave | 522 Riverdale, 522 riverdale ave
+w474667981 | brick:a45a40 L3 b3.8 w1.2x1.9 fr:eceae4 trim:c0a184 roof:4a4a54 lintel | https://condos.ca/ottawa/the-portals-292-laurier-ave-e | The Portals, 292 laurier ave e
+w258993483 | brick:4c4644 L3 b4 w3x2.4 bal:.x rail:glass slab:a8713e fr:22242a cornice:3a3838 | https://condos.ca/ottawa/50-craig-50-craig-st | 50 Craig, 50 craig st
+w481677901 | brick:a4473a L3 b3.6 w1.2x1.9 fr:dcd6c8 low1:stone-8a8880 trim:9a5a4c roof:4e4a50 lintel cornice:4a3c38 | https://condos.ca/ottawa/57-first-avenue-57-first-ave | 57 First Avenue, 57 first ave
+w481678260 | brick:a4473a L3 b3.6 w1.2x1.9 fr:dcd6c8 low1:stone-8a8880 trim:9a5a4c roof:4e4a50 lintel cornice:4a3c38 | https://condos.ca/ottawa/57-first-avenue-57-first-ave | 57 First Avenue, 57 first ave
+w612787804 | brick:a4473a L3 b3.6 w1.2x1.9 fr:dcd6c8 low1:stone-8a8880 trim:9a5a4c roof:4e4a50 lintel cornice:4a3c38 | https://condos.ca/ottawa/57-first-avenue-57-first-ave | 57 First Avenue, 57 first ave
+w481367064 | brick:b45234 L3 b4 w1.8x1.8 bal:..x rail:panel fr:eceae4 low1:brick-b45234 up3:siding-d8d6cc | https://condos.ca/ottawa/greenfield-place-ii-51-61-havelock-st-130-greenfield-ave | Greenfield Place Ii, 51 61 havelock st 130 greenfield ave
+w481367261 | brick:b45234 L3 b4 w1.8x1.8 bal:..x rail:panel fr:eceae4 low1:brick-b45234 up3:siding-d8d6cc | https://condos.ca/ottawa/greenfield-place-ii-51-61-havelock-st-130-greenfield-ave | Greenfield Place Ii, 51 61 havelock st 130 greenfield ave
+w481786792 | brick:a65444 L3 b3.6 w1.5x1.7 arch trim:6a3a30 up3:siding-5c4a4c fr:e4e2de roof:5c4a4c | https://condos.ca/ottawa/320-waverley-street-320-waverley-st-w | 320 Waverley Street, 320 waverley st w
+w480204956 | brick:b0482e L3 b3.8 w1.6x1.7 bal:.x rail:panel slab:e4e2da fr:f0f0ec up3:siding-dcdad2 roof:6a6460 | https://condos.ca/ottawa/320-cyr-avenue-320-cyr-ave | 320 Cyr Avenue, 320 cyr ave
+w481367155 | brick:a4543c L3 b3.4 w1.7x1.9 fr:e6e2da trim:d0c4b2 roof:4e4c52 lintel | https://condos.ca/ottawa/parkview-court-62-76-greenfield-ave | Parkview Court, 62 76 greenfield ave
+w585551475 | brick:a4543c L3 b3.4 w1.7x1.9 fr:e6e2da trim:d0c4b2 roof:4e4c52 lintel | https://condos.ca/ottawa/parkview-court-62-76-greenfield-ave | Parkview Court, 62 76 greenfield ave
+w481367282 | brick:b2583a L3 b4 w2.2x1.9 fr:1e2022 up3:siding-55565e roof:55565e low1:brick-b2583a cornice:5a5a62 | https://condos.ca/ottawa/96-frank-street-96-frank-st | 96 Frank Street, 96 frank st
+w634349840 | buff:c09a72 L3 b3.6 w1.7x1.9 fr:4a3a38 up3:siding-7d8a90 roof:4a4e5a trim:d8c6a8 | https://condos.ca/ottawa/montmarte-on-the-market-124-guigues-ave | Montmarte On The Market, 124 guigues ave
+w481367194 | buff:c0a072 L3 b4 w1.6x1.5 fr:ecebe6 trim:d8cdb4 ends:buff-c0a072 | https://condos.ca/ottawa/80-greenfield-avenue-80-greenfield-ave | 80 Greenfield Avenue, 80 greenfield ave
+w585551470 | buff:c0a072 L3 b4 w1.6x1.5 fr:ecebe6 trim:d8cdb4 ends:buff-c0a072 | https://condos.ca/ottawa/80-greenfield-avenue-80-greenfield-ave | 80 Greenfield Avenue, 80 greenfield ave
+w585551471 | buff:c0a072 L3 b4 w1.6x1.5 fr:ecebe6 trim:d8cdb4 ends:buff-c0a072 | https://condos.ca/ottawa/80-greenfield-avenue-80-greenfield-ave | 80 Greenfield Avenue, 80 greenfield ave
+w585551472 | buff:c0a072 L3 b4 w1.6x1.5 fr:ecebe6 trim:d8cdb4 ends:buff-c0a072 | https://condos.ca/ottawa/80-greenfield-avenue-80-greenfield-ave | 80 Greenfield Avenue, 80 greenfield ave
+w585551473 | buff:c0a072 L3 b4 w1.6x1.5 fr:ecebe6 trim:d8cdb4 ends:buff-c0a072 | https://condos.ca/ottawa/80-greenfield-avenue-80-greenfield-ave | 80 Greenfield Avenue, 80 greenfield ave
+w481367109 | brick:9c4a3e L3 b3.4 w1.9x2.1 fr:e8e6e0 trim:d2ccc0 roof:5a4e4c | https://condos.ca/ottawa/19-montcalm-19-montcalm-st | 19 Montcalm, 19 montcalm st
+w543217653 | brick:9a5140 L2 b3 w1.1x2 arch trim:e0ddd4 fr:2a2a2c roof:3e3c40 lintel | https://condos.ca/ottawa/mcleod-on-the-park-271-mcleod-st-275-mcleod-st | Mcleod On The Park, 271 mcleod st 275 mcleod st
+w165789246 | siding:5c4c46 L3 b3.8 w1.6x1.8 bal:xxx rail:bars slab:3a3230 fr:e0ded8 roof:5c5250 low1:brick-8a4a3a | https://condos.ca/ottawa/71-sweetland-avenue-71-sweetland-ave | 71 Sweetland Avenue, 71 sweetland ave
+w230586516 | brick:9c4030 L3 b4 w1.4x1.5 bal:..x rail:bars slab:cfcac2 fr:e4e2dc cornice:c9c6c0 | https://condos.ca/ottawa/222-bruyere-street-222-bruy-re-st | 222 Bruyere Street, 222 bruy re st
+w478962827 | brick:a86a4a L2 b4.4 w1.8x1.4 up2:siding-5a4230 fr:4a3426 roof:5e4c40 | https://condos.ca/ottawa/carling-court-1029-carling-ave-1031-carling-ave | Carling Court, 1029 carling ave 1031 carling ave
+w478963168 | brick:a86a4a L2 b4.4 w1.8x1.4 up2:siding-5a4230 fr:4a3426 roof:5e4c40 | https://condos.ca/ottawa/carling-court-1029-carling-ave-1031-carling-ave | Carling Court, 1029 carling ave 1031 carling ave
+w608130284 | brick:a86a4a L2 b4.4 w1.8x1.4 up2:siding-5a4230 fr:4a3426 roof:5e4c40 | https://condos.ca/ottawa/carling-court-1029-carling-ave-1031-carling-ave | Carling Court, 1029 carling ave 1031 carling ave
+w608130285 | brick:a86a4a L2 b4.4 w1.8x1.4 up2:siding-5a4230 fr:4a3426 roof:5e4c40 | https://condos.ca/ottawa/carling-court-1029-carling-ave-1031-carling-ave | Carling Court, 1029 carling ave 1031 carling ave
+w478963179 | brick:a86a4a L2 b4.4 w1.8x1.4 up2:siding-5a4230 fr:4a3426 roof:5e4c40 | https://condos.ca/ottawa/carling-court-1029-carling-ave-1031-carling-ave | Carling Court, 1029 carling ave 1031 carling ave
+w630284242 | brick:9a5442 L3 b4 w2x1.6 fr:26282a mask:x.x ends:siding-5e6660 cornice:4a4a4a | https://condos.ca/ottawa/142-154-waverley-street-142-waverley-st-154-waverley-st | 142, 154 waverley street 142 waverley st 154 waverley st
+w257710375 | brick:9a5442 L3 b4 w2x1.6 fr:26282a mask:x.x ends:siding-5e6660 cornice:4a4a4a | https://condos.ca/ottawa/142-154-waverley-street-142-waverley-st-154-waverley-st | 142, 154 waverley street 142 waverley st 154 waverley st
+w482003456 | render:e2e2e0 L4 b3.6 w1.2x2.4 fr:3a4048 d.35 low1:stucco-8c8c8c | https://condos.ca/ottawa/59percy-59-percy-st | 59percy, 59 percy st
+w485588258 | buff:c4aa80 L4 b3.8 w2.2x2 bal:.x rail:bars fr:2a3038 up2:siding-b87a34 cornice:32363e | https://condos.ca/ottawa/nine-chapleau-9-chapleau-ave | Nine Chapleau, 9 chapleau ave
+w478830250 | brick:9a5a46 L2 b3.4 w1.2x1.7 fr:dcd6ca roof:5a5250 | https://condos.ca/ottawa/319-mackay-street-319-mackay-st | 319 Mackay Street, 319 mackay st
+w478830626 | brick:9a5a46 L2 b3.4 w1.2x1.7 fr:dcd6ca roof:5a5250 | https://condos.ca/ottawa/319-mackay-street-319-mackay-st | 319 Mackay Street, 319 mackay st
+w640360609 | brick:9a5a46 L2 b3.4 w1.2x1.7 fr:dcd6ca roof:5a5250 | https://condos.ca/ottawa/319-mackay-street-319-mackay-st | 319 Mackay Street, 319 mackay st
+w640360610 | brick:9a5a46 L2 b3.4 w1.2x1.7 fr:dcd6ca roof:5a5250 | https://condos.ca/ottawa/319-mackay-street-319-mackay-st | 319 Mackay Street, 319 mackay st
+w640360611 | brick:9a5a46 L2 b3.4 w1.2x1.7 fr:dcd6ca roof:5a5250 | https://condos.ca/ottawa/319-mackay-street-319-mackay-st | 319 Mackay Street, 319 mackay st
+w640360613 | brick:9a5a46 L2 b3.4 w1.2x1.7 fr:dcd6ca roof:5a5250 | https://condos.ca/ottawa/319-mackay-street-319-mackay-st | 319 Mackay Street, 319 mackay st
+w640360615 | brick:9a5a46 L2 b3.4 w1.2x1.7 fr:dcd6ca roof:5a5250 | https://condos.ca/ottawa/319-mackay-street-319-mackay-st | 319 Mackay Street, 319 mackay st
+w640360616 | brick:9a5a46 L2 b3.4 w1.2x1.7 fr:dcd6ca roof:5a5250 | https://condos.ca/ottawa/319-mackay-street-319-mackay-st | 319 Mackay Street, 319 mackay st
+w640360617 | brick:9a5a46 L2 b3.4 w1.2x1.7 fr:dcd6ca roof:5a5250 | https://condos.ca/ottawa/319-mackay-street-319-mackay-st | 319 Mackay Street, 319 mackay st
+w640360618 | brick:9a5a46 L2 b3.4 w1.2x1.7 fr:dcd6ca roof:5a5250 | https://condos.ca/ottawa/319-mackay-street-319-mackay-st | 319 Mackay Street, 319 mackay st
+w640360619 | brick:9a5a46 L2 b3.4 w1.2x1.7 fr:dcd6ca roof:5a5250 | https://condos.ca/ottawa/319-mackay-street-319-mackay-st | 319 Mackay Street, 319 mackay st
+w640360620 | brick:9a5a46 L2 b3.4 w1.2x1.7 fr:dcd6ca roof:5a5250 | https://condos.ca/ottawa/319-mackay-street-319-mackay-st | 319 Mackay Street, 319 mackay st
+w640360621 | brick:9a5a46 L2 b3.4 w1.2x1.7 fr:dcd6ca roof:5a5250 | https://condos.ca/ottawa/319-mackay-street-319-mackay-st | 319 Mackay Street, 319 mackay st
+w640360622 | brick:9a5a46 L2 b3.4 w1.2x1.7 fr:dcd6ca roof:5a5250 | https://condos.ca/ottawa/319-mackay-street-319-mackay-st | 319 Mackay Street, 319 mackay st
+w640360623 | brick:9a5a46 L2 b3.4 w1.2x1.7 fr:dcd6ca roof:5a5250 | https://condos.ca/ottawa/319-mackay-street-319-mackay-st | 319 Mackay Street, 319 mackay st
+w640360624 | brick:9a5a46 L2 b3.4 w1.2x1.7 fr:dcd6ca roof:5a5250 | https://condos.ca/ottawa/319-mackay-street-319-mackay-st | 319 Mackay Street, 319 mackay st
+w630270706 | brick:964c40 L2 b4.6 w2x1.6 fr:5a3a30 roof:7a5044 | https://condos.ca/ottawa/74-94-ralph-street-94-ralph-st | 74, 94 ralph street 94 ralph st
+w566860033 | brick:964c40 L2 b4.6 w2x1.6 fr:5a3a30 roof:7a5044 | https://condos.ca/ottawa/74-94-ralph-street-94-ralph-st | 74, 94 ralph street 94 ralph st
+w37673829 | brick:9c6048 L2 b4 w1.9x1.8 fr:e6e4e0 up2:siding-6e4038 bal:.x rail:bars | https://condos.ca/ottawa/les-jardins-de-montfort-402-montfort-st-407-montfort-st | Les Jardins De Montfort, 402 montfort st 407 montfort st
+w580989770 | brick:9c6048 L2 b4 w1.9x1.8 fr:e6e4e0 up2:siding-6e4038 bal:.x rail:bars | https://condos.ca/ottawa/les-jardins-de-montfort-402-montfort-st-407-montfort-st | Les Jardins De Montfort, 402 montfort st 407 montfort st
+w580989771 | brick:9c6048 L2 b4 w1.9x1.8 fr:e6e4e0 up2:siding-6e4038 bal:.x rail:bars | https://condos.ca/ottawa/les-jardins-de-montfort-402-montfort-st-407-montfort-st | Les Jardins De Montfort, 402 montfort st 407 montfort st
+w580989774 | brick:9c6048 L2 b4 w1.9x1.8 fr:e6e4e0 up2:siding-6e4038 bal:.x rail:bars | https://condos.ca/ottawa/les-jardins-de-montfort-402-montfort-st-407-montfort-st | Les Jardins De Montfort, 402 montfort st 407 montfort st
+w580989775 | brick:9c6048 L2 b4 w1.9x1.8 fr:e6e4e0 up2:siding-6e4038 bal:.x rail:bars | https://condos.ca/ottawa/les-jardins-de-montfort-402-montfort-st-407-montfort-st | Les Jardins De Montfort, 402 montfort st 407 montfort st
+w580989777 | brick:9c6048 L2 b4 w1.9x1.8 fr:e6e4e0 up2:siding-6e4038 bal:.x rail:bars | https://condos.ca/ottawa/les-jardins-de-montfort-402-montfort-st-407-montfort-st | Les Jardins De Montfort, 402 montfort st 407 montfort st
+w580989779 | brick:9c6048 L2 b4 w1.9x1.8 fr:e6e4e0 up2:siding-6e4038 bal:.x rail:bars | https://condos.ca/ottawa/les-jardins-de-montfort-402-montfort-st-407-montfort-st | Les Jardins De Montfort, 402 montfort st 407 montfort st
+w580989781 | brick:9c6048 L2 b4 w1.9x1.8 fr:e6e4e0 up2:siding-6e4038 bal:.x rail:bars | https://condos.ca/ottawa/les-jardins-de-montfort-402-montfort-st-407-montfort-st | Les Jardins De Montfort, 402 montfort st 407 montfort st
+w580989783 | brick:9c6048 L2 b4 w1.9x1.8 fr:e6e4e0 up2:siding-6e4038 bal:.x rail:bars | https://condos.ca/ottawa/les-jardins-de-montfort-402-montfort-st-407-montfort-st | Les Jardins De Montfort, 402 montfort st 407 montfort st
+w580989785 | brick:9c6048 L2 b4 w1.9x1.8 fr:e6e4e0 up2:siding-6e4038 bal:.x rail:bars | https://condos.ca/ottawa/les-jardins-de-montfort-402-montfort-st-407-montfort-st | Les Jardins De Montfort, 402 montfort st 407 montfort st
+w580989788 | brick:9c6048 L2 b4 w1.9x1.8 fr:e6e4e0 up2:siding-6e4038 bal:.x rail:bars | https://condos.ca/ottawa/les-jardins-de-montfort-402-montfort-st-407-montfort-st | Les Jardins De Montfort, 402 montfort st 407 montfort st
+w580989790 | brick:9c6048 L2 b4 w1.9x1.8 fr:e6e4e0 up2:siding-6e4038 bal:.x rail:bars | https://condos.ca/ottawa/les-jardins-de-montfort-402-montfort-st-407-montfort-st | Les Jardins De Montfort, 402 montfort st 407 montfort st
+w37673824 | brick:9c6048 L2 b4 w1.9x1.8 fr:e6e4e0 up2:siding-6e4038 bal:.x rail:bars | https://condos.ca/ottawa/les-jardins-de-montfort-402-montfort-st-407-montfort-st | Les Jardins De Montfort, 402 montfort st 407 montfort st
+w580989700 | brick:9c6048 L2 b4 w1.9x1.8 fr:e6e4e0 up2:siding-6e4038 bal:.x rail:bars | https://condos.ca/ottawa/les-jardins-de-montfort-402-montfort-st-407-montfort-st | Les Jardins De Montfort, 402 montfort st 407 montfort st
+w580989701 | brick:9c6048 L2 b4 w1.9x1.8 fr:e6e4e0 up2:siding-6e4038 bal:.x rail:bars | https://condos.ca/ottawa/les-jardins-de-montfort-402-montfort-st-407-montfort-st | Les Jardins De Montfort, 402 montfort st 407 montfort st
+w580989702 | brick:9c6048 L2 b4 w1.9x1.8 fr:e6e4e0 up2:siding-6e4038 bal:.x rail:bars | https://condos.ca/ottawa/les-jardins-de-montfort-402-montfort-st-407-montfort-st | Les Jardins De Montfort, 402 montfort st 407 montfort st
+w580989703 | brick:9c6048 L2 b4 w1.9x1.8 fr:e6e4e0 up2:siding-6e4038 bal:.x rail:bars | https://condos.ca/ottawa/les-jardins-de-montfort-402-montfort-st-407-montfort-st | Les Jardins De Montfort, 402 montfort st 407 montfort st
+w580989704 | brick:9c6048 L2 b4 w1.9x1.8 fr:e6e4e0 up2:siding-6e4038 bal:.x rail:bars | https://condos.ca/ottawa/les-jardins-de-montfort-402-montfort-st-407-montfort-st | Les Jardins De Montfort, 402 montfort st 407 montfort st
+w580989705 | brick:9c6048 L2 b4 w1.9x1.8 fr:e6e4e0 up2:siding-6e4038 bal:.x rail:bars | https://condos.ca/ottawa/les-jardins-de-montfort-402-montfort-st-407-montfort-st | Les Jardins De Montfort, 402 montfort st 407 montfort st
+w580989706 | brick:9c6048 L2 b4 w1.9x1.8 fr:e6e4e0 up2:siding-6e4038 bal:.x rail:bars | https://condos.ca/ottawa/les-jardins-de-montfort-402-montfort-st-407-montfort-st | Les Jardins De Montfort, 402 montfort st 407 montfort st
+w580989707 | brick:9c6048 L2 b4 w1.9x1.8 fr:e6e4e0 up2:siding-6e4038 bal:.x rail:bars | https://condos.ca/ottawa/les-jardins-de-montfort-402-montfort-st-407-montfort-st | Les Jardins De Montfort, 402 montfort st 407 montfort st
+w580989708 | brick:9c6048 L2 b4 w1.9x1.8 fr:e6e4e0 up2:siding-6e4038 bal:.x rail:bars | https://condos.ca/ottawa/les-jardins-de-montfort-402-montfort-st-407-montfort-st | Les Jardins De Montfort, 402 montfort st 407 montfort st
+w580989709 | brick:9c6048 L2 b4 w1.9x1.8 fr:e6e4e0 up2:siding-6e4038 bal:.x rail:bars | https://condos.ca/ottawa/les-jardins-de-montfort-402-montfort-st-407-montfort-st | Les Jardins De Montfort, 402 montfort st 407 montfort st
+w580989710 | brick:9c6048 L2 b4 w1.9x1.8 fr:e6e4e0 up2:siding-6e4038 bal:.x rail:bars | https://condos.ca/ottawa/les-jardins-de-montfort-402-montfort-st-407-montfort-st | Les Jardins De Montfort, 402 montfort st 407 montfort st
+w478830113 | buff:b0906a L2 b4.4 w1.8x1.9 fr:3a322e bands s.9 roof:4a4440 slab:4a3c34 | https://condos.ca/ottawa/dufferin-house-174-dufferin-rd | Dufferin House, 174 dufferin rd
+w618131424 | buff:b0906a L2 b4.4 w1.8x1.9 fr:3a322e bands s.9 roof:4a4440 slab:4a3c34 | https://condos.ca/ottawa/dufferin-house-174-dufferin-rd | Dufferin House, 174 dufferin rd
+w618131425 | buff:b0906a L2 b4.4 w1.8x1.9 fr:3a322e bands s.9 roof:4a4440 slab:4a3c34 | https://condos.ca/ottawa/dufferin-house-174-dufferin-rd | Dufferin House, 174 dufferin rd
+w618131426 | buff:b0906a L2 b4.4 w1.8x1.9 fr:3a322e bands s.9 roof:4a4440 slab:4a3c34 | https://condos.ca/ottawa/dufferin-house-174-dufferin-rd | Dufferin House, 174 dufferin rd
+w618131427 | buff:b0906a L2 b4.4 w1.8x1.9 fr:3a322e bands s.9 roof:4a4440 slab:4a3c34 | https://condos.ca/ottawa/dufferin-house-174-dufferin-rd | Dufferin House, 174 dufferin rd
+w618131429 | buff:b0906a L2 b4.4 w1.8x1.9 fr:3a322e bands s.9 roof:4a4440 slab:4a3c34 | https://condos.ca/ottawa/dufferin-house-174-dufferin-rd | Dufferin House, 174 dufferin rd
+w618131431 | buff:b0906a L2 b4.4 w1.8x1.9 fr:3a322e bands s.9 roof:4a4440 slab:4a3c34 | https://condos.ca/ottawa/dufferin-house-174-dufferin-rd | Dufferin House, 174 dufferin rd
+w618131432 | buff:b0906a L2 b4.4 w1.8x1.9 fr:3a322e bands s.9 roof:4a4440 slab:4a3c34 | https://condos.ca/ottawa/dufferin-house-174-dufferin-rd | Dufferin House, 174 dufferin rd
+w618131433 | buff:b0906a L2 b4.4 w1.8x1.9 fr:3a322e bands s.9 roof:4a4440 slab:4a3c34 | https://condos.ca/ottawa/dufferin-house-174-dufferin-rd | Dufferin House, 174 dufferin rd
+w618131434 | buff:b0906a L2 b4.4 w1.8x1.9 fr:3a322e bands s.9 roof:4a4440 slab:4a3c34 | https://condos.ca/ottawa/dufferin-house-174-dufferin-rd | Dufferin House, 174 dufferin rd
+w618131435 | buff:b0906a L2 b4.4 w1.8x1.9 fr:3a322e bands s.9 roof:4a4440 slab:4a3c34 | https://condos.ca/ottawa/dufferin-house-174-dufferin-rd | Dufferin House, 174 dufferin rd
+w618131436 | buff:b0906a L2 b4.4 w1.8x1.9 fr:3a322e bands s.9 roof:4a4440 slab:4a3c34 | https://condos.ca/ottawa/dufferin-house-174-dufferin-rd | Dufferin House, 174 dufferin rd
+w618131438 | buff:b0906a L2 b4.4 w1.8x1.9 fr:3a322e bands s.9 roof:4a4440 slab:4a3c34 | https://condos.ca/ottawa/dufferin-house-174-dufferin-rd | Dufferin House, 174 dufferin rd
+w618131439 | buff:b0906a L2 b4.4 w1.8x1.9 fr:3a322e bands s.9 roof:4a4440 slab:4a3c34 | https://condos.ca/ottawa/dufferin-house-174-dufferin-rd | Dufferin House, 174 dufferin rd
+w618131440 | buff:b0906a L2 b4.4 w1.8x1.9 fr:3a322e bands s.9 roof:4a4440 slab:4a3c34 | https://condos.ca/ottawa/dufferin-house-174-dufferin-rd | Dufferin House, 174 dufferin rd
+w618131441 | buff:b0906a L2 b4.4 w1.8x1.9 fr:3a322e bands s.9 roof:4a4440 slab:4a3c34 | https://condos.ca/ottawa/dufferin-house-174-dufferin-rd | Dufferin House, 174 dufferin rd
+w618131442 | buff:b0906a L2 b4.4 w1.8x1.9 fr:3a322e bands s.9 roof:4a4440 slab:4a3c34 | https://condos.ca/ottawa/dufferin-house-174-dufferin-rd | Dufferin House, 174 dufferin rd
+w618131443 | buff:b0906a L2 b4.4 w1.8x1.9 fr:3a322e bands s.9 roof:4a4440 slab:4a3c34 | https://condos.ca/ottawa/dufferin-house-174-dufferin-rd | Dufferin House, 174 dufferin rd
+w618131444 | buff:b0906a L2 b4.4 w1.8x1.9 fr:3a322e bands s.9 roof:4a4440 slab:4a3c34 | https://condos.ca/ottawa/dufferin-house-174-dufferin-rd | Dufferin House, 174 dufferin rd
+w618131445 | buff:b0906a L2 b4.4 w1.8x1.9 fr:3a322e bands s.9 roof:4a4440 slab:4a3c34 | https://condos.ca/ottawa/dufferin-house-174-dufferin-rd | Dufferin House, 174 dufferin rd
+w618131446 | buff:b0906a L2 b4.4 w1.8x1.9 fr:3a322e bands s.9 roof:4a4440 slab:4a3c34 | https://condos.ca/ottawa/dufferin-house-174-dufferin-rd | Dufferin House, 174 dufferin rd
+w618131447 | buff:b0906a L2 b4.4 w1.8x1.9 fr:3a322e bands s.9 roof:4a4440 slab:4a3c34 | https://condos.ca/ottawa/dufferin-house-174-dufferin-rd | Dufferin House, 174 dufferin rd
+w618131448 | buff:b0906a L2 b4.4 w1.8x1.9 fr:3a322e bands s.9 roof:4a4440 slab:4a3c34 | https://condos.ca/ottawa/dufferin-house-174-dufferin-rd | Dufferin House, 174 dufferin rd
+w1248960850 | stucco:dcdad4 L3 b4 w2.6x1.9 bal:.x rail:glass slab:2c2c30 fr:1e2022 low1:stucco-dcdad4 cornice:2a2c30 | https://condos.ca/ottawa/10-chapleau-avenue-10-chapleau-ave | 10 Chapleau Avenue, 10 chapleau ave
+w585000491 | brick:b05a40 L3 b4.4 w2.1x2.1 fr:4a2e24 low1:brick-a04e38 cornice:5a4034 | https://condos.ca/ottawa/74-somerset-street-west-condos-74-somerset-st-w | 74 Somerset Street West Condos, 74 somerset st w
+w561404495 | brick:7c5a4e L2 b4.4 w1.8x1.5 fr:e2ded6 roof:6a5a50 up2:brick-7c5a4e | https://condos.ca/ottawa/island-park-estates-511-525-hilson-ave-121-buell-st | Island Park Estates, 511 525 hilson ave 121 buell st
+w167845337 | brick:7c5a4e L2 b4.4 w1.8x1.5 fr:e2ded6 roof:6a5a50 up2:brick-7c5a4e | https://condos.ca/ottawa/island-park-estates-511-525-hilson-ave-121-buell-st | Island Park Estates, 511 525 hilson ave 121 buell st
+w167845340 | brick:7c5a4e L2 b4.4 w1.8x1.5 fr:e2ded6 roof:6a5a50 up2:brick-7c5a4e | https://condos.ca/ottawa/island-park-estates-511-525-hilson-ave-121-buell-st | Island Park Estates, 511 525 hilson ave 121 buell st
+w167845343 | brick:7c5a4e L2 b4.4 w1.8x1.5 fr:e2ded6 roof:6a5a50 up2:brick-7c5a4e | https://condos.ca/ottawa/island-park-estates-511-525-hilson-ave-121-buell-st | Island Park Estates, 511 525 hilson ave 121 buell st
+w167845345 | brick:7c5a4e L2 b4.4 w1.8x1.5 fr:e2ded6 roof:6a5a50 up2:brick-7c5a4e | https://condos.ca/ottawa/island-park-estates-511-525-hilson-ave-121-buell-st | Island Park Estates, 511 525 hilson ave 121 buell st
+w167845347 | brick:7c5a4e L2 b4.4 w1.8x1.5 fr:e2ded6 roof:6a5a50 up2:brick-7c5a4e | https://condos.ca/ottawa/island-park-estates-511-525-hilson-ave-121-buell-st | Island Park Estates, 511 525 hilson ave 121 buell st
+w570024916 | brick:7c5a4e L2 b4.4 w1.8x1.5 fr:e2ded6 roof:6a5a50 up2:brick-7c5a4e | https://condos.ca/ottawa/island-park-estates-511-525-hilson-ave-121-buell-st | Island Park Estates, 511 525 hilson ave 121 buell st
+w570024919 | brick:7c5a4e L2 b4.4 w1.8x1.5 fr:e2ded6 roof:6a5a50 up2:brick-7c5a4e | https://condos.ca/ottawa/island-park-estates-511-525-hilson-ave-121-buell-st | Island Park Estates, 511 525 hilson ave 121 buell st
+w570024921 | brick:7c5a4e L2 b4.4 w1.8x1.5 fr:e2ded6 roof:6a5a50 up2:brick-7c5a4e | https://condos.ca/ottawa/island-park-estates-511-525-hilson-ave-121-buell-st | Island Park Estates, 511 525 hilson ave 121 buell st
+w570024922 | brick:7c5a4e L2 b4.4 w1.8x1.5 fr:e2ded6 roof:6a5a50 up2:brick-7c5a4e | https://condos.ca/ottawa/island-park-estates-511-525-hilson-ave-121-buell-st | Island Park Estates, 511 525 hilson ave 121 buell st
+w570024923 | brick:7c5a4e L2 b4.4 w1.8x1.5 fr:e2ded6 roof:6a5a50 up2:brick-7c5a4e | https://condos.ca/ottawa/island-park-estates-511-525-hilson-ave-121-buell-st | Island Park Estates, 511 525 hilson ave 121 buell st
+w570024924 | brick:7c5a4e L2 b4.4 w1.8x1.5 fr:e2ded6 roof:6a5a50 up2:brick-7c5a4e | https://condos.ca/ottawa/island-park-estates-511-525-hilson-ave-121-buell-st | Island Park Estates, 511 525 hilson ave 121 buell st
+w570024926 | brick:7c5a4e L2 b4.4 w1.8x1.5 fr:e2ded6 roof:6a5a50 up2:brick-7c5a4e | https://condos.ca/ottawa/island-park-estates-511-525-hilson-ave-121-buell-st | Island Park Estates, 511 525 hilson ave 121 buell st
+w570024930 | brick:7c5a4e L2 b4.4 w1.8x1.5 fr:e2ded6 roof:6a5a50 up2:brick-7c5a4e | https://condos.ca/ottawa/island-park-estates-511-525-hilson-ave-121-buell-st | Island Park Estates, 511 525 hilson ave 121 buell st
+w570024933 | brick:7c5a4e L2 b4.4 w1.8x1.5 fr:e2ded6 roof:6a5a50 up2:brick-7c5a4e | https://condos.ca/ottawa/island-park-estates-511-525-hilson-ave-121-buell-st | Island Park Estates, 511 525 hilson ave 121 buell st
+w570024936 | brick:7c5a4e L2 b4.4 w1.8x1.5 fr:e2ded6 roof:6a5a50 up2:brick-7c5a4e | https://condos.ca/ottawa/island-park-estates-511-525-hilson-ave-121-buell-st | Island Park Estates, 511 525 hilson ave 121 buell st
+w570024939 | brick:7c5a4e L2 b4.4 w1.8x1.5 fr:e2ded6 roof:6a5a50 up2:brick-7c5a4e | https://condos.ca/ottawa/island-park-estates-511-525-hilson-ave-121-buell-st | Island Park Estates, 511 525 hilson ave 121 buell st
+w570024942 | brick:7c5a4e L2 b4.4 w1.8x1.5 fr:e2ded6 roof:6a5a50 up2:brick-7c5a4e | https://condos.ca/ottawa/island-park-estates-511-525-hilson-ave-121-buell-st | Island Park Estates, 511 525 hilson ave 121 buell st
+w570024945 | brick:7c5a4e L2 b4.4 w1.8x1.5 fr:e2ded6 roof:6a5a50 up2:brick-7c5a4e | https://condos.ca/ottawa/island-park-estates-511-525-hilson-ave-121-buell-st | Island Park Estates, 511 525 hilson ave 121 buell st
+w570024948 | brick:7c5a4e L2 b4.4 w1.8x1.5 fr:e2ded6 roof:6a5a50 up2:brick-7c5a4e | https://condos.ca/ottawa/island-park-estates-511-525-hilson-ave-121-buell-st | Island Park Estates, 511 525 hilson ave 121 buell st
+w570024951 | brick:7c5a4e L2 b4.4 w1.8x1.5 fr:e2ded6 roof:6a5a50 up2:brick-7c5a4e | https://condos.ca/ottawa/island-park-estates-511-525-hilson-ave-121-buell-st | Island Park Estates, 511 525 hilson ave 121 buell st
+w307821116 | brick:7c5a4e L2 b4.4 w1.8x1.5 fr:e2ded6 roof:6a5a50 up2:brick-7c5a4e | https://condos.ca/ottawa/island-park-estates-511-525-hilson-ave-121-buell-st | Island Park Estates, 511 525 hilson ave 121 buell st
+w620995986 | brick:7c5a4e L2 b4.4 w1.8x1.5 fr:e2ded6 roof:6a5a50 up2:brick-7c5a4e | https://condos.ca/ottawa/island-park-estates-511-525-hilson-ave-121-buell-st | Island Park Estates, 511 525 hilson ave 121 buell st
+w620995987 | brick:7c5a4e L2 b4.4 w1.8x1.5 fr:e2ded6 roof:6a5a50 up2:brick-7c5a4e | https://condos.ca/ottawa/island-park-estates-511-525-hilson-ave-121-buell-st | Island Park Estates, 511 525 hilson ave 121 buell st
+w620995988 | brick:7c5a4e L2 b4.4 w1.8x1.5 fr:e2ded6 roof:6a5a50 up2:brick-7c5a4e | https://condos.ca/ottawa/island-park-estates-511-525-hilson-ave-121-buell-st | Island Park Estates, 511 525 hilson ave 121 buell st
+w620995989 | brick:7c5a4e L2 b4.4 w1.8x1.5 fr:e2ded6 roof:6a5a50 up2:brick-7c5a4e | https://condos.ca/ottawa/island-park-estates-511-525-hilson-ave-121-buell-st | Island Park Estates, 511 525 hilson ave 121 buell st
+w620995990 | brick:7c5a4e L2 b4.4 w1.8x1.5 fr:e2ded6 roof:6a5a50 up2:brick-7c5a4e | https://condos.ca/ottawa/island-park-estates-511-525-hilson-ave-121-buell-st | Island Park Estates, 511 525 hilson ave 121 buell st
+w620996001 | brick:7c5a4e L2 b4.4 w1.8x1.5 fr:e2ded6 roof:6a5a50 up2:brick-7c5a4e | https://condos.ca/ottawa/island-park-estates-511-525-hilson-ave-121-buell-st | Island Park Estates, 511 525 hilson ave 121 buell st
+w620996002 | brick:7c5a4e L2 b4.4 w1.8x1.5 fr:e2ded6 roof:6a5a50 up2:brick-7c5a4e | https://condos.ca/ottawa/island-park-estates-511-525-hilson-ave-121-buell-st | Island Park Estates, 511 525 hilson ave 121 buell st
+w479757117 | siding:cfc6b6 L2 b4 w1.8x1.4 fr:f0f0ee roof:6e6660 low1:siding-cfc6b6 | https://condos.ca/ottawa/straby-estate-550-straby-ave | Straby Estate, 550 straby ave
+w479757123 | siding:cfc6b6 L2 b4 w1.8x1.4 fr:f0f0ee roof:6e6660 low1:siding-cfc6b6 | https://condos.ca/ottawa/straby-estate-550-straby-ave | Straby Estate, 550 straby ave
+w479757124 | siding:cfc6b6 L2 b4 w1.8x1.4 fr:f0f0ee roof:6e6660 low1:siding-cfc6b6 | https://condos.ca/ottawa/straby-estate-550-straby-ave | Straby Estate, 550 straby ave
+w479757127 | siding:cfc6b6 L2 b4 w1.8x1.4 fr:f0f0ee roof:6e6660 low1:siding-cfc6b6 | https://condos.ca/ottawa/straby-estate-550-straby-ave | Straby Estate, 550 straby ave
+w585194300 | siding:cfc6b6 L2 b4 w1.8x1.4 fr:f0f0ee roof:6e6660 low1:siding-cfc6b6 | https://condos.ca/ottawa/straby-estate-550-straby-ave | Straby Estate, 550 straby ave
+w585194301 | siding:cfc6b6 L2 b4 w1.8x1.4 fr:f0f0ee roof:6e6660 low1:siding-cfc6b6 | https://condos.ca/ottawa/straby-estate-550-straby-ave | Straby Estate, 550 straby ave
+w585194302 | siding:cfc6b6 L2 b4 w1.8x1.4 fr:f0f0ee roof:6e6660 low1:siding-cfc6b6 | https://condos.ca/ottawa/straby-estate-550-straby-ave | Straby Estate, 550 straby ave
+w585194303 | siding:cfc6b6 L2 b4 w1.8x1.4 fr:f0f0ee roof:6e6660 low1:siding-cfc6b6 | https://condos.ca/ottawa/straby-estate-550-straby-ave | Straby Estate, 550 straby ave
+w585194304 | siding:cfc6b6 L2 b4 w1.8x1.4 fr:f0f0ee roof:6e6660 low1:siding-cfc6b6 | https://condos.ca/ottawa/straby-estate-550-straby-ave | Straby Estate, 550 straby ave
+w585194305 | siding:cfc6b6 L2 b4 w1.8x1.4 fr:f0f0ee roof:6e6660 low1:siding-cfc6b6 | https://condos.ca/ottawa/straby-estate-550-straby-ave | Straby Estate, 550 straby ave
+w585194306 | siding:cfc6b6 L2 b4 w1.8x1.4 fr:f0f0ee roof:6e6660 low1:siding-cfc6b6 | https://condos.ca/ottawa/straby-estate-550-straby-ave | Straby Estate, 550 straby ave
+w585194307 | siding:cfc6b6 L2 b4 w1.8x1.4 fr:f0f0ee roof:6e6660 low1:siding-cfc6b6 | https://condos.ca/ottawa/straby-estate-550-straby-ave | Straby Estate, 550 straby ave
+w585194308 | siding:cfc6b6 L2 b4 w1.8x1.4 fr:f0f0ee roof:6e6660 low1:siding-cfc6b6 | https://condos.ca/ottawa/straby-estate-550-straby-ave | Straby Estate, 550 straby ave
+w585194309 | siding:cfc6b6 L2 b4 w1.8x1.4 fr:f0f0ee roof:6e6660 low1:siding-cfc6b6 | https://condos.ca/ottawa/straby-estate-550-straby-ave | Straby Estate, 550 straby ave
+w585194312 | siding:cfc6b6 L2 b4 w1.8x1.4 fr:f0f0ee roof:6e6660 low1:siding-cfc6b6 | https://condos.ca/ottawa/straby-estate-550-straby-ave | Straby Estate, 550 straby ave
+w585194314 | siding:cfc6b6 L2 b4 w1.8x1.4 fr:f0f0ee roof:6e6660 low1:siding-cfc6b6 | https://condos.ca/ottawa/straby-estate-550-straby-ave | Straby Estate, 550 straby ave
+w585194317 | siding:cfc6b6 L2 b4 w1.8x1.4 fr:f0f0ee roof:6e6660 low1:siding-cfc6b6 | https://condos.ca/ottawa/straby-estate-550-straby-ave | Straby Estate, 550 straby ave
+w585194320 | siding:cfc6b6 L2 b4 w1.8x1.4 fr:f0f0ee roof:6e6660 low1:siding-cfc6b6 | https://condos.ca/ottawa/straby-estate-550-straby-ave | Straby Estate, 550 straby ave
+w585194323 | siding:cfc6b6 L2 b4 w1.8x1.4 fr:f0f0ee roof:6e6660 low1:siding-cfc6b6 | https://condos.ca/ottawa/straby-estate-550-straby-ave | Straby Estate, 550 straby ave
+w585194324 | siding:cfc6b6 L2 b4 w1.8x1.4 fr:f0f0ee roof:6e6660 low1:siding-cfc6b6 | https://condos.ca/ottawa/straby-estate-550-straby-ave | Straby Estate, 550 straby ave
+w585194325 | siding:cfc6b6 L2 b4 w1.8x1.4 fr:f0f0ee roof:6e6660 low1:siding-cfc6b6 | https://condos.ca/ottawa/straby-estate-550-straby-ave | Straby Estate, 550 straby ave
+w585194326 | siding:cfc6b6 L2 b4 w1.8x1.4 fr:f0f0ee roof:6e6660 low1:siding-cfc6b6 | https://condos.ca/ottawa/straby-estate-550-straby-ave | Straby Estate, 550 straby ave
+w585194327 | siding:cfc6b6 L2 b4 w1.8x1.4 fr:f0f0ee roof:6e6660 low1:siding-cfc6b6 | https://condos.ca/ottawa/straby-estate-550-straby-ave | Straby Estate, 550 straby ave
+w585194328 | siding:cfc6b6 L2 b4 w1.8x1.4 fr:f0f0ee roof:6e6660 low1:siding-cfc6b6 | https://condos.ca/ottawa/straby-estate-550-straby-ave | Straby Estate, 550 straby ave
+w585194329 | siding:cfc6b6 L2 b4 w1.8x1.4 fr:f0f0ee roof:6e6660 low1:siding-cfc6b6 | https://condos.ca/ottawa/straby-estate-550-straby-ave | Straby Estate, 550 straby ave
+w585194330 | siding:cfc6b6 L2 b4 w1.8x1.4 fr:f0f0ee roof:6e6660 low1:siding-cfc6b6 | https://condos.ca/ottawa/straby-estate-550-straby-ave | Straby Estate, 550 straby ave
+w585194331 | siding:cfc6b6 L2 b4 w1.8x1.4 fr:f0f0ee roof:6e6660 low1:siding-cfc6b6 | https://condos.ca/ottawa/straby-estate-550-straby-ave | Straby Estate, 550 straby ave
+w585194332 | siding:cfc6b6 L2 b4 w1.8x1.4 fr:f0f0ee roof:6e6660 low1:siding-cfc6b6 | https://condos.ca/ottawa/straby-estate-550-straby-ave | Straby Estate, 550 straby ave
+w585194333 | siding:cfc6b6 L2 b4 w1.8x1.4 fr:f0f0ee roof:6e6660 low1:siding-cfc6b6 | https://condos.ca/ottawa/straby-estate-550-straby-ave | Straby Estate, 550 straby ave
+w585194334 | siding:cfc6b6 L2 b4 w1.8x1.4 fr:f0f0ee roof:6e6660 low1:siding-cfc6b6 | https://condos.ca/ottawa/straby-estate-550-straby-ave | Straby Estate, 550 straby ave
+w300128804 | siding:7e868a L2 b3.6 w1.6x1.3 fr:f0f0ee roof:5c5a5c trim:4a5a5e | https://condos.ca/ottawa/740-morin-street-740-morin-st | 740 Morin Street, 740 morin st
+w300128806 | siding:7e868a L2 b3.6 w1.6x1.3 fr:f0f0ee roof:5c5a5c trim:4a5a5e | https://condos.ca/ottawa/740-morin-street-740-morin-st | 740 Morin Street, 740 morin st
+w573377496 | siding:7e868a L2 b3.6 w1.6x1.3 fr:f0f0ee roof:5c5a5c trim:4a5a5e | https://condos.ca/ottawa/740-morin-street-740-morin-st | 740 Morin Street, 740 morin st
+w573377497 | siding:7e868a L2 b3.6 w1.6x1.3 fr:f0f0ee roof:5c5a5c trim:4a5a5e | https://condos.ca/ottawa/740-morin-street-740-morin-st | 740 Morin Street, 740 morin st
+w573377498 | siding:7e868a L2 b3.6 w1.6x1.3 fr:f0f0ee roof:5c5a5c trim:4a5a5e | https://condos.ca/ottawa/740-morin-street-740-morin-st | 740 Morin Street, 740 morin st
+w573377499 | siding:7e868a L2 b3.6 w1.6x1.3 fr:f0f0ee roof:5c5a5c trim:4a5a5e | https://condos.ca/ottawa/740-morin-street-740-morin-st | 740 Morin Street, 740 morin st
+w573377500 | siding:7e868a L2 b3.6 w1.6x1.3 fr:f0f0ee roof:5c5a5c trim:4a5a5e | https://condos.ca/ottawa/740-morin-street-740-morin-st | 740 Morin Street, 740 morin st
+w573377501 | siding:7e868a L2 b3.6 w1.6x1.3 fr:f0f0ee roof:5c5a5c trim:4a5a5e | https://condos.ca/ottawa/740-morin-street-740-morin-st | 740 Morin Street, 740 morin st
+w573377502 | siding:7e868a L2 b3.6 w1.6x1.3 fr:f0f0ee roof:5c5a5c trim:4a5a5e | https://condos.ca/ottawa/740-morin-street-740-morin-st | 740 Morin Street, 740 morin st
+w573377503 | siding:7e868a L2 b3.6 w1.6x1.3 fr:f0f0ee roof:5c5a5c trim:4a5a5e | https://condos.ca/ottawa/740-morin-street-740-morin-st | 740 Morin Street, 740 morin st
+w481677642 | siding:c8bca4 L2 b3 w1.1x1.7 fr:3f6a58 cornice:a89a84 trim:4a7462 roof:6a6460 | https://condos.ca/ottawa/162-172-drummond-street-162-172-drummond-st | 162, 172 drummond street 162 172 drummond st
+w264399889 | glass:8aa0ab L19 grid b3.2 w2.6x2.5 d.12 bal:x...x rail:glass slab:cfd2d2 fr:3c4246 g6 glazed in:7f95a0 | c 101 Queen Street.jpg | reResidences, 101 Queen
+w39509807 | brick:9a6a48 L11 piers b3.7 w2.4x1.7 s.8 in:a0714e fr:4a3a30 top3 g5 columns | c Hotel Crowne Plaza Gatineau-Ottawa.jpg | the former Crowne Plaza, 2 Montcalm, Gatineau
+w68588677 | brick:6a5146 L4 b3.6 w2.2x2.2 lintel trim:bfa98c fr:d8d8d4 cornice:b9a68a low1:stone-a8957c | c Ottawa Tech.JPG | the former Ottawa Technical High School, 440 Albert
+w130297183 | brick:9a6642 L4 b3.6 w2.6x2 lintel p3x2 trim:c9b795 cornice:c9b795 fr:d9d7cf | c Glebe Collegiate Institute.jpg | Glebe Collegiate Institute, 212 Glebe
+w1228470395 | panel:cdccc8 L27 grid b2.9 w1.9x2.1 d.2 glazed bal:x..x.. rail:glass in:55565a fr:2c2e32 low2:panel-d8d7d2 | https://allthingshome.ca/new-homes/developments/claridge-moon-downtown/ | Claridge Moon, 340 Queen (builder's drawing)
+w1334848837 | panel:4c5254 L23 b3.2 w2.4x2.2 bal:.xx. rail:glass slab:b9bcbc fr:2a2c30 glazed low4:panel-9a9890 | https://allthingshome.ca/new-homes/rental-developments/soho-champagne-ii-little-italy/ | SoHo Champagne II (builder's drawing)
+w1334848838 | panel:4c5254 L23 b3.2 w2.4x2.2 bal:.xx. rail:glass slab:b9bcbc fr:2a2c30 glazed low4:panel-9a9890 | https://allthingshome.ca/new-homes/rental-developments/soho-champagne-ii-little-italy/ | SoHo Champagne II (builder's drawing)
+w633050360 | glass:7f8ba4 L26 grid b3 w2.6x2.4 bal:xxx. rail:glass slab:d9dade fr:3a3e46 glazed trim:d9dade | https://allthingshome.ca/new-homes/rental-developments/the-dale-hintonburg-2/ | The Dale (builder's drawing)
+w1055115991 | glass:4a5866 L30 grid b3 w2.7x2.4 bal:xxxx rail:glass slab:d5d2ce fr:26282c glazed low4:brick-5a322a | https://allthingshome.ca/new-homes/articles/article/claridge-hintonburg-condo-launches/ | Claridge Hintonburg, 45 Breezehill (builder's drawing)
+w1248949426 | panel:e4e6e8 L22 b3 w2.4x2.2 bal:x.xx.x rail:glass slab:eceeee glass:6f8fc0 fr:4a5a78 glazed low2:panel-8a9098 | https://renx.ca/index.php/equiton-acquires-75-stake-in-3-tower-ottawa-development | Maison Riverain, 2 Montreal Road (builder's drawing)
+w1298616535 | glass:3c4c58 L31 grid b3 w2.7x2.5 bal:x.x. rail:glass slab:7a848a fr:1e2226 glazed cap:22262a | https://allthingshome.ca/new-homes/rental-developments/parkdale-collective-hintonburg/ | Parkdale Collective, 159 Parkdale (builder's drawing)
+w585989674 | panel:b4b2ab L25 grid b3 w1.9x1.9 d.15 bal:..x. rail:glass fr:2e3034 glazed low3:panel-5c5a58 | https://renx.ca/index.php/cbp-betting-big-on-rental-market-in-ottawa-with-new-development | Westboro Connection, 1960 Scott (in the drawing of the tower beside it)
+w264538297 | panel:b3aea6 L13 bands b1.6 w1.6x2 s.9 fr:8fa3a6 in:b3aea6 trim:c2beb6 cap:62666c g6 glazed | c Tabaret Hall - 02.jpg | Desmarais Building, 55 Laurier Avenue East
 `;
 export const SEEN = new Map(LINES.trim().split('\n').filter(Boolean).map((l) => { const [id, look, source, what = ''] = l.split('|').map((s) => s.trim()); return [id, { look, source, what }]; }));
