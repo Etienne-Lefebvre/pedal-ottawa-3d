@@ -250,7 +250,7 @@ How publishing goes, each time only when you say so:
 
 GitHub only lets the branch `main` publish, so what is new has to be merged into `main` first. Each run replaces the whole site: one with `first` would remove the test address.
 
-What is left out or not tried: the new ride on a real phone, on a Mac or on a weaker computer. The typefaces come from Google Fonts, as in the first ride.
+On the user's Android phone (Galaxy S25 FE) the new ride works well, tried on 25 December 2026. Not tried yet: an iPhone, a Mac or a weaker computer. The typefaces come from Google Fonts, as in the first ride.
 
 ### Repairs after the reviews, night of 24 December 2026
 

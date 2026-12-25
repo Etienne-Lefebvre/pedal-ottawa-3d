@@ -40,7 +40,7 @@ Checkpoints, all confirmed by the user:
 29. [x] Step 2 of `ENGINE_PLAN.md`, Ottawa's map on the new engine: tested by the user ("the map works", 24 December 2026).
 30. [ ] Steps 3 to 6 of `ENGINE_PLAN.md` (bridges, canal, bike lanes and markings; walls; landmarks and churches; street life with buses and parked cars): built on 24 December 2026, reviewed by an agent, waiting for the user to look at them.
 31. [ ] Steps 7 to 9 (sky and seasons, skating, menus and game in both languages): built on 24 December 2026, reviewed by an agent, waiting for the user to look at them.
-32. [ ] Step 10: the test address is published (`test`, 25 December 2026) and opens without errors on the real site. Both rides (`both`, computers get the new one) wait for the user's decision.
+32. [ ] Step 10: the test address is published (`test`, 25 December 2026) and opens without errors on the real site. The user says it works well on their Android phone (25 December 2026); no iPhone has tried it. Both rides (`both`, computers get the new one) wait for the user's decision.
 
 ## The pilot
 
