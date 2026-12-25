@@ -2,7 +2,7 @@
 import { open } from './open.mjs';
 const g = await open({ size: [640, 360], whole: true }), R = await g.page.evaluate(async () => {
   const { land } = await import('/src/land.js'), { deckAt, allDecks, rise } = await import('/src/deck.js'), S = LDN.streets, B = LDN.bike, D = allDecks(), [X0, Z0, X1, Z1] = LDN.ground.bounds, out = [], o = {}; LDN.ride(); LDN.hold(true); LDN.A.traffic(0);
-  const inside = (x, z) => x > X0 + 8 && x < X1 - 8 && z > Z0 + 8 && z < Z1 - 8, name = e => S.names[S.name[e] - 1] || 'path ' + e, seen = new Set();
+  const inside = LDN.inside, name = e => S.names[S.name[e] - 1] || 'path ' + e, seen = new Set();
   // ways: lists of [edge, direction], 30 m before the bridge and as far after it
   const run = (e, dir, want, label) => {
     const pts = []; const add = (e, d) => { const L = S.len[e], n = Math.max(1, Math.round(L)); for (let k = 0; k <= n; k++) { const s = d > 0 ? L * k / n : L - L * k / n; S.at(e, s, o); const off = S.rank[e] > 7 ? 0 : Math.max(0, S.w[e] / 2 - 1.2); pts.push([o.x - o.dz * d * off, o.z + o.dx * d * off, S.up[e]]); } };

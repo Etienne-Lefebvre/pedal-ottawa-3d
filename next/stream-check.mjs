@@ -2,7 +2,7 @@
 // usage: node next/stream-check.mjs [x,z,x2,z2 …] [--v=12 metres a second] [--reach=500] [--q=high]
 import { open, memory } from './open.mjs';
 const args = process.argv.slice(2), opt = Object.fromEntries(args.filter(a => a.startsWith('--')).map(a => a.slice(2).split('='))), ways = args.filter(a => !a.startsWith('--')).map(a => a.split(',').map(Number)), m0 = memory();
-const { page, errors, loaded, warm, close } = await open({ size: [2560, 1440], free: !!opt.free }); console.log('ready after', loaded, 'ms, all drawn after', warm, 'ms, graphics memory +' + (memory() - m0), 'MB');
+const { page, errors, loaded, warm, close } = await open({ size: [2560, 1440], free: !!opt.free }); console.log('ready after', loaded, 'ms, all drawn after', warm, 'ms, graphics memory +' + (memory() - m0), 'MB, page', await page.evaluate(() => performance.memory.usedJSHeapSize / 1e6 | 0), 'MB'); console.log((await page.evaluate(() => MARKS)).map(([t, n]) => (t / 1000).toFixed(1) + ' ' + n).filter((s, i, a) => i % Math.ceil(a.length / 40) === 0 || /[a-z]{4}/.test(s)).join(' | '));
 await page.evaluate(([q, r]) => { LDN.A.quality(q); if (r) LDN.blocks.reach = r; LDN.A.traffic(0); }, [opt.q || 'high', +opt.reach || 0]);
 for (const w of ways.length ? ways : [[-900, 300, 900, 300]]) {
   const cdp = opt.profile && await page.context().newCDPSession(page); if (cdp) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 1000 }); await cdp.send('Profiler.start'); }
