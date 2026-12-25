@@ -1,4 +1,4 @@
-# Slop Ottawa
+# Pedal Ottawa 3D
 
 A 3D bike ride through central Ottawa in the browser. The ride is in `next/`, on the engine of [Boris Bikes](https://github.com/terminum-labs/boris-bikes) (MIT). Before it there was a first ride, ported from [Slop Geneva](https://github.com/emmanpi/slop-geneva) (MIT) and archived since 25 December 2026.
 
@@ -14,7 +14,7 @@ All ten steps of `ENGINE_PLAN.md` are built. On 25 December 2026 the user said t
 
 Open:
 
-- **Published** on 25 December 2026, with the user's OK: the new ride with the larger map is the start page for every device, https://etienne-lefebvre.github.io/slop-ottawa/, and the first ride is at `first/`. The larger map hasn't been tried on a real phone yet.
+- **Published** on 25 December 2026, with the user's OK: the new ride with the larger map is the start page for every device, https://etienne-lefebvre.github.io/pedal-ottawa-3d/, and the first ride is at `first/`. The same day the user renamed the project from Slop Ottawa to Pedal Ottawa 3D, in both languages. The archived ride, the folder on the user's computer and the key of the saved progress (`SAVED` in `src/lang.js`) keep the old name. The larger map hasn't been tried on a real phone yet.
 - **iPhone.** The first ride loses the display on a friend's iPhone 15 Pro. Nobody has tried the new one on an iPhone, a Mac or a weaker computer.
 - **Bank and Lisgar.** The user hasn't said whether the buildings there look right. `OTTAWA_PORT.md` lists which walls are still a guess.
 - **French.** The user hasn't read it over yet.
@@ -80,7 +80,7 @@ python -m venv .venv && .venv/Scripts/python.exe -m pip install -r tools/require
 
 ## Rules
 
-- Make small commits with clear messages. The GitHub repo is `Etienne-Lefebvre/slop-ottawa`, public since 22 December 2026, so every push is visible to anyone. Don't push or change its visibility until the user says so. Commits use the user's GitHub no-reply address (set in this repo's Git config); set it again after a fresh clone.
+- Make small commits with clear messages. The GitHub repo is `Etienne-Lefebvre/pedal-ottawa-3d`, public since 22 December 2026, so every push is visible to anyone. Don't push or change its visibility until the user says so. Commits use the user's GitHub no-reply address (set in this repo's Git config); set it again after a fresh clone.
 - Text is in English and French. New text needs both. French street names come from OpenStreetMap.
 - Keep `LICENSE` and `next/LICENSE-boris-bikes`, and credit Boris Bikes, Slop Geneva, Slop Zürich and Slop New York in the README.
 - Use free textures and data with a clear licence only, and credit them. Don't copy Toronto Explorer's code or images: no licence was found. Don't use Google Street View: its terms don't allow it.

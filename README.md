@@ -1,8 +1,8 @@
-# Slop Ottawa
+# Pedal Ottawa 3D
 
 A bike ride through a 3D Ottawa in the browser, at 1:1 and on the real relief.
 
-**Ride it: https://etienne-lefebvre.github.io/slop-ottawa/** (a recent browser with WebGL 2, best on a computer). If it's slow, pick
+**Ride it: https://etienne-lefebvre.github.io/pedal-ottawa-3d/** (a recent browser with WebGL 2, best on a computer). If it's slow, pick
 Medium or Low under Graphics in the menu.
 
 You start by bike at Elgin Street and Laurier Avenue. The map covers 52 km²: downtown, the Glebe, Hintonburg, Vanier, New Edinburgh, Carleton
@@ -12,7 +12,7 @@ the whole Rideau Canal to skate on in winter, from the locks to Dow's Lake and H
 The ride runs on the engine of [Boris Bikes](https://github.com/terminum-labs/boris-bikes), a ride through London. Its light, walls,
 people, cars and sounds were changed for Ottawa's hills, streets, buildings and winter.
 
-It is the second Slop Ottawa. The first one is a port of [Slop Geneva](https://github.com/emmanpi/slop-geneva) by emmanpi, itself based on
+Before it there was Slop Ottawa, a port of [Slop Geneva](https://github.com/emmanpi/slop-geneva) by emmanpi, itself based on
 [Slop Zürich](https://github.com/colorfield/slop-zurich) by colorfield and [Slop New York](https://github.com/mrdoob/slop-newyork) by
 mrdoob. It is archived in this repository ([FIRST_RIDE.md](FIRST_RIDE.md)), and you can still ride it: the menu has a link. More cities in [Slop Cities](https://github.com/zz85/slop-cities).
 
