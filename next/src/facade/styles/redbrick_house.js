@@ -6,7 +6,7 @@ export function fits(p) { return p.wall === 'brick' && p.use === 'house' && p.H 
 function plan(f, h) {
   const p = f.plot, n = f.W < 2.2 ? 0 : f.main ? (f.W < 4 ? 1 : f.W < 7.4 ? 2 : Math.round(f.W / 2.9)) : Math.floor(f.W / 3.6), kind = h.pick(p, 'kind', ['arched', 'arched', 'lintel', 'lintel', 'plain']), units = Math.max(1, Math.round(f.W / 7)), side = h.chance(p, 'side', .5) ? 0 : 1;
   const B = f.W / Math.max(1, n), doors = f.main && n ? Array.from({ length: Math.min(units, n) }, (_, u) => { const a = Math.floor(u * n / units), b = Math.max(a, Math.floor((u + 1) * n / units) - 1); return side ? b : a; }) : [], sill = f.pave > 4.2 ? .48 : .2;
-  const room = f.pave - 2.8, porch = f.main && n && f.H > 5 && room > 1.1 && h.chance(p, 'porch', .78) ? Math.min(2, room) : 0, two = porch && f.H > 6.4 && h.chance(p, 'two', .22), wide = h.chance(p, 'wide', .5); return { p, n, kind, B, doors, sill, porch, two, wide };
+  const room = Math.min(f.pave - 2.8, p.room - .25), porch = f.main && n && f.H > 5 && room > 1.1 && h.chance(p, 'porch', .78) ? Math.min(2, room) : 0, two = porch && f.H > 6.4 && h.chance(p, 'two', .22), wide = h.chance(p, 'wide', .5); return { p, n, kind, B, doors, sill, porch, two, wide };
 }
 export function layout(f, h) {
   const { p, n, kind, B, doors, sill, porch, two, wide } = plan(f, h), flat = p.roof === 'parapet', hs = h.storeys(f.H - (flat && f.H > 5 ? .7 : .3)), arch = kind === 'arched' ? .3 : 0, sash = { cols: 1, rows: 2, meet: 1, fw: .06, depth: .11, arch };
@@ -18,7 +18,7 @@ export function layout(f, h) {
   if (porch) for (const i of wide ? [doors[0]] : doors) {
     const x = (i + .5) * B, full = wide && f.W < 9.5, w = full ? f.W - .3 : Math.min(2.5, B * 1.1), c = full ? f.W / 2 : Math.max(w / 2 + .05, Math.min(f.W - w / 2 - .05, x)), a = c - w / 2, b = c + w / 2, top = Math.min(hs[0] - .12, 3.1), P = (x, y0, y1) => solids.push(bar(x - .07, x + .07, y0, y1, porch - .04, paint, 10, porch - .18));
     solids.push({ ...bar(a, b, 0, sill, porch, 0x8d8a83, 5), hit: true }, bar(a - .12, b + .12, top, top + .2, porch + .15, paint, 10), bar(a - .18, b + .18, top + .2, top + .26, porch + .22, two ? paint : 0x4a4845, two ? 10 : 5)); const k = full ? Math.max(2, Math.round(w / 2.6)) : 1; for (let j = 0; j <= k; j++) P(a + .1 + (w - .2) * j / k, sill, top);
-    if (sill > .3) { for (const s of full ? [[a, x - .75], [x + .75, b]] : []) if (s[1] - s[0] > .4) solids.push(bar(s[0], s[1], sill + .78, sill + .85, porch - .05, paint, 10, porch - .13)); for (let s = 1; s < 3 && f.pave > porch + .35 * s + 2.2; s++) solids.push(bar(x - .65, x + .65, 0, sill * (1 - s / 3), porch + .32 * s, 0x9a978f, 5, porch)); }
+    if (sill > .3) { for (const s of full ? [[a, x - .75], [x + .75, b]] : []) if (s[1] - s[0] > .4) solids.push(bar(s[0], s[1], sill + .78, sill + .85, porch - .05, paint, 10, porch - .13)); for (let s = 1; s < 3 && Math.min(f.pave - 2.2, p.room) > porch + .35 * s; s++) solids.push(bar(x - .65, x + .65, 0, sill * (1 - s / 3), porch + .32 * s, 0x9a978f, 5, porch)); }
     if (two) { const y = top + .26, t2 = Math.min(f.H - .3, y + 2.35); for (let j = 0; j <= k; j++) P(a + .1 + (w - .2) * j / k, y, t2); solids.push({ ...bar(a + .04, b - .04, y + .85, y + .92, porch - .05, paint, 10), rail: 1 }, bar(a - .12, b + .12, t2, t2 + .14, porch + .15, paint, 10)); }
   }
   return { wall: p.mat === 'red' ? 'red' : 'stock', color: p.color, trim, frame, dirt: h.range(p, 'dirt', .2, .6), cornice: null, floors, solids };

@@ -149,6 +149,23 @@ What is assumed here, because no data says it:
 
 What is missing: retaining walls along the canal and beside some paths. They aren't in the downloaded data, so the ground slopes there.
 
+### Results of step 4, night of 24 December 2026
+
+| Check | Result |
+|---|---|
+| Buildings | 4,047 plain buildings in ten Ottawa styles, none of London's left. The 183 researched ones keep their colour, storeys and shops (a test compares them) |
+| Speed at 2560 × 1440 | High 60 to 80 pictures a second, Medium 61 to 88, Low 125 to 172 |
+| Memory | +1.2 GB on the graphics card once settled |
+
+What is assumed here: for the other buildings, the style follows from their kind, height and size. Porches, balconies, doors, cornices and the equipment on roofs aren't in any data. They only follow what is usual in Ottawa for that kind of building.
+
+### Results of step 5, night of 24 December 2026
+
+- All twelve landmark models stand, by day with their stone, copper and windows, at night with lit windows and floodlight. The Bytown Museum and the lock office are stone.
+- 24 churches with their measured towers and spires, and roofs of slate or copper. Their windows, doors and buttresses are assumed, as in the current ride.
+- Canadian flags fly on the Peace Tower, East Block, West Block and at the Château.
+- The slope in front of the Château's terrace is cleared, so its arches show.
+
 ## What changes in the way we work
 
 - **Two versions side by side.** The new one gets its own branch and folder (`next/`) in the same repository, and its own local address.

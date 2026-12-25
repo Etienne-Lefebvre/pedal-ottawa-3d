@@ -52,6 +52,8 @@ const nearDeck = i => onDeck(px(i), pz(i), 6.5); { const ask = new Map(), want =
 const listed = []; for (let i = 0; i < N; i++) if (den2[i]) { h2[i] = num2[i] / den2[i]; listed.push(i); } else if (nearDeck(i)) throw new Error('no height for the bridge at ' + [px(i), pz(i)]);
 // where bridge and ground meet, both grids share their heights round the edge, so that nothing steps there
 for (const i of listed) if (Math.abs(h2[i] - h0[i]) < .5) { if (onDeck(px(i), pz(i))) h0[i] = h2[i]; else h2[i] = h0[i]; }
+// ---------- the Château's lower terrace: the survey's squares of 4 m smear its wall over the path at its foot. Beyond the wall the ground is as low as that path
+{ const { CHATEAU_TERRACE } = await ours('js/landmark-terrace.js'), { CHATEAU_FRAME: F } = await ours('js/landmark-chateau.js'), l = Math.hypot(F.ux, F.uz); let n = 0; for (let i = 0; i < N; i++) { const x = px(i), z = pz(i), w = (-(x - F.ox) * F.uz + (z - F.oz) * F.ux) / l; if (w > -17.5 || w < -26 || wet[i]) continue; const y = CHATEAU_TERRACE.bare(x, z) - C.zero; if (y < h0[i]) { const same = Math.abs(h2[i] - h0[i]) < .01; h0[i] = y; if (same) h2[i] = y; n++; } } console.log(n, 'nodes lowered at the foot of the terrace'); }
 // ---------- pathways: the survey's lumps beside walls and bushes would throw a rider off. Each path gets a smooth line of its own, but streets, the banks of the locks and the bridges stay as they are
 { const { toLocks } = await ours('js/ottawa-locks.js'), num = new Float64Array(N), den = new Float64Array(N), hold = new Float64Array(N), REST = 5; let km = 0;
   for (const w of C.ways) {

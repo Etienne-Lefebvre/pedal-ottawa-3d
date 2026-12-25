@@ -2,8 +2,11 @@
 // Here they get this ride's light. One mesh per kind of surface and landmark: cut stone, copper sheets, plain, bronze, sheets of glass, and windows, whose shape is drawn by the shader.
 import * as THREE from 'three';
 import { U } from './data.js';
-import { land } from './land.js';
+import { land, dip } from './land.js';
+import { CHATEAU_TERRACE } from '../ours/js/landmark-terrace.js';
+import { CHATEAU_FRAME } from '../ours/js/landmark-chateau.js';
 import { LANDMARK_MODELS } from '../ours/js/landmark-models.js';
+import { churches } from './churches.js';
 
 /** One kind's list of triangles as an indexed shape. The kit writes a quad as two triangles that share two corners. */
 function shape(q, zero) {
@@ -16,15 +19,18 @@ function shape(q, zero) {
 
 const HEAD = `varying vec3 vC, vP; varying vec4 vD; varying vec2 vQ; uniform sampler2D tNoise; uniform float uNight, uWet, uDay, uClock;
   float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float nz(vec3 p) { return texture2D(tNoise, (p.xz + p.y * vec2(.37, .71)) / 9.).r * 2. - 1.; } float nz2(vec2 p) { return texture2D(tNoise, p / 9.).g * 2. - 1.; }
-  float gR = .9, gM = 0.; vec3 gE = vec3(0.); vec2 gL = vec2(0.); float is(float v, float k) { return step(abs(v - k), .5); }`;
+  float fine2(vec2 p) { return smoothstep(.05, .006, fwidth(p.x) + fwidth(p.y)); } float gR = .9, gM = 0.; vec3 gE = vec3(0.); vec2 gL = vec2(0.); float is(float v, float k) { return step(abs(v - k), .5); }`;
 const KINDS = {
   // courses of blocks, each a little different, with darker joints that fade out before they flicker. d: course height, block length, floodlight, how alike the blocks are (2: upright ribs)
   stone: { code: `float row = floor(p.y / d.x), al = p.x / d.y + h2(vec2(row, 3.7)); vec2 id = vec2(floor(al), row); float bk = h2(id), fw = max(fwidth(p.x) / d.y, fwidth(p.y) / d.x), nr = smoothstep(.7, .18, fw), aa = fwidth(p.y) / d.x, ab = fwidth(p.x) / d.y, ey = abs(fract(p.y / d.x + .5) - .5), ex = abs(fract(al + .5) - .5);
     float jo = max(smoothstep(.011 / d.x + aa, .011 / d.x, ey), smoothstep(.011 / d.y + ab, .011 / d.y, ex)) * nr, wth = 1. + nz(vP * vec3(.16, .05, .16)) * .13 + nz(vP * 1.3) * .08, rib = step(1.5, d.w), rf = fract(p.x / d.y), rs = mix(.7, smoothstep(0., .1, rf) * smoothstep(.66, .52, rf) * .72 + .36, smoothstep(.55, .16, ab));
     float ru = clamp(1. - d.w, 0., 1.), wild = clamp(-d.w, 0., 1.), tn = mix(1., bk * (wild * .75 + .3) + .85 - wild * .4, (nr * .8 + .2) * ru); vec3 c = vC * tn * wth * mix(vec3(1.), vec3(1.05, 1., .93), h2(id.yx + 9.) * nr * ru);
     float fine = smoothstep(.03, .004, fwidth(p.x) + fwidth(p.y)); c *= 1. + fine * ru * (nz2(p * 3.1) * .16 + nz2(p * 9.7) * .14); gL = vec2(nz2(p * 2.3 + 4.), nz2(p * 2.3 + 9.)) * .22 * fine * ru + (vec2(h2(id + 3.), h2(id + 7.)) - .5) * .10 * nr * ru;
+    { vec2 e = vec2(fract(al) - .5, fract(p.y / d.x) - .5), sz = vec2(d.y, d.x), ed = smoothstep(vec2(.055), vec2(0.), (.5 - abs(e)) * sz); gL += sign(e) * ed * .5 * ru * fine2(p) ; c *= 1. - (wild * .5 + .5) * ru * fine * nz2(p * 1.1 + h2(id) * 30.) * .16; }
     c = mix(c, c * .58, jo * (ru * .6 + .4) * (1. - rib)) * mix(1., rs, rib); gE = vC * vec3(1., .86, .62) * d.z * uNight * tn * .5; gR = .92;` },
   copper: { side: 1, code: `float s = p.x / d.x, fw = fwidth(s), nr = smoothstep(.6, .15, fw), sm = step(fract(s), .09) * nr, sh = step(fract(s - .09), .08) * nr, st = 1. + nz2(vec2(p.x * 1.6, p.y * .16)) * .14 + nz(vP * .22) * .14; vec3 c = vC * st * mix(1., h2(vec2(floor(s), floor(p.y / 2.4))) * .12 + .94, nr) * (1. + sm * .22) * (1. - sh * .3); gE = vC * d.z * uNight * .35; gR = .68; gM = .05;` },
+  // rows of slates or shingles, each a little different. d: height of a row, width of a slate
+  slate: { side: 1, code: `float row = floor(p.y / d.x), al = p.x / d.y + .5 * mod(row, 2.); vec2 id = vec2(floor(al), row); float fw = max(fwidth(p.x) / d.y, fwidth(p.y) / d.x), nr = smoothstep(.75, .2, fw), ey = fract(p.y / d.x), ex = abs(fract(al) - .5); vec3 c = vC * mix(1., h2(id) * .4 + .8, nr) * (1. + nz(vP * vec3(.4, .15, .4)) * .16 + nz2(p * .9) * .06); c *= 1. - (smoothstep(.16, .02, ey) * .42 + step(.47, ex) * .28) * nr; gL = vec2(0., (.5 - ey) * .16 * nr); gR = .7;` },
   plain: { side: 1, code: `vec3 c = vC * (1. + nz(vP * .7) * .10); gE = vC * d.z * uNight * .5; gR = d.x; gM = 0.;` },
   bronze: { side: 1, code: `float fo = nz(vP * vec3(7., 1.7, 7.)), sa = smoothstep(.15, .7, nz(vP * vec3(2.6, .7, 2.6) + 5.)); vec3 c = mix(vC * (1. + fo * .42), vec3(.075, .105, .085), sa * .45); gR = .46 - fo * .12; gM = .35;` },
   // sheets of glass between slim bars. d: bar spacing across and up, 0, how lit it is inside
@@ -62,8 +68,21 @@ function material(kind, noise, clock) {
   m.customProgramCacheKey = () => 'sight:' + kind; return m;
 }
 
+/** The Canadian flag, flying: the maple leaf's outline is the official one. */
+const LEAF = 'm4890 4430-45-863a95 95 0 0 1 111-98l859 151-116-320a65 65 0 0 1 20-73l941-762-212-99a65 65 0 0 1-34-79l186-572-542 115a65 65 0 0 1-73-38l-105-247-423 454a65 65 0 0 1-111-57l204-1052-327 189a65 65 0 0 1-91-27l-332-652-332 652a65 65 0 0 1-91 27l-327-189 204 1052a65 65 0 0 1-111 57l-423-454-105 247a65 65 0 0 1-73 38l-542-115 186 572a65 65 0 0 1-34 79l-212 99 941 762a65 65 0 0 1 20 73l-116 320 859-151a95 95 0 0 1 111 98l-45 863z';
+function flagMaterial() {
+  const k = document.createElement('canvas'); k.width = 512; k.height = 256; const c = k.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, 512, 256); c.fillStyle = '#d80621'; c.fillRect(0, 0, 128, 256); c.fillRect(384, 0, 128, 256); c.scale(512 / 9600, 256 / 4800); c.fill(new Path2D(LEAF));
+  const map = new THREE.CanvasTexture(k); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; const m = new THREE.MeshStandardMaterial({ map, roughness: .8, side: THREE.DoubleSide }); m.name = 'flag';
+  m.onBeforeCompile = s => { s.uniforms.uTime = U.uTime; s.uniforms.uNight = U.uNight; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;').replace('#include <begin_vertex>', `#include <begin_vertex>
+    float sw = sin(uv.x * 9. - uTime * 5.2) * uv.x * .32 + sin(uv.x * 4. - uTime * 3.1 + uv.y) * uv.x * .2; transformed += normal * sw; transformed.y -= uv.x * uv.x * .5;`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance = diffuseColor.rgb * uNight * .25;'); }; return m;
+}
+
+/** Before the ground is made: under the Château's terrace it stays below the arches. */
+export const dig = zero => { const F = CHATEAU_FRAME, l = Math.hypot(F.ux, F.uz); dip.at = (x, z) => (-(x - F.ox) * F.uz + (z - F.oz) * F.ux) / l > -21 ? CHATEAU_TERRACE.bare(x, z) - zero : 1e9; };
+
 export class Sights {
-  constructor(scene, gp, streets, noise) { this.group = new THREE.Group(); this.group.name = 'sights'; scene.add(this.group); this.s = streets; this.zero = gp.head.zero; this.noise = noise; this.left = [...LANDMARK_MODELS]; this.list = []; this.mats = new Map(); this.clock = { value: 0 }; const d = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23' }).formatToParts(new Date()), n = t => +d.find(q => q.type === t).value || 0; this.t0 = n('hour') * 3600 + n('minute') * 60 + n('second') - performance.now() / 1000; this.clock = { get value() { return (this.t + performance.now() / 1000) % 43200; }, t: this.t0 }; }
+  constructor(scene, gp, streets, noise) { this.group = new THREE.Group(); this.group.name = 'sights'; scene.add(this.group); this.s = streets; this.zero = gp.head.zero; this.noise = noise; this.left = [...LANDMARK_MODELS, ...churches(gp.head.churches || [], this.zero)]; this.list = []; this.mats = new Map(); this.clock = { value: 0 }; const d = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23' }).formatToParts(new Date()), n = t => +d.find(q => q.type === t).value || 0; this.t0 = n('hour') * 3600 + n('minute') * 60 + n('second') - performance.now() / 1000; this.clock = { get value() { return (this.t + performance.now() / 1000) % 43200; }, t: this.t0 }; }
   mat(kind) { if (!this.mats.has(kind)) this.mats.set(kind, material(kind, this.noise, this.clock)); return this.mats.get(kind); }
   /** Builds one landmark. True once all of them stand. */
   step() {
@@ -71,6 +90,8 @@ export class Sights {
     for (const [kind, q] of m.parts) { const g = shape(q, this.zero), o = new THREE.Mesh(g, this.mat(kind)); o.name = m.name + ' ' + kind; o.castShadow = kind !== 'window'; o.receiveShadow = true; o.matrixAutoUpdate = false; this.group.add(o); tris += g.index.count / 3; }
     // what is solid at the height of someone who stands beside it
     for (const c of m.colliders) { const { cx, cz, hx, cs, sn } = c.obb, y = land(cx, cz) + this.zero; if (c.maxY < y + .35 || c.minY > y + 1.6) continue; this.s.wall(cx - cs * hx, cz + sn * hx, cx + cs * hx, cz - sn * hx, 0); }
+    if (m.flag) { const { x, z, y, w, h } = m.flag, [X, Z] = m.world(x, z), f = new THREE.Mesh(new THREE.PlaneGeometry(w, h, 24, 6).translate(w / 2, 0, 0).rotateY(-.45).translate(X, y + h / 2 - this.zero, Z), this.flag ||= flagMaterial()); f.name = m.name + ' flag'; f.matrixAutoUpdate = false; this.group.add(f); }
+    if (m.name === 'Château Laurier terrace') { const F = CHATEAU_FRAME, l = Math.hypot(F.ux, F.uz), P = u => [F.ox + (F.ux * u + F.uz * 16.6) / l, F.oz + (F.uz * u - F.ux * 16.6) / l]; for (let u = -20; u < 82; u += 6) this.s.wall(...P(u), ...P(Math.min(82, u + 6)), 0); } /* nobody walks up the strip between the wall and the path below it, where the ground is drawn lower */
     this.list.push({ name: m.name, tris, frame: m.frame, flag: m.flag }); return !this.left.length;
   }
 }

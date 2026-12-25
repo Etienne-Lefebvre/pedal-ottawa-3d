@@ -469,7 +469,7 @@ def main():
             for r in (p.exterior, *p.interiors): rims.append(np.asarray(shapely.geometry.polygon.orient(Polygon(r)).exterior.coords, np.float32)); of.append(n)
     g.polylines('rim', rims); g.add('rimof', of, np.uint16); a, b = mesh(unary_union([k['poly'] for k in decks])); piers = [(n, *q) for n, k in enumerate(decks) for q in make_piers(k, water, d['ways'], RANK)]; log('piers', len(piers)); g.add('pier', [v for p in piers for v in p], np.float32)
     lone = [dict(p=w['p'], ys=w['ys'], w=w['w'], n=n) for n, k in enumerate(decks) if all(w['kind'] == 'motorway' for w in k['road']) for w in (k['road'] or k['ways'])]     # decks without traffic: the street network doesn't know them
-    g.save('ground.json', dict(tile=TILE, tiles=idx, under=lows, over=ups, bounds=[X0, Z0, X1, Z1], area=[[X0, Z0], [X1, Z0], [X1, Z1], [X0, Z1]], zero=d['zero'], decks=[dict(name=k['name'], slab=1.15 if k['road'] else .55, plaza=int(k['plaza'])) for k in decks], lone=lone))
+    g.save('ground.json', dict(churches=d['churches'], tile=TILE, tiles=idx, under=lows, over=ups, bounds=[X0, Z0, X1, Z1], area=[[X0, Z0], [X1, Z0], [X1, Z1], [X0, Z1]], zero=d['zero'], decks=[dict(name=k['name'], slab=1.15 if k['road'] else .55, plaza=int(k['plaza'])) for k in decks], lone=lone))
     buildings(d, nm)
     # ---- streets and points
     s = Pack(); s.add('nodes', gxy, np.float32); s.head['nodes'][2] = len(gxy) * 2; s.add('edges', np.array(edges, np.int32).ravel()); s.polylines('edge', epts); s.add('lanes', elanes, np.uint8); s.add('bike', np.array(ebike, np.uint8).ravel()); cycling(s, d); s.polylines('upy', [np.asarray(e, np.float32).reshape(-1, 2) for e in eup]); s.add('ctl', ctl.ravel()); s.add('trim', trim.ravel())
@@ -485,7 +485,7 @@ MAT = {0: 3, 1: 1, 2: 3, 3: 4, 6: 5, 7: 5, 8: 5, 9: 5, 10: 4, 11: 5, 12: 3, 13: 
 # what a building is for: 1 house, 2 flats, 3 offices and shops, 4 hotel, 5 school, university, public building, 6 garage or shed, 0 not said
 WHAT = {'house': 1, 'detached': 1, 'semidetached_house': 1, 'terrace': 1, 'apartments': 2, 'residential': 2, 'residence': 2, 'dormitory': 2, 'office': 3, 'commercial': 3, 'retail': 3, 'hotel': 4, 'university': 5, 'school': 5, 'public': 5, 'civic': 5, 'hospital': 5, 'college': 5, 'kindergarten': 5, 'government': 5, 'garage': 6, 'garages': 6, 'shed': 6}
 def buildings(d, nm):
-    R, foot, at, abc, shops = [], [], [0], [], []
+    R, foot, at, abc, shops = [], [], [0], [], []; busy = [g for r in d['sidewalks'] if len(r[0]) > 2 for g in polys(poly(r[0], r[1:]))] + [LineString(w['p']).buffer((w['w'] or 2) / 2, cap_style=2, quad_segs=1) for w in d['ways'] if len(w['p']) > 1 and w['kind'] != 'steps' and not w['bridge'] and not w['tunnel']]; tree = STRtree(busy); room = []      # sidewalks, paths and streets: a porch must not stand on them
     for b in d['buildings']:
         church = bool(re.match('church|cathedral|chapel|synagogue|mosque', b['kind'] or '')); seed = b['seed']; colour = b['colour']; mat = MAT.get(b['style'], 5); main = -1; most = 0; first = len(R); recs = []
         if colour is None: colour = GLASS[seed % 5] if mat == 4 else 0xc9c1b0 if mat == 3 else 0x8a4f42 if mat == 1 else 0xb8b2a6
@@ -512,6 +512,7 @@ def buildings(d, nm):
                 size = q.area * low if not p['y'] and not p['n'] else 0
                 if size > most: most, main = size, len(recs) - 1
         if not recs: continue
+        whole = unary_union([Polygon(f[0]).buffer(0) for f in foot[len(R):len(R) + len(recs)]]); i, far = tree.query_nearest(whole, max_distance=9, return_distance=True, all_matches=False); near = [whole.distance(busy[k]) for k in tree.query(whole.buffer(4))]; near = [v for v in near if v > .05] or [9 if not len(far) or far[0] < .05 else far[0]]; room += [min(90, int(min(near) * 10))] * len(recs)      # (a path that ends at the door doesn't count)
         main = max(main, 0); open_ = [s for s in b['shops'] if s[2] != 'vacant']; polyg = [Polygon(f[0]) for f in foot[first:first + len(recs)]]; use = [0] * len(recs)
         for x, z, kind, name, osm in b['shops']:
             k = min((i for i in range(len(recs)) if recs[i][1] < 2.4 and not recs[i][9]), key=lambda i: polyg[i].boundary.distance(Point(x, z)), default=main); use[k] = max(use[k], 1 if kind != 'vacant' or not open_ else 0); shops.append((x, z, nm(name) if kind != 'vacant' else 0, first + k, ['vacant', 'restaurant', 'cafe', 'pub', 'bakery', 'grocery', 'pharmacy', 'bank', 'hair', 'books', 'boutique', 'other'].index(kind)))
@@ -519,6 +520,6 @@ def buildings(d, nm):
         for i, r in enumerate(recs): R.append((*r, first + main, b['base'], b['levels'] or 0, b['known'], rc, use[i], nm(b['name']) if i == main else 0, b['style'], nm(b['shopStreet']), b['lobby'], b['hide'], WHAT.get(b['kind'], 0), b['glass'] or 0, {'': 0, 'white': 1, 'panels': 2}[b['rail']]))
     p = Pack(); p.polylines('ring', [r for f in foot for r in f]); p.add('rings', np.cumsum([0] + [len(f) for f in foot]).astype(np.uint32)); col = lambda i, t: np.array([r[i] for r in R]).astype(t)
     for k, i, t in (('h', 0, 'float32'), ('mh', 1, 'float32'), ('rh', 2, 'float32'), ('mat', 3, 'uint8'), ('col', 4, 'int32'), ('seed', 5, 'uint16'), ('lm', 6, 'uint8'), ('main', 10, 'uint32'), ('base', 11, 'float32'), ('levels', 12, 'uint8'), ('known', 13, 'uint8'), ('rcol', 14, 'int32'), ('use', 15, 'uint8'), ('name', 16, 'uint32'), ('style', 17, 'uint8'), ('shopst', 18, 'uint32'), ('lobby', 19, 'uint8'), ('hide', 20, 'uint8'), ('what', 21, 'uint8'), ('glass', 22, 'uint8'), ('rail', 23, 'uint8')): p.add(k, col(i, t))
-    p.add('roof', np.array([7 if r[7] else 0 if not r[2] else 1 for r in R], np.uint8)); p.add('rdir', np.full(len(R), -1, np.float32)); p.add('plane.at', at, np.uint32); p.add('plane.abc', np.array(abc, np.float32).ravel()); p.add('shops', np.array(shops, np.float32).ravel())
+    p.add('room', np.array(room, np.uint8)); p.add('roof', np.array([7 if r[7] else 0 if not r[2] else 1 for r in R], np.uint8)); p.add('rdir', np.full(len(R), -1, np.float32)); p.add('plane.at', at, np.uint32); p.add('plane.abc', np.array(abc, np.float32).ravel()); p.add('shops', np.array(shops, np.float32).ravel())
     log('buildings', len(d['buildings']), 'in', len(R), 'parts, materials', dict(Counter(r[3] for r in R)), 'shops', len(shops)); p.save('buildings.json')
 if __name__ == '__main__': main()
