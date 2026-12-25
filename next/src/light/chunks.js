@@ -32,7 +32,7 @@ vec3 lUv(vec2 p, float k) { return vec3((p - lMap.xy) * lMap.zw, k); }
 // how high the ground lies there, and its rise per metre east and south
 ${LAND_F}
 // bridges: a height above the ground becomes one above the deck for whoever is up there; for the rest, how much of the sky the bridge above leaves
-${HILLS ? `float under(inout vec3 g, vec3 n) { vec4 a = texture(lTown, lUv(g.xz, 6.)); if (a.b < .01) return 1.; float h = (a.r * 65280. + a.g * 255.) / 65535. * 32.; if (g.y > h - 1.5 && n.y > -.5) { g.y -= h * smoothstep(.1, .4, a.b); return 1.; } float c = a.b * smoothstep(.8, 2.2, h - g.y); return 1. - c * mix(.93, .8, smoothstep(2., 9., h)); }` : 'float under(inout vec3 g, vec3 n) { return 1.; }'}
+${HILLS ? `float under(inout vec3 g, vec3 n) { vec3 q = lUv(g.xz, 6.); vec2 e = abs(q.xy - .5); vec4 a = texture(lTown, q); if (a.b < .01 || max(e.x, e.y) > .499 /* the map ends here: a bridge on its edge would go on for ever */) return 1.; float h = (a.r * 65280. + a.g * 255.) / 65535. * 32.; if (g.y > h - 1.5 && n.y > -.5) { g.y -= h * smoothstep(.1, .4, a.b); return 1.; } float c = a.b * smoothstep(.8, 2.2, h - g.y); return 1. - c * mix(.93, .8, smoothstep(2., 9., h)); }` : 'float under(inout vec3 g, vec3 n) { return 1.; }'}
 // snow lies in patches at first and at last; least, most: how much of the surface it hides once it lies (cleared and trodden places keep some of their own colour)
 const vec3 SNOW = vec3(.80, .85, .905), TRODDEN = vec3(.56, .585, .62), SLUSH = vec3(.27, .275, .285);
 float snH(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
