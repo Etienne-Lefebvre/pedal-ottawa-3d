@@ -14,7 +14,7 @@ const away = ({ box: [x0, z0, x1, z1] }, x, z) => Math.hypot(Math.max(x0 - x, 0,
 export class Blocks {
   /** reach: how far from the rider blocks are built, in metres. */
   constructor(renderer, scene, reach = 1000) {
-    this.r = renderer; this.scene = scene; this.reach = reach; this.all = new Map(); this.up = new Set(); this.known = new Set(); this.fns = []; this.job = null; this.asked = 0; this.at = [0, 0]; this.lost = 0;
+    this.r = renderer; this.scene = scene; this.reach = reach; this.all = new Map(); this.up = new Set(); this.known = new Set(); this.fns = []; this.job = null; this.asked = 0; this.at = [0, 0]; this.lost = 0; this.seen = new WeakSet(); this.waits = false;
     for (const [x, z, bytes] of MAP.head.blocks) this.all.set(x + '_' + z, { k: x + '_' + z, x, z, bytes, box: [x * SIZE, z * SIZE, (x + 1) * SIZE, (z + 1) * SIZE], pack: null, asked: false, stood: false, curbs: [], paint: [] });
     // an empty stage for sending shapes to the graphics card before anybody sees them
     this.dot = new THREE.WebGLRenderTarget(1, 1); this.stage = new THREE.Scene(); this.eye = new THREE.Camera(); this.prop = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); this.prop.frustumCulled = false; this.stage.add(this.prop);
@@ -31,12 +31,14 @@ export class Blocks {
   }
   *raise(b) {
     const w = this.w, G = b.group = new THREE.Group(), first = !b.stood; G.name = 'block ' + b.k; G.visible = false; G.matrixAutoUpdate = false; this.scene.add(G); b.houses = new THREE.Group(); b.houses.matrixAutoUpdate = false; G.add(b.houses);
-    yield* w.ground.build(b); yield; const walls = yield* w.city.raise(b.k, b.b, b.box, b.houses); yield; if (first) { w.streets.solids(walls); yield; }
-    yield* w.ground.road.build(b); yield; b.names = nameSigns(b.s.head.signs, G); yield; w.sky.town.add(b.k, b.b); yield;
-    if (first) { b.stood = true; b.L = w.props.stand(b); yield; this.known.add(b); for (const f of this.fns) { f(b); yield; } }
+    this.does = 'ground'; yield* w.ground.build(b); yield; this.does = 'houses'; const walls = yield* w.city.raise(b.k, b.b, b.box, b.houses); yield; if (first) { this.does = 'walls'; w.streets.solids(walls); yield; }
+    this.does = 'road'; yield* w.ground.road.build(b); yield; this.does = 'names'; b.names = nameSigns(b.s.head.signs, G); yield; this.does = 'light'; w.sky.town.add(b.k, b.b); yield;
+    if (first) { this.does = 'street furniture'; b.stood = true; b.L = yield* w.props.stand(b); yield; this.known.add(b); this.does = 'telling'; for (const f of this.fns) { f(b); yield; } }
     // shapes and pictures go to the graphics card now, a few at a time, so that no frame has to wait for all of them
-    const L = []; G.traverse(o => { if (o.isMesh) L.push(o); }); let n = 0; for (const o of L) { shed(o.geometry); for (const a of [...Object.values(o.geometry.attributes), o.geometry.index]) n += a?.array?.byteLength || 0; this.send(o.geometry); if (n > ONCE) { n = 0; yield; } }
+    this.does = 'sending'; const L = []; G.traverse(o => { if (o.isMesh) L.push(o); }); let n = 0; for (const o of L) { shed(o.geometry); for (const a of [...Object.values(o.geometry.attributes), o.geometry.index]) n += a?.array?.byteLength || 0; this.send(o.geometry); if (n > ONCE) { n = 0; yield; } }
     for (const t of [...w.city.pictures(b.k), b.names?.map]) if (t) { this.r.initTexture(t); yield; }
+    // and so do the programs of materials that nobody has used yet: the ride goes on while the graphics card makes them
+    { const fresh = L.filter(o => [].concat(o.material).filter(m => !this.seen.has(m) && this.seen.add(m)).length); let busy = fresh.length; if (!this.w.compile) busy = 0; if (busy) this.w.compile({ traverse: f => fresh.forEach(f), traverseVisible() {} }).catch(() => {}).then(() => { busy = 0; }); while (busy) { this.waits = true; yield; } } /* not at the start, where all of them are made side by side */
     G.updateMatrixWorld(true); G.updateMatrixWorld = still; G.visible = true; this.up.add(b);
   }
   send(g) { const r = this.r, t = r.getRenderTarget(); this.prop.geometry = g; r.setRenderTarget(this.dot); r.render(this.stage, this.eye); r.setRenderTarget(t); this.prop.geometry = null; }
@@ -53,12 +55,12 @@ export class Blocks {
   update(x, z, ms) {
     const t0 = performance.now(), L = this.near(x, z, this.reach + AHEAD); this.at = [x, z]; for (const b of L) if (!b.asked && this.asked < FILES) this.fetch(b);
     for (const b of this.up) if (away(b, x, z) > this.reach + BEHIND) { this.drop(b); break; }
-    do { if (!this.job) { const b = L.find(b => b.pack && !this.up.has(b) && b.d < this.reach); if (!b) break; this.job = this.raise(b); this.job.b = b; } this.step(); } while (performance.now() - t0 < ms);
+    do { if (!this.job) { const b = L.find(b => b.pack && !this.up.has(b) && b.d < this.reach); if (!b) break; this.job = this.raise(b); this.job.b = b; } this.step(); } while (!this.waits && performance.now() - t0 < ms);
   }
   /** Building asks for the ground itself, never for the ice on it. */
-  step() { const was = FROZEN.at; FROZEN.at = null; let end = true; try { end = this.job.next().done; } finally { FROZEN.at = was; if (end) this.job = null; } }
+  step() { this.waits = false; const was = FROZEN.at; FROZEN.at = null; let end = true; try { end = this.job.next().done; } finally { FROZEN.at = was; if (end) this.job = null; } }
   /** Fetches and builds everything within r metres, behind the loading screen. */
   async open(x, z, r, tell) {
-    const L = this.near(x, z, r); let t = performance.now(); for (;;) { const left = L.filter(b => !this.up.has(b)); tell?.(1 - left.length / (L.length || 1)); if (!left.length) return; if (left.some(b => b.tries > 3)) throw new Error('blocks'); for (const b of left) if (!b.asked && this.asked < 8) this.fetch(b); if (!this.job) { const b = left.find(b => b.pack); if (!b) { await new Promise(r => setTimeout(r, 15)); continue; } this.job = this.raise(b); this.job.b = b; } while (this.job) { this.step(); if (performance.now() - t > 40) { await rest(); t = performance.now(); } } }
+    const L = this.near(x, z, r); let t = performance.now(); for (;;) { const left = L.filter(b => !this.up.has(b)); tell?.(1 - left.length / (L.length || 1)); if (!left.length) return; if (left.some(b => b.tries > 3)) throw new Error('blocks'); for (const b of left) if (!b.asked && this.asked < 8) this.fetch(b); if (!this.job) { const b = left.find(b => b.pack); if (!b) { await new Promise(r => setTimeout(r, 15)); continue; } this.job = this.raise(b); this.job.b = b; } while (this.job) { this.step(); if (this.waits || performance.now() - t > 40) { await rest(); t = performance.now(); } } }
   }
 }

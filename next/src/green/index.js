@@ -19,7 +19,7 @@ export class Greenery {
     F.plant(all); this.lawn = new Lawn(S, (geo, max, name) => { const c = new Copies(this.scene, geo, geo.userData.a, max, name); c.m.castShadow = false; return c; }); return this;
   }
   /** What the trees of one block stand in: a square of soil in a sidewalk, worn ground in a lawn. */
-  stand(b) { const S = this.s, out = []; for (const o of this.by.get(b.k) || []) { const on = S.surface(o.x, o.z), { girth } = o; if (on !== 1 && on !== 2) continue; const q = S.nearest(o.x, o.z, 20, 7), k = on === 1 ? clamp(girth / .3, .7, 1.4) : clamp(girth / .3, .5, 1.6); out.push({ x: o.x, y: on === 1 ? KERB : KERB + .012, z: o.z, yaw: on === 1 ? Math.atan2(q?.dz ?? 0, q?.dx ?? 1) : o.yaw, sx: k, sy: 1, tint: o.tint, phase: 0, kind: this.pot[on] }); } this.forest.more(out); }
+  *stand(b) { const S = this.s, out = []; let n = 0; for (const o of this.by.get(b.k) || []) { if (!(++n & 15)) yield; const on = S.surface(o.x, o.z), { girth } = o; if (on !== 1 && on !== 2) continue; const q = S.nearest(o.x, o.z, 20, 7), k = on === 1 ? clamp(girth / .3, .7, 1.4) : clamp(girth / .3, .5, 1.6); out.push({ x: o.x, y: on === 1 ? KERB : KERB + .012, z: o.z, yaw: on === 1 ? Math.atan2(q?.dz ?? 0, q?.dx ?? 1) : o.yaw, sx: k, sy: 1, tint: o.tint, phase: 0, kind: this.pot[on] }); } this.forest.more(out); }
   bake(renderer) { this.forest.bake(renderer); }
   /** The trees have lost their leaves, or have them again: new pictures for the far ones. */
   season(bare) { if (this.forest.r) this.forest.bake(undefined, bare > .6 ? 1 : 0); }

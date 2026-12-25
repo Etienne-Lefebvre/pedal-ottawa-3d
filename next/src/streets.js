@@ -10,6 +10,12 @@ class Grid { constructor(c = C) { this.c = c; this.m = new Map(); } cell(x, z) {
   add(v, x1, z1, x2, z2) { const c = this.c; for (let i = Math.floor(Math.min(x1, x2) / c); i <= Math.floor(Math.max(x1, x2) / c); i++) for (let j = Math.floor(Math.min(z1, z2) / c); j <= Math.floor(Math.max(z1, z2) / c); j++) { const k = key(i, j); let a = this.m.get(k); if (!a) this.m.set(k, a = []); a.push(v); } }
   tight() { for (const [k, a] of this.m) this.m.set(k, a.slice()); }
   near(x, z, r) { const c = this.c, L = [], i1 = Math.floor((x + r) / c), j0 = Math.floor((z - r) / c), j1 = Math.floor((z + r) / c); for (let i = Math.floor((x - r) / c); i <= i1; i++) for (let j = j0; j <= j1; j++) { const a = this.m.get(key(i, j)); if (a) for (let k = 0; k < a.length; k++) L.push(a[k]); } return L; } }
+/** Writes v into every spot of a picture of 512 x 512 whose middle lies in the triangle. */
+function fill(r, ax, az, bx, bz, cx, cz, v) {
+  const lo = Math.max(0, Math.ceil(Math.min(az, bz, cz) - .5)), hi = Math.min(511, Math.floor(Math.max(az, bz, cz) - .5));
+  for (let j = lo; j <= hi; j++) { const z = j + .5; let x0 = 1e9, x1 = -1e9, x; if (az <= z !== bz <= z) { x = ax + (bx - ax) * (z - az) / (bz - az); if (x < x0) x0 = x; if (x > x1) x1 = x; } if (bz <= z !== cz <= z) { x = bx + (cx - bx) * (z - bz) / (cz - bz); if (x < x0) x0 = x; if (x > x1) x1 = x; } if (cz <= z !== az <= z) { x = cx + (ax - cx) * (z - cz) / (az - cz); if (x < x0) x0 = x; if (x > x1) x1 = x; }
+    const p = Math.max(0, Math.ceil(x0 - .5)), q = Math.min(511, Math.floor(x1 - .5)); if (p <= q) r.fill(v, j * 512 + p, j * 512 + q + 1); }
+}
 export { Grid };
 
 export class Streets {
@@ -66,7 +72,7 @@ export class Streets {
   surface(x, z, up = LEVEL) { const l = levelAt(x, z, up), v = this.look(x, z, l); return v < 0 && (up || topAt(x, z)) ? this.look(x, z, !l) : v; }
   look(x, z, up) {
     const T = this.g.tile, tx = Math.floor(x / T), tz = Math.floor(z / T), k = (up ? 'up' : '') + tx + ',' + tz; let r = this.rasters.get(k);
-    if (r === undefined) { const t = (up ? this.g.over : this.g.tiles).get(tx + ',' + tz); r = null; if (t) { const c = new OffscreenCanvas(512, 512), g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#000'; g.fillRect(0, 0, 512, 512); for (const L of [t, t.under]) if (L) [1, 4, 2, 3, 0].forEach(q => { const { V, I } = L, [vo, , io, n] = L.layers[q]; g.fillStyle = g.strokeStyle = `rgb(${((q & 3 || q >> 2) + 1) * 40},0,0)`; g.beginPath(); const X = i => (V[(vo + i) * 2] - 2000) / 50, Z = i => (V[(vo + i) * 2 + 1] - 2000) / 50; for (let i = io; i < io + n; i += 3) { g.moveTo(X(I[i]), Z(I[i])); g.lineTo(X(I[i + 1]), Z(I[i + 1])); g.lineTo(X(I[i + 2]), Z(I[i + 2])); g.closePath(); } g.fill(); }); const d = g.getImageData(0, 0, 512, 512).data; r = new Int8Array(262144); for (let i = 0; i < 262144; i++) r[i] = Math.round(d[i * 4] / 40) - 1; } if (r) this.rasters.set(k, r); /* a block that hasn't arrived yet may come later */ if (this.rasters.size > 120) this.rasters.delete(this.rasters.keys().next().value); }
+    if (r === undefined) { const t = (up ? this.g.over : this.g.tiles).get(tx + ',' + tz); r = null; if (t) { r = new Int8Array(262144).fill(-1); for (const L of [t, t.under]) if (L) for (const q of [1, 4, 2, 3, 0]) { const { V, I } = L, [vo, , io, n] = L.layers[q], v = q & 3 || q >> 2, X = i => (V[(vo + i) * 2] - 2000) / 50, Z = i => (V[(vo + i) * 2 + 1] - 2000) / 50; for (let i = io; i < io + n; i += 3) fill(r, X(I[i]), Z(I[i]), X(I[i + 1]), Z(I[i + 1]), X(I[i + 2]), Z(I[i + 2]), v); } } if (r) this.rasters.set(k, r); /* a block that hasn't arrived yet may come later */ if (this.rasters.size > 120) this.rasters.delete(this.rasters.keys().next().value); }
     return r ? r[Math.min(511, (z - tz * T) * 2 | 0) * 512 + Math.min(511, (x - tx * T) * 2 | 0)] : -1;
   }
   /** Is this spot on the light rail's tracks? */

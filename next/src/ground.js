@@ -84,11 +84,11 @@ export function buildGround(pack, T, scene) {
         const [vo, vn, io, ii] = rec.layers[k]; if (!ii) continue; let p, n, ix = I.subarray(io, io + ii); const y = Y[k], drop = k === 1 && ramps.get(tx + ',' + tz);
         if (drop) { const f = new Float32Array(vn * 2); for (let i = 0; i < vn * 2; i++) f[i] = (V[vo * 2 + i] - 2000) / 100; const c = cutRamps(f, ix, drop, tx * S, tz * S, y); p = c.pos; n = c.nor; ix = c.idx; }
         else { p = new Float32Array(vn * 3); n = new Float32Array(vn * 3); for (let i = 0; i < vn; i++) { p[i * 3] = (V[(vo + i) * 2] - 2000) / 100; p[i * 3 + 1] = y; p[i * 3 + 2] = (V[(vo + i) * 2 + 1] - 2000) / 100; n[i * 3 + 1] = 1; } } hilly[k] = { p, n, ix, y }; }
-      yield; const L = on(up, () => layTile(Array.from({ length: 5 }, (_, k) => hilly[k]), tx * S, tz * S)); yield;
+      yield; const L = yield* layTile(Array.from({ length: 5 }, (_, k) => hilly[k]), tx * S, tz * S, up);
       for (let k = 0; k < 5; k++) { let g = L[k]; if (g && below) g = clear(g, tx * S, tz * S); if (!g) continue; if (k > 1) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); const m = new THREE.Mesh(g, mats[k]); m.position.set(tx * S, 0, tz * S); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'ground'; group.add(m); if (up) tops.push([g, tx * S, tz * S]); }
       yield; }
     // kerbstones. Paint, ironwork and the rest come from src/road/index.js
-    for (const [up, below] of [[0], [0, 1], [1]]) { const kb = new Kerbs(); on(up, () => { for (const r of g.recs) if (r.up === up && !!r.below === !!below) for (const [, l] of r.kerbs) kb.add(l, ramps.get(r.tx + ',' + r.tz) || []); }); yield; if (!kb.n) continue; const m = on(up, () => kb.mesh(stones, KERB)); if (below) { m.geometry = clear(m.geometry); if (!m.geometry) continue; } m.name = 'curbs'; group.add(m); yield; }
+    for (const [up, below] of [[0], [0, 1], [1]]) { const kb = new Kerbs(); for (const r of g.recs) if (r.up === up && !!r.below === !!below) { let n = 0; for (const [, l] of r.kerbs) { on(up, () => kb.add(l, ramps.get(r.tx + ',' + r.tz) || [])); if (!(++n & 15)) yield; } } yield; if (!kb.n) continue; const m = on(up, () => kb.mesh(stones, KERB)); if (below) { m.geometry = clear(m.geometry); if (!m.geometry) continue; } m.name = 'curbs'; group.add(m); yield; }
     yield* decks(group, tops, box);
   };
   // water, bridges, embankment

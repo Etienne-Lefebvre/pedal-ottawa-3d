@@ -37,9 +37,11 @@ export function cut(g, V, n, I, tol) {
 
 /** Lays the layers of one tile (roads, paving, lawns, gravel): layers = [{ P: [x, z, ...], I }] in the grid's own coordinates. All of them share one pattern of squares, large where the ground is even,
  *  so that a layer a centimetre above another stays above it. Returns [{ P: [x, z, ...], I }]; whoever calls sets each corner on the ground. */
-export function lay(g, layers, tri, { tol = .008, most = 8 } = {}) {
+export function lay(...a) { const w = laying(...a); for (;;) { const r = w.next(); if (r.done) return r.value; } }
+/** The same a piece at a time, for whoever has other things to do in between. */
+export function* laying(g, layers, tri, { tol = .008, most = 8 } = {}) {
   const { cell, minX, minZ, cols, rows, heights } = g, H = (i, j) => heights[Math.max(0, Math.min(rows - 1, j)) * cols + Math.max(0, Math.min(cols - 1, i))], E = 1e-6, NK = 1 << 20, node = (i, j) => (j + 65536) * NK + i + 65536;
-  let i0 = 1e9, j0 = 1e9, i1 = -1e9, j1 = -1e9; const work = layers.map(({ P, I }) => {
+  let i0 = 1e9, j0 = 1e9, i1 = -1e9, j1 = -1e9; const outline = ({ P, I }) => {
     if (!I.length) return null; const U = new Float64Array(P.length); for (let k = 0; k < P.length; k += 2) { const u = U[k] = (P[k] - minX) / cell, v = U[k + 1] = (P[k + 1] - minZ) / cell; if (Math.abs(u - Math.round(u)) < 1e-5) U[k] = Math.round(u); if (Math.abs(v - Math.round(v)) < 1e-5) U[k + 1] = Math.round(v); i0 = Math.min(i0, Math.floor(u)); i1 = Math.max(i1, Math.ceil(u)); j0 = Math.min(j0, Math.floor(v)); j1 = Math.max(j1, Math.ceil(v)); }
     // the outline: edges that only one triangle has, with the layer on their left
     const ids = new Map(), id = new Int32Array(P.length / 2); for (let k = 0; k < id.length; k++) { const q = Math.round(U[k * 2] * 4000) * 16777216 + Math.round(U[k * 2 + 1] * 4000); let w = ids.get(q); if (w === undefined) ids.set(q, w = k); id[k] = w; }
@@ -48,7 +50,8 @@ export function lay(g, layers, tri, { tol = .008, most = 8 } = {}) {
     const L = [], cells = new Set(), near = new Map(), rowsOf = new Map(); for (const [k, n] of edges) { const q = k % N, p = (k - q) / N; for (let r = 0; r < n; r++) L.push([U[p * 2], U[p * 2 + 1], U[q * 2], U[q * 2 + 1]]); }
     L.forEach((s, w) => { const [a, b, c, d] = s, x0 = Math.min(a, c), x1 = Math.max(a, c), z0 = Math.min(b, d), z1 = Math.max(b, d); for (let j = Math.floor(z0); j <= Math.floor(z1); j++) { const m = j + .5; if (z0 < m && z1 >= m) { if (!rowsOf.has(j)) rowsOf.set(j, []); rowsOf.get(j).push(a + (c - a) * (m - b) / (d - b)); }
       const lo = z1 - z0 < E ? x0 : Math.min(...[Math.max(z0, j), Math.min(z1, j + 1)].map(z => a + (c - a) * (z - b) / (d - b))), hi = z1 - z0 < E ? x1 : Math.max(...[Math.max(z0, j), Math.min(z1, j + 1)].map(z => a + (c - a) * (z - b) / (d - b))); for (let i = Math.floor(lo - E); i <= Math.floor(hi + E); i++) { const q = node(i, j); if (!near.has(q)) near.set(q, []); near.get(q).push(w); if (within(s, i, j, i + 1, j + 1)) cells.add(q); } } });
-    for (const r of rowsOf.values()) r.sort((p, q) => p - q); return { L, cells, near, inside: (i, j) => { const r = rowsOf.get(j); if (!r) return false; let n = 0; while (n < r.length && r[n] < i + .5) n++; return (n & 1) === 1; } }; });
+    for (const r of rowsOf.values()) r.sort((p, q) => p - q); return { L, cells, near, inside: (i, j) => { const r = rowsOf.get(j); if (!r) return false; let n = 0; while (n < r.length && r[n] < i + .5) n++; return (n & 1) === 1; } }; };
+  const work = []; for (const l of layers) { work.push(outline(l)); yield; }
   // does a piece of this edge lie inside the square, not merely along its side?
   function within([a, b, c, d], x0, z0, x1, z1) { let t0 = 0, t1 = 1; for (const [p, q, lo, hi] of [[a, c - a, x0, x1], [b, d - b, z0, z1]]) { if (Math.abs(q) < 1e-12) { if (p <= lo + E || p >= hi - E) return false; continue; } const m = (lo - p) / q, n = (hi - p) / q; t0 = Math.max(t0, Math.min(m, n)); t1 = Math.min(t1, Math.max(m, n)); } if (t1 - t0 < 1e-9) return false; const m = (t0 + t1) / 2, x = a + (c - a) * m, z = b + (d - b) * m; return x > x0 + E && x < x1 - E && z > z0 + E && z < z1 - E; }
   /** Where one long side meets several short ones (beside a ramp, say), the long side is cut at their corners, so that they cancel out as they should. */
@@ -63,7 +66,7 @@ export function lay(g, layers, tri, { tol = .008, most = 8 } = {}) {
   const used = new Set(), leaves = [], even = (i, j, s) => { const a = H(i, j), b = H(i + s, j), c = H(i, j + s), d = H(i + s, j + s); if (s === 1) return Math.abs(a + d - b - c) / 2 <= tol; for (let q = 0; q <= s; q++) for (let p = 0; p <= s; p++) { const u = p / s, v = q / s, y = u >= v ? a + (b - a) * u + (d - b) * v : a + (c - a) * v + (d - c) * u; if (Math.abs(H(i + p, j + q) - y) > tol) return false; } return Math.abs(a + d - b - c) / 2 <= tol; };
   const state = (i, j, s) => work.map(w => { if (!w) return 0; let any = 0, all = 1; for (let q = j; q < j + s; q++) for (let p = i; p < i + s; p++) { if (w.cells.has(node(p, q))) return 2; if (w.inside(p, q)) any = 1; else all = 0; } return any ? all ? 1 : 2 : 0; }); // 0 none, 1 all of it, 2 a part
   const split = (i, j, s) => { const st = state(i, j, s); if (st.every(v => !v)) return; const e = even(i, j, s); if (!e && s > 1) { const h = s / 2; split(i, j, h); split(i + h, j, h); split(i, j + h, h); split(i + h, j + h, h); return; } for (const [p, q] of [[i, j], [i + s, j], [i, j + s], [i + s, j + s]]) used.add(node(p, q)); leaves.push([i, j, s, st, e]); };
-  for (let j = Math.floor(j0 / most) * most; j < j1; j += most) for (let i = Math.floor(i0 / most) * most; i < i1; i += most) split(i, j, most);
+  for (let j = Math.floor(j0 / most) * most; j < j1; j += most) { for (let i = Math.floor(i0 / most) * most; i < i1; i += most) split(i, j, most); yield; }
   // ---- fill them
   const out = layers.map(() => ({ P: [], I: [], at: new Map() })), stats = { whole: 0, part: 0, rough: 0 };
   const put = (o, u, v) => { const k = Math.round(u * 4000) * 67108864 + Math.round(v * 4000); let i = o.at.get(k); if (i === undefined) { o.at.set(k, i = o.P.length / 2); o.P.push(minX + u * cell, minZ + v * cell); } return i; };
@@ -90,7 +93,7 @@ export function lay(g, layers, tri, { tol = .008, most = 8 } = {}) {
   };
   const clean = R => { const q = R.filter((p, k) => { const r = R[(k + 1) % R.length]; return Math.abs(p[0] - r[0]) + Math.abs(p[1] - r[1]) > 2e-5; }); return q; }, holds = (R, p) => { let c = false; for (let i = 0, j = R.length - 1; i < R.length; j = i++) if (R[i][1] > p[1] !== R[j][1] > p[1] && p[0] < (R[j][0] - R[i][0]) * (p[1] - R[i][1]) / (R[j][1] - R[i][1]) + R[i][0]) c = !c; return c; };
   const emitRing = (o, C) => { if (C.length === 3) { o.I.push(...C.map(p => put(o, p[0], p[1]))); return; } emit(o, C, []); };
-  for (const [i, j, s, st, e] of leaves) { const R = ring(i, j, s); work.forEach((w, k) => {
+  let turn = 0; for (const [i, j, s, st, e] of leaves) { if (!(++turn & 63)) yield; const R = ring(i, j, s); work.forEach((w, k) => {
     if (!st[k]) return; const o = out[k]; if (st[k] === 1 && (e || R.length === 4)) { whole(o, i, j, s, R); return; } const segs = new Set(); for (let q = j; q < j + s; q++) for (let p = i; p < i + s; p++) for (const v of w.near.get(node(p, q)) || []) segs.add(v); const inside = (x, z) => { let c = 0; for (const [a, b, d, f] of w.L) if (b > z !== f > z && x < a + (d - a) * (z - b) / (f - b)) c ^= 1; return !!c; };
     const mark = o.I.length, C2 = e ? [R] : [[[i, j], [i + 1, j], [i + 1, j + 1]], [[i, j], [i + 1, j + 1], [i, j + 1]]]; for (const C of C2) { const m = [0, 0]; for (const p of C) { m[0] += p[0] / C.length; m[1] += p[1] / C.length; } if (!part(o, w, C, segs, () => inside(m[0], m[1]))) { o.I.length = mark; stats.rough++; (o.rough ??= []).push([i, j, s]); break; } } }); }
   // where an outline could not be followed (a map error, mostly): the triangles as they came, cut to the square
