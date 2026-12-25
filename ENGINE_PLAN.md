@@ -287,6 +287,8 @@ The user drew a red line on a map of Ottawa and asked for everything inside it. 
 | Sights, deliveries, start places | 27, 9, 10 | 47, 15, 24 |
 | Buses | what crosses the centre | 4,539 trips on 73 lines |
 | Map files | all of it at the start | 6.6 MB at the start, then 59 kB for every 512 m block one comes near; 22 MB in all |
+| Speed at 2560 × 1440 | High 49 to 97 pictures a second, Medium 51 to 100, Low 97 to 204. The slowest is still Bank Street in the rain at night; the new districts are as fast as the centre or faster |
+| Memory | 1.8 GB on the graphics card right after the start, 1.0 GB at a phone's settings. The page itself takes about 430 MB on a phone, 80 more than the small map, and no more after twenty jumps across the city |
 
 **How.** The city is cut into blocks of 512 m. The rules of the game (streets, signals, heights) are known everywhere from the start, the walls of the houses once their block has been built for the first time; shapes exist only within about 900 m of the rider and are built in small steps between two pictures. Beyond that stand plain houses on a coarse ground.
 
