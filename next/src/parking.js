@@ -5,7 +5,7 @@ import { U, hash, clamp } from './data.js';
 import { Grid } from './streets.js';
 import { model } from './world.js';
 import { Still, melt } from './still.js';
-import { onTop } from './land.js';
+import { land, onTop } from './land.js';
 const BODY = [0x0d0e11, 0x0d0e11, 0x15171b, 0x3d4248, 0x565b61, 0x7a8086, 0xa9aeb2, 0xa9aeb2, 0xe6e7e5, 0xe6e7e5, 0xf0f0ee, 0x18243c, 0x1d2f52, 0x24303a, 0x6d1218, 0x8c1c1e, 0x1f3a31, 0x4a5a66, 0xb9a988, 0x2f6a8a], VAN = [0xf1f1ee, 0xf1f1ee, 0xe4e6e6, 0xf1f1ee, 0x2b3034, 0x9aa0a4];
 // share of the row, length, half width with mirrors folded, colours, lamp height front and back, and the colours of the driver we take out
 const CARS = [
@@ -36,6 +36,7 @@ export class Parking {
     const cars = CARS.map(() => []), marks = [], shades = []; const tot = CARS.reduce((a, c) => a + c.p, 0), seen = new Set(); for (let m = 0; m < ids.length; m++) { const n = ids[m], [x, z, a, curb] = P.subarray(m * 4, m * 4 + 4), c = Math.cos(a), s = Math.sin(a);
       if (!curb) for (const k of [-1, 1]) { const mx = x - s * 1.35 * k, mz = z + c * 1.35 * k, key = Math.round(mx * 2) + ',' + Math.round(mz * 2); if (seen.has(key)) continue; for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) seen.add((Math.round(mx * 2) + i) + ',' + (Math.round(mz * 2) + j)); marks.push({ x: mx, y: .014, z: mz, yaw: Math.atan2(c, -s), scale: [.1, 1, 4.3] }); }
       if (hash(n, 812) > TAKEN) continue; let R = hash(n, 5) * tot, i = 0; while (i < CARS.length - 1 && (R -= CARS[i].p) > 0) i++; const T = CARS[i], out = hash(n, 71) < .8 ? 1 : -1, off = (hash(n, 9) - .5) * .5, X = x + c * off, Z = z + s * off, yaw = Math.atan2(c * out, -s * out) + (hash(n, 13) - .5) * .05;
+      { const Y = [[0, 0], [1, 1], [1, -1], [-1, 1], [-1, -1]].map(([u, v]) => land(X + c * u * T.L / 2 - s * v * T.w, Z + s * u * T.L / 2 + c * v * T.w)); if (Math.max(...Y) - Math.min(...Y) > .8) continue; } // nobody parks on a bank or against a ramp
       cars[i].push({ x: X, y: 0, z: Z, yaw, color: T.c[Math.floor(hash(n, 17) * T.c.length)], id: n, dirt: (T.grime || 0) + (1 - (T.grime || 0)) * hash(n, 19) }); shades.push({ x: X, y: .016, z: Z, yaw, scale: [T.w * 2 + .5, 1, T.L + .55] }); this.boxes.add([X, Z, c, s, T.L / 2, T.w - .06, 0], X - 3, Z - 3, X + 3, Z + 3); }
     cars.forEach((L, i) => this.fleet[CARS[i].id]?.more(L)); this.fleet['bay marks']?.more(marks); this.fleet['car shade']?.more(shades);
   }

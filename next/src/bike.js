@@ -4,7 +4,7 @@ import { box, cyl, ball, tube, rod, torus, rbox, merge, capsule, paint, lathe } 
 import { clamp, damp, lerp, U, angleTo } from './data.js';
 import { model } from './world.js';
 import { single, materials, streetAt } from './kit.js';
-import { LOOK } from './light/finish.js'; import { wear } from './hero/finish.js'; import { hands, sleeves, shade, load as dressArms } from './rider.js';
+import { LOOK } from './light/finish.js'; import { L as LIGHT } from './light/chunks.js'; import { wear } from './hero/finish.js'; import { hands, sleeves, shade, load as dressArms } from './rider.js';
 const LIVERIES = [{ id: 'city', body: 0x1d4b57, trim: 0xd8d3c4 }]; // one bike, dark teal with cream
 import { Feel } from './feel.js';
 import { HILLS, land, level, lie } from './land.js';
@@ -64,7 +64,7 @@ export class Bike {
     this.fork.updateMatrix(); this.head.updateMatrix(); this.arms.turn.multiplyMatrices(this.fork.matrix, this.head.matrix); this.folds(dt, turn); streetAt(dt, this.pos.x, this.pos.z, this.s); // the cuffs follow the bars, the shoulders stay
     if (this.view) { const ft = this.feel.foot; this.body.position.copy(OFF).multiplyScalar(ft); this.far.scale.y = 1 - .55 * ft; this.far.position.y = 1.14 * .55 * ft; } if (this.view) for (const L of this.legs) { const a = -this.crank + (L.s > 0 ? 0 : Math.PI), px = -.17, fy = .3 - Math.sin(a) * px, fzz = .04 + Math.cos(a) * px, hx = L.s * .1, H = new THREE.Vector3(hx, 1.06, .22 - this.stand * .06), F = new THREE.Vector3(L.s * .15, fy + .075, fzz + .04).lerp(DOWN, L.s < 0 ? this.feel.foot : 0).sub(this.body.position), d = H.distanceTo(F), l = .43, cs = clamp(d / (2 * l), 0, .999), mid = H.clone().add(F).multiplyScalar(.5), dir = F.clone().sub(H).normalize(), out = new THREE.Vector3(0, .0, -1).addScaledVector(dir, dir.z).normalize(), K = mid.addScaledVector(out, l * Math.sqrt(1 - cs * cs)); const aim = (o, A, B) => { o.position.copy(A); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), B.clone().sub(A).normalize()); }; aim(L.t, H, K); aim(L.k, K, F); }
     // the lamp only dims, never hides: one light fewer would rebuild every shader
-    const mph = Math.round(Math.abs(this.v) * 2.23694); this.lampL.intensity = U.uNight.value * 60; this.mph = mph;
+    const mph = Math.round(Math.abs(this.v) * 2.23694); this.lampL.intensity = U.uNight.value * (60 - 40 * LIGHT.lSnow.value.x) /* snow throws back several times what asphalt does: a full lamp burns it out */; this.mph = mph;
   }
   /** The cloth of the sleeves shifts as the bars turn, as she leans on them to brake and with each push on the pedals. */
   folds(dt, turn) { const f = this.arms.fold, b = Math.sin(this.crank) * .05 * this.effort * (1 + this.stand), k = .12 + this.brake * .22 - this.stand * .3 + clamp(this.bump * 4, -.15, .15); f.x = damp(f.x, clamp(k + b - turn / .32, -.6, 1.3), 9, dt); f.y = damp(f.y, clamp(k - b + turn / .32, -.6, 1.3), 9, dt); }

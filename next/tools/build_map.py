@@ -486,7 +486,13 @@ def main():
     walk = [q for g in walk for q in (polys(g.difference(below.buffer(1))) if g.intersects(below) else [g]) if q.area > .5]; walk = [q for g in walk for q in (polys(g.difference(BANK_LAWN)) if g.intersects(BANK_LAWN) else [g]) if q.area > .5]
     # the City's outlines run on over the edge of a slope (Nepean Point, the river's cliffs): what is steeper than about 35 degrees is paved only where a path is mapped
     sheer = unary_union(steep(.7, 12)).difference(unary_union([w['line'].buffer(max(.7, w['w'] / 2) + .4, quad_segs=2) for w in d['ways'] if w['on'] and not w['up']] + roads)); shapely.prepare(sheer)
-    walk = [q for g in walk for q in (polys(g.difference(sheer)) if sheer.intersects(g) else [g]) if q.area > .5]; hard = [q for g in hard for q in (polys(g.difference(sheer)) if sheer.intersects(g) else [g]) if q.area > .5]
+    scraps = []
+    def level(g):     # what is left of a sidewalk between two steep places is no sidewalk when it is that small
+        if not sheer.intersects(g): return [g]
+        out = []
+        for q in polys(g.difference(sheer)): (scraps if q.area < min(40, .6 * g.area) else out).append(q)
+        return out
+    walk = [q for g in walk for q in level(g)]; log('scraps of sidewalk between steep places left out: %d, %d m2' % (len(scraps), sum(q.area for q in scraps))); hard = [q for g in hard for q in (polys(g.difference(sheer)) if sheer.intersects(g) else [g]) if q.area > .5]
     walk, tar = split_walks(walk, trails); log('pathways in the City\'s outlines', round(sum(g.area for g in tar)), 'm2')
     towny = unary_union([g.buffer(11, quad_segs=2) for g in town]).difference(unary_union([g.buffer(4.5, quad_segs=2) for g in dwell])); log('roads', len(roads), 'corners', len(corners), 'lots', len(lots), 'sidewalks', len(walk), 'paths', len(paths))
     # ---- crosswalks, where they are mapped; signals and stop signs at the ends of streets

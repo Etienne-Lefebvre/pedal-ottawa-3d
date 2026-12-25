@@ -22,6 +22,7 @@ npm run data:osm                                                        # everyt
 .venv/Scripts/python.exe -I tools/fetch-ottawa-heights.py               # the City's building heights
 .venv/Scripts/python.exe -I tools/fetch-wide-sidewalks.py               # the City's sidewalks, for street widths
 .venv/Scripts/python.exe -I tools/fetch-wide-trees.py                   # the City's trees
+node tools/build-border.mjs                      # js/ottawa-border.js: which side of the river is Gatineau, for the street signs
 .venv/Scripts/python.exe -I tools/fetch-ottawa-buses.py [YYYY-MM-DD]    # next/data/buses.z, one day of OC Transpo's timetable
 ```
 
