@@ -29,7 +29,7 @@ export const levelAt = (x, z, up) => !deckAt(x, z) ? 0 : up ? 1 : rise(x, z) < .
 export const topAt = (x, z) => deckAt(x, z) ? 1 : 0;
 export const allDecks = () => D.list;
 /** The rise that leaves enough headroom under bridge n (from 0). */
-export const need = n => D.list[n].slab + HEAD;
+export const need = n => D.list[n].closed ? 99 : D.list[n].slab + HEAD; // (a closed one is a street on a wall: nothing is under it)
 
 /** Every edge of every bridge in pieces of about 1 m: f(deck, a, b, outward, rise at a, rise at b, metres along). Points outside the map are left out. */
 export function alongRims(f) {

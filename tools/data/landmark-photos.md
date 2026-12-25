@@ -56,6 +56,8 @@ only looked at.
 - [National War Memorial, Elgin St, Ottawa (491759) (9450281706)](https://commons.wikimedia.org/wiki/File:National_War_Memorial,_Elgin_St,_Ottawa_%28491759%29_%289450281706%29.jpg), CC BY 2.0
 - [Monument commemoratif de guerre du Canada - 07](https://commons.wikimedia.org/wiki/File:Monument_commemoratif_de_guerre_du_Canada_-_07.jpg), CC BY-SA 4.0
 - [National War Memorial in Ottawa 08 2025](https://commons.wikimedia.org/wiki/File:National_War_Memorial_in_Ottawa_08_2025.jpg), CC BY-SA 4.0
+- [National War Memorial at night (Canada)](https://commons.wikimedia.org/wiki/File:National_War_Memorial_at_night_%28Canada%29.JPG), CC BY-SA 3.0 (the floodlight)
+- [Never forgotten](https://commons.wikimedia.org/wiki/File:Never_forgotten.jpg), CC BY 2.0 (the floodlight)
 
 ## Château Laurier
 
@@ -75,6 +77,7 @@ only looked at.
 - [National Arts Centre](https://commons.wikimedia.org/wiki/File:National_Arts_Centre.jpg), CC BY-SA 3.0
 - [Ottawa - ON - National Arts Centre](https://commons.wikimedia.org/wiki/File:Ottawa_-_ON_-_National_Arts_Centre.jpg), CC BY-SA 3.0
 - [National Arts Centre and Rideau Canal](https://commons.wikimedia.org/wiki/File:National_Arts_Centre_and_Rideau_Canal.JPG), CC BY-SA 3.0
+- [Rideau Canal, UNESCO World Heritage](https://commons.wikimedia.org/wiki/File:Rideau_Canal,_UNESCO_World_Heritage.jpg), CC BY 2.0 (the lane on its wall, the openings below it, and the terrace with planters)
 - [National Arts Centre 2010](https://commons.wikimedia.org/wiki/File:National_Arts_Centre_2010.JPG), CC BY-SA 4.0
 - [National Arts Centre detail](https://commons.wikimedia.org/wiki/File:National_Arts_Centre_detail.jpg), CC BY 2.0
 - [Centre national des Arts - 01](https://commons.wikimedia.org/wiki/File:Centre_national_des_Arts_-_01.jpg), CC BY-SA 4.0

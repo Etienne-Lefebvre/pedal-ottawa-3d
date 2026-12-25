@@ -81,6 +81,16 @@ export function buildArtsCentre() {
     for (let k = 0; k <= 11; k++) m.box(...at(1 + ((L - 2) * k) / 11, 0.35), 0.4, 0.4, FOOT, 30.4, { rot });
     m.box(...at(L / 2, 0.45), L / 2, 0.5, 30.3, 33.05, { rot, bottom: true, top: { color: m.style.trim } });
   }
+  { // The lane beside the canal stands on a wall (its deck and parapet belong to the map: WALL in next/tools/build_map.py): the openings below it, and planters on the terrace at its foot
+    const { ox, oz, ux, uz } = ARTS_CENTRE_FRAME, L = Math.hypot(ux, uz), l = Math.hypot(26.7, 13.7), a = 26.7 / l, b = 13.7 / l, foot = 23.15;
+    const at = (s, d) => { const x = 14.8 + a * s + b * d - ox, z = -294.5 + b * s - a * d - oz; return [(x * ux + z * uz) / L, (z * ux - x * uz) / L]; }, edge = (s) => (s < 16 ? 4.1 : 4.1 - (0.3 * (s - 16)) / 28) + 0.03;
+    const p = at(0, 0), q = at(1, 0), rot = Math.atan2(q[1] - p[1], q[0] - p[0]);
+    for (let s = 3; s < 43; s += 4) {
+      m.wall(at(s + 0.4, edge(s + 0.4)), at(s + 3.6, edge(s + 3.6)), foot - 0.3, foot + 2.5, { kind: 'glass', color: [0.012, 0.013, 0.013], data: [3.2, 2.8, 0, 0.35] });
+      m.box(...at(s + 2, edge(s + 2) + 0.06), 1.75, 0.1, foot + 2.5, foot + 2.68, { rot, bottom: true, color: m.style.trim });
+    }
+    for (const s of [6, 14, 22, 30, 38]) { m.box(...at(s, 8), 1.9, 0.95, foot - 0.5, foot + 0.62, { rot, color: [0.3, 0.28, 0.25], top: { color: [0.05, 0.036, 0.022] } }); }
+  }
   m.prism(SOUTH, 30, 35.1, { top: paving });
   m.parapet(SOUTH, 35.1, 0.95, 0.4);
   m.prism(NORTH, 26, 36.2, { top: paving });

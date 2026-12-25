@@ -121,6 +121,8 @@ const PAVING = `
   float grime = smoothstep(.42, .75, n2.r * .6 + n3.r * .4) * .26 + smoothstep(1.1, .15, kd + (n3.r - .5) * .5) * .20 + .22 * wr.z * n3.r; c *= 1. - grime; if (uFine > .5) { vec4 n5 = texture2D(tN, w / 5.3 + .31); float sq = n5.g * .72 + n3.a * .20 + n4.r * .08, sp = smoothstep(.565, .64, sq), rim = sp * smoothstep(.70, .62, sq); c *= 1. - (.20 * sp + .14 * rim) * smoothstep(60., 20., far); }
   c = mix(c, vec3(.060, .072, .030) * (.6 + n3.r), (1. - joint) * smoothstep(.42, .62, n2.b * .25 + n1.g * .5 + n2.g * .25 + wr.y * .25) * .7); // moss keeps to the joints
   c *= 1. - .26 * wr.y * smoothstep(.38, .66, n2.r * .5 + n3.r * .5); c = mix(c, vec3(.17, .12, .06) * (.5 + n2.b), dt.a * wr.y * .8 * nearby); c *= 1. - .30 * dt.b * smoothstep(.55, .7, n2.r) * nearby;
+  { float bare = (k > 2.5 && k < 3.5 ? 0. : 1.) * (1. - smoothstep(.74, .83, dot(normalize(vNormal), viewMatrix[1].xyz) + (n3.r - .5) * .08)); // nobody paves the side of a cliff: ground steeper than about 35 degrees is grey limestone in beds, as in green/lawn.js
+    if (bare > .002) { float y = (vP.y + (n2.g - .5) * .9) / .85 + n1.r * 3., bed = fract(y), one = fract(sin(floor(y) * 12.9898) * 43758.5), gap = smoothstep(.0, .10, bed) * smoothstep(1., .93, bed); c = mix(c, mix(mix(vec3(.135, .132, .124), vec3(.255, .248, .23), one * .5 + n3.r * .55) * mix(.42, 1., gap), vec3(.07, .095, .03) * (.6 + n3.g), smoothstep(.5, .64, n2.b) * .7), bare); nn *= 1. - bare; } }
   diffuseColor.rgb = c; nn = nn + tilt; nn = ax * nn.x + ay * nn.y; gN = normalize(vec3(nn.x, 1., nn.y)); gShut = .5 + .5 * st.on;
   ${WETTEN('.56', '.30', '-.045 - .03 * joint + dip')}`;
 
