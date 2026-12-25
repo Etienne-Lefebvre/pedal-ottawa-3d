@@ -20,15 +20,16 @@ const iceMat = () => { const m = patch(new THREE.MeshStandardMaterial(), 'skate'
 const flat = (ring, y) => { const P = ring.map(p => new THREE.Vector2(p[0], p[1])), I = THREE.ShapeUtils.triangulateShape(P, []).flat(), g = new THREE.BufferGeometry(), p = new Float32Array(P.length * 3), n = new Float32Array(P.length * 3); P.forEach((q, i) => { p.set([q.x, y, q.y], i * 3); n[i * 3 + 1] = 1; });
   for (let i = 0; i < I.length; i += 3) { const [a, b, c] = [P[I[i]], P[I[i + 1]], P[I[i + 2]]]; if ((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x) > 0) [I[i + 1], I[i + 2]] = [I[i + 2], I[i + 1]]; } g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 3)); g.setIndex(I); return g; };
 
-/** The snow swept off the ice, heaped along its edge. ring: the ice on its inside; room(x, z, outwards) says how wide the heap can be and whether it ends at a wall. */
+/** The snow swept off the ice, heaped along its edge. ring: the ice on its inside; room(x, z, outwards) says how wide the heap can be and whether it ends at a wall. In lengths of some 300 m, so that only what is in sight gets drawn. */
 function banks(ring, height, room, clear) {
   const n = ring.length, area = ring.reduce((s, [x, z], i) => { const [u, w] = ring[(i + 1) % n]; return s + x * w - u * z; }, 0), edge = i => { const [a, b] = ring[i % n], [c, d] = ring[(i + 1) % n], k = Math.sign(area) / (Math.hypot(c - a, d - b) || 1); return [(d - b) * k, -(c - a) * k]; };
-  const pos = [], ix = [], ACROSS = [0, .3, .75, 1.25, 1.9, 2.6], RISE = [0, .16, .4, .47, .38, .3], lump = (x, z) => Math.sin(x * .9 + z * .4) * .4 + Math.sin(x * .31 - z * .83) * .35 + Math.sin(x * 2.7 + z * 1.9) * .25;
+  const pos = [], ACROSS = [0, .3, .75, 1.25, 1.9, 2.6], RISE = [0, .16, .4, .47, .38, .3], lump = (x, z) => Math.sin(x * .9 + z * .4) * .4 + Math.sin(x * .31 - z * .83) * .35 + Math.sin(x * 2.7 + z * 1.9) * .25;
   for (let i = 0; i < n; i++) { const [ax, az] = ring[i], [bx, bz] = ring[(i + 1) % n], m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 1.1)), n0 = edge(i + n - 1), n1 = edge(i), n2 = edge(i + 1);
     for (let k = 0; k < m; k++) { const t = k / m, x = ax + (bx - ax) * t, z = az + (bz - az) * t, w0 = Math.max(0, .5 - t), w2 = Math.max(0, t - .5), nx = n1[0] * (1 - w0 - w2) + n0[0] * w0 + n2[0] * w2, nz = n1[1] * (1 - w0 - w2) + n0[1] * w0 + n2[1] * w2, L = Math.hypot(nx, nz) || 1, R = room(x, z, nx / L, nz / L);
       ACROSS.forEach((d, c) => { const out = Math.min(d, R.wide) + (c && c < 5 ? lump(z * 1.3, x) * .08 : 0), px = x + nx / L * out, pz = z + nz / L * out, last = c === ACROSS.length - 1, up = clear(px, pz) || (last && !R.wall) ? 0 : RISE[c] * (1 + .5 * lump(px, pz)) * Math.min(1, R.wide / 1.2); pos.push(px, height(px, pz) + up - .02, pz); }); } }
-  const C = ACROSS.length, rows = pos.length / 3 / C; for (let r = 0; r < rows; r++) for (let c = 0; c + 1 < C; c++) { const a = r * C + c, b = (r + 1) % rows * C + c; ix.push(...(area > 0 ? [a, a + 1, b, b, a + 1, b + 1] : [a, b, a + 1, b, b + 1, a + 1])); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals(); return g;
+  const C = ACROSS.length, rows = pos.length / 3 / C, out = []; pos.push(...pos.slice(0, C * 3)); // round to the first row again
+  for (let from = 0; from < rows; from += 320) { const m = Math.min(320, rows - from), ix = []; for (let r = 0; r < m; r++) for (let c = 0; c + 1 < C; c++) { const a = r * C + c, b = a + C; ix.push(...(area > 0 ? [a, a + 1, b, b, a + 1, b + 1] : [a, b, a + 1, b, b + 1, a + 1])); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos.slice(from * C * 3, (from + m + 1) * C * 3), 3)); g.setIndex(ix); g.computeVertexNormals(); out.push(g); } return out;
 }
 
 /** Boxes in the axes of a stair or a hut: x to the right of whoever looks along yaw, y up, z ahead. */
@@ -65,10 +66,10 @@ function buildSigns(B, group) {
 
 export class Skateway {
   constructor(scene, gp) {
-    readIce(gp); const was = FROZEN.at, G = this.group = new THREE.Group(); G.name = 'skateway'; const add = (g, m, cast) => { const q = new THREE.Mesh(g, m); q.castShadow = !!cast; q.receiveShadow = true; G.add(q); return q; }, rinks = SHEETS.slice(1), mat = iceMat();
+    readIce(gp); const was = FROZEN.at, G = this.group = new THREE.Group(); G.name = 'skateway'; const add = (g, m, cast) => { const q = new THREE.Mesh(g, m); q.castShadow = !!cast; q.receiveShadow = true; G.add(q); return q; }, rinks = SHEETS.filter(q => !q.canal), mat = iceMat();
     const wall = (x, z, a, b) => { let d = .3; while (d < 7 && onCanal(x + a * d, z + b * d)) d += .15; return d >= 7 ? { wide: 2.6, wall: false } : { wide: d + .05, wall: true }; }, S = () => iceHeight(), bare = (x, z) => onStairs(x, z, .5) || byHut(x, z);
     add(flat(SKATEWAY, iceHeight()), mat); for (const r of rinks) add(drape(flat(r.ring, RINK)), mat); FROZEN.at = null; const snow = new THREE.MeshStandardMaterial({ color: new THREE.Color(.80, .85, .905), roughness: .9, side: THREE.DoubleSide }); snow.name = 'snow bank'; snow.defines = { ...snow.defines, NO_SNOW: '' };
-    add(banks(SKATEWAY, S, wall, bare), snow, true); for (const r of rinks) add(banks(r.ring, (x, z) => land(x, z, 0) + KERB + .03, () => ({ wide: 1.7, wall: false }), () => false), snow, true); FROZEN.at = was;
+    for (const g of banks(SKATEWAY, S, wall, bare)) add(g, snow, true); for (const r of rinks) for (const g of banks(r.ring, (x, z) => land(x, z, 0) + KERB + .03, () => ({ wide: 1.7, wall: false }), () => false)) add(g, snow, true); FROZEN.at = was;
     const B = new Boxes(); buildStairs(B); buildHuts(B); buildSigns(B, G); B.meshes(G); scene.add(G); this.things = things();
   }
   /** Out of season there is nothing here. */

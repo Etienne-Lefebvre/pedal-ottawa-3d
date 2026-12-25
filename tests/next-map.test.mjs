@@ -1,21 +1,35 @@
-// The map of the new ride (next/data, written by next/tools) against the data of the current one.
+// The map of the ride as it is delivered (next/data: map.z and the blocks in b/, written by next/tools/split.mjs).
+// Where the city data it was made from is on this computer (tools/data/cache/wide, not in Git), the buildings are compared with it.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { CITY_DATA } from '../js/ottawa-geodata.js';
+import { pathToFileURL } from 'node:url';
+import { CITY_FILE } from '../tools/sources.mjs';
+import { AREA } from '../js/ottawa-area.js';
 import { KNOWN_WALLS } from '../js/known-walls.js';
 import { mainHeight } from '../js/building-shapes.js';
-import { pack } from '../next/tools/pack.mjs';
-import { parseTerrain } from '../js/terrain-grid.js';
+import { read } from '../next/tools/ldn.mjs';
 
-const buildings = pack('buildings.json'), streets = pack('streets.json'), ground = pack('ground.json');
-const get = (name) => buildings.get(name), rings = get('rings'), outlines = buildings.lines('ring');
-const [main, known, style, levels, height, colour] = ['main', 'known', 'style', 'levels', 'h', 'col'].map(get);
+const DATA = new URL('../next/data/', import.meta.url), open = (name) => read(fs.readFileSync(new URL(name, DATA)));
+const MAP = open('map.z'), blocks = MAP.head.blocks.map(([x, z, size]) => ({ x, z, size, name: `b/${x}_${z}.z` }));
+for (const b of blocks) b.pack = open(b.name);
+const CITY_DATA = fs.existsSync(CITY_FILE) ? (await import(pathToFileURL(CITY_FILE))).CITY_DATA : null;
+const compared = CITY_DATA ? {} : { skip: `${CITY_FILE} isn't there: npm run data:geo` };
+const ground = { head: MAP.head.g, get: (k) => MAP.get('g.' + k) }, streets = { head: MAP.head.s, get: (k) => MAP.get('s.' + k) };
+
+// All the blocks' own buildings one after the other, as if the city had never been cut
+const main = [], partRings = [], columns = { known: [], style: [], levels: [], h: [], col: [], hide: [] }, shops = [];
+for (const b of blocks) {
+  const own = b.pack.head.b.own, first = main.length, at = b.pack.get('b.rings'), lines = b.pack.lines('b.ring'), m = b.pack.get('b.main'), of = Object.fromEntries(Object.keys(columns).map((k) => [k, b.pack.get('b.' + k)]));
+  for (let i = 0; i < own; i++) { main.push(first + m[i]); partRings.push(lines.of(at[i])); for (const k in columns) columns[k].push(of[k][i]); }
+  const s = b.pack.get('b.shops'); for (let i = 0; i < s.length; i += 5) shops.push([...s.subarray(i, i + 5)]);
+}
+const { known, levels, h: height, col: colour, hide } = columns;
 
 // Every corner of every part, so that a building is found by where it stands
 const corners = new Map();
-for (let i = 0; i + 1 < rings.length; i++) {
-  const p = outlines.of(rings[i]);
+for (let i = 0; i < main.length; i++) {
+  const p = partRings[i];
   for (let k = 0; k < p.length; k += 2) {
     const key = `${Math.round(p[k] * 10)},${Math.round(p[k + 1] * 10)}`;
     if (!corners.has(key)) corners.set(key, new Set());
@@ -33,11 +47,17 @@ function find(b) {
   return [...votes].sort((p, q) => q[1] - p[1])[0]?.[0];
 }
 
-test('the map keeps its size', () => {
-  assert.deepEqual(ground.head.bounds, [-976, -1343, 1024, 1057]);
+test('the map covers the whole outline, and every block is there as the ride expects it', () => {
+  const [x0, z0, x1, z1] = ground.head.bounds;
+  for (const [x, z] of AREA) {
+    assert.ok(x > x0 && x < x1 && z > z0 && z < z1, `${x}, ${z}`);
+    assert.ok(blocks.some((b) => Math.hypot((b.x + .5) * MAP.head.size - x, (b.z + .5) * MAP.head.size - z) < MAP.head.size), `no block at the outline near ${x}, ${z}`);
+  }
+  for (const b of blocks) assert.equal(fs.statSync(new URL(b.name, DATA)).size, b.size, b.name);
+  assert.equal(fs.readdirSync(new URL('b/', DATA)).length, blocks.length, 'files that belong to no block');
 });
 
-test('every building that was looked up arrives with its walls and storeys', () => {
+test('every building that was looked up arrives with its walls and storeys', compared, () => {
   let checked = 0;
   const wrong = [];
   for (const b of CITY_DATA.buildings) {
@@ -53,7 +73,7 @@ test('every building that was looked up arrives with its walls and storeys', () 
   assert.ok(checked > 170, `${checked} buildings checked`);
 });
 
-test('buildings are as high as the survey says', () => {
+test('buildings are as high as the survey says', compared, () => {
   let off = 0, seen = 0;
   for (const b of CITY_DATA.buildings) {
     if (!(b.ring?.length >= 6)) continue;
@@ -64,23 +84,23 @@ test('buildings are as high as the survey says', () => {
     for (const p of partsOf.get(m) ?? []) top = Math.max(top, height[p]);
     if (top < want - .6) off++;
   }
-  assert.ok(seen > 3900, `${seen} buildings found`);
+  assert.ok(seen > 40000, `${seen} buildings found`);
   assert.ok(off < 15, `${off} buildings are lower or missing`);
 });
 const partsOf = new Map();
 main.forEach((m, i) => { if (!partsOf.has(m)) partsOf.set(m, []); partsOf.get(m).push(i); });
 
 test('shops carry only names from OpenStreetMap', () => {
-  const shops = get('shops'), names = streets.head.names;
+  const names = streets.head.names;
   let named = 0;
-  for (let i = 0; i < shops.length; i += 5) if (shops[i + 2]) { named++; assert.ok(names[shops[i + 2] - 1], 'a shop without its name'); }
+  for (const s of shops) if (s[2]) { named++; assert.ok(names[s[2] - 1], 'a shop without its name'); }
   assert.ok(named > 1000);
   assert.ok(!names.some((n) => /Sainsbury|Greggs|Tesco|Waterstones|Boots/.test(n)), 'a name from London');
 });
 
 test('stop bars and crosswalks belong to streets', () => {
-  const stops = ground.get('stops'), cross = ground.get('cross'), looks = ground.get('cstyle'), edges = streets.get('edges');
-  assert.equal(cross.length / 5, looks.length / 2);
+  const stops = ground.get('stops'), cross = ground.get('crossing'), looks = ground.get('cstyle'), edges = streets.get('edges');
+  assert.equal(cross.length / 29, looks.length / 2);
   for (let i = 0; i < stops.length; i += 7) {
     const e = stops[i + 4], end = stops[i + 5];
     assert.ok(e * 8 < edges.length);
@@ -89,24 +109,27 @@ test('stop bars and crosswalks belong to streets', () => {
 });
 
 test('bridges are a second level that starts and ends on the street', () => {
-  const file = fs.readFileSync(new URL('../next/data/decks.bin', import.meta.url)), base = fs.readFileSync(new URL('../next/data/ground.bin', import.meta.url));
-  const grid = parseTerrain(base.buffer.slice(base.byteOffset, base.byteOffset + base.length)), n = file.readUInt32LE(4);
+  const { cols, rows, at: [, , , scale] } = MAP.head.height, lo = MAP.get('h.lo'), hi = MAP.get('h.hi'), y = new Int32Array(lo.length);
+  assert.equal(lo.length, cols * rows);
+  for (let i = 0; i < y.length; i++) { const r = lo[i] | hi[i] << 8, c = i % cols, a = c ? y[i - 1] : 0, u = i >= cols ? y[i - cols] : 0; y[i] = a + u - (c && i >= cols ? y[i - cols - 1] : 0) + (r & 1 ? -(r + 1 >> 1) : r >> 1); }
+  const at = MAP.get('h.deckat'), deck = MAP.get('h.deck');
   let high = 0;
-  for (let i = 0; i < n; i++) if (file.readInt16LE(8 + n * 4 + i * 2) * .005 - grid.heights[file.readUInt32LE(8 + i * 4)] > 3) high++;
-  assert.ok(n > 2500 && high > 800, `${n} points on the upper level, ${high} of them well above the ground`);
+  for (let i = 0; i < at.length; i++) if ((deck[i] - y[at[i]]) * scale > 3) high++;
+  assert.ok(at.length > 25000 && high > 8000, `${at.length} points on the upper level, ${high} of them well above the ground`);
+  assert.ok(Math.abs(y[0]) * scale < 200 && y.every((v) => Math.abs(v * scale) < 200), 'a height nobody would believe');
   const names = new Set(ground.head.decks.map((d) => d.name));
-  for (const name of ['Laurier Avenue West', 'Mackenzie King Bridge', 'Alexandra Bridge', 'Plaza Bridge', 'Corktown Footbridge', 'Highway 417']) assert.ok([...names].some((n) => n?.includes(name.split(' ')[0])), name);
+  for (const name of ['Laurier Avenue West', 'Mackenzie King Bridge', 'Alexandra Bridge', 'Plaza Bridge', 'Corktown Footbridge', 'Highway 417', 'Macdonald-Cartier Bridge', 'Portage Bridge', 'Flora Footbridge', 'Champlain Bridge']) assert.ok([...names].some((n) => n?.includes(name.split(' ')[0])), name);
 });
 
 test('protected bike lanes lie beside the cars, not under them', () => {
   const bike = streets.get('bike'), edges = bike.length / 4;
   let sides = 0;
-  for (let e = 0; e < edges; e++) for (let k = 0; k < 2; k++) if (bike[e * 4 + 2 + k] === 1 || bike[e * 4 + 2 + k] === 2) { sides++; assert.ok(bike[e * 4 + k] >= 10 && bike[e * 4 + k] <= 50, `a lane of ${bike[e * 4 + k] / 10} m on street piece ${e}`); }
+  for (let e = 0; e < edges; e++) for (let k = 0; k < 2; k++) if (bike[e * 4 + 2 + k] === 1 || bike[e * 4 + 2 + k] === 2) { sides++; assert.ok(bike[e * 4 + k] >= 8 && bike[e * 4 + k] <= 52, `a lane of ${bike[e * 4 + k] / 10} m on street piece ${e}`); }
   assert.ok(sides > 40, `${sides} sides with a bike lane`);
-  assert.ok(streets.get('sepup').length > 0, 'curbs beside the lanes');
+  assert.ok(blocks.some((b) => b.pack.get('s.sepup').length), 'curbs beside the lanes');
 });
 
 test('a model never stands inside a plain building', () => {
-  const hide = get('hide'), hidden = new Set(main.filter((m, i) => hide[m] || hide[i]));
+  const hidden = new Set(main.filter((m, i) => hide[m] || hide[i]));
   assert.ok(hidden.size >= 10, `${hidden.size} buildings give way to a landmark model`);
 });

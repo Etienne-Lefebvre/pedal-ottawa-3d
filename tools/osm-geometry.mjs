@@ -1,5 +1,6 @@
 // tools/osm-geometry.mjs — OpenStreetMap geometry in the world frame (js/ottawa-frame.js), shared by the data tools:
 // projection of Overpass `out geom` coordinates, ring simplification, multipolygon assembly and clipping to the frame.
+import './wide.mjs';
 import { WORLD_BOUNDS, lonLatToWorld } from '../js/ottawa-frame.js';
 
 const [MIN_X, MIN_Z, MAX_X, MAX_Z] = WORLD_BOUNDS;

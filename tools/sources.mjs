@@ -1,6 +1,7 @@
-// tools/sources.mjs — where the data tools read their sources: the centre alone, as in the first ride, or the whole map of the new one.
-//   OTTAWA_MAP=wide    the whole map (FRAME.wide in js/ottawa-frame.js, outline in js/ottawa-area.js). Its files are in tools/data/cache/wide/
+// tools/sources.mjs — where the data tools read their sources: the whole map (FRAME.wide in js/ottawa-frame.js, outline in js/ottawa-area.js), whose files are in tools/data/cache/wide/.
+//   OTTAWA_MAP=small   the centre alone, as in the first ride (tools/wide.mjs)
 //   OTTAWA_CACHE=...   another place for tools/data/cache, for a second copy of the project
+import './wide.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { WIDE, WORLD_BOUNDS } from '../js/ottawa-frame.js';

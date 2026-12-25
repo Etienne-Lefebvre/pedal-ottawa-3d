@@ -1,10 +1,11 @@
 """A drawing of the map files as seen from above, to check them by eye before any ride:  picture.py out.png [x0 z0 x1 z1] [pixels a metre]"""
-import base64, json, os, sys
+import json, os, sys
 import numpy as np
 from PIL import Image, ImageDraw
-D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data')
+C0 = os.environ.get('OTTAWA_CACHE') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'tools', 'data', 'cache')
+D = os.path.join(C0, 'next' if os.environ.get('OTTAWA_MAP') == 'small' else 'wide', 'built')
 def load(f):
-    raw = b''.join(base64.b64decode(s) for s in json.load(open(os.path.join(D, f)))); n = int.from_bytes(raw[4:8], 'little'); h = json.loads(raw[8:8 + n]); return h, lambda k: np.frombuffer(raw, h['sections'][k][0], h['sections'][k][2], 8 + n + h['sections'][k][1])
+    raw = open(os.path.join(D, f.replace('.json', '.pack')), 'rb').read(); n = int.from_bytes(raw[4:8], 'little'); h = json.loads(raw[8:8 + n]); return h, lambda k: np.frombuffer(raw, h['sections'][k][0], h['sections'][k][2], 8 + n + h['sections'][k][1])
 out = sys.argv[1]; b = [float(v) for v in sys.argv[2:6]] or [-976, -1343, 1024, 1057]; k = float(sys.argv[6]) if len(sys.argv) > 6 else 1
 im = Image.new('RGB', (int((b[2] - b[0]) * k), int((b[3] - b[1]) * k)), (30, 30, 34)); d = ImageDraw.Draw(im); P = lambda x, z: ((x - b[0]) * k, (z - b[1]) * k)
 h, g = load('ground.json'); V, I = g('v').reshape(-1, 2), g('i'); C = [(92, 92, 96), (196, 192, 184), (120, 158, 92), (190, 160, 110), (128, 120, 132)]

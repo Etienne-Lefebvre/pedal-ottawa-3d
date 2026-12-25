@@ -12,7 +12,8 @@
 // Frame: js/ottawa-frame.js (UTM 18N offset: x = east, z = south, metres). Terrain heights live in
 // data/ottawa-terrain.bin (tools/fetch-ottawa-terrain.py, then tools/build-ottawa-terrain.mjs).
 // usage: node tools/build-ottawa-geodata.mjs [out.js]
-// With OTTAWA_MAP=wide it builds the whole map of the new ride from tools/data/cache/wide/ into there (tools/sources.mjs).
+// It builds the whole map of the new ride from tools/data/cache/wide/ into there. With OTTAWA_MAP=small it builds the first ride's map, the centre alone, from the files above (tools/sources.mjs).
+import './wide.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { FRAME, WORLD_BOUNDS, lonLatToWorld, utmToWorld } from '../js/ottawa-frame.js';

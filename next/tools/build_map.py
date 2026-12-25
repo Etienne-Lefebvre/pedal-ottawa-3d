@@ -5,7 +5,7 @@ usage: .venv/Scripts/python.exe next/tools/build_map.py      reads tools/data/ca
 With OTTAWA_MAP=wide: the whole map, from tools/data/cache/wide/ottawa.json to tools/data/cache/wide/built/{ground,buildings,streets}.bin (then next/tools/split.mjs)
 World axes: x = metres east, z = metres south of Laurier and Elgin. Heights in these files are above the street, but water levels and building bases are above H0.
 """
-import base64, json, math, os, re, sys, time
+import json, math, os, re, sys, time
 from collections import Counter, defaultdict
 from multiprocessing import Pool
 import numpy as np, shapely
@@ -15,8 +15,8 @@ from shapely.strtree import STRtree
 import mapbox_earcut as earcut
 import parking      # next/tools/parking.py
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')); CACHE = os.environ.get('OTTAWA_CACHE') or os.path.join(ROOT, 'tools/data/cache'); WIDE = os.environ.get('OTTAWA_MAP') == 'wide'
-SRC = os.path.join(CACHE, 'wide/ottawa.json' if WIDE else 'next/ottawa.json'); OUT = os.path.join(CACHE, 'wide/built') if WIDE else os.path.join(ROOT, 'next/data'); TERRAIN = os.path.join(CACHE, 'wide/terrain.bin') if WIDE else os.path.join(ROOT, 'data/ottawa-terrain.bin')
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')); CACHE = os.environ.get('OTTAWA_CACHE') or os.path.join(ROOT, 'tools/data/cache'); WIDE = os.environ.get('OTTAWA_MAP') != 'small'
+SRC = os.path.join(CACHE, 'wide/ottawa.json' if WIDE else 'next/ottawa.json'); OUT = os.path.join(CACHE, 'wide/built' if WIDE else 'next/built'); TERRAIN = os.path.join(CACHE, 'wide/terrain.bin') if WIDE else os.path.join(ROOT, 'data/ottawa-terrain.bin')
 PAST = 250      # the city goes on this far past the outline of the whole map, metres (MARGIN in tools/sources.mjs is a little more)
 TILE, T0 = 256.0, time.time(); sys.stdout.reconfigure(encoding='utf-8', errors='replace')      # (names such as Kichi Zībī)
 def log(*a): print('%5.1fs' % (time.time() - T0), *a, flush=True)
@@ -66,7 +66,7 @@ def bike_sides(w):
     """what a street leaves to bikes on its left and right, in tenths of a metre, and what is painted there: 0 nothing, 1 a lane along the street, 2 a lane against it, 3 and 4 arrows in the car lane"""
     out = [int(round(v * 10)) for v in w['bike']]
     for right, c in enumerate(w['cyc'] or '--'):
-        along = (right or w['one']) == (not c.islower()); out.append(0 if c not in 'LlS' else (1 if along else 2) + (2 if c == 'S' else 0))
+        along = (right or w['one']) == (not c.islower()); out.append(0 if c not in 'LlS' or (c != 'S' and out[right] < 8) else (1 if along else 2) + (2 if c == 'S' else 0))
     return out
 def cycling(s, d):
     """the bike paths and protected lanes, the curbs between those lanes and the traffic, and where bikes cross a street"""
@@ -147,9 +147,7 @@ class Pack:
         s.add(name + '.at', np.cumsum([0] + [len(l) for l in ls]).astype(np.uint32)); s.add(name + '.xy', (np.concatenate(ls) if ls else np.zeros((0, 2))).astype(dtype).ravel())
     def save(s, name, extra=None):
         h = json.dumps(dict(sections=s.head, **(extra or {})), ensure_ascii=False, separators=(',', ':')).encode(); h += b' ' * (-(len(h) + 8) % 8)
-        raw = b'LDN1' + len(h).to_bytes(4, 'little') + h + b''.join(s.data); n = 786432; path = os.path.join(OUT, name)
-        if WIDE: os.makedirs(OUT, exist_ok=True); path = path.replace('.json', '.pack'); open(path, 'wb').write(raw); log(path, len(raw) // 1024, 'KB'); return
-        open(path, 'w', newline='\n').write('[\n' + ',\n'.join('"' + base64.b64encode(raw[i:i + n]).decode() + '"' for i in range(0, len(raw), n)) + '\n]\n'); log(name, os.path.getsize(path) // 1024, 'KB')
+        raw = b'LDN1' + len(h).to_bytes(4, 'little') + h + b''.join(s.data); path = os.path.join(OUT, name.replace('.json', '.pack')); os.makedirs(OUT, exist_ok=True); open(path, 'wb').write(raw); log(path, len(raw) // 1024, 'KB')
 def mesh(g):
     v, t, n = [], [], 0
     for p in polys(g):

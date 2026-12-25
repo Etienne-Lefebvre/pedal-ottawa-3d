@@ -19,6 +19,19 @@ export const JOBS = [
     go: 'The pancakes are on the table already.', va: 'Les crêpes sont déjà sur la table.', end: 'Poured. Nobody has said a word since.', fin: 'Versé. Plus personne ne dit un mot.' },
   { id: 'parcel', item: 'parcel', name: 'A parcel for the Château', fr: 'Un colis pour le Château', from: ['Elgin and Gladstone', 'Elgin et Gladstone', 440, 750], to: ['Château Laurier', 'Château Laurier', -112, -440],
     go: 'A guest left one shoe behind, all the way down Elgin.', va: 'Une personne de passage a oublié une chaussure, tout au bout d’Elgin.', end: 'It fits. No pumpkin in sight.', fin: 'Elle va parfaitement. Aucune citrouille en vue.' },
+  // longer ones, beyond the centre
+  { id: 'maps', item: 'rolls', name: 'Old maps, new wall', fr: 'Vieilles cartes, nouveau mur', from: ['Museum of History', 'Musée de l’histoire', -1368, -702], to: ['War Museum', 'Musée de la guerre', -1692, 502],
+    go: 'On loan from one museum to the other, over the river. Keep them dry.', va: 'Prêtées par un musée à l’autre, de l’autre côté de la rivière. Gardez-les au sec.', end: 'Hung straight at the third try.', fin: 'Accrochées droit, au troisième essai.' },
+  { id: 'espresso', item: 'coffee', name: 'Espresso, quickly', fr: 'Des espressos, et vite', from: ['Little Italy', 'Petite Italie', -1491, 1809], to: ['Flora Footbridge', 'Passerelle Flora', 985, 1825],
+    go: 'Someone on the bridge swears nobody can bring it hot from Preston Street.', va: 'Quelqu’un sur la passerelle jure que personne ne peut l’apporter chaud de la rue Preston.', end: 'Still hot. A bet has been lost.', fin: 'Encore chaud. Un pari est perdu.' },
+  { id: 'chapter', item: 'books', name: 'The last chapter', fr: 'Le dernier chapitre', from: ['Carleton University', 'Université Carleton', -617, 4636], to: ['Library and Archives', 'Bibliothèque et Archives', -1140, 200],
+    go: 'Written overnight, printed at dawn, due before the doors close.', va: 'Écrit de nuit, imprimé à l’aube, attendu avant la fermeture.', end: 'Stamped and filed. Go and sleep.', fin: 'Tamponné et classé. Au lit, maintenant.' },
+  { id: 'laces', item: 'skates', name: 'Skates on the wrong chair', fr: 'Des patins sur la mauvaise chaise', from: ['Hintonburg', 'Hintonburg', -2427, 1810], to: ['Dow’s Lake', 'Lac Dow', -1100, 2753],
+    go: 'Forgotten in a kitchen. The rest of the family is on the ice already.', va: 'Oubliés dans une cuisine. Le reste de la famille est déjà sur la glace.', end: 'Laced up. Last one across the lake buys the hot chocolate.', fin: 'Lacés. La dernière personne à traverser le lac paie le chocolat chaud.' },
+  { id: 'bulbs', item: 'tulips', name: 'Flowers for the front table', fr: 'Des fleurs pour la grande table', from: ['Dow’s Lake', 'Lac Dow', -1167, 2588], to: ['Rideau Hall', 'Rideau Hall', 90, -2560],
+    go: 'From one end of the city to the other. The guests arrive tonight.', va: 'D’un bout à l’autre de la ville. Les convives arrivent ce soir.', end: 'In the middle of the table, as if they had grown there.', fin: 'Au milieu de la table, comme si elles y avaient poussé.' },
+  { id: 'brunch', item: 'syrup', name: 'Brunch in the park', fr: 'Un brunch au parc', from: ['Old Hull', 'Vieux-Hull', -2087, -460], to: ['Strathcona Park', 'Parc Strathcona', 1543, -910],
+    go: 'Good syrup crosses rivers. So do you.', va: 'Le bon sirop traverse les rivières. Vous aussi.', end: 'The blanket is sticky and everybody is happy.', fin: 'La couverture colle et tout le monde est content.' },
 ];
 /** The time for gold, in seconds: a brisk ride of so many metres, and a little for the lights. */
 export const par = len => Math.round(len / 9 + 12);

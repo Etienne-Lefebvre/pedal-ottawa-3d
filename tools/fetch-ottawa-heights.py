@@ -6,10 +6,11 @@ Height field: HGT_LIDAR = ELEV_TOP - ELEV_BOTTOM, metres above the ground, to th
 mast counts), not its typical roof.
 
 Every shell's footprint is sampled on a STEP grid, so that the builder can weigh the pieces of a building by area.
-Output: tools/data/cache/ottawa_heights.json { step, field, points: [E, N, height, ...] } in UTM 18N.
+Output: ottawa_heights.json { step, field, points: [E, N, height, ...] } in UTM 18N.
 
 usage: .venv/Scripts/python.exe -I tools/fetch-ottawa-heights.py
-With OTTAWA_MAP=wide it takes every neighbourhood of the index that touches the new ride's map, and writes tools/data/cache/wide/ottawa_heights.json.
+It takes every neighbourhood of the index that touches the ride's map, and writes tools/data/cache/wide/ottawa_heights.json. With OTTAWA_MAP=small it takes the centre alone, for the
+first ride's map.
 """
 import json
 import os
@@ -42,7 +43,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = OUT = os.environ.get("OTTAWA_CACHE") or os.path.join(HERE, "data", "cache")
 FOLDER = os.path.join(CACHE, "ottawa_lod1")
 INDEX = "https://services.arcgis.com/G6F8XLCl5KtAlZ2G/arcgis/rest/services/3D_Buildings_LOD1/FeatureServer/0/query?"
-if os.environ.get("OTTAWA_MAP") == "wide":
+if os.environ.get("OTTAWA_MAP") != "small":
     OUT = os.path.join(CACHE, "wide")
     with open(os.path.join(HERE, "../js/ottawa-frame.js"), encoding="utf8") as f:
         MIN_E, MIN_N, MAX_E, MAX_N = map(int, re.search(r"wide: \[([\d, ]+)\]", f.read()).group(1).split(","))

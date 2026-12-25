@@ -50,7 +50,7 @@ export const worldToUtm = (x, z) => ({ E: FRAME.E0 + x, N: FRAME.N0 - z });
 export const lonLatToWorld = (lon, lat) => { const p = wgs84ToUtm(lon, lat); return utmToWorld(p.E, p.N); };
 export const worldToLonLat = (x, z) => { const p = worldToUtm(x, z); return utmToWgs84(p.E, p.N); };
 
-/** The data tools can build the whole map (OTTAWA_MAP=wide) or the centre alone */
+/** The data tools build the whole map (tools/wide.mjs sets this) or the centre alone, the first ride's map */
 export const WIDE = globalThis.process?.env?.OTTAWA_MAP === 'wide';
 const [MIN_E, MIN_N, MAX_E, MAX_N] = WIDE ? FRAME.wide : FRAME.utm;
 // World bounds [minX, minZ, maxX, maxZ]

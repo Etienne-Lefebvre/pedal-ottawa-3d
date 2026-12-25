@@ -8,7 +8,7 @@ import { season } from './season.js'; import { tr } from './lang.js';
 import { LOOK } from './light/finish.js';
 import { REST, mixGrip, RELAX, FIST } from './hero/body.js'; import { INDEX } from './hero/rig.js'; import { solve, blink } from './hero/acts.js';
 import { rbox, box, capsule, merge } from './shapes.js'; import { materials } from './kit.js';
-import { SHEETS, along, byHut, inside, nearest, onCanal, onStairs, stairs } from './ice.js';
+import { SHEETS, along, byHut, canalTrack, inside, nearest, onCanal, onStairs, stairs } from './ice.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), E = (x, y = 0, z = 0) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z, 'YXZ')), sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, TAU = Math.PI * 2, quiet = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 const BLADE = .058, REACH = 5; // metres one stands higher on skates, and from how far the stairs can be used
 
@@ -27,7 +27,7 @@ export class Skater {
   /** The stairs (or the side of the rink) close enough to leave the ice. */
   exit() { const p = this.B.pos; if (!this.sheet.canal) return this.gap(this.sheet.ring, p.x, p.z) < 2.6 ? this.sheet : null; for (const s of stairs()) { const [x, z] = this.foot(s); if (Math.hypot(x - p.x, z - p.z) < REACH) return s; } return null; }
   /** The spot on the swept ice in front of a flight of stairs. */
-  foot(s) { if (s.ice) return s.ice; let x = s.x + s.ux * (s.to + 1.8), z = s.z + s.uz * (s.to + 1.8); const q = SHEETS[0], m = along(q.track, nearest(q.track, x, z)[0], {}), L = Math.hypot(m.x - x, m.z - z) || 1; for (let k = 0; k < L * 4 && !(inside(q.ring, x, z) && this.gap(q.ring, x, z) > 1 && !byHut(x, z, .4)); k++) { x += (m.x - x) / L * .25; z += (m.z - z) / L * .25; } return s.ice = [x, z]; }
+  foot(s) { if (s.ice) return s.ice; let x = s.x + s.ux * (s.to + 1.8), z = s.z + s.uz * (s.to + 1.8); const q = SHEETS[0], [T, at] = canalTrack(x, z), m = along(T, at, {}), L = Math.hypot(m.x - x, m.z - z) || 1; for (let k = 0; k < L * 4 && !(inside(q.ring, x, z) && this.gap(q.ring, x, z) > 1 && !byHut(x, z, .4)); k++) { x += (m.x - x) / L * .25; z += (m.z - z) / L * .25; } return s.ice = [x, z]; }
   toggle() { const o = this.offer(); if (!o || this.busy) return; this.cut(() => o.on ? this.start(o) : this.stop(this.sheet.canal ? this.exit() : null)); }
   cut(f) { this.busy = true; this.veil.style.opacity = 1; setTimeout(() => { f(); setTimeout(() => { this.veil.style.opacity = 0; this.busy = false; }, 90); }, 240); }
   /** Puts skates on. o: { stair } or { sheet }; s: metres along the canal, to begin there instead of at the foot of the stairs. */

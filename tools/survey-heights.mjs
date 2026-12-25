@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
+import './wide.mjs';
 import { WORLD_BOUNDS, utmToWorld } from '../js/ottawa-frame.js';
 import { inRings, pairs, toRings } from '../js/building-shapes.js';
 import { fitRoofs } from './fit-roofs.mjs';

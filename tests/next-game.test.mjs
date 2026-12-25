@@ -3,13 +3,16 @@ import test from 'node:test'; import assert from 'node:assert/strict'; import fs
 import { SIGHTS, THINGS } from '../next/src/sightlist.js';
 import { JOBS, medal, par } from '../next/src/jobs.js';
 import { clock, lang, metres, named, near, num, speak, tr } from '../next/src/lang.js';
-import { CITY_DATA } from '../js/ottawa-geodata.js';
-const B = CITY_DATA.meta.bounds, inside = (x, z) => { const [x0, z0, x1, z1] = Array.isArray(B) ? B : [B.minX, B.minZ, B.maxX, B.maxZ]; return x > x0 && x < x1 && z > z0 && z < z1; };
+import { AREA } from '../js/ottawa-area.js';
+// inside the outline of the map, as in tests/next-map.test.mjs
+const inside = (x, z) => { let w = false; for (let i = 0, j = AREA.length - 1; i < AREA.length; j = i++) { const [ax, az] = AREA[i], [bx, bz] = AREA[j]; if (az > z !== bz > z && x < (bx - ax) * (z - az) / (bz - az) + ax) w = !w; } return w; };
 
 test('every sight stands on the map, has both languages and says where its text comes from', () => {
   assert.equal(new Set(SIGHTS.map(s => s.id)).size, SIGHTS.length);
   for (const s of SIGHTS) {
-    assert.ok(inside(s.x, s.z), s.id); for (const k of ['name', 'fr', 'text', 'texte']) assert.ok(s[k]?.length > 3, `${s.id} ${k}`);
+    // two stand just past the outline and count as found from further off
+    assert.ok(inside(s.x, s.z) || Array.from({ length: 36 }, (_, i) => i * Math.PI / 18).some(a => inside(s.x + Math.cos(a) * (s.r || 0) * .9, s.z + Math.sin(a) * (s.r || 0) * .9)), s.id);
+    for (const k of ['name', 'fr', 'text', 'texte']) assert.ok(s[k]?.length > 3, `${s.id} ${k}`);
     assert.ok(s.src.length && s.src.every(([t, u]) => t && /^https:\/\//.test(u)), s.id + ' source');
     assert.deepEqual((s.text.match(/\d[\d.,]*\d|\d/g) || []).map(n => n.replace(/\D/g, '')).filter(n => n.length > 2).sort(), (s.texte.replace(/(\d)[\s\u00a0\u202f](\d{3})/g, '$1$2').match(/\d[\d.,]*\d|\d/g) || []).map(n => n.replace(/\D/g, '')).filter(n => n.length > 2).sort(), s.id + ': the same years and numbers in both languages');
   }
