@@ -173,7 +173,8 @@ def levels(d, AREA):
         a, b, c, e = g.bounds; s = max(1.0, math.sqrt((c - a) * (e - b)) / 260); X, Z = np.meshgrid(np.arange(a + s / 2, c, s), np.arange(b + s / 2, e, s)); core = g.buffer(-1.5); core = core if core.area > .3 * g.area else g; on = shapely.contains_xy(core, X, Z); X, Z = X[on], Z[on]
         if not len(X): X, Z = np.array([g.representative_point().x]), np.array([g.representative_point().y])
         r, k = np.clip((Z - z0).astype(int), 0, H - 1), np.clip((X - x0).astype(int), 0, W - 1); h = ground[r, k] / 100 - d['zero']; lo, mid, hi = np.percentile(h, (4, 50, 96)); name = w['name'] or ''
-        if abs(mid - canal) < .8 and re.search("Rideau Canal|Dow", name) and hi - lo < 1.2: out.append((g, canal)); continue
+        # from the Ottawa Locks to Hartwells the canal is one level. The survey was flown on different days: south of Pretoria Bridge it shows it a metre lower
+        if abs(mid - canal) < 1.4 and re.search("Rideau Canal|Dow|Patterson", name): log('canal', name, 'at', round(float(mid), 2), 'from', round(float(lo), 2), 'to', round(float(hi), 2)); out.append((g, canal)); continue
         if hi - lo < .4 or g.area < 600: out.append((g, float(mid if g.area > 600 else np.percentile(h, 25)))); continue
         # it falls on its way: a level for every spot, the middle one of the survey's within 14 m
         cell = defaultdict(list)
@@ -241,14 +242,42 @@ def make_piers(k, water, ways, RANK):
         last = best[1]
     return out
 # bridges that OpenStreetMap ends too early: [the bridge, the street after it, metres]. Colonel By Drive passes under the last metres of the first one
-LONGER = [('w76424504', 'w514434475', 9)]
+LONGER = [('w76424504', 'w514434475', 9)] + ([('w76730376', 'w1182202912', 10), ('w680262319', 'w680262320', 10), ('w680262523', 'w680262321', 10), ('w1182202914', 'w1182202918', 10), ('w1182202915', 'w1182202919', 10), ('w76443947', 'w76445665', 11), ('w76445161', 'w76443800', 11)] if WIDE else [])   # Bank Street over Colonel By Drive, Nicholas Street over Greenfield Avenue
 def lengthen(ways):
     by = {w['id']: w for w in ways}
     for a, b, m in LONGER:
-        a, b = by[a], by[b]; assert a['n'][-1] == b['n'][0] and len(b['p']) > 1, 'the map changed: ' + a['id']
-        (x, z), (X, Z) = b['p'][0], b['p'][1]; L = math.hypot(X - x, Z - z); assert L > m + 2; p = [x + (X - x) * m / L, z + (Z - z) * m / L]; La = sum(math.dist(p, q) for p, q in zip(a['p'], a['p'][1:])); rise = (a['ys'][-1] - a['ys'][0]) / La * m
+        a, b = by[a], by[b]
+        # a runs towards b, and b away from it, whichever way they are drawn
+        flip_a = a['n'][0] in (b['n'][0], b['n'][-1]); flip_b = b['n'][-1] in (a['n'][0], a['n'][-1])
+        for w, flip in ((a, flip_a), (b, flip_b)):
+            if flip: w['p'].reverse(); w['n'].reverse(); w['ys'].reverse()
+        assert a['n'][-1] == b['n'][0] and len(b['p']) > 1, 'the map changed: ' + a['id']
+        while len(b['p']) > 2 and math.dist(b['p'][0], b['p'][1]) <= m + 2: del b['p'][1], b['n'][1]     # (a bend so close to the bridge is straightened)
+        (x, z), (X, Z) = b['p'][0], b['p'][1]; L = math.hypot(X - x, Z - z); m = min(m, L - 1.5); assert m > 7, 'too short to lengthen the bridge before it: ' + b['id']; p = [x + (X - x) * m / L, z + (Z - z) * m / L]; La = sum(math.dist(p, q) for p, q in zip(a['p'], a['p'][1:])); rise = (a['ys'][-1] - a['ys'][0]) / La * m
         n = max(1, round(m / La * (len(a['ys']) - 1))); a['ys'] = [a['ys'][0] + (a['ys'][-1] + rise - a['ys'][0]) * k / 40 for k in range(41)] if len(a['ys']) == 2 else a['ys'] + [a['ys'][-1] + rise * k / n for k in range(1, n + 1)]
         a['p'].append(p); a['n'].append('end of ' + a['id']); b['p'][0] = p; b['n'][0] = a['n'][-1]
+        for w, flip in ((a, flip_a), (b, flip_b)):
+            if flip: w['p'].reverse(); w['n'].reverse(); w['ys'].reverse()
+
+# Two footbridges that end high above the ground, where OpenStreetMap has ramps but not that they are ramps. Heights every few metres, evenly spaced along each way, from the federal 1 m survey (its surface, railings taken off).
+# A ramp that turns back beside itself is too narrow for the ride's grid of 4 m: only its upper half is one here, and comes down to the ground where the real one turns.
+HIGH = {'w609026626': [1.7, 2.4, 3.1, 3.8, 4.2, 4.4, 4.5, 4.5, 4.4, 4.3, 4.1, 4.0, 3.9, 3.8], 'w372418156': [1.9, 2.1, 2.2, 2.1, 1.8, 1.3], 'w372418154': [-2.6, -1.8, -1.1, -.5, .3, 1.3]}      # Flora, Max Keeping and its southern ramp
+TURN = {'w699658664': (None, 3.8), 'w292267994': (1.9, None)}       # Flora's ramp, Max Keeping's northern one: the height at the end that meets the bridge
+# steps beside those ramps: the ride draws steps on the ground, and these climb to the bridge
+NO_STEPS = {'w699658665', 'w372418158'}
+# Bridges over Brewery Creek below a bridge of the motorway. The ride has two levels, not three, so these lie on the ground
+LOW = {'w12373708', 'w39451263', 'w763259024', 'w792937320', 'w39451267', 'w1443116716'}
+def footbridges(ways):
+    by = {w['id']: w for w in ways}
+    for i, ys in HIGH.items(): w = by[i]; w['bridge'] = 1; w['ys'] = list(ys)
+    for i, (first, last) in TURN.items():
+        w = by[i]; far = w['p'][0] if first is not None else w['p'][-1]; k = max(range(len(w['p'])), key=lambda k: math.dist(w['p'][k], far)); rest = dict(w, id=i + '+', p=w['p'][k:], n=w['n'][k:]); w['p'] = w['p'][:k + 1]; w['n'] = w['n'][:k + 1]; ways.append(rest)
+        up = w if first is not None else rest; low = ground_at(*(up['p'][-1] if first is not None else up['p'][0])); up['bridge'] = 1; up['ys'] = [first, low] if first is not None else [low, last]
+    for i in LOW: by[i]['bridge'] = 0; by[i]['ys'] = []; by[i]['layer'] = 0
+    ways[:] = [w for w in ways if w['id'] not in NO_STEPS]
+def ground_at(x, z):
+    """The height of the survey's 4 m grid"""
+    raw = open(TERRAIN, 'rb').read(); cols, rows = np.frombuffer(raw, '<u2', 2, 4); cell, x0, z0, k = np.frombuffer(raw, '<f4', 4, 8); return float(np.frombuffer(raw, '<i2', int(cols) * int(rows), 24).reshape(rows, cols)[round((z - z0) / cell), round((x - x0) / cell)] * k) - ZERO
 BANK = 7        # the short bridges of the highway reach this far onto their banks, metres: the survey, which leaves bridges out, starts to fall before the bridge does
 def reach_banks(ways):
     for w in ways:
@@ -304,6 +333,8 @@ def main():
         if not s: return 0
         if s not in nameix: nameix[s] = len(names) + 1; names.append(s)
         return nameix[s]
+    global ZERO; ZERO = d['zero']
+    if WIDE: footbridges(d['ways'])
     lengthen(d['ways']); reach_banks(d['ways']); wall_ways(d['ways'])
     for w in d['ways']:
         w['line'] = LineString(w['p']) if len(w['p']) > 1 else None; w['up'] = 0
@@ -563,13 +594,17 @@ def main():
         if callable(level): a, b, y = level_mesh(q.simplify(.3), level)
         else: a, b = mesh(q.simplify(.1)); y = np.full(len(a), level, np.float32)
         vs.append(a); ts.append(b + n); ys.append(y); n += len(a)
-    g.add('river.v', np.concatenate(vs).ravel()); g.add('river.i', np.concatenate(ts)); g.add('river.y', np.concatenate(ys)); inb = AREA.buffer(-.3); bank, level_at = [], []; wtree_ = STRtree([q for q, _ in stretches])
+    g.add('river.v', np.concatenate(vs).ravel()); g.add('river.i', np.concatenate(ts)); g.add('river.y', np.concatenate(ys)); inb = AREA.buffer(-.3); bank, level_at, bank_open = [], [], []; wtree_ = STRtree([q for q, _ in stretches])
+    # nobody rides into the water, except that a street may cross its edge: where a bridge starts a few metres before or after it
+    edges_ = lines(water.boundary); etree_ = STRtree(edges_); over_ = [w['line'].buffer(w['w'] / 2 + .5, cap_style=3) for w in d['ways'] if w['on'] and not w['up'] and w['kind'] != 'steps' and len(etree_.query(w['line'], predicate='dwithin', distance=3))]; otree_ = STRtree(over_)
     for q, level in stretches:
         rest = unary_union([stretches[i][0] for i in sorted(wtree_.query(q.buffer(1))) if stretches[i][0] is not q]).buffer(.05)
         for l in lines(q.simplify(.1).boundary.intersection(inb).difference(rest)):
-            if l.length > .3: bank.append(np.asarray(l.coords, np.float32)); level_at.extend([level(*c) for c in l.coords] if callable(level) else [level] * len(l.coords))     # (one for every point)
+            cross = [over_[i] for i in sorted(otree_.query(l, predicate='intersects'))]; cross = unary_union(cross) if cross else None
+            for part, free in [(l, 0)] if cross is None else [(q_, 0) for q_ in lines(l.difference(cross))] + [(q_, 1) for q_ in lines(l.intersection(cross))]:
+                if part.length > .3: bank.append(np.asarray(part.coords, np.float32)); bank_open.append(free); level_at.extend([level(*c) for c in part.coords] if callable(level) else [level] * len(part.coords))     # (one for every point)
     for k in ('pond', 'bridge', 'rail'): g.add(k + '.v', [], np.float32); g.add(k + '.i', [], np.uint32)
-    g.polylines('bank', bank); g.add('bank.y', level_at, np.float32)
+    g.polylines('bank', bank); g.add('bank.y', level_at, np.float32); g.add('bankopen', bank_open, np.uint8); log('shore', len(bank), 'pieces,', sum(bank_open), 'of them under a street')
     for k in ('parapet', 'pondedge', 'railedge'): g.polylines(k, [])
     rims, of = [], []
     for n, k in enumerate(decks):
