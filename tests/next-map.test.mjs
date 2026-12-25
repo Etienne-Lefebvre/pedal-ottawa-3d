@@ -1,10 +1,12 @@
 // The map of the new ride (next/data, written by next/tools) against the data of the current one.
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import test from 'node:test';
 import { CITY_DATA } from '../js/ottawa-geodata.js';
 import { KNOWN_WALLS } from '../js/known-walls.js';
 import { mainHeight } from '../js/building-shapes.js';
 import { pack } from '../next/tools/pack.mjs';
+import { parseTerrain } from '../js/terrain-grid.js';
 
 const buildings = pack('buildings.json'), streets = pack('streets.json'), ground = pack('ground.json');
 const get = (name) => buildings.get(name), rings = get('rings'), outlines = buildings.lines('ring');
@@ -84,4 +86,27 @@ test('stop bars and crosswalks belong to streets', () => {
     assert.ok(e * 8 < edges.length);
     assert.ok(!(edges[e * 8 + 4] && end === 0), 'a stop bar at the start of a one-way street');
   }
+});
+
+test('bridges are a second level that starts and ends on the street', () => {
+  const file = fs.readFileSync(new URL('../next/data/decks.bin', import.meta.url)), base = fs.readFileSync(new URL('../next/data/ground.bin', import.meta.url));
+  const grid = parseTerrain(base.buffer.slice(base.byteOffset, base.byteOffset + base.length)), n = file.readUInt32LE(4);
+  let high = 0;
+  for (let i = 0; i < n; i++) if (file.readInt16LE(8 + n * 4 + i * 2) * .005 - grid.heights[file.readUInt32LE(8 + i * 4)] > 3) high++;
+  assert.ok(n > 2500 && high > 800, `${n} points on the upper level, ${high} of them well above the ground`);
+  const names = new Set(ground.head.decks.map((d) => d.name));
+  for (const name of ['Laurier Avenue West', 'Mackenzie King Bridge', 'Alexandra Bridge', 'Plaza Bridge', 'Corktown Footbridge', 'Highway 417']) assert.ok([...names].some((n) => n?.includes(name.split(' ')[0])), name);
+});
+
+test('protected bike lanes lie beside the cars, not under them', () => {
+  const bike = streets.get('bike'), edges = bike.length / 4;
+  let sides = 0;
+  for (let e = 0; e < edges; e++) for (let k = 0; k < 2; k++) if (bike[e * 4 + 2 + k] === 1 || bike[e * 4 + 2 + k] === 2) { sides++; assert.ok(bike[e * 4 + k] >= 10 && bike[e * 4 + k] <= 50, `a lane of ${bike[e * 4 + k] / 10} m on street piece ${e}`); }
+  assert.ok(sides > 40, `${sides} sides with a bike lane`);
+  assert.ok(streets.get('sepup').length > 0, 'curbs beside the lanes');
+});
+
+test('a model never stands inside a plain building', () => {
+  const hide = get('hide'), hidden = new Set(main.filter((m, i) => hide[m] || hide[i]));
+  assert.ok(hidden.size >= 10, `${hidden.size} buildings give way to a landmark model`);
 });

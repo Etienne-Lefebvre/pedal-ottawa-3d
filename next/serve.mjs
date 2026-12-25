@@ -3,12 +3,12 @@
 //   node next/serve.mjs [port]
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 
-const NEXT = path.dirname(fileURLToPath(import.meta.url)), OURS = path.dirname(NEXT), CACHE = path.join(OURS, 'tools/data/cache');
+const NEXT = path.dirname(fileURLToPath(import.meta.url)), OURS = path.dirname(NEXT), CACHE = process.env.OTTAWA_CACHE || path.join(OURS, 'tools/data/cache'); // OTTAWA_CACHE: a second copy of the project (git worktree) borrows the downloads of the first
 const THREE = path.join(CACHE, 'three-0.188/package');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
 const IMPORTS = '<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>';
 // where each kind of address may be found, the first that exists
-const ROOTS = [['/three/', [THREE]], ['/ours/', [OURS]], ['/', [NEXT, path.join(CACHE, 'boris-bikes'), path.join(CACHE, 'boris-bikes/public')]]];
+const ROOTS = [['/three/', [THREE]], ['/ours/tools/data/cache/', [CACHE]], ['/ours/', [OURS]], ['/', [NEXT, path.join(CACHE, 'boris-bikes'), path.join(CACHE, 'boris-bikes/public')]]];
 
 export function find(url) {
   const name = decodeURIComponent(new URL(url, 'http://x').pathname), [prefix, roots] = ROOTS.find(([p]) => name.startsWith(p));

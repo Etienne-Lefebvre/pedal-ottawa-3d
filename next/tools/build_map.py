@@ -13,7 +13,7 @@ from shapely.ops import unary_union
 from shapely.strtree import STRtree
 import mapbox_earcut as earcut
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')); SRC = os.path.join(ROOT, 'tools/data/cache/next/ottawa.json'); OUT = os.path.join(ROOT, 'next/data')
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')); SRC = os.path.join(os.environ.get('OTTAWA_CACHE') or os.path.join(ROOT, 'tools/data/cache'), 'next/ottawa.json'); OUT = os.path.join(ROOT, 'next/data')
 TILE, T0 = 256.0, time.time()
 def log(*a): print('%5.1fs' % (time.time() - T0), *a, flush=True)
 RANK = {k: i for i, k in enumerate(['motorway', 'primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street', 'service', 'pedestrian', 'cycleway', 'footway', 'path'])}
