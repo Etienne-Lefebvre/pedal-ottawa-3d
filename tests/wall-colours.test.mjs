@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BLANK, BRICK, CONDO, GLASS, GRANITE, HOMES, STONE, wallsOf } from '../js/wall-colours.js';
-import { KNOWN_WALLS } from '../js/known-walls.js';
+import { KNOWN_WALLS, KNOWN_FARTHER } from '../js/known-walls.js';
 import { BALCONY, balconyBays, balconyStoreys } from '../js/balconies.js';
 import { CITY_DATA } from '../js/ottawa-geodata.js';
 
@@ -41,6 +41,16 @@ test('the buildings that were looked up exist, and say where that came from', ()
     const { style, colour } = wallsOf({ id, kind: 'yes', material: 'wood' }, 40, 900, always());
     assert.ok(Number.isInteger(style) && style >= 0 && style <= BLANK, id);
     assert.ok(style === GLASS ? look.glass >= 3 && look.glass <= 5 : colour === null || Number.isInteger(colour), id);
+  }
+});
+
+test('the sights beyond the centre have walls of their own, and say where that came from', () => {
+  for (const [id, look] of KNOWN_FARTHER) {
+    assert.ok(!KNOWN_WALLS.has(id), `${id} is in both tables`);
+    assert.match(look.source, /^https:\/\/\S+$/, id);
+    const { style, colour } = wallsOf({ id, kind: 'yes', material: 'wood' }, 20, 900, always());
+    assert.ok(Number.isInteger(style) && style >= 0 && style <= BLANK, id);
+    assert.ok(style === GLASS ? look.glass >= 3 && look.glass <= 5 : Number.isInteger(colour), id);
   }
 });
 

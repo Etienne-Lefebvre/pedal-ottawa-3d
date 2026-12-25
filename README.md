@@ -30,7 +30,7 @@ and ironwork are simplified, and follow openly licensed photographs listed in
 
 **Looked up one by one:** the walls of 183 buildings on and near Elgin, Bank, Lisgar, Laurier, Rideau and Wellington, with the source of each in
 [js/known-walls.js](js/known-walls.js). They come from [Capital Modern](https://capitalmodern.ca/), a few other sites and, for 126 buildings,
-mostly on Elgin, Bank and Lisgar, from photographs on Wikimedia Commons.
+mostly on Elgin, Bank and Lisgar, from photographs on Wikimedia Commons. Farther out, eight sights have the walls and roofs of such photographs.
 
 **Missing:** the City of Ottawa's lists end at the river. In Gatineau no sidewalk was measured, trees have no species, and no STO buses drive.
 The landmarks outside the centre, such as the Museum of History, are plain buildings with their real outline and height.

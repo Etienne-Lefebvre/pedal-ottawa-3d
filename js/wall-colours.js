@@ -1,4 +1,4 @@
-import { KNOWN_WALLS } from './known-walls.js';
+import { KNOWN_WALLS, KNOWN_FARTHER } from './known-walls.js';
 
 // What Ottawa's ordinary buildings are made of. The walls of some 180 were looked up (js/known-walls.js), and OpenStreetMap has
 // the material of 51 buildings and the colour of 43. For the others this is an assumption, not data. Houses and small old
@@ -29,7 +29,7 @@ const NEW = [0xd6d6d2, 0x8f9499, 0x5f6266, 0xb9b2a6];
  * What js/known-walls.js has comes along too (`glass`, `roof`, `railing`, `shops`, `levels`). `random()`: the building's own random numbers.
  */
 export function wallsOf({ id, osmId, kind, material, colour, heightSource, levels }, height, area, random) {
-  const known = KNOWN_WALLS.get(id) ?? KNOWN_WALLS.get(osmId);
+  const known = KNOWN_WALLS.get(id) ?? KNOWN_WALLS.get(osmId) ?? KNOWN_FARTHER.get(id);
   if (known) return { ...known, style: STYLES[known.style], colour: known.colour ?? null };
   const name = colour?.trim().toLowerCase() ?? '';
   const mapped = NAMED[name] ?? (/^#[0-9a-f]{6}$/.test(name) ? parseInt(name.slice(1), 16) : null);

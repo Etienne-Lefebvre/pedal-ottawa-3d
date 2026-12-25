@@ -190,3 +190,15 @@ export const KNOWN_WALLS = new Map(Object.entries({
   w167816235: { style: 'ribbon', colour: 0xa39b8d, source: `${MODERN}ottawa-public-library-central-branch` }, // massive concrete
   w167816507: { style: 'grid', colour: 0xbab09e, shade: 'assumed', source: `${MODERN}podium-building` } // precast
 }));
+
+// The sights of the larger map that are plain buildings, looked up in the same way. Only the new ride has them.
+export const KNOWN_FARTHER = new Map(Object.entries({
+  w103438401: { style: 'blank', colour: 0x96948c, source: `${PHOTO}Canadian_War_Museum_01.jpg` }, // the War Museum: raw concrete, hardly a window
+  w68586146: { style: 'blank', colour: 0xcdb26a, roof: '#a9adb0', source: `${PHOTO}Aberdeen_Pavilion_–_Lansdowne.jpg` }, // the Aberdeen Pavilion: yellow, under a silver roof
+  w110560917: { style: 'glass', glass: 4, source: `${PHOTO}Ottawa_Train_Station.JPG` }, // the station: glass between dark steel
+  w165790945: { style: 'brick', colour: 0xc2a06c, roof: '#43494d', source: `${PHOTO}Laurier_House.jpg` }, // Laurier House: buff brick under dark slate
+  w491014703: { style: 'stone', colour: 0x8f5f49, roof: 'copper', source: `${PHOTO}Dominion_Observatory,_Ottawa,_by_Wilder.jpg` }, // the Observatory: red stone and a copper dome
+  w68588404: { style: 'stone', colour: 0x9c9a94, roof: '#595c5e', source: `${PHOTO}Earnscliffe_Ottawa_2007.jpg` }, // Earnscliffe: grey limestone
+  w167409976: { style: 'stone', colour: 0xb4b3ad, source: `${PHOTO}Fleet_Street_Pumping_Station_-_05.jpg` }, // the pumping station: pale limestone
+  w68588595: { style: 'ribbon', colour: 0xbcae97, roof: '#5d6b62', source: `${PHOTO}CanadianMuseumofHistoryOverview.jpg` } // the Museum of History: long bands of pale stone
+}));

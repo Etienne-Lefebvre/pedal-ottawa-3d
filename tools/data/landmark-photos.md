@@ -238,3 +238,17 @@ These 59 show ordinary buildings on or beside the two streets. `js/known-walls.j
 - [Staples - 403 Bank Street](https://commons.wikimedia.org/wiki/File:Staples_-_403_Bank_Street.jpg), CC BY-SA 4.0
 - [Sunburst Building - 01](https://commons.wikimedia.org/wiki/File:Sunburst_Building_-_01.jpg), CC BY-SA 4.0
 - [Telus House, Ottawa - 04](https://commons.wikimedia.org/wiki/File:Telus_House,_Ottawa_-_04.jpg), CC BY-SA 4.0
+
+## Sights of the larger map
+
+For the walls of eight sights (`KNOWN_FARTHER` in `js/known-walls.js`), looked at on 25 December 2026:
+
+- [Canadian War Museum 01](https://commons.wikimedia.org/wiki/File:Canadian_War_Museum_01.jpg), CC BY-SA 4.0
+- [Aberdeen Pavilion – Lansdowne](https://commons.wikimedia.org/wiki/File:Aberdeen_Pavilion_–_Lansdowne.jpg), CC BY-SA 4.0
+- [Cattle Castle](https://commons.wikimedia.org/wiki/File:Cattle_Castle.JPG), CC BY-SA 3.0
+- [Ottawa Train Station](https://commons.wikimedia.org/wiki/File:Ottawa_Train_Station.JPG), CC BY-SA 3.0
+- [Laurier House](https://commons.wikimedia.org/wiki/File:Laurier_House.jpg), CC BY-SA 3.0
+- [Dominion Observatory, Ottawa, by Wilder](https://commons.wikimedia.org/wiki/File:Dominion_Observatory,_Ottawa,_by_Wilder.jpg), public domain
+- [Earnscliffe Ottawa 2007](https://commons.wikimedia.org/wiki/File:Earnscliffe_Ottawa_2007.jpg), CC BY 2.0
+- [Fleet Street Pumping Station - 05](https://commons.wikimedia.org/wiki/File:Fleet_Street_Pumping_Station_-_05.jpg), CC BY-SA 4.0
+- [Canadian Museum of History, overview](https://commons.wikimedia.org/wiki/File:CanadianMuseumofHistoryOverview.jpg), CC BY-SA 4.0

@@ -295,7 +295,7 @@ The user drew a red line on a map of Ottawa and asked for everything inside it. 
 **What there is no data for:**
 
 - **Gatineau.** The City of Ottawa's lists end at the river: no sidewalk outlines, no list of trees with their species, no building heights of its own. There the streets have usual widths, trees stand where OpenStreetMap or the federal survey sees them, and heights come from the survey. The buses of the STO aren't in OC Transpo's timetable, so none drive there.
-- **Walls** outside the old map follow from a building's kind, age where it is known, height and size. The 183 researched buildings are all in the centre.
+- **Walls** outside the old map follow from a building's kind, age where it is known, height and size. The 183 researched buildings are all in the centre. Farther out only eight have looked-up walls and roofs, from photographs on Wikimedia Commons (`KNOWN_FARTHER` in `js/known-walls.js`): the War Museum, the Aberdeen Pavilion, the station, Laurier House, the Dominion Observatory, Earnscliffe, the Fleet Street Pumping Station and the Museum of History.
 - **The landmarks out there** (Museum of History, War Museum, Supreme Court, Rideau Hall, Lansdowne) are plain buildings with their real outline and height, not models of their own.
 
 **What still isn't right on the larger map:**
