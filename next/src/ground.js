@@ -110,6 +110,6 @@ function keeper(head) {
   return p => {
     let c = false, b = 1e9, bx = 0, bz = 0, nx = 0, nz = 0;
     for (let i = 0, j = n - 1; i < n; j = i++) { const [x0, z0] = A[j], [x1, z1] = A[i], dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz) || 1, t = Math.max(0, Math.min(1, ((p.x - x0) * dx + (p.z - z0) * dz) / L / L)), x = x0 + dx * t, z = z0 + dz * t, d = Math.hypot(p.x - x, p.z - z); if (d < b) { b = d; bx = x; bz = z; nx = -dz / L; nz = dx / L; } if (z1 > p.z !== z0 > p.z && p.x < (x0 - x1) * (p.z - z1) / (z0 - z1) + x1) c = !c; }
-    if (c && b >= 6) return; const s = keeper.side ??= Math.sign(A.reduce((q, [x, z], i) => { const [u, w] = A[(i + 1) % n]; return q + x * w - u * z; }, 0)) || 1; p.x = bx + nx * s * 6; p.z = bz + nz * s * 6;
+    if (c && b >= 6) return false; const s = keeper.side ??= Math.sign(A.reduce((q, [x, z], i) => { const [u, w] = A[(i + 1) % n]; return q + x * w - u * z; }, 0)) || 1; p.x = bx + nx * s * 6; p.z = bz + nz * s * 6; return true;
   };
 }
