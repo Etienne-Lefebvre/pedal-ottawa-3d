@@ -264,15 +264,15 @@ An agent reviewed every step and tested the ride. What it called a must-fix is r
 
 Seven more things were repaired in the night of 25 December 2026:
 
-- **National Arts Centre, canal side:** the lane stands on a wall 3.6 m above a paved terrace, as in the federal 1 m survey and in photographs. The openings in the wall and the planters follow a photo; their number and the kind of trees are a guess.
-- **Canal bank between the Mackenzie King and Laurier bridges:** the path is level over its whole width, which the City's outlines give. Trees that stood in the middle of a path stand at its edge.
+- **National Arts Centre, canal side:** the lane stands on a wall 3.6 m above a paved terrace, as in the federal 1 m survey and in photographs. Nobody on the lane can ride through the building's wall. The openings in the wall and the planters follow a photo; their number and the kind of trees are a guess.
+- **Canal bank between the Mackenzie King and Laurier bridges:** the path is level over its whole width, which the City's outlines give. Trees on the asphalt of a path, here and on the rest of the map, stand beside it. About 15 found no free spot within 4 m and stayed.
 - **Nepean Point:** nothing steeper than about 35 degrees is paved any more, except the mapped paths themselves. There it is grey limestone.
 - **Argyle:** the row of houses has windows towards Elgin, and so has every red-brick wall that faces a street.
 - **Buses** have a driver.
 - **War Memorial:** a floodlight at night, as in two photographs.
 - **Jolts:** the ground is ironed wherever a street or path bends sharply under a wheel, by at most 45 cm. The worst places were on the ramps to Mackenzie King Bridge (Slater Street -23,-130, Albert Street 36,-211 and 80,-239) and on Alexandra Bridge (-972,-1076).
 
-What still isn't right: around the map the land is an empty plain, and Alexandra Bridge ends in the river.
+What still isn't right: around the map the land is an empty plain, and Alexandra Bridge ends in the river. The boundary between rock and lawn is patchy close up, for example at -516,-1315. A bicycle rack at 8,-304 and benches at the lookout at -686,-899 stand on ground that is too steep for them.
 
 ## What changes in the way we work
 

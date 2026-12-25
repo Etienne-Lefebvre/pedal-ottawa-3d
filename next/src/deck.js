@@ -25,6 +25,8 @@ export function deckAt(x, z) {
 export const rise = (x, z) => land(x, z, 1) - land(x, z, 0);
 /** Which level somebody is on: beside the bridges there is only one, and on or under them it stays what it was. A deck begins where the ground meets it. */
 export const levelAt = (x, z, up) => !deckAt(x, z) ? 0 : up ? 1 : rise(x, z) < .8 ? 1 : 0;
+/** Does this line touch a street on a wall? Whoever is up there meets the buildings beside it as well: they stand on the ground behind the wall. */
+export function onClosed(a, b, c, d) { const n = Math.ceil(Math.hypot(c - a, d - b)) || 1; for (let i = 0; i <= n; i++) { const k = deckAt(a + (c - a) * i / n, b + (d - b) * i / n); if (k && D.list[k - 1].closed) return true; } return false; }
 /** What is `up` for something put down here from above. */
 export const topAt = (x, z) => deckAt(x, z) ? 1 : 0;
 export const allDecks = () => D.list;
@@ -47,7 +49,7 @@ export function footLines() {
 function inside(a, b, n) { const dx = b[0] - a[0], dz = b[1] - a[1], T = [0, 1]; for (const r of D.rims) if (r.n === n) for (let k = 2; k < r.p.length; k += 2) { const p = r.p, ex = p[k] - p[k - 2], ez = p[k + 1] - p[k - 1], q = dx * ez - dz * ex; if (Math.abs(q) < 1e-9) continue; const t = ((p[k - 2] - a[0]) * ez - (p[k - 1] - a[1]) * ex) / q, u = ((p[k - 2] - a[0]) * dz - (p[k - 1] - a[1]) * dx) / q; if (t > 0 && t < 1 && u >= 0 && u <= 1) T.push(t); } T.sort((x, y) => x - y); const out = []; for (let k = 1; k < T.length; k++) { const m = (T[k] + T[k - 1]) / 2; if (T[k] - T[k - 1] > 1e-4 && deckAt(a[0] + dx * m, a[1] + dz * m) === n + 1) out.push([[a[0] + dx * T[k - 1], a[1] + dz * T[k - 1]], [a[0] + dx * T[k], a[1] + dz * T[k]]]); } return out; }
 /** Walls for the street network: railings stop those on a bridge; what carries it stops those below. */
 export function deckWalls(S, gp) {
-  alongRims((d, a, b, o, ra, rb) => { const r = Math.max(ra, rb); if (r > STEP) /* the same rule draws the railing */ S.wall(...a, ...b, 1); if (r > .45 && Math.min(ra, rb) < need(d.n)) S.wall(...a, ...b, 0); }); for (const { a, b } of footLines()) S.wall(...a, ...b, 0);
+  alongRims((d, a, b, o, ra, rb) => { const r = Math.max(ra, rb); if (r > STEP) /* the same rule draws the railing */ S.wall(...a, ...b, 1); if (r > (d.closed ? STEP : .45) && Math.min(ra, rb) < need(d.n)) S.wall(...a, ...b, 0); }); for (const { a, b } of footLines()) S.wall(...a, ...b, 0);
   for (const q of piers(gp)) for (let k = 0; k < 4; k++) S.wall(...q.ring[k], ...q.ring[(k + 1) % 4], 0);
 }
 /** The piers: rectangles under the decks. Where they stand is a guess: no data has them. */

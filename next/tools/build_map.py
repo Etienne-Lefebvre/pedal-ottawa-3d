@@ -262,7 +262,7 @@ def reach_banks(ways):
             a = w['p'][end]; b = next(q for q in w['p'][::step] if math.dist(q, a) > 1); l = math.dist(a, b); w['p'][end] = [a[0] + (a[0] - b[0]) / l * BANK, a[1] + (a[1] - b[1]) / l * BANK]; w['ys'][end] += rise * sign
 # Lawrence Freiman Lane beside the National Arts Centre stands on a wall 3.6 m above the canal's path, and comes down to it at the end: the federal 1 m terrain shows both, a photo (tools/data/landmark-photos.md)
 # openings in the wall. On the ride's grid of 4 m that would be a slope, so the lane is a deck, closed below. o, u: an axis along the lane; rim: metres along it and towards the canal; foot: the terrace below
-WALL = dict(o=(14.8, -294.5), u=(26.7, 13.7), whole=['w747456620'], split=[('w275380870', '2800146819', 1), ('w275380830', '6473453134', 0)], rim=[(-12.5, 4.2), (16, 4.1), (44, 3.8), (49, 3.2), (72, 3), (72, -7), (-12.5, -7)],
+WALL = dict(o=(14.8, -294.5), u=(26.7, 13.7), whole=['w747456620'], split=[('w275380870', '2800146819', 1), ('w275380830', '6473453134', 0)], rim=[(-12.5, 4.2), (16, 4.1), (44, 3.8), (49, 3.2), (72, 3), (72, -4.4), (-12.5, -4.4)],
     lane=[(-14, -.28), (-10, .07), (-6, .21), (42, .21), (46, -.08), (50, -.53), (54, -.98), (58, -1.35), (62, -1.78), (66, -2.19), (70, -2.51), (72, -2.59)], planters=[6, 14, 22, 30, 38],
     foot=[(-14, -3.43), (66, -3.43), (70, -3.13), (72, -3.01), (76, -2.93)])
 def on_wall(q, W=WALL):
@@ -481,13 +481,16 @@ def main():
         pts.append((K[k], x, z, yaw, nm(s), v)); more.append(extra)
     T = d['things']
     d['trees'] += [[*off_wall(s, 8), 5 + .3 * (s % 4), 3.4, 5, 15] for s in WALL['planters']]        # small trees in the planters under the lane, as a photo shows them; their species isn't known
-    # a surveyed tree and a mapped path can both be a metre or two off: a tree in the middle of a path steps to its edge
+    # a surveyed tree and a mapped path can both be a metre or two off: a tree on the asphalt of a path steps to its edge, unless another path, a street or a building is in the way
     trodden = [w for w in ways if re.fullmatch('cycleway|path|footway', w['kind']) and not w['inStreet'] and not w['up'] and w['walk'] not in ('sidewalk', 'crossing') and w['line'].length > 3]; ptree = STRtree([w['line'] for w in trodden]); stepped = 0
+    paved = tar + [w['line'].buffer(max(.7, w['w'] / 2), quad_segs=2) for w in trodden]; pvtree, rdtree, bdtree = STRtree(paved), STRtree(roads + lots), STRtree(bld)
     for t in d['trees']:
-        q = Point(t[0], t[1]); hit = [trodden[i] for i in ptree.query(q.buffer(4)) if trodden[i]['line'].distance(q) < max(.7, trodden[i]['w'] / 2) + .25]
-        if not hit: continue
-        w = min(hit, key=lambda w: w['line'].distance(q)); c = w['line'].interpolate(w['line'].project(q)); dist = c.distance(q); l = w['line'].project(c); a, b = w['line'].interpolate(max(0, l - .5)), w['line'].interpolate(l + .5); n = np.array([-(b.y - a.y), b.x - a.x]); n = n / (np.hypot(*n) or 1)
-        side = 1 if np.dot(n, [q.x - c.x, q.y - c.y]) >= 0 else -1; t[0], t[1] = (float(v) for v in np.array([c.x, c.y]) + n * side * (max(.7, w['w'] / 2) + .8)); stepped += 1
+        q = Point(t[0], t[1]); near_q = q.buffer(5); hit = [paved[i] for i in pvtree.query(near_q) if paved[i].intersects(near_q)]
+        if not any(g.distance(q) < .1 for g in hit): continue
+        ground = unary_union(hit); blocked = [(roads + lots)[i] for i in rdtree.query(near_q)] + [bld[i] for i in bdtree.query(near_q)]
+        for r in np.arange(.2, 4.2, .2):
+            spots = [p for k in range(24) for p in [Point(t[0] + r * math.cos(k * math.pi / 12), t[1] + r * math.sin(k * math.pi / 12))] if ground.distance(p) >= .3 and not any(g.distance(p) < .3 for g in blocked)]
+            if spots: p = max(spots, key=lambda p: round(ground.distance(p), 3)); t[0], t[1] = p.x, p.y; stepped += 1; break
     log('trees moved to the edge of a path', stepped)
     for t in d['trees']: add('tree', t[0], t[1], (t[0] * 12.9898 + t[1] * 78.233) % 6.283, None, int(t[2] * 10), (t[3], t[4], t[5]))
     for x, z, mount, lamp in T['lamp']: add('lamp', x, z, facing(x, z, 25, True), None, 1 if mount == 'bent_mast' else 3 if mount == 'wall' else 2 if mount == 'straight_mast' else 0)
