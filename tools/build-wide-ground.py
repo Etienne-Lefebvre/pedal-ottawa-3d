@@ -21,16 +21,26 @@ ground = np.memmap(os.path.join(WIDE, "ground.i16"), "<i2", "r", shape=(H, W)); 
 g = np.pad(np.asarray(ground, "float32"), 2, mode="edge"); g[g == -32768] = np.nan
 if np.isnan(g).any(): raise SystemExit("the survey has gaps: look at them first")
 cols, rows = W // CELL + 1, H // CELL + 1
-t = np.round(g[:rows * CELL, :cols * CELL].reshape(rows, CELL, cols, CELL).mean((1, 3))).astype("<i2"); del g
+t = np.round(g[:rows * CELL, :cols * CELL].reshape(rows, CELL, cols, CELL).mean((1, 3))); del g
+# The survey takes a roof of grass that people can walk on for the ground: the War Museum's. Under such a building the ground follows from the land around it.
+GRASS_ROOFS = {103438401}; to = Transformer.from_crs(4326, 32618, always_xy=True)
+elements = json.load(open(os.path.join(WIDE, "osm_ottawa.json"), encoding="utf-8"))["elements"]
+for e in elements:
+    if e["type"] != "way" or e["id"] not in GRASS_ROOFS: continue
+    ring = shapely.Polygon(np.array(to.transform([p["lon"] for p in e["geometry"]], [p["lat"] for p in e["geometry"]])).T).buffer(5); x0, y0, x1, y1 = ring.bounds
+    c0, c1, r0, r1 = int((x0 - E0) / CELL) - 2, int((x1 - E0) / CELL) + 3, int((N1 - y1) / CELL) - 2, int((N1 - y0) / CELL) + 3; part = t[r0:r1, c0:c1]  # (a view: what changes here changes in t)
+    under = shapely.contains_xy(ring, *np.meshgrid(E0 + np.arange(c0, c1) * CELL, N1 - np.arange(r0, r1) * CELL)); part[under] = part[~under].mean()
+    for _ in range(4000): s = part.copy(); s[1:-1, 1:-1] = (part[:-2, 1:-1] + part[2:, 1:-1] + part[1:-1, :-2] + part[1:-1, 2:]) / 4; part[under] = s[under]
+    print(f"the ground under way {e['id']}: {part[under].min() / 100 + ZERO:.1f} to {part[under].max() / 100 + ZERO:.1f} m")
+t = np.round(t).astype("<i2")
 with open(os.path.join(WIDE, "terrain.bin"), "wb") as f:
     f.write(b"ZTR1" + struct.pack("<HHffff", cols, rows, CELL, E0 - OE, ON - N1, 0.01)); f.write(t.tobytes())
 print(f"terrain: {cols} x {rows}, {t.min() / 100 + ZERO:.1f} to {t.max() / 100 + ZERO:.1f} m above the sea")
 
 # 2. the decks
 NARROW = {"footway", "path", "steps", "cycleway", "pedestrian", "track", "service", "elevator"}
-osm = [e for e in json.load(open(os.path.join(WIDE, "osm_ottawa.json"), encoding="utf-8"))["elements"] if e["type"] == "way" and "geometry" in e]
+osm = [e for e in elements if e["type"] == "way" and "geometry" in e]
 bridges = [e for e in osm if e.get("tags", {}).get("bridge", "no") not in ("no", "culvert") and ("highway" in e["tags"] or "railway" in e["tags"])]
-to = Transformer.from_crs(4326, 32618, always_xy=True)
 
 def square(x, y, u, half):
     """The survey's values on a square around (x, y), turned along the unit vector u"""
