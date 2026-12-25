@@ -1364,5 +1364,43 @@ w156356439 | buff:b5ab92 L2 b5 w4.4x1.6 low1:glass-3f4448 | k 35763711 | commerc
 w309855624 | siding:c5c5c0 L1 b4 w1.4x1.5 roof:5a5a5c | k 290299487 | 396 Athlone Avenue
 w260363557 | brick:5a3c3e L3 b4 w1.6x1.8 cornice:5a5a60 | k 44927463 | Civic Hospital campus
 w68657381 | brick:5a3c3e L3 b4 w1.6x1.8 cornice:5a5a60 | k 44927463 | Civic Hospital campus
+w230610936 | brick:8f5c44 L2 b2.4 w1.2x2 low1:panel-b04044 cornice:cfc5b5 | k 55937013 | retail
+w374152663 | panel:b04048 L1 b5 w3.6x2.2 cornice:9a9aa0 | k 56043777 | retail
+w374154322 | brick:6a5040 L2 b3.6 w2x1.8 trim:d8d5cc cornice:3a3438 low1:glass-6a7078 | k 55937010 | retail
+w307235262 | panel:a83a48 L1 b5 w3.4x2.2 trim:6a6060 | k 56043778 | retail
+w300679221 | buff:8f8468 L1 b3 w1.7x3 in:5a5a54 trim:b0a890 | k 41267264 | 1158 Bank Street
+w307235244 | panel:4a80b5 L1 b4 w3x2.4 trim:5a5a60 | k 55937005 | 1160 Bank Street
+w307235243 | brick:7a5a50 L1 b4 w2.8x2 cornice:b03438 roof:5a5654 | k 55937001 | Quickie, 1166 Bank Street
+w307235263 | buff:8a7858 L1 b4 w1.8x2.6 cornice:8a8a86 | k 18240012 | 1145 Bank Street
+w479743025 | stucco:cfd2d5 L2 b4 w.9x1.6 roof:4a4a50 trim:8a5a5a | k 56055032 | 1147 Bank Street
+w300679287 | brick:6a4a44 L4 b4 w1.6x2.2 trim:b5ada0 cornice:5f7a70 | k 41267268 | apartments by Bank at Ossington
+w368192020 | siding:3a3e42 L1 b4 w1.4x1.8 trim:7a5a4a | k 41267271 | Patty's Pub
+w307235129 | brick:9a5a48 L2 b6 w5x1.5 low1:glass-4a4a4c cornice:7a4a3c | k 33005555 | Bank Street
+w307235610 | buff:a08468 L2 b5 w4x1.5 low1:glass-6a807a | k 55936994 | commercial
+w307235064 | brick:7a3f30 L3 b4 w1.1x1.7 trim:b5a898 | k 94191623 | 1227 Bank Street
+w259456821 | stone:8a8272 L1 b4 w3x3 cornice:8a2a44 trim:3a3a3e | k 37450918 | Mr. Lube
+w307234997 | stucco:b5a084 plain | k 56043805 | 1312 Bank Street
+w259456822 | stucco:c5b5a4 plain cornice:8a4038 | k 25000022 | 1265 Bank Street
+w259456820 | brick:9a4450 L1 b1.8 w1.6x2.4 cornice:b5505f trim:3a3a3c | k 41267282 | Dairy Queen, 1272 Bank Street
+w307235093 | stucco:c5c0a4 plain cornice:4a7a64 | k 5091473 | 1255 Bank Street
+w259456330 | panel:4a4a50 L1 b2.4 w2.2x2.4 cornice:b5b5b8 | k 25000019 | 1242 Bank Street
+w479743056 | brick:8a5638 L2 b2.4 w1x1.8 cornice:c5a050 low1:panel-4a4a50 | k 55936986 | Yardley's Antiques
+w416631401 | concrete:b0aca5 L3 bands s1.1 | k 243071929 | parking garage, Carleton University
+w227851484 | brick:7a4434 L2 b4.6 w2x1.6 roof:4a4a4e low1:stone-a59a8a | k 232281375 | commercial
+w68999461 | siding:d0ccc4 L3 b6 w1.4x1.4 low1:siding-8a3836 roof:8f8674 trim:7a3034 | k 1338408377 | Dairy Barn, Canada Agriculture and Food Museum
+w68999447 | stucco:c5ad80 L2 b3.4 w2.2x1.5 roof:6a6258 trim:4a3a30 low1:brick-8a6848 | k 256503927 | Building 55, Central Experimental Farm
+w259151799 | panel:b5b0a4 L2 b3 w2.8x1.6 p3x1 low1:glass-4a4644 cornice:a08568 | k 220845123 | 474 Holland Avenue
+w68999452 | buff:9a7f60 L2 b3.6 w1.1x1.7 trim:d0c8b8 roof:6a6a6e low1:buff-8a7058 | k 1338408401 | Canada Agriculture and Food Museum
+w68999477 | brick:8a4a38 L1 b7 w5x3 in:e0dbc8 cornice:a03a34 | k 9432278 | yes
+w204254786 | brick:7a5038 L3 b4 w1.8x1.4 trim:c5b8a5 | k 243268363 | Carleton University
+w68999467 | brick:7a5a4a L3 b4.4 w1.6x1.6 | k 243258579 | Carleton University
+w68999437 | brick:8f4a34 L3 b4 w1.4x2 trim:cfd0d0 | k 243356889 | Carleton University
+w68999435 | buff:7a5a44 L3 bands s1.8 b1.6 glass:4a5058 | k 243343289 | Carleton University
+w671623111 | brick:9a6054 L3 b6 w1x1.8 | k 243461701 | Carleton University
+w130299329 | concrete:b0aca0 plain | k 37450572 | Carleton University, athletics
+w68999459 | metal:9aa8b0 plain | k 21672216 | Carleton University
+w130338054 | concrete:c5c0ae L2 b6 w5x3 in:5a4238 | k 21672297 | Carleton University
+w68999478 | brick:9a664a L4 b3 w1.2x1.3 trim:b5a894 | k 46547870 | Carleton University
+w68999462 | concrete:a59f94 L3 b5.4 w4.4x1.7 | k 1338406977 | 1101 Prince of Wales Drive
 `;
 export const SEEN = new Map(LINES.trim().split('\n').filter(Boolean).map((l) => { const [id, look, source, what = ''] = l.split('|').map((s) => s.trim()); return [id, { look, source, what }]; }));
