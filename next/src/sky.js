@@ -8,17 +8,17 @@ import { Beams } from './light/beams.js';
 import { land } from './land.js';
 import { season } from './season.js';
 export { Finish };
-export const WEATHERS = [{ name: 'Dry' }, { name: 'Rain' }, { name: 'Snow' }, { name: 'Fog' }];
+export const WEATHERS = [{ name: 'Dry', fr: 'Sec' }, { name: 'Rain', fr: 'Pluie' }, { name: 'Snow', fr: 'Neige' }, { name: 'Fog', fr: 'Brouillard' }];
 const SUN = { morning: 24, noon: 44, golden: 12, night: 38, rain: 45 }; // how high the sun (or the moon) stands in each photograph
 
 // Where the sun stands comes from the season (season.js); az and el here only serve tools that ask for a light without one. az is measured clockwise from north, like a compass. si: sun, amb: skylight, exp: exposure, fog: haze per metre, pg: brightness of the photograph, eg: how strongly it lights the town
 // look: con film contrast, sat colour, cool blue in the shade, warm in the light, bloom glow, key how bright the eye wants the street
 export const TIMES = {
-  morning: { name: 'Morning', az: 118, el: 24, sun: 0xffedd6, si: 9.6, zen: 0x4a7fb8, hor: 0xc9d7df, glow: 0xffe3bf, amb: .95, exp: 1.62, cloud: .47, night: 0, fog: .00042, pg: 1, eg: 1, look: { con: 1.68, sat: 1.15, cool: 1.1, warm: .9, bloom: .03, key: .45 } },
-  noon: { name: 'Midday', az: 196, el: 44, sun: 0xfff7ee, si: 9.8, zen: 0x3a73b4, hor: 0xc3d5e2, glow: 0xfff3dd, amb: .95, exp: 1.2, cloud: .5, night: 0, fog: .0003, pg: 1, eg: .9, look: { con: 1.6, sat: 1.16, cool: .9, warm: .45, bloom: .026, key: .34 } },
-  golden: { name: 'Golden hour', az: 248, el: 12, sun: 0xffc07c, si: 9.6, zen: 0x4a6f9f, hor: 0xe6cdb2, glow: 0xffbe7c, amb: .9, exp: 1.55, cloud: .45, night: .12, fog: .0007, pg: [1, .97, 1.04], eg: .95, look: { con: 1.75, sat: 1.14, cool: 1.9, warm: 1.1, bloom: .05, key: .4 } },
-  blue: { name: 'Blue hour', az: 262, el: 1, pic: 'golden', sun: 0x000000, si: 0, zen: 0x1c3a78, hor: 0x5e6d99, glow: 0xff8a5c, amb: 1, exp: 1.5, cloud: .45, night: .72, fog: .0006, pg: [.21, .25, .5], eg: .95, look: { con: 1.6, sat: 1.16, cool: 1.5, warm: .5, bloom: .1, key: .24 } },
-  night: { name: 'Night', az: 140, el: 38, sun: 0x8fa6d8, si: .3, zen: 0x080d1c, hor: 0x2b2b3a, glow: 0x4a4458, amb: .85, exp: 1.72, cloud: .5, night: 1, fog: .0007, pg: .075, eg: .42, look: { con: 1.74, sat: 1.1, cool: 1.1, warm: .1, bloom: .12, key: .18 } },
+  morning: { name: 'Morning', fr: 'Matin', az: 118, el: 24, sun: 0xffedd6, si: 9.6, zen: 0x4a7fb8, hor: 0xc9d7df, glow: 0xffe3bf, amb: .95, exp: 1.62, cloud: .47, night: 0, fog: .00042, pg: 1, eg: 1, look: { con: 1.68, sat: 1.15, cool: 1.1, warm: .9, bloom: .03, key: .45 } },
+  noon: { name: 'Midday', fr: 'Midi', az: 196, el: 44, sun: 0xfff7ee, si: 9.8, zen: 0x3a73b4, hor: 0xc3d5e2, glow: 0xfff3dd, amb: .95, exp: 1.2, cloud: .5, night: 0, fog: .0003, pg: 1, eg: .9, look: { con: 1.6, sat: 1.16, cool: .9, warm: .45, bloom: .026, key: .34 } },
+  golden: { name: 'Golden hour', fr: 'Heure dorée', az: 248, el: 12, sun: 0xffc07c, si: 9.6, zen: 0x4a6f9f, hor: 0xe6cdb2, glow: 0xffbe7c, amb: .9, exp: 1.55, cloud: .45, night: .12, fog: .0007, pg: [1, .97, 1.04], eg: .95, look: { con: 1.75, sat: 1.14, cool: 1.9, warm: 1.1, bloom: .05, key: .4 } },
+  blue: { name: 'Blue hour', fr: 'Heure bleue', az: 262, el: 1, pic: 'golden', sun: 0x000000, si: 0, zen: 0x1c3a78, hor: 0x5e6d99, glow: 0xff8a5c, amb: 1, exp: 1.5, cloud: .45, night: .72, fog: .0006, pg: [.21, .25, .5], eg: .95, look: { con: 1.6, sat: 1.16, cool: 1.5, warm: .5, bloom: .1, key: .24 } },
+  night: { name: 'Night', fr: 'Nuit', az: 140, el: 38, sun: 0x8fa6d8, si: .3, zen: 0x080d1c, hor: 0x2b2b3a, glow: 0x4a4458, amb: .85, exp: 1.72, cloud: .5, night: 1, fog: .0007, pg: .075, eg: .42, look: { con: 1.74, sat: 1.1, cool: 1.1, warm: .1, bloom: .12, key: .18 } },
 };
 
 // Fetches one photographed sky. Each covers the upper half, sun in the middle, with a small overlap at both ends.

@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { U, clamp, damp, lerp, angleTo } from './data.js';
 import { land } from './land.js';
 import { KERB } from './ground.js';
-import { season } from './season.js';
+import { season } from './season.js'; import { tr } from './lang.js';
 import { LOOK } from './light/finish.js';
 import { REST, mixGrip, RELAX, FIST } from './hero/body.js'; import { INDEX } from './hero/rig.js'; import { solve, blink } from './hero/acts.js';
 import { rbox, box, capsule, merge } from './shapes.js'; import { materials } from './kit.js';
@@ -20,8 +20,8 @@ export class Skater {
   boots() { const h = this.B.hero; if (this.shoes || !h) return; this.shoes = ['L', 'R'].map(s => { const m = boot(s), i = INDEX['foot' + s]; m.geometry.applyMatrix4(h.skel.boneInverses[i]); h.body.bones[i].add(m); m.visible = false; return m; }); }
   /** What one could do here: { on: true, text } to put skates on, { on: false, text } to go back to the bike, or null. */
   offer() {
-    if (!season.skating) return null; const p = this.B.pos; if (this.on) { const s = this.exit(); return s ? { on: false, text: 'Back to the bike' } : null; } if (Math.abs(this.B.v) > 4 || p.up) return null; for (const s of stairs()) if (Math.hypot(s.x + s.ux * (s.wall - 1) - p.x, s.z + s.uz * (s.wall - 1) - p.z) < REACH) return { on: true, text: 'Put on skates', stair: s };
-    for (const q of SHEETS) if (!q.canal && nearest(q.track, p.x, p.z)[1] < 40 && this.gap(q.ring, p.x, p.z) < REACH) return { on: true, text: 'Put on skates', sheet: q }; return null;
+    if (!season.skating) return null; const p = this.B.pos; if (this.on) { const s = this.exit(); return s ? { on: false, text: tr('Back to the bike', 'Reprendre le vélo') } : null; } if (Math.abs(this.B.v) > 4 || p.up) return null; for (const s of stairs()) if (Math.hypot(s.x + s.ux * (s.wall - 1) - p.x, s.z + s.uz * (s.wall - 1) - p.z) < REACH) return { on: true, text: tr('Put on skates', 'Mettre les patins'), stair: s };
+    for (const q of SHEETS) if (!q.canal && nearest(q.track, p.x, p.z)[1] < 40 && this.gap(q.ring, p.x, p.z) < REACH) return { on: true, text: tr('Put on skates', 'Mettre les patins'), sheet: q }; return null;
   }
   gap(R, x, z) { let b = 1e9; for (let i = 0, k = R.length - 1; i < R.length; k = i++) { const [a, c] = R[k], dx = R[i][0] - a, dz = R[i][1] - c, t = clamp(((x - a) * dx + (z - c) * dz) / (dx * dx + dz * dz || 1), 0, 1); b = Math.min(b, Math.hypot(a + dx * t - x, c + dz * t - z)); } return b; }
   /** The stairs (or the side of the rink) close enough to leave the ice. */

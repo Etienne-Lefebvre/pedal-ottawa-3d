@@ -7,7 +7,7 @@ import { TREE_YEARS, yearOf } from '../ours/js/phenology.js';
 import { L } from './light/chunks.js';
 import { G } from './green/mat.js';
 
-export const SEASONS = { today: { name: 'Today' }, spring: { name: 'Spring', day: 137 }, summer: { name: 'Summer', day: 195 }, autumn: { name: 'Autumn', day: 286 }, winter: { name: 'Winter', day: 15 } }; // mid-May, mid-July, mid-October, mid-January
+export const SEASONS = { today: { name: 'Today', fr: 'Aujourd’hui' }, spring: { name: 'Spring', fr: 'Printemps', day: 137 }, summer: { name: 'Summer', fr: 'Été', day: 195 }, autumn: { name: 'Autumn', fr: 'Automne', day: 286 }, winter: { name: 'Winter', fr: 'Hiver', day: 15 } }; // mid-May, mid-July, mid-October, mid-January
 const DAY = 86400000, now = () => { const d = new Date(); return (d - new Date(d.getFullYear(), 0, 1)) / DAY; }, RAD = Math.PI / 180;
 
 /** The hour of the clock (13.5 is half past one) that a light of the menu stands for on that day. Golden hour is two hours before sunset, as the user of the first ride chose. */

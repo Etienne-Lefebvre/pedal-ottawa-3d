@@ -1,0 +1,12 @@
+/* What this ride's display does differently from the engine's own sheet (src/style.css): its colours, a street sign like the City's, and the album. */
+:root { --red: #1d4b57; --blue: #17333d }
+.plate { background: #004b8d; color: #fff; border: 2px solid #fff; border-radius: 6px; outline: 3px solid #004b8d; padding: 8px 14px 7px }
+.plate i { color: #cfe2f4 }
+.load h1 { background: #004b8d; color: #fff; border: 4px solid #fff; border-radius: 12px; outline: 6px solid #004b8d }
+.load h1 span { color: #cfe2f4 }
+.goal b::first-letter { text-transform: uppercase }
+.map > button { border-radius: 4px }
+.album button { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch }
+.shot { display: block; width: min(420px, 100%); aspect-ratio: 4 / 3; object-fit: cover; margin: 6px 0 0 }
+.src { font-size: 13px; color: #55524a } .sights .src a { font-weight: 500 }
+@media (max-width: 640px) { .card nav { padding: 8px 12px 0; gap: 0 } .card nav button { padding: 0 8px; font-size: 15px } .card header { padding: 12px 18px } .card h2 { font-size: 24px } }
