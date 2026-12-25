@@ -679,5 +679,320 @@ w68999458 | panel:a5a09a L6 grid | k 174630315 | 719 Heron Road
 w68999440 | concrete:c0bdb8 L4 b6 w5x1.4 p5x1 trim:8a7468 | k 174630397 | 1111 Prince of Wales Drive
 w68999425 | glass:4a7a78 L12 bands low2:concrete-c0bcae | k 180778507 | Canada Post Place, 2701 Riverside Drive
 w68999476 | brick:7a4a3c L5 b2.4 w2x1.8 p2x1 ends:brick-7a4a3c glass:5a7a8a trim:9aa5a8 | k 109416727 | 2720 Riverside Drive
+w458599325 | siding:a5a396 L3 b3 w1x1.4 low1:stucco-a8ac78 | k 20933171 | yes
+w231246030 | brick:b0583c L4 b3.2 w1.4x1.6 up4:metal-3c4044 | k 59394201 | yes
+w458181868 | stucco:c9ac62 L2 b2.8 w1x1.5 trim:8a4038 roof:9a5a48 | k 59393955 | apartments
+w458600832 | panel:dcdcd8 L1 b4 w3x2.4 | k 82522363 | 227 Cumberland Street
+w231159195 | stucco:b5a888 L1 b4 w3.2x2.4 glazed | k 21097257 | yes
+w231218290 | stucco:9a9578 L2 b2.6 w1x1.6 | k 42412231 | 200 Dalhousie Street
+w458600993 | brick:7a3a30 L4 b2.4 w1x1.6 trim:cfc8b8 | k 21097236 | 167 Dalhousie Street
+w584077710 | stucco:a5977f L3 b3.4 w1x1.3 up3:siding-d0ccc8 | k 42409072 | 143 Dalhousie Street
+w294775706 | buff:a08a72 L1 b5 w3x2 | k 20894520 | apartments
+w584069879 | brick:7d4238 L4 b3 w1.2x1.6 trim:c5b8a8 | k 32995342 | 80 Bolton Street
+w68588592 | brick:6a5450 L3 b2.4 w.9x1.6 | k 42644334 | 255 Sussex Drive
+w303677864 | stone:c0b49c L1 b3.6 w3x2.6 | k 119505559 | 61 Rue Laurier
+w188855552 | stone:c2beb4 L2 b3 w.9x.9 | k 72479637 | 333 Sussex Drive
+w456965014 | stone:b0aaa2 L2 b3 w1x1.8 | k 49506611 | 150 St. Patrick Street
+w456963231 | brick:6e2c30 L2 b3.4 w1.3x1.2 trim:d8d4cc | k 33482244 | 110 Parent Avenue
+w295422465 | buff:9a8f74 L3 b3 w1.8x1.5 trim:b5a890 | k 33271454 | apartments
+w230395652 | brick:9a6c50 L2 b3 w1.3x1.8 trim:3c4040 | k 37098215 | 117 Parent Avenue
+w231218283 | brick:8f2e22 L2 b2.4 w1x1.8 trim:d0b890 arch | k 20894674 | 122 Guigues Avenue
+w294778072 | stucco:b5b2ac L3 b3.6 w2.2x1.6 bal:.x | k 82512125 | residential
+w231159194 | brick:8a4038 L2 b2.4 w1x1.9 trim:5a7a70 roof:b5b5b0 | k 37503371 | apartments
+w230395654 | stone:b09c82 L3 b3.2 w1x1.8 cornice:4a5c58 | k 61115505 | 73 Clarence Street
+w295422470 | brick:6e4a42 L2 b2.8 w1.2x1.7 | k 83666775 | commercial
+w231217652 | siding:e2e2da L3 b3.4 w1x1.3 | k 74317065 | commercial
+w294778073 | stucco:a89c8c L2 b2.6 w1x1.9 | k 20894684 | 246 Dalhousie Street
+w295422518 | brick:7d5a48 L4 b4.4 w3x1.6 p2x1 | k 228323177 | 260 Dalhousie Street
+w252962912 | brick:a0523c L2 b3 w1x1.8 trim:d0c8b8 | k 35133946 | 110 Murray Street
+w262902147 | siding:b09a5c L2 b2.4 w1x1.8 trim:5a2a28 | k 35137373 | yes
+w295422517 | brick:7a4038 L3 b2.4 w1x1.7 ends:siding-5c5c62 | k 83666781 | 260 ½ Dalhousie Street
+w262902148 | brick:6a4a42 L3 b3 w1.6x1.8 | k 35131017 | commercial
+w252962914 | buff:9a7f5c L2 b3.6 w1.6x1.6 | k 165924503 | commercial
+w252962913 | brick:7a3c34 L3 b2.6 w1x1.7 trim:5a7064 | k 165924507 | commercial
+w230395659 | brick:5f3a34 L3 b2.4 w1x1.8 | k 35137400 | residential
+w295422520 | metal:9a4238 L2 b2.6 w2.4x1.2 | k 21097427 | commercial
+w252962916 | brick:7a5a48 L2 bands fr:d8d4c8 | k 165924499 | commercial
+w262901800 | stucco:9a7a4c L1 b4 w2x2.4 trim:3a3c40 | k 35327144 | commercial
+w252962919 | brick:8a6a54 L2 bands fr:e0dcd4 | k 20894831 | commercial
+w295422519 | brick:8a4432 L2 b2.6 w1.2x1.8 arch cornice:c5beb0 | k 21100014 | commercial
+w252963499 | brick:7a3e34 L3 b2.4 w1x1.8 | k 32996813 | commercial
+w252963498 | stone:b5b0a4 L3 b3.6 w2.4x1.8 | k 37503348 | commercial
+w252963497 | stone:b8ac94 L2 b6 w5x2 p4x1 | k 16122410 | commercial
+w252963496 | stone:a59a86 L2 b5 w3x2 p2x1 | k 37507574 | commercial
+w452480944 | buff:a8784e L3 b6 w5x1.6 p4x1 | k 216763555 | commercial
+w406524399 | brick:a05a38 L3 b2.2 w1x1.6 trim:d0a840 arch | k 21100056 | 313 Dalhousie Street
+w406524393 | brick:8a2e26 L3 b2.4 w1x1.7 trim:2e3a36 | k 165928805 | 101 York Street
+w333369211 | brick:5c2c2a L2 b2.6 w1x1.7 trim:dcdcd8 | k 228323167 | house
+w459469005 | brick:a0503c L2 b3 w1x1.8 trim:4a4a48 | k 19134815 | 111 York Street
+w459469007 | brick:8a4a3c L3 b2.4 w1x1.7 trim:3a3a3a | k 19134815 | 119 York Street
+w252992171 | brick:7d5c4c L3 b2.6 w1x1.6 | k 33405368 | apartments
+w449889749 | buff:9a948a L2 b4 w3.4x1.8 p4x1 trim:6a3432 | k 77014795 | 212 Murray Street
+w379128616 | stucco:cfc6a0 L2 b3 w1x1.2 low1:stucco-7a3438 | k 165924609 | 167 York Street
+w452475025 | buff:a89a68 L2 b4 w3.4x2 p4x1 | k 59393929 | commercial
+w252992441 | brick:5f463e L3 b3.4 w2.6x1.7 p3x1 ends:concrete-9a958c | k 49666775 | 256 King Edward Avenue
+w458187678 | buff:a0917c L4 b4.4 w1.8x1 fr:e0e0e0 | k 20933372 | 303 King Edward Avenue
+w165789186 | panel:a09c94 L3 plain low1:glass-3a4448 | k 12100293 | La Nouvelle Scène, 333 King Edward Avenue
+w458183792 | brick:7a5a50 L3 plain | k 59243639 | yes
+w152493245 | stucco:c9a878 L3 b3.4 w2.8x1.8 p2x1 low1:stucco-b08458 | k 14409422 | 319 Rideau Street
+w152493238 | buff:b58552 L2 b4 w1.6x1.6 low1:stucco-e5d5b8 | k 14407058 | ByTowne Cinema, 325 Rideau Street
+w152493242 | stucco:cdb88e L2 plain | k 147172205 | 363 Rideau Street
+w152495729 | stucco:c79484 L3 b3 w1.2x1.2 | k 147172209 | 221 Nelson Street
+w594314485 | brick:5f2c34 L3 b2.4 w1x1.8 trim:b5b0a8 | k 14407077 | commercial
+w482253475 | stucco:c9bc9c L2 b3 w1x1.4 trim:4a3c34 | k 14407081 | 364 Rideau Street
+w482253471 | stucco:cfc8a8 L3 b3 w1x1.4 trim:4a3c34 | k 101974527 | yes
+w152497808 | panel:8a8880 L1 b5 w4x2.4 | k 40710216 | yes
+w152497811 | brick:6a4a40 L1 b5 w3.6x2.4 | k 14407092 | 384 Rideau Street
+w152497809 | brick:5e3e34 L2 b3 w2.4x2 up2:stucco-cfc4ac | k 14407094 | Rideau Bakery, 390 Rideau Street
+w152493236 | brick:7a5a4a L1 b5 w2x2.2 cornice:4f6a50 | k 9434075 | 400 Rideau Street
+w482253445 | brick:7c6450 L2 b2.6 w1.2x1.8 low1:panel-9a9a94 | k 61399129 | retail
+w255241419 | brick:6e4c40 L3 b3 w1.2x1.3 | k 4238141 | 210 Chapel Street
+w474667992 | brick:b0684c L3 b3.4 w1.2x2 arch | k 4236930 | 323 Chapel Street
+w152498416 | stucco:c9924c L1 plain | k 14405609 | 336 Rideau Street
+w264249210 | brick:6b4f46 L4 b5 w1.2x1.4 | k 268551601 | 485 King Edward Avenue
+w449959703 | buff:8a7a58 L2 b2 w.7x2 | k 61399193 | 308 Rideau Street
+w302726303 | buff:6e665a L2 b6 w2x2 | k 81614671 | 306 Rideau Street
+w167824162 | brick:7a5444 L2 b6 w4x2.6 up2:metal-8a8c90 trim:a82c30 | k 20933826 | Ottawa Little Theatre, 400 King Edward Avenue
+w55411791 | stucco:b5a07a L1 b6 w4x2 cornice:7d8a6a | k 228335641 | 275 Rideau Street
+w485206994 | brick:8a5238 L2 b3.4 w1.2x1.3 | k 59401295 | yes
+w638304242 | panel:cbc5ba L2 b5 w3x3 glazed | k 45651194 | commercial
+w594328974 | brick:6a342c L3 b2.6 w1.2x1.9 arch | k 56044083 | 221 Rideau Street
+w594328973 | panel:6c7078 L2 b5 w2.4x1.6 p2x2 | k 59400187 | 219 Rideau Street
+w459470578 | brick:7a5a48 L2 b4 w2x2.2 trim:cfc8a4 | k 148392587 | 147 Besserer Street
+w374560978 | stone:b5a47e L2 b3 w1x1.8 roof:7a4038 | k 147691577 | 14 Waller Street
+w459470576 | brick:8a4e3c L3 b4 w2.4x2.2 arch | k 41976589 | retail
+w459470575 | brick:6a4a48 L3 b4.4 w3.6x2.6 trim:c5c0b8 | k 49503422 | 184 Rideau Street
+w459470571 | brick:7a5a4c L2 b2.4 w.9x1.9 | k 68552639 | yes
+w459470566 | buff:8a7658 L2 b4 w3.4x1.6 p4x1 | k 135534727 | retail
+w226285725 | brick:9a3c40 L3 plain | k 59243595 | commercial
+w197724618 | brick:7a5a4c L3 b2.4 w.9x1.9 | k 148392597 | yes
+w231227838 | brick:9a4a38 L4 b5.6 w4.4x2.6 p3x1 low1:stone-c5bba5 glass:8fb0b5 | k 21097925 | yes
+w327111491 | brick:8a6450 L2 b2.4 w.9x2 | k 135534741 | commercial
+w452723587 | siding:c9c09c L3 b2.4 w1x1.4 | k 23599158 | commercial
+w452937084 | stucco:d0cdc8 L1 b4 w3x2.4 | k 23599159 | 384 Dalhousie Street
+w452937085 | stucco:a8613c L1 b5 w3.4x2.4 | k 23599159 | yes
+w640582759 | brick:a87c72 L4 b2.4 w1x1.7 | k 23599158 | yes
+w231230263 | brick:6a4238 L3 b5 w3x2.4 arch up3:glass-8a9ca4 | k 23599165 | commercial
+w452937086 | brick:9a5a48 L3 b4 w1.8x1.8 | k 16104736 | commercial
+w231230262 | brick:a5625a L3 b1.8 w1.1x2.2 arch trim:d0a090 | k 5090127 | 147 Rideau Street
+w327112167 | brick:7d4a38 L4 b4 w2.4x2.4 arch | k 38087166 | 117 Rideau Street
+r5987363 | stucco:dcc890 L4 b3.4 w2x1.6 p2x1 trim:ebe0ba | k 148392613 | hotel
+w452937089 | brick:7a4a3c L4 b3.4 w1.2x1.8 arch | k 216763617 | The Grand, 74 George Street
+w172677203 | stucco:6a3058 L2 plain | k 216763445 | 87 George Street
+w452480948 | brick:5e4238 L2 b4 w2x1.8 p2x1 | k 35328164 | 316 Dalhousie Street
+w368196631 | stucco:d0b040 L2 b5 w4x2.2 p4x1 trim:2e2c2a low1:panel-3a2c24 | k 46176482 | Aulde Dubliner, 62 William Street
+w275798923 | brick:6e3c32 L2 b4 w1.4x1.4 | k 180777323 | 61 William Street
+w368196630 | brick:a05a3e L3 b3 w1.6x1.9 p2x1 trim:b5a490 | k 35137248 | 70 George Street
+w275798924 | brick:b07a64 L2 b3 w1x1.2 | k 216763613 | commercial
+w368196629 | brick:8a5a50 L2 b2.4 w1x2 arch trim:d0c8bc | k 147171093 | 64 George Street
+w275798925 | brick:8a4a3c L2 b2.6 w1x1.8 trim:d8d4c8 | k 216763609 | commercial
+w368196627 | brick:8a6a54 L3 b4 w3x2.4 p4x3 trim:b5a48c | k 165924785 | commercial
+w275798926 | brick:a8624a L2 b2.6 w1x1.9 | k 216763607 | yes
+w275798929 | stone:6e6c58 L3 b2.6 w1.2x1.7 blank:ne | k 206917773 | commercial
+w275798927 | brick:7a2c34 L3 b2 w1x2 trim:cfc9b0 arch | k 165928779 | commercial
+w128147952 | brick:9a5040 L2 b3 w1.2x1.6 low1:panel-4a4a48 | k 147170991 | ByWard Market building
+w452702787 | brick:8e3c30 L3 b2.6 w1.2x1.9 cornice:6a2c26 | k 216763473 | 60 ByWard Market Square
+w452702786 | brick:7a342e L3 b3 w1.8x2.6 arch | k 216763475 | 56 ByWard Market Square
+w452702785 | brick:8a3a32 L3 b2 w1.2x2 arch | k 216763481 | 54 ByWard Market Square
+w262901797 | brick:7a4a40 L1 plain | k 27703127 | 92 Clarence Street
+w452702784 | buff:a8947a L2 b1.8 w.9x2 cornice:4a6a68 | k 216763485 | commercial
+w452702783 | buff:9a7c66 L2 b1.6 w.9x2 cornice:4a5a66 | k 147170977 | 44 ByWard Market Square
+w128191525 | concrete:b8b8b4 L5 bands glass:3a3c3c | k 59399671 | 41 George Street
+w167816800 | concrete:c5bb9c L2 b5 w3.6x2.2 arch | k 147171001 | 70 Clarence Street
+w452702782 | brick:5e4a48 L2 b1.6 w.9x2 cornice:7a5a50 | k 147170985 | 24-48 ByWard Market Square
+w452702781 | brick:3e4a36 L4 b3 w1.6x2 arch trim:a5543a | k 206917795 | 42 York Street
+w1586714950 | stone:b89c80 L3 b2.4 w1.2x1.8 cornice:5a7a6c | k 61115505 | 67 Clarence Street
+w167692066 | stucco:cda95c L3 b2.4 w.9x1.6 roof:7a5a48 | k 147170995 | yes
+w167692076 | panel:a5a298 L1 b5 w4x2.6 | k 104342053 | retail
+w682336605 | stucco:7c7f6c L2 b4 w1.2x1.3 trim:8f9280 | k 61115499 | retail
+w167692072 | brick:6e4438 L3 b2.8 w1x1.4 | k 6388927 | 24 Clarence Street
+w167692070 | stone:b5b0a4 L3 b2.6 w1x1.7 cornice:6a7c74 | k 77631957 | 445-447 Sussex Drive
+w128138694 | buff:b5a888 L3 b5 w3.6x1.6 p4x1 | k 165928713 | 47 Rideau Street
+w453801875 | concrete:8f9296 L2 b6 w1.6x1.6 | k 56338569 | 5 Daly Avenue
+w211354756 | buff:b58f64 L3 b4 w2.4x1.6 p2x1 low2:brick-7a5048 | k 47501647 | 1 Stewart Street
+w485206990 | stone:a8987c L2 b3 w1x1.6 | k 82520891 | yes
+w460673433 | brick:6a3c38 L2 b4 w2x1.6 up2:panel-b5b8bc | k 228335813 | 601 Cumberland Private
+w255235448 | brick:8a6044 L4 b3.4 w1.4x1.4 | k 74316761 | 585 King Edward Avenue
+w255234689 | stucco:c5ac80 L2 b4 w3.2x2 p3x1 trim:3a3c3a | k 105247837 | yes
+w485160777 | brick:5e3836 L2 b3 w1x1.7 trim:b5b0a8 | k 228335765 | yes
+w479521682 | brick:7c4238 L3 b3 w1x1.7 trim:dcdcd4 | k 4236883 | 167 Russell Avenue
+w460208901 | stucco:a08c78 L3 b3.4 w1x1.8 | k 4236875 | 287 Somerset Street East
+w888030165 | stucco:a08c78 L3 b3.4 w1x1.8 | k 4236450 | 287 Somerset Street East
+w1304145075 | panel:50565e L3 bands | k 19135174 | 65 Templeton Street
+w620505980 | brick:8a5444 L5 b3.4 w1.8x1.8 p2x1 | k 35134658 | 202 Henderson Avenue
+w460436585 | brick:8a5c44 L1 b5 w2.4x1.8 | k 59371155 | 196 Somerset Street East
+w485160818 | brick:7a4c40 L3 b3 w1.2x1.6 | k 38073696 | 675 King Edward Avenue
+w60923581 | metal:4a4d52 L2 b4 w1.2x1.6 | k 52000614 | 141 Louis Pasteur
+w638327765 | brick:8a5a42 L4 b3 w1.4x1.8 | k 52000594 | 100 Marie-Curie Private
+w485160856 | brick:9a4c38 L2 b3.4 w1.4x2 | k 19135132 | 112 Osgoode Street
+w682193274 | glass:2e3338 L2 curtain trim:cfccc4 | k 35773098 | yes
+w255243603 | concrete:9c978e L2 b5 w4x2.4 | k 19135063 | 85 Université Private
+w68588589 | brick:7a4a40 L2 b4 w1.4x1.8 roof:6a7a70 | k 131863393 | 2 Queen Elizabeth Driveway
+w310453077 | concrete:b0a08c L2 b5 w2.4x2.4 d.6 | k 165955315 | 135 Laurier Avenue West
+w640599271 | concrete:a09c8c L1 b4 w3.2x2.8 | k 42890519 | 75 Slater Street
+w264399747 | stone:6e6258 L3 b2.4 w.8x2.2 | k 59243417 | 62 Sparks Street
+w87362895 | stone:b09c80 L2 b5 w1.2x1.4 | k 258081095 | Fleet Street Pumping Station
+w68588667 | stone:b8b09c L3 b2.6 w1x1.6 trim:6a3a40 roof:7a3038 | k 7957139 | Mill Street Brew Pub, 555 Wellington Street
+w171702995 | brick:7a342a L2 b3 w1x1.6 trim:4a5a50 roof:5a5e66 | k 10444843 | 160 Metcalfe Street
+w131639558 | brick:7d4a3e L4 b3 w1.1x1.6 trim:c5b8a4 | k 95228013 | 235 Cooper Street
+w585000643 | brick:8a6a48 L3 b2.6 w1x1.7 | k 59399953 | 228 Elgin Street
+w239932164 | brick:6a4a40 L4 b3.4 w1.2x1.6 cornice:c5b8a0 | k 55946805 | 61 Cartier Street
+w460673436 | concrete:cbb894 L3 b5 w1x1.4 | k 40908937 | yes
+w172333296 | concrete:c5b89c L3 bands glass:2e3032 trim:7a4038 | k 5888112 | 801 King Edward Avenue
+w481782835 | brick:4e3e3a L4 b3.4 w1.4x1.7 trim:9a8a70 | k 70027791 | 130 MacLaren Street
+w257710774 | stone:8a7c70 L1 b3 w2x2.4 | k 275162805 | commercial
+w204071758 | brick:8a7258 L2 plain | k 48039228 | Jack Purcell Community Centre
+w257615980 | buff:b0b0ac L2 bands fr:4a4a4a | k 43501343 | 294 Elgin Street
+w257615981 | brick:7a6248 L1 b4 w3x2.6 p3x3 trim:3a3c38 | k 24477422 | 292 Elgin Street
+w257615983 | brick:7a5444 L2 b4 w2.6x2 p3x1 | k 10444806 | commercial
+w257615988 | buff:a0703e L2 b5 w3x1.8 p4x1 | k 228323615 | commercial
+w131639206 | brick:7d3c30 L4 b3.6 w1.6x1.5 p3x1 trim:c0b09a | k 59399993 | 225 MacLaren Street
+w59377346 | brick:8a5848 L4 b3 w1.2x1.7 | k 33004098 | 214 Metcalfe Street
+w250273704 | brick:8a5c3c L2 b2.6 w1.4x1.6 trim:b5a488 | k 56044233 | commercial
+w257710750 | stucco:b0a48c L2 b4 w2.4x1.8 | k 31221286 | commercial
+w257710749 | panel:9a948c L1 b4 w3x2.4 | k 17802559 | commercial
+w264198627 | brick:8a4638 L3 b2.6 w1x1.7 cornice:a89c84 low1:stone-b0aca4 | k 31221294 | yes
+w617647296 | brick:6e3e34 L3 b2.6 w1x1.7 trim:b5a890 cornice:8a7c6c | k 225632135 | yes
+w584817960 | panel:4f7f82 L1 b3 w2.2x2.4 | k 33004132 | commercial
+w584817995 | stucco:a07c6c L2 b3 w1.2x1.4 roof:5a5654 | k 166740597 | 248 Kent Street
+w167468123 | stucco:cfcbc4 L2 bands | k 232323957 | 368 Slater Street
+w680383848 | brick:8a6a50 L4 plain | k 202812465 | 422 Slater Street
+w250270682 | brick:7a5648 L3 b3 w2x1.4 | k 283689855 | terrace
+w307095284 | stucco:a5a59c L2 plain | k 166734335 | 670 Albert Street
+r5568182 | buff:a89478 L4 b3.4 w1.4x1.5 bal:.x trim:cfc5b0 | k 400492706 | terrace
+r11015425 | brick:5f4a42 L2 b3 w2x1.8 slab:a8a090 trim:a8a090 | k 232307201 | 376 Gloucester Street
+w266680155 | brick:9a4234 L2 b3 w1x1.6 | k 4238082 | 245 Bay Street
+w482003442 | brick:9a4a4c L2 b3 w1x1.5 trim:7ab5a0 low1:siding-dcdcd4 | k 4238080 | 267 Bay Street
+w485006313 | brick:9a3e34 L2 plain | k 12399666 | 525 Somerset Street West
+w132682135 | stucco:dcd8c8 L1 b4 w1.6x2 | k 147170653 | 515 Somerset Street West
+w617630201 | brick:b5584c L2 b2.6 w1x1.5 | k 147170667 | 491 Somerset Street West
+w482238169 | brick:8a4a30 L2 b3 w1.2x1.5 | k 83929225 | 258 Kent Street
+w584818029 | brick:9a6450 L2 b3 w1x1.5 roof:3c4450 low1:stucco-8a6a68 | k 83929213 | 292 Kent Street
+w162804679 | concrete:8a8678 L3 bands glass:3a3c38 | k 296251739 | 395 Somerset Street West
+w245008254 | panel:8a8068 L1 b5 w4x2.4 | k 35945235 | yes
+w167410345 | brick:6a3a38 L4 b2.6 w1.2x1.7 trim:b5a898 low1:panel-2e3034 cornice:9a9088 | k 15203660 | yes
+w458001113 | stone:8a8274 L1 b4 w3x2.4 | k 56044258 | 366 Bank Street
+w258419110 | brick:6a4238 L2 b3 w2x1.4 | k 225632343 | 20 James Street
+w458001157 | stone:8a7e6a L1 b3.6 w2.8x2.4 | k 24477233 | yes
+w258419365 | brick:7a4a3a L3 b5 w2.6x3 arch | k 24475557 | retail
+w300684939 | brick:6a4c42 L3 b5 w1.2x2.4 cornice:b5a898 | k 33485403 | 330 Gilmour Street
+w131639152 | brick:5a4440 L5 b3.4 w1.4x1.6 | k 2792575 | 295 Gilmour Street
+w231385291 | brick:6a4640 L4 b3 w1.2x1.7 trim:c8bfa8 | k 33485191 | 317 Metcalfe Street
+w257711177 | stucco:d5d5d5 L2 b3 w1x1.2 trim:3a5a80 low1:panel-a8262e | k 228323587 | 348 Elgin Street
+w98894182 | brick:8a4a4a L3 b3.4 w1x1.5 roof:5a4a48 | k 148437423 | 388 Elgin Street
+w295428643 | buff:8a8078 L4 b4 w2.4x1.8 p3x1 trim:5a5c60 | k 102851709 | 10 Main Street
+w481677648 | brick:2e3034 L1 b3 w2x1.2 trim:e0e0dc | k 8667602 | 50 Main Street
+w481677578 | stucco:a09a8c L1 b4 w2x2 | k 326114647 | 99 Main Street
+w481677748 | siding:bfc5be L2 b3 w1x1.4 up2:brick-9a5a44 | k 77960095 | 97 Main Street
+w362343323 | siding:9a4c34 L1 b1.6 w.7x2 | k 24477060 | 65 Main Street
+w585752212 | brick:5e3a36 L2 b2.8 w1x1.5 trim:d0ccc4 | k 102851737 | 62 Main Street
+w481677706 | brick:8a4c3c L2 b3 w1.6x1.5 up2:siding-2f3440 | k 48360228 | 221 Echo Drive
+w313340791 | concrete:a9a79c L2 b6 w3x1 | k 53047736 | 110 Argyle Avenue
+w222906205 | buff:8a8882 L4 b5 w3x2.4 p2x2 bal:x. rail:glass | k 111805815 | 160 Argyle Avenue
+w207624799 | brick:6f6a66 L3 b8 w3x2.4 p3x3 | k 41270707 | 180 Argyle Avenue
+w374316301 | brick:7a4a40 L2 b6 w1.4x1.8 trim:d0c8b4 cornice:d0c8b4 | k 33984152 | 440 O'Connor Street
+w308499669 | brick:6a5048 L2 b4 w2x1.8 p2x2 | k 48557058 | yes
+w460440200 | brick:5e4038 L2 b4 w2x1.8 | k 9438257 | commercial
+w264391964 | brick:8a5238 L4 b3.6 w1.8x1.3 bal:xx. rail:panel rc:3a3634 trim:d8cbb0 | k 35010686 | 380 Frank Street
+w305196670 | brick:9a4e38 L2 b2.8 w1x1.8 arch cornice:4a6a60 | k 56044264 | yes
+w460440204 | brick:a85a44 L2 b3 w1.6x1.8 arch | k 35010779 | 389 Gladstone Avenue
+w313342275 | metal:8a7c5e L4 b4 w1.6x1.6 bal:x. rail:bars | k 225632387 | 19 Florence Street
+w368332552 | siding:d0cabc L2 b2.6 w1x1.4 low1:panel-2a2c2e roof:4a4c50 | k 35010700 | 395 Gladstone Avenue
+w481266883 | brick:8a6a4c L2 b2.4 w1x1.7 cornice:d0c8b4 | k 256433035 | 465 Gladstone Avenue
+w132680050 | brick:a8563e L2 b3.4 w1x1.5 roof:8a9490 | k 147170637 | 585 Somerset Street West
+w242714107 | brick:8a4c3c L2 b2.8 w1x1.4 low1:panel-4a4e54 trim:d8d0c0 | k 400492938 | 610 Somerset Street West
+w242713576 | brick:9a5a40 L2 b4 w2.4x1.5 p2x1 cornice:4a6a4c | k 147170629 | 609 Somerset Street West
+w495716693 | stucco:d8d5cc L2 b2.4 w1x1.6 low1:siding-4a4448 | k 147170627 | apartments
+w549656182 | brick:8a2e2e L3 b2.4 w1x1.5 | k 94341781 | 637 Somerset Street West
+w479752067 | siding:cfcbc0 L2 b3 w1.6x1.5 | k 400492978 | 645 Somerset Street West
+w549656137 | brick:7a3234 L2 b2.4 w1x1.7 low1:stucco-b5aca0 | k 400492990 | 653 Somerset Street West
+w679524057 | brick:6e3c34 L2 b2.4 w1x1.8 arch low1:stone-bab5a8 | k 155729121 | 662 Somerset Street West
+w237120935 | stucco:c5bda8 L1 b5 w3.4x3 p3x2 | k 147170613 | 661 Somerset Street West
+w479751927 | brick:7a3c34 L2 b3 w1x1.6 | k 131879299 | 310 Bronson Avenue
+w132815156 | brick:8a4a3c L2 b3 w1x1.7 low1:stucco-a87c50 | k 155729155 | apartments
+w132815157 | stucco:b5bfb2 L3 b3.2 w1x1.5 | k 71365309 | apartments
+w479751904 | brick:7a3c38 L2 b3 w1x1.7 trim:b5a890 | k 155729173 | 242 Bronson Avenue
+w107452030 | brick:8a5c48 L2 b5 w4x1.5 p4x1 | k 89929185 | apartments
+w107452027 | brick:6a4a42 L2 b5 w2x1.4 | k 166738847 | Humphrey Plaza
+w132815155 | brick:7a3f38 L3 b3 w1.4x1.7 | k 147170577 | 96 Arthur Street
+w132815154 | brick:a04638 L2 b2.4 w1x1.6 trim:d8d0b8 low1:panel-5a5c58 | k 147170579 | apartments
+w617450627 | stucco:cbbf94 L1 b5 w3.4x2.2 | k 147170577 | yes
+w481793718 | brick:8a4a38 L2 b3.5 w1x1.5 trim:d8d5cc | k 147170553 | 765 Somerset Street West
+w237120939 | buff:b5b0a4 L1 b6 w2x2 | k 30536273 | 775 Somerset Street West
+w481805266 | brick:6e3a32 L2 b2.4 w1x1.6 cornice:4a4644 | k 14783278 | 42 Elm Street
+w307343720 | brick:6a4a40 L2 b3 w1x1.7 | k 30536256 | 829 Somerset Street West
+w237120374 | brick:8a4040 L2 b3 w1x1.4 trim:cfc8b8 | k 166738803 | commercial
+w237120697 | brick:8a4236 L3 b3 w1x1.6 trim:d8c8ae | k 147170541 | yes
+w237120696 | brick:8a4a38 L2 b2.4 w1x1.6 trim:dcd6ca | k 147170545 | yes
+w237120695 | brick:8a4a38 L2 b2.4 w1x1.6 trim:dcd6ca | k 147170545 | 781 Somerset Street West
+w264546085 | brick:7a4a38 L3 b4 w2x1.6 | k 258081609 | 55 Eccles Street
+w481263842 | stucco:d5d3c8 L2 b3 w1x1.5 roof:3a5a48 | k 6389428 | 376 Bronson Avenue
+w481263668 | stucco:b5b3ac L2 b5 w1.2x1.8 trim:e0dfda | k 94343303 | 285 Cambridge Street North
+w481263823 | buff:dcd8cc L2 b2.4 w1x1.8 | k 94343303 | 707 Gladstone Avenue
+w481263706 | buff:a8a49c L1 b5 w3x2.4 cornice:a82a30 | k 18739451 | 448 Bronson Avenue
+w68588596 | brick:7a5048 plain cornice:d8d5cc | k 5093780 | 180 Percy Street
+w250273768 | metal:5f8a98 L1 b8 w2.4x1.2 cornice:c5bfae | k 5093775 | commercial
+w342866115 | stucco:bab5ac L1 b4 w3x2.4 | k 35010794 | commercial
+w549656093 | siding:dfdfdb L2 b3 w1.6x1.5 | k 59400949 | 561 Gladstone Avenue
+w479044050 | brick:6e4438 L2 b3.2 w1.3x1.5 trim:c5b8a0 cornice:2a2c30 | k 63995791 | 551 Gladstone Avenue
+w479044034 | brick:5e3a34 L2 b3 w1.2x1.6 up2:siding-dedcd4 | k 5093762 | 546 Gladstone Avenue
+w479044036 | buff:dcdcd6 L2 b4 w1x1.6 | k 5093761 | 547 Gladstone Avenue
+w479044031 | buff:c5b088 L2 b3 w1.2x1.5 up2:siding-dcdcd6 | k 35010792 | 543 Gladstone Avenue
+w481266944 | brick:8a4a38 L2 b3 w1.2x1.6 up2:siding-9a4a48 | k 35010792 | 541 Gladstone Avenue
+w479043939 | brick:8a4a38 L2 b3 w.9x1.8 arch roof:4a6a58 trim:3f6a5a | k 5093455 | 319 Catherine Street
+w264545483 | panel:a5a8b0 L2 b5 w3x2.4 | k 49506841 | 320 Catherine Street
+w482250113 | buff:b59a70 L1 b4 w2.6x2.2 cornice:2c2c2c | k 49661902 | 504 Kent Street
+w68588457 | brick:7a4242 L2 b4 w1x1.4 trim:d8d5cc | k 124827331 | 28 Arlington Avenue
+w460440193 | stucco:b0b0ac L1 b5 w2.4x2.2 | k 59399119 | 512A Bank Street
+w482248230 | stone:8f8a80 L2 b2.6 w1.2x1.8 | k 48557053 | 511 Bank Street
+w264545478 | brick:a0463a L3 b4 w1.4x1.5 trim:d8d5cc | k 56044289 | 519 Bank Street
+w247898568 | glass:7f918e L3 b2.4 curtain trim:c5cac6 | k 34016114 | 14 Chamberlain Avenue
+w300674357 | siding:dcdcd8 L2 b3 w1.6x1.4 low1:brick-9a3a2c | k 5091608 | 580 Bank Street
+w238119932 | brick:9a4c3c L2 b6 w4.4x3 trim:2c2e30 cornice:b5b0a4 | k 76750131 | 575 Bank Street
+w392830873 | brick:8a6a54 L3 b3 w1.6x1.7 trim:d0ccc0 | k 33003641 | commercial
+w392830874 | buff:c5c5c2 L2 b4 w3x1.8 | k 107758219 | 593 Bank Street
+w392830871 | brick:8a3f38 L2 b5 w3.4x2.2 | k 33003643 | commercial
+w300675806 | buff:b5aea2 L2 b4.6 w3x2.2 | k 33003669 | Glebe Chambers
+w300675632 | brick:6a3c38 L3 b3.4 w1.3x1.6 trim:cfcabb cornice:3a2c2c | k 33003663 | commercial
+w172232251 | panel:aeaaa2 plain cornice:8a8880 | k 102205263 | 700 Bank Street
+w238120313 | brick:5e3c34 L1 b5 w3.4x2.4 cornice:2c2c2c | k 56044304 | 640 Bank Street
+w247898539 | buff:9a7a54 L3 b3 w1.3x1.6 trim:dcd8cc cornice:d0ccc0 | k 5091600 | 612 Bank Street
+w264545486 | brick:6a4a40 L2 plain up2:metal-9aa096 | k 75926101 | 380 Catherine Street
+w460440191 | siding:4a4644 L2 b3.6 w1.2x1.6 trim:d0a040 | k 127731197 | 411 Catherine Street
+w264545487 | stucco:a39c98 L2 b3 w1.2x1.6 cornice:34343a | k 232307545 | 424 Catherine Street
+w1046507983 | stucco:c9b862 L2 b2.6 w1x1.6 | k 35932803 | 445 Catherine Street
+w479507200 | brick:7e2a38 L2 b2.4 w1.1x1.4 trim:d8d5c0 cornice:b5b8a8 | k 34954501 | 447 Catherine Street
+w479507245 | stucco:a5b0a5 L1 b5 w3x2.4 cornice:a82a30 | k 37501598 | 571 Bronson Avenue
+w679524061 | stucco:b5b5a8 L1 b5 w2.4x2.2 | k 38694566 | 567;565 Bronson Avenue
+w302727455 | buff:a89a8c plain | k 59400889 | 572 Bronson Avenue
+w302727456 | panel:34343a L1 b4 w3.4x2.8 | k 18739475 | 564 Bronson Avenue
+w598637386 | siding:c5c8bc L2 b4 w3.2x1.8 low1:stone-a89a80 | k 50923627 | 479 Bronson Avenue
+w264546075 | brick:9a4632 L3 b3.4 w1.6x1.6 trim:b5aa9c roof:55504c | k 45639017 | 1 Raymond Street
+w481263814 | brick:8a4438 L2 b5 w1.6x.8 | k 124827431 | 710 Gladstone Avenue
+w481263881 | stucco:b0a594 L2 b4 w1.6x1.4 | k 5093807 | 780 Gladstone Avenue
+w481046294 | brick:a8563e L2 b3.6 w1.2x1.8 roof:4a7a64 trim:d8d5c8 | k 74318549 | 42 Crichton Street
+w250938462 | brick:7a3a34 L3 b3 w1.4x2.2 trim:c5b8a8 cornice:c5c0b0 | k 52638936 | École St-Charles
+w319340212 | stucco:c9c3a4 L2 b4 w1x1.6 trim:6f8a9a | k 22152370 | retail
+w478830364 | stucco:9a8c84 L2 b5 w1.6x1.2 | k 228322993 | 47 Beechwood Avenue
+w478830365 | stucco:dcd0c0 L2 b4.6 w2x1.5 trim:8a3034 cornice:8a3034 | k 16931524 | 47 Beechwood Avenue
+w355754605 | stucco:dcdad4 L2 b4 w1.2x1.6 trim:2a2a2c | k 127733901 | commercial
+w340934497 | brick:6a4638 L2 b3.6 w1.8x1.6 trim:d8ccb0 | k 127733899 | 75 Beechwood Avenue
+w68586181 | panel:7d8286 L1 b5 w4.4x3.4 cornice:b5b8ba | k 48357689 | Metro, 50 Beechwood Avenue
+w300976572 | brick:7a3a34 L2 bands b5 w5x1.7 d.1 | k 16935517 | commercial
+w319340907 | brick:7a3c30 L3 b3.2 w1.4x1.8 roof:5a9a88 | k 16935407 | 2 Beechwood Avenue
+w640360596 | brick:7a4438 L4 b4 w1.8x1.4 bal:x.. rail:bars trim:d0c8b8 | k 49505824 | 320 Crichton Street
+w458608125 | brick:8a4c30 L3 b4 w1.2x1.3 | k 16109893 | 297 Crichton Street
+w1204686454 | stucco:8a8c84 L2 b4 w1.4x1.3 | k 101634015 | apartments
+w68588399 | buff:8f8060 L3 bands b5 w5x1.6 d.1 | k 12103881 | 255 Rue Saint-Rédempteur
+w477886702 | stucco:8f9468 L2 b3.6 w1.1x1.8 trim:e0dccb roof:8a7464 | k 294238547 | 185 Rue Laval
+w116045978 | siding:d0d8d2 L2 b5 w1.2x1.1 | k 12103932 | 172 Rue Dollard-Des Ormeaux
+w68588373 | brick:6a4a40 L3 b3.4 w1.2x2.2 trim:b5b0a8 | k 101634037 | convent
+w68588351 | brick:9a5c48 L4 b4 w2.2x1.8 bal:x. rail:glass low1:stone-b59a70 trim:d8d0c0 | k 74316987 | 205 Bolton Street
+w459071035 | siding:5c5448 L3 b3 w1.6x1.6 low1:brick-8a5a44 | k 19134908 | 251 Bruyère Street
+w481375480 | stucco:6a6268 L2 b3.4 w1.2x1.4 trim:3a363a roof:5a5654 | k 14406706 | 159 Montréal Road
+w481375222 | siding:3a3c3c L2 b3 w.9x1.5 trim:4a6a4a | k 13242198 | yes
+w199552744 | buff:7a6650 L3 b4 w1.8x1.4 | k 46541730 | 316 Savard Avenue
+w68665328 | brick:7a4030 L3 b5 w1.6x1.4 | k 263418143 | 150 Montréal Road
+w292836122 | panel:b5aca0 L1 b6 w3x2 cornice:a83438 | k 263418183 | 120 Montréal Road
 `;
 export const SEEN = new Map(LINES.trim().split('\n').filter(Boolean).map((l) => { const [id, look, source, what = ''] = l.split('|').map((s) => s.trim()); return [id, { look, source, what }]; }));

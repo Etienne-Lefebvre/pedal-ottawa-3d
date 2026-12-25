@@ -2,7 +2,9 @@
 import { bar, balcony, shops, isShop, over } from '../ottawa.js';
 import { SURFACES, faces } from '../../../ours/js/look.js';
 export const meta = { id: 'seen', name: 'As on its photograph' };
-export function fits(p) { return p.look ? 2 : 0; }
+export function fits(p) { return p.look && !p.look.house ? 2 : 0; }
+/** A house of which only the surface and its colour are known (js/seen-houses.js): drawn like the others of its kind, but in what it is made of */
+export function asSeen(L, p) { const o = p.look; if (!o?.house) return L; const boards = !['brick', 'buff', 'stone'].includes(o.surface); L.wall = surf(o.surface); L.floors.forEach((q, i) => { if (o.up && i >= o.up[0] - 1 && !q.wall) { q.wall = surf(o.up[1]); q.color = o.up[2]; } if (boards || o.up && i >= o.up[0] - 1) { if (q.head === 'brick') q.head = 'none'; if (q.win?.arch) q.win = { ...q.win, arch: 0 }; } /* no brick arches in boards or plaster */ }); if (boards) L.trim = 0xdedad0; return L; }
 /** Which way a wall looks: from its two ends, left to right as seen from outside */
 const toward = (list, f) => { const p = f.pts, n = p.length; return faces(list, -(p[n - 1] - p[1]), p[n - 2] - p[0]); }, shut = (f) => { const o = f.plot.look; return f.W < (o.blank || 0) || !!o.shut && toward(o.shut, f); };
 const at = (mask, i) => mask[i % mask.length] === 'x', NAME = ['stock', 'red', 'stucco', 'stone', 'glass', 'concrete', 'smooth', 'metal', 'tile', 'granite', 'timber'], surf = (s) => NAME[SURFACES[s]];

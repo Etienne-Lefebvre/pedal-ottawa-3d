@@ -2,7 +2,7 @@
 // What a wall looks like comes from the engine: a style (src/facade/styles) lays it out, the shader (src/facade/shader.js) draws it, and near the rider it gets
 // real mouldings (src/facade/relief.js). The vertex buffer, the things on the roofs and obb() are Boris Bikes' own (MIT, see LICENSE-boris-bikes); the rest is new,
 // because theirs guesses rows of houses and roofs that Ottawa's map already knows.
-import { lookOf } from '../ours/js/look.js';
+import { lookOf } from '../ours/js/look.js'; import { asSeen } from './facade/styles/seen.js';
 import * as THREE from 'three';
 import { hash, clamp } from './data.js';
 import { wallSurface } from './facade/surface.js';
@@ -163,7 +163,7 @@ function* houses(pack, sp, city, self, group) {
       if (s.hit) { walls.push(...P(a, 0), ...P(a, z1), ...P(a, z1), ...P(b, z1), ...P(b, z1), ...P(b, 0)); } } }
   /** Writes one front: its record for the shader, its wall, and a note for the mouldings. */
   function facade(o, f) {
-    let q; KIT.now = f.plot; try { q = finish(f.plot.style.layout(f, KIT), f); if (!(q.floors.length && q.floors.every(v => v.h > 0))) throw new Error('a floor has no height'); } catch (e) { if (!oops.has(e.message)) { oops.add(e.message); console.error('facade style ' + f.plot.style.meta.id + ': ' + e.message); } f.plot = { ...f.plot, style: PLAIN }; q = finish(PLAIN.layout(f, KIT), f); }
+    let q; KIT.now = f.plot; try { q = finish(asSeen(f.plot.style.layout(f, KIT), f.plot), f); if (!(q.floors.length && q.floors.every(v => v.h > 0))) throw new Error('a floor has no height'); } catch (e) { if (!oops.has(e.message)) { oops.add(e.message); console.error('facade style ' + f.plot.style.meta.id + ': ' + e.message); } f.plot = { ...f.plot, style: PLAIN }; q = finish(PLAIN.layout(f, KIT), f); }
     const L = f.L = q, R = records.add(L, f), C = { lift: f.plot.lift, W: f.W, H: f.H, y0: 0, mat: 40, use: 0, lm: 0, gf: 1, sign: R >> 16, seed: R & 65535, r: L.color >> 16, g: L.color >> 8 & 255, b: L.color & 255, tint: 0 }, { pts, S } = f; const p = f.plot; if (f.main || p.keep === undefined) p.keep = L.bare ?? L.color;
     for (let i = 1; i < S.length; i++) { const x0 = pts[i * 2 - 2], z0 = pts[i * 2 - 1], x1 = pts[i * 2], z1 = pts[i * 2 + 1], l = S[i] - S[i - 1]; if (l < .01) continue; const tx = (x1 - x0) / l, tz = (z1 - z0) / l, nx = -tz, nz = tx, top = Math.min(5.2, f.H - .5), gaps = f.from < .5 ? openings(x0, z0, x1, z1, -1) : []; if (gaps.length) (f.gaps ??= []).push(...gaps.map(([a, b]) => [a + S[i - 1], b + S[i - 1]]));
       const quad = (a, b, lo) => { if (b - a < .02) return; const X0 = x0 + tx * a, Z0 = z0 + tz * a, X1 = x0 + tx * b, Z1 = z0 + tz * b, u0 = S[i - 1] + a, u1 = S[i - 1] + b, v = [o.v(X0, lo, Z0, nx, 0, nz, u0, lo, C), o.v(X1, lo, Z1, nx, 0, nz, u1, lo, C), o.v(X0, f.H, Z0, nx, 0, nz, u0, f.H, C), o.v(X1, f.H, Z1, nx, 0, nz, u1, f.H, C)]; o.ix.push(v[0], v[1], v[2], v[1], v[3], v[2]); };

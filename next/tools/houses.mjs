@@ -1,0 +1,17 @@
+// What the ordinary houses are made of, for next/tools/split.mjs. Three steps, the first that knows something counts:
+//   1. a photo of the house itself (js/seen-houses.js)
+//   2. a house it is built against, as high as itself, that has a photo: the halves of a double house and the houses of a row are nearly always alike
+//   3. an ASSUMPTION: the wall of one of the photographed houses near it. Which one is drawn by lot, the nearer the likelier, so that a street has its mix of brick, boards and plaster
+// Buildings that were looked up (js/known-walls.js) or have their own line in js/seen-walls.js are left alone, and so are churches, towers and whatever isn't a guess in brick.
+import { HOUSES } from '../../js/seen-houses.js';
+const TALL = 13.5, FAR = 900, NEAREST = 14;
+/** list: { id, x, z, h, area, box, ring, free } for every building; free: its wall is only a guess so far. Returns Map id -> { look, how: 'photo' | 'twin' | 'near' } */
+export function houseWalls(list, hash) {
+  const out = new Map(), seen = [], G = 40, cells = new Map(); for (const b of list) { const s = HOUSES.get(b.id); if (s && b.open) { out.set(b.id, { look: s.look, how: 'photo' }); seen.push(b); } }
+  for (const b of list) for (let i = Math.floor(b.box[0] / G); i <= Math.floor(b.box[2] / G); i++) for (let j = Math.floor(b.box[1] / G); j <= Math.floor(b.box[3] / G); j++) { const k = i + ',' + j; if (!cells.has(k)) cells.set(k, []); cells.get(k).push(b); }
+  const around = b => { const s = new Set(); for (let i = Math.floor((b.box[0] - 1) / G); i <= Math.floor((b.box[2] + 1) / G); i++) for (let j = Math.floor((b.box[1] - 1) / G); j <= Math.floor((b.box[3] + 1) / G); j++) for (const q of cells.get(i + ',' + j) || []) if (q !== b) s.add(q); return s; };
+  const shared = (a, b) => { let L = 0; for (let i = 0; i < a.length; i += 2) { const j = (i + 2) % a.length, dx = a[j] - a[i], dz = a[j + 1] - a[i + 1], l = Math.hypot(dx, dz); if (l < .5) continue; for (let k = 0; k < b.length; k += 2) { const m = (k + 2) % b.length, u0 = ((b[k] - a[i]) * dx + (b[k + 1] - a[i + 1]) * dz) / l, u1 = ((b[m] - a[i]) * dx + (b[m + 1] - a[i + 1]) * dz) / l, d0 = Math.abs((b[k] - a[i]) * dz - (b[k + 1] - a[i + 1]) * dx) / l, d1 = Math.abs((b[m] - a[i]) * dz - (b[m + 1] - a[i + 1]) * dx) / l; if (d0 < .35 && d1 < .35) L += Math.max(0, Math.min(l, Math.max(u0, u1)) - Math.max(0, Math.min(u0, u1))); } } return L; }; // metres of wall two outlines have in common
+  let wave = seen; for (let step = 0; step < 6 && wave.length; step++) { const next = []; for (const b of wave) for (const q of around(b)) if (q.free && !out.has(q.id) && Math.abs(q.h - b.h) < 1.3 && Math.max(q.area, b.area) < 2.2 * Math.min(q.area, b.area) && b.h < TALL && shared(b.ring, q.ring) > 3) { out.set(q.id, { look: out.get(b.id).look, how: 'twin' }); next.push(q); } wave = next; }
+  const small = b => b.area < 260 ? 0 : 1, near = [0, 1].map(k => seen.filter(b => small(b) === k && b.h < TALL)); if (seen.length > 200) for (const b of list) if (b.free && !out.has(b.id) && b.h < TALL) { const L = near[small(b)].map(q => [Math.hypot(q.x - b.x, q.z - b.z), q]).filter(q => q[0] < FAR).sort((p, q) => p[0] - q[0]).slice(0, NEAREST); if (L.length < 4) continue; const w = L.map(([d]) => 1 / (d + 40)), all = w.reduce((p, q) => p + q, 0); let r = hash(b.id) * all, i = 0; while (i < L.length - 1 && (r -= w[i]) > 0) i++; out.set(b.id, { look: out.get(L[i][1].id).look, how: 'near' }); }
+  return out;
+}
