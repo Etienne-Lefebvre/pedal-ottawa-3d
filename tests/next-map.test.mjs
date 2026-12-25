@@ -7,6 +7,8 @@ import { pathToFileURL } from 'node:url';
 import { CITY_FILE } from '../tools/sources.mjs';
 import { AREA } from '../js/ottawa-area.js';
 import { KNOWN_FARTHER, KNOWN_WALLS } from '../js/known-walls.js';
+import { SEEN } from '../js/seen-walls.js';
+import { lookOf } from '../js/look.js';
 import { mainHeight } from '../js/building-shapes.js';
 import { read } from '../next/tools/ldn.mjs';
 
@@ -59,9 +61,11 @@ test('the map covers the whole outline, and every block is there as the ride exp
 
 test('every building that was looked up arrives with its walls, storeys and roof', compared, () => {
   let checked = 0, roofs = 0;
+  // Where a building was also looked at on a photograph of its street (js/seen-walls.js), what was seen there counts
+  const seen = (id, wall) => { const o = SEEN.has(id) ? lookOf(SEEN.get(id).look) : null; return o && wall ? { colour: o.kind === 'curtain' ? o.glass ?? o.colour : o.colour, levels: o.levels ?? wall.levels, roof: o.roof === undefined ? wall.roof : `#${o.roof.toString(16)}` } : wall; };
   const wrong = [], looked = (id) => KNOWN_WALLS.get(id) ?? KNOWN_FARTHER.get(id);
   for (const b of CITY_DATA.buildings) {
-    const wall = looked(b.osmId ?? b.id) ?? looked(b.id);
+    const wall = seen(b.id, looked(b.osmId ?? b.id) ?? looked(b.id));
     if (!wall || !(b.ring?.length >= 6)) continue;
     const m = find(b);
     checked++;
