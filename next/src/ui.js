@@ -42,6 +42,7 @@ export class UI {
   marks() { this.rings.forEach((e, i) => e.classList.toggle('got', this.saved.found.includes(SIGHTS[i].id))); }
   riding(on) { for (const e of [this.where, this.speed, this.top, this.pads]) e.classList.toggle('off', !on); if (!on) this.goalEl.classList.add('off'); this.on = on; }
   ready() { this.loadEl.classList.add('off'); }
+  hush() { clearTimeout(this.tt); this.toastEl.classList.add('off'); }
   toast(b, s, m, ms = 6500) { this.toastEl.innerHTML = ''; for (const [t, x] of [['b', b], ['span', s], ['em', m]]) if (x) text(t, '', x, this.toastEl); this.toastEl.classList.remove('off'); clearTimeout(this.tt); this.tt = setTimeout(() => this.toastEl.classList.add('off'), ms); }
   hint(h, ms = 0) { if (h === this.h0) return; this.h0 = h; if (h) this.hintEl.innerHTML = h; this.hintEl.classList.toggle('off', !h); clearTimeout(this.ht); if (h && ms) this.ht = setTimeout(() => this.hint(''), ms); }
   /** The arrow to where the delivery goes. */

@@ -51,6 +51,8 @@ export class Blocks {
   near(x, z, r) { const L = []; for (const b of this.all.values()) { const d = away(b, x, z); if (d < r) { b.d = d; b.m = Math.hypot((b.box[0] + b.box[2]) / 2 - x, (b.box[1] + b.box[3]) / 2 - z); L.push(b); } } return L.sort((p, q) => p.d - q.d || p.m - q.m); }
   /** Whether everything within r metres of a point stands. */
   stands(x, z, r) { return this.near(x, z, r).every(b => this.up.has(b) || b.broken); }
+  /** Whether something within r metres can't be fetched at the moment. */
+  lacks(x, z, r) { return this.near(x, z, r).some(b => b.tries && !b.pack && !this.up.has(b)); }
   /** One frame's work round a point: ms is how long building may take. */
   update(x, z, ms) {
     if (this.opening) return; const t0 = performance.now(), L = this.near(x, z, this.reach + AHEAD); this.at = [x, z]; for (const b of L) if (!b.asked && this.asked < FILES) this.fetch(b);
