@@ -241,7 +241,7 @@ Prepared, not published: the published site hasn't changed.
 | Size | One folder of 24 MB. A first visit fetches 18 MB until the ride begins |
 | First start | About 17 seconds on your computer in a browser that has never seen it, 19 on a line of 25 Mbit/s. It was 28: one drawing program kept the graphics driver busy for 7 seconds, and files now arrive ahead. Later visits take about 12 |
 | Missing files | None, on a tour through all seasons, lights and qualities, a delivery, the camera and the menus. No errors |
-| Speed | High 53 to 79 pictures a second at 2560 × 1440, Medium 58 to 88, Low 114 to 167. The slowest place is Bank Street in the rain at night |
+| Speed | High 51 to 79 pictures a second at 2560 × 1440, Medium 57 to 88, Low 112 to 172. The slowest place is Bank Street in the rain at night |
 
 How publishing will go, each time only when you say so:
 
