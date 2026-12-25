@@ -26,13 +26,15 @@ Metres: x east, z south, origin and axes as in the current ride. Heights are abo
 
 ## Checks
 
-One at a time: each opens the ride in a test browser of its own.
+Each opens the ride in a test browser of its own. Only one runs at a time: a second one waits by itself (`next/open.mjs`). In a second copy of the project (`git worktree`), set `OTTAWA_CACHE` to the first copy's `tools/data/cache`.
 
 ```sh
 node next/check-imports.mjs   # every file and name that is asked for exists; no browser, one second
 node next/check-hills.mjs     # does everything lie on the ground?
 node next/check-steep.mjs     # rides down the steepest streets
 node next/check-ride.mjs      # is anything in the way on any street?
+node next/check-bridges.mjs   # rides over and under every bridge
+node next/check-paths.mjs     # rides every bike path, and the footpaths over and under bridges
 node next/measure.mjs "" high,medium all    # pictures a second at fixed places
 node next/memory.mjs          # what fills the graphics memory
 node next/look.mjs <folder> name=x,z,compass name=x,z,height,compass,pitch,fov    # pictures: from the bike, or from anywhere
@@ -45,4 +47,7 @@ node next/look.mjs <folder> name=x,z,compass name=x,z,height,compass,pitch,fov  
 - **Buildings.** `src/buildings.js` is our own. Walls and roofs are the measured ones (`js/building-shapes.js` of the current ride). Every building picks one of the engine's styles from its material, height and seed, all its walls keep the same storeys, and a street that runs into a building gets an archway or a garage door. London's styles stay until step 4.
 - **Shops** stand where OpenStreetMap has them and carry their real names. A shop front nobody mapped becomes an office.
 - **Road markings** (`src/road/paint.js`) follow from the lanes, signals, stop signs and crosswalks in OpenStreetMap.
-- **Two levels.** `src/dip.js`, for step 3. Whoever is on the lower one carries `low`: rider, cars, walls and light all ask for it.
+- **Two levels.** `src/deck.js`: `data/decks.bin` holds the height of every bridge, on the same grid as the ground. Whatever moves carries `up`, 0 for the ground and more for a bridge, and `land(x, z, up)` and the walls ask for it. `src/deck-shapes.js` builds slabs, railings and piers. Where the piers stand is a guess (`make_piers` in `tools/build_map.py`), and so is the railing.
+- **Bike lanes.** `bike` in `data/streets.json` says for every street piece how wide the lanes are on each side and which way they go. `span(e)` in `src/streets.js` is what they leave to the cars: traffic, parking and paint use it. `src/road/cycling.js` paints the lanes and sets the curbs beside protected ones.
+- **Stairs and rails** are in `src/road/ways.js`.
+- **Landmarks.** `src/sights.js` puts the models of the current ride (`js/landmark-*.js`) on the map. `hide` in `data/buildings.json` names the plain buildings that give way: 1 keeps their walls as barriers, 2 leaves that to the model.

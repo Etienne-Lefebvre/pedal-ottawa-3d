@@ -129,6 +129,26 @@ What is still missing:
 - **Step 5:** Parliament, the churches and the other landmarks have their real shape but plain walls.
 - **Step 6:** traffic lights and number plates are still British. No buses, no parked cars, no letterboxes.
 
+### Results of step 3, night of 24 December 2026
+
+| Check | Result |
+|---|---|
+| Bridges | 56 rides over and under all ten bridges reach their end. Nothing is lower than 2.6 m overhead |
+| Bike paths and footpaths | 192 paths with 18.7 km ridden by the robot. One can't be ridden: the terrace of the Château Laurier |
+| Protected and painted lanes | 13.1 km, 4.0 km of them inside a street, with curbs, posts, bicycle symbols and 46 crossings |
+| Stairs, rails, highway | 242 stairs, 1.2 km of light rail, Highway 417 with its lines and underpasses |
+
+What is assumed here, because no data says it:
+
+- Where the bridges' piers stand, and what their railings look like.
+- Every protected lane has the same concrete curb with white posts.
+- Stairs without a counted number of steps have steps of about 16 cm.
+- Laurier Bridge is 9 m longer than in OpenStreetMap, and the short bridges of Highway 417 reach 7 m further onto their banks. Otherwise the street under them runs into a slope.
+- The light rail has no overhead wires: they aren't in the data.
+- You can't cross the canal on the gates of the locks.
+
+What is missing: retaining walls along the canal and beside some paths. They aren't in the downloaded data, so the ground slopes there.
+
 ## What changes in the way we work
 
 - **Two versions side by side.** The new one gets its own branch and folder (`next/`) in the same repository, and its own local address.

@@ -68,7 +68,7 @@ def bike_sides(w):
 def cycling(s, d):
     """the bike paths and protected lanes, the curbs between those lanes and the traffic, and where bikes cross a street"""
     T = [w for w in d['ways'] if w['kind'] == 'cycleway' and w['on'] and w['line'].length > 4]; s.polylines('track', [np.asarray(w['p'], np.float32) for w in T]); s.add('trackat', [v for w in T for v in (int(round(w['w'] * 10)), w['one'], w['centre'], w['inStreet'], 1 if w['up'] else 0)], np.uint8)
-    M = [w for w in d['ways'] if w['kind'] == 'motorway' and w['on'] and w['line'].length > 8]; s.polylines('hwy', [np.asarray(w['p'], np.float32) for w in M]); s.add('hwyat', [v for w in M for v in (int(round(w['w'] * 10)), w['lanes'] or 1, 1 if w['up'] else 0)], np.uint8)
+    M = [(w, l) for w in d['ways'] if w['kind'] == 'motorway' and w['on'] for l in ([w['line']] if w['up'] else lines(w['line'].difference(d['below']))) if l.length > 8]; s.polylines('hwy', [np.asarray(l.coords, np.float32) for w, l in M]); s.add('hwyat', [v for w, l in M for v in (int(round(w['w'] * 10)), w['lanes'] or 1, 1 if w['up'] else 0)], np.uint8)
     F = [w for w in d['ways'] if w['kind'] == 'steps' and w['on'] and not w['up'] and w['line'].length > .8]; s.polylines('stair', [np.asarray(w['p'], np.float32) for w in F]); s.add('stairat', [v for w in F for v in (int(round(max(1.2, w['w']) * 10)), min(255, w['steps']), w['rail'])], np.uint8)
     K = [k for k in d['rails'] if not k['tunnel']]; s.polylines('railway', [np.asarray(k['p'], np.float32) for k in K]); log('highway %d pieces, stairs %d (%d with their steps counted, %d with a handrail), rails %.0f m' % (len(M), len(F), sum(w['steps'] > 0 for w in F), sum(w['rail'] for w in F), sum(LineString(k['p']).length for k in K)))
     curbs, up = [], []
@@ -198,6 +198,15 @@ def lengthen(ways):
         (x, z), (X, Z) = b['p'][0], b['p'][1]; L = math.hypot(X - x, Z - z); assert L > m + 2; p = [x + (X - x) * m / L, z + (Z - z) * m / L]; La = sum(math.dist(p, q) for p, q in zip(a['p'], a['p'][1:])); rise = (a['ys'][-1] - a['ys'][0]) / La * m
         n = max(1, round(m / La * (len(a['ys']) - 1))); a['ys'] = [a['ys'][0] + (a['ys'][-1] + rise - a['ys'][0]) * k / 40 for k in range(41)] if len(a['ys']) == 2 else a['ys'] + [a['ys'][-1] + rise * k / n for k in range(1, n + 1)]
         a['p'].append(p); a['n'].append('end of ' + a['id']); b['p'][0] = p; b['n'][0] = a['n'][-1]
+BANK = 7        # the short bridges of the highway reach this far onto their banks, metres: the survey, which leaves bridges out, starts to fall before the bridge does
+def reach_banks(ways):
+    for w in ways:
+        if w['kind'] != 'motorway' or not w['bridge'] or not w['ys'] or len(w['p']) < 2: continue
+        L = sum(math.dist(p, q) for p, q in zip(w['p'], w['p'][1:]))
+        if L > 60: continue
+        rise = (w['ys'][-1] - w['ys'][0]) / L * BANK
+        for end, step, sign in ((0, 1, -1), (-1, -1, 1)):
+            a = w['p'][end]; b = next(q for q in w['p'][::step] if math.dist(q, a) > 1); l = math.dist(a, b); w['p'][end] = [a[0] + (a[0] - b[0]) / l * BANK, a[1] + (a[1] - b[1]) / l * BANK]; w['ys'][end] += rise * sign
 def make_decks(ways, AREA):
     """Every bridge is one deck: the carriageways and the sidewalks beside them, joined to one shape. Its heights come from next/tools/ground.mjs, level from side to side."""
     span = [w for w in ways if w['bridge'] and w['ys'] and w['line'] is not None and w['id'] not in NOT_DECKS]
@@ -220,10 +229,10 @@ def main():
         if not s: return 0
         if s not in nameix: nameix[s] = len(names) + 1; names.append(s)
         return nameix[s]
-    lengthen(d['ways'])
+    lengthen(d['ways']); reach_banks(d['ways'])
     for w in d['ways']:
         w['line'] = LineString(w['p']) if len(w['p']) > 1 else None; w['up'] = 0
-    decks = make_decks(d['ways'], AREA); below = unary_union([k['poly'] for k in decks])
+    decks = make_decks(d['ways'], AREA); below = d['below'] = unary_union([k['poly'] for k in decks])
     for w in d['ways']:
         # under a bridge a path that is mapped as a tunnel is simply a path
         under = w['tunnel'] and w['line'] is not None and w['kind'] != 'steps' and w['layer'] == -1 and 'Level' not in w['name'] and w['line'].intersection(below).length > .6 * w['line'].length
