@@ -51,11 +51,11 @@ export class Lawn {
         c = mix(c, c * vec3(.66, .92, .8), smoothstep(.55, .66, g2) * .75); // clover
         c = mix(c, l * vec3(1.75, 1.42, .74), smoothstep(.5, .78, g1 * .45 + (1. - g2) * .35 + g3 * .2) * .45); // dry
         c = mix(c, l * vec3(1.78, 1.47, .93) * (.8 + .5 * g3), lSnow.z * .9); // straw from late autumn to spring
-        float track = 1. - smoothstep(.006, .02 + g3 * .012, abs(g6 - .5)), worn = max(smoothstep(.65, .74, g1 * .5 + g2 * .28 + g3 * .14 + g5 * .08), track * smoothstep(.3, .6, g2 * .5 + g5 * .3 + g3 * .3)); // where people cut the corner
+        float track = 1. - smoothstep(.006, .02 + g3 * .012, abs(g6 - .5)), worn = max(smoothstep(.65, .74, g1 * .5 + g2 * .28 + g3 * .14 + g5 * .08), track * smoothstep(140., 45., far) * smoothstep(.3, .6, g2 * .5 + g5 * .3 + g3 * .3)) * (1. - bank); // where people cut the corner: on the level, and from high above it would look like handwriting
         c = mix(c, vec3(.19, .148, .1) * (.5 + g5 * .55 + g3 * .4), worn * .72 * (.55 + .7 * g5)); c = c * mix(1., 1.38, uWet);
         float bare = 1. - smoothstep(.56, .70, up.y + (g3 - .5) * .16 + (g2 - .5) * .12); /* no lawn holds on ground steeper than about 50 degrees: there it is grey limestone, in beds, as along the river */
         if (bare > .002) { float wy = cameraPosition.y - (vViewPosition * mat3(viewMatrix)).y + (g2 - .5) * .9, bed = fract(wy / .85 + g4 * 3.), one = fract(sin(floor(wy / .85 + g4 * 3.) * 12.9898) * 43758.5), seam = smoothstep(.0, .10, bed) * smoothstep(1., .93, bed);
           vec3 rock = mix(vec3(.135, .132, .124), vec3(.255, .248, .23), one * .5 + g3 * .55) * mix(.42, 1., seam) * (.72 + .56 * g5) * mix(1., .72, uWet); rock = mix(rock, c * .8, smoothstep(.58, .72, g2) * .55); c = mix(c, rock, bare); }
-        diffuseColor.rgb = c; }`).replace('#include <metalnessmap_fragment>', 'roughnessFactor = max(roughnessFactor, .92); // wet grass goes darker, it never turns into a grey mirror\n#include <metalnessmap_fragment>'); }; m.customProgramCacheKey = () => key() + 'lawn4'; m.needsUpdate = true;
+        diffuseColor.rgb = c; }`).replace('#include <metalnessmap_fragment>', 'roughnessFactor = max(roughnessFactor, .92); // wet grass goes darker, it never turns into a grey mirror\n#include <metalnessmap_fragment>'); }; m.customProgramCacheKey = () => key() + 'lawn5'; m.needsUpdate = true;
   }
 }
