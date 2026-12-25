@@ -21,7 +21,19 @@ node next/tools/ground.mjs                                 # next/data/ground.bi
 .venv/Scripts/python.exe next/tools/picture.py out.png [x0 z0 x1 z1] [pixels a metre]    # look at it from above
 ```
 
-Metres: x east, z south, origin and axes as in the current ride. Heights are above the street at Laurier and Elgin.
+Metres: x east, z south, origin and axes as in the first ride. Heights are above the street at Laurier and Elgin.
+
+After changing `js/ottawa-geodata.js`, `js/known-walls.js` or one of these tools, run `gather`, `build_map` and `ground` again, then `npm test`.
+
+### Files of the first ride
+
+The new ride and its tools read these in `js/`. Never delete one while clearing out what only the first ride needs:
+
+- **The map:** `ottawa-geodata.js`, `ottawa-frame.js`, `ottawa-locks.js`, `terrain.js`, `terrain-grid.js`, `street-names.js`, `building-shapes.js`, `known-walls.js`, `wall-colours.js`.
+- **Models:** `churches.js` and every `landmark-*.js`, with what those import.
+- **Time:** `sun.js`, `winter.js`, `phenology.js`, and `ottawa-buses.js` for the timetable.
+
+`node next/check-imports.mjs` finds a missing one.
 
 ## Checks
 

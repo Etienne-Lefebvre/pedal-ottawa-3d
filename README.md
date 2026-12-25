@@ -14,7 +14,7 @@ people, cars and sounds were changed for Ottawa's hills, streets, buildings and 
 
 It is the second Slop Ottawa. The first one is a port of [Slop Geneva](https://github.com/emmanpi/slop-geneva) by emmanpi, itself based on
 [Slop Zürich](https://github.com/colorfield/slop-zurich) by colorfield and [Slop New York](https://github.com/mrdoob/slop-newyork) by
-mrdoob. It is archived in this repository ([FIRST_RIDE.md](FIRST_RIDE.md)). More cities in [Slop Cities](https://github.com/zz85/slop-cities).
+mrdoob. It is archived in this repository ([FIRST_RIDE.md](FIRST_RIDE.md)), and you can still ride it: the menu has a link. More cities in [Slop Cities](https://github.com/zz85/slop-cities).
 
 ## What is real and what isn't
 

@@ -20,7 +20,7 @@ if (!quick) {
   await p.evaluate(() => LDN.A.map()); await wait(2500);
 }
 const lost = [...new Set(log.filter(l => l[1] !== 200).map(l => l[0]))], all = [...new Map(log.map(l => [l[0], l[2]])).values()].reduce((a, b) => a + b, 0), used = new Set(log.map(l => l[0].replace(/^\//, ''))), spare = [];
-for (const f of fs.readdirSync(path.join(dir, at), { recursive: true, withFileTypes: true })) if (f.isFile()) { const n = path.relative(dir, path.join(f.parentPath, f.name)).replaceAll('\\', '/'); if (!used.has(n) && !/LICENSE|index\.html|\.nojekyll|(^|\/)v\//.test(n)) spare.push([n, fs.statSync(path.join(f.parentPath, f.name)).size]); }
+for (const f of fs.readdirSync(path.join(dir, at), { recursive: true, withFileTypes: true })) if (f.isFile()) { const n = path.relative(dir, path.join(f.parentPath, f.name)).replaceAll('\\', '/'); if (!used.has(n) && !/LICENSE|index\.html|\.nojekyll|(^|\/)v\/|^(\/|)first\//.test(n)) spare.push([n, fs.statSync(path.join(f.parentPath, f.name)).size]); }
 say(!lost.length, lost.length ? 'missing: ' + lost.join(', ') : 'nothing missing'); say(!away.length, away.length ? 'asked elsewhere: ' + [...new Set(away)].slice(0, 5).join(', ') : 'nothing asked from other places, except the typefaces from Google Fonts, as in the first ride'); say(!g.errors.length, `${g.errors.length} errors ${g.errors.slice(0, 5).join('\n')}`);
 console.log(`     fetched in all: ${mb(all)}. Never asked for: ${spare.length} files, ${mb(spare.reduce((s, l) => s + l[1], 0))} ${spare.map(s => s[0].split('/').slice(-2).join('/')).slice(0, 40).join(', ')}`);
 await g.close(); await wait(500); try { fs.rmSync(profile, { recursive: true, force: true }); } catch { } console.log(bad ? `${bad} bad` : 'all fine'); process.exit(bad ? 1 : 0);
