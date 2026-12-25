@@ -296,6 +296,14 @@ The user drew a red line on a map of Ottawa and asked for everything inside it. 
 - **Walls** outside the old map follow from a building's kind, age where it is known, height and size. The 183 researched buildings are all in the centre.
 - **The landmarks out there** (Museum of History, War Museum, Supreme Court, Rideau Hall, Lansdowne) are plain buildings with their real outline and height, not models of their own.
 
+**What still isn't right on the larger map:**
+
+- Boulevard des Allumettières leaves the map on a bridge at its western edge (-4276,-1305). A rider meets the railing there.
+- A path at 2854,630 ends in the abutment of a footbridge: OpenStreetMap draws it that way.
+- Bridges have one level above the ground, not two. The small bridges over Brewery Creek at Boulevard Montclair, which pass below the motorway's, lie on the ground.
+- Buses can't reach 523 of the 32,876 stops in their timetable and go on without them. Most lie behind the tunnel on Boulevard Maisonneuve, which the ride leaves out, or on private ground.
+- The survey of the canal south of Pretoria Bridge was flown on another day, with the water a metre lower. The ride gives the canal one level from the locks to Hartwells, as it has when it is open, and raises the banks where they would stand under water.
+
 ## What changes in the way we work
 
 - **Two versions side by side.** The new one gets its own branch and folder (`next/`) in the same repository, and its own local address.

@@ -369,14 +369,14 @@ def main():
         if not w['on'] or w['line'].length < .5: continue
         q = w['line'].buffer(w['w'] / 2, cap_style=1, quad_segs=4); (aloft if w['up'] else roads).append(clean(q.difference(below)) if w['kind'] == 'motorway' and not w['up'] else q)      # the highway's round ends must not lie under its own bridges
         if w['passage']: passages.append(w['line'].buffer(max(1.6, w['w'] / 2), cap_style=2))
-        if w['kind'] == 'motorway' or w['access'] == 'no' or w['service'] in ('parking_aisle', 'drive-through', 'emergency_access'): continue
+        if w['kind'] == 'motorway' or w['access'] == 'no' and not w.get('bus') or w['service'] in ('parking_aisle', 'drive-through', 'emergency_access'): continue
         graph.append(w)
     # ---- the street network: ways cut where they meet
     use = Counter(); byid = {}
     for w in graph:
         for i in w['n']: use[i] += 1
         use[w['n'][0]] += 1; use[w['n'][-1]] += 1
-    gid, gxy, edges, epts, elanes, eup, ebike, epark = {}, [], [], [], [], [], [], []
+    gid, gxy, edges, epts, elanes, eup, ebike, epark, ebus = {}, [], [], [], [], [], [], [], []
     def gn(i, p):
         if i not in gid: gid[i] = len(gxy); gxy.append(p)
         return gid[i]
@@ -386,7 +386,7 @@ def main():
             if use[ids[j]] < 2 and j != len(ids) - 1: continue
             seg = [p for k, p in enumerate(pts[s:j + 1]) if not k or p != pts[s + k - 1]]
             if len(seg) > 1 and LineString(seg).length > .3:
-                edges.append((gn(ids[s], pts[s]), gn(ids[j], pts[j]), nm(w['name']), RANK[w['kind']], w['one'], int(round(w['w'] * 10)), 1 if w['up'] else 0, int(w['speed']))); eup.append(deck_heights(w, seg) if w['up'] else []); epts.append(np.asarray(seg, np.float32)); elanes.append(min(9, w['lanes'] or 1)); ebike.append(bike_sides(w)); epark.append([0, 0] if w['up'] or w['tunnel'] else [w['park'][i] and not bike_sides(w)[i] for i in (0, 1)])
+                edges.append((gn(ids[s], pts[s]), gn(ids[j], pts[j]), nm(w['name']), RANK[w['kind']], w['one'], int(round(w['w'] * 10)), 1 if w['up'] else 0, int(w['speed']))); eup.append(deck_heights(w, seg) if w['up'] else []); epts.append(np.asarray(seg, np.float32)); elanes.append(min(9, w['lanes'] or 1)); ebus.append(w.get('bus', 0)); ebike.append(bike_sides(w)); epark.append([0, 0] if w['up'] or w['tunnel'] else [w['park'][i] and not bike_sides(w)[i] for i in (0, 1)])
             s = j
     deg = Counter(); arms = defaultdict(list)
     for i, e in enumerate(edges): deg[e[0]] += 1; deg[e[1]] += 1; arms[e[0]].append((i, 0)); arms[e[1]].append((i, 1))
@@ -615,7 +615,7 @@ def main():
     g.save('ground.json', dict(churches=d['churches'], tile=TILE, tiles=idx, under=lows, over=ups, bounds=[X0, Z0, X1, Z1], area=d.get('area') or [[X0, Z0], [X1, Z0], [X1, Z1], [X0, Z1]], zero=d['zero'], decks=[dict(name=k['name'], slab=1.15 if k['road'] else .55, plaza=int(k['plaza']), closed=int(k.get('closed', 0))) for k in decks], lone=lone, wall=WALL))
     buildings(d, nm)
     # ---- streets and points
-    s = Pack(); s.add('nodes', gxy, np.float32); s.head['nodes'][2] = len(gxy) * 2; s.add('edges', np.array(edges, np.int32).ravel()); s.polylines('edge', epts); s.add('lanes', elanes, np.uint8); s.add('bike', np.array(ebike, np.uint8).ravel()); cycling(s, d); s.polylines('upy', [np.asarray(e, np.float32).reshape(-1, 2) for e in eup]); s.add('ctl', ctl.ravel()); s.add('trim', trim.ravel())
+    s = Pack(); s.add('nodes', gxy, np.float32); s.head['nodes'][2] = len(gxy) * 2; s.add('edges', np.array(edges, np.int32).ravel()); s.polylines('edge', epts); s.add('lanes', elanes, np.uint8); s.add('busway', ebus, np.uint8); s.add('bike', np.array(ebike, np.uint8).ravel()); cycling(s, d); s.polylines('upy', [np.asarray(e, np.float32).reshape(-1, 2) for e in eup]); s.add('ctl', ctl.ravel()); s.add('trim', trim.ravel())
     named = [w for w in d['ways'] if RANK.get(w['kind'], 11) >= 8 and w['name'] and w['on']]; s.polylines('walk', [np.asarray(w['p'], np.float32) for w in named]); s.add('walkname', [nm(w['name']) for w in named], np.uint32)
     q = [(p[0], *keep[i], *p[3:]) for i, p in enumerate(pts) if i in keep]; s.add('pts', np.array(q, np.float32).ravel()); s.add('ptsup', [1 if i in top else 0 for i in range(len(pts)) if i in keep], np.uint8); s.add('tree', [v for i, m in enumerate(more) if m and i in keep for v in m], np.float32)
     log('kept', {KIND[k]: n for k, n in sorted(Counter(p[0] for p in q).items())})
