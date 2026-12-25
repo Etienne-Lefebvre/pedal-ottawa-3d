@@ -316,10 +316,13 @@ HIGH = {'w609026626': [1.7, 2.4, 3.1, 3.8, 4.2, 4.4, 4.5, 4.5, 4.4, 4.3, 4.1, 4.
 TURN = {'w699658664': (None, 3.8), 'w292267994': (1.9, None)}       # Flora's ramp, Max Keeping's northern one: the height at the end that meets the bridge
 # steps beside those ramps: the ride draws steps on the ground, and these climb to the bridge
 NO_STEPS = {'w699658665', 'w372418158'}
-# Bridges over Brewery Creek below a bridge of the motorway. The ride has two levels, not three, so these lie on the ground
-LOW = {'w12373708', 'w39451263', 'w763259024', 'w792937320', 'w39451267', 'w1443116716'}
+# Bridges over Brewery Creek below a bridge of the motorway, and a path below Pooley's Bridge. The ride has two levels, not three, so these lie on the ground
+LOW = {'w738043074', 'w12373708', 'w39451263', 'w763259024', 'w792937320', 'w39451267', 'w1443116716'}
+# Chaudière Bridge between two of its spans: a structure too (OpenStreetMap only says layer 1), but the survey shows the ground 6 m below it. It lies level with its neighbours. The closed lane that leaves it halfway is left out
+BETWEEN = {'w22908206', 'w1271820570', 'w1271820572', 'w1272607530'}; NO_STEPS |= {'w107644901'}
 def footbridges(ways):
-    by = {w['id']: w for w in ways}
+    by = {w['id']: w for w in ways}; heads = {n: y for w in ways if w['bridge'] and w['ys'] and len(w['p']) > 1 for n, y in ((w['n'][0], w['ys'][0]), (w['n'][-1], w['ys'][-1]))}
+    for i in BETWEEN & by.keys(): w = by[i]; w['bridge'] = 1; w['layer'] = 1; w['ys'] = [heads[w['n'][0]], heads[w['n'][-1]]]
     for i, ys in HIGH.items(): w = by[i]; w['bridge'] = 1; w['ys'] = list(ys)
     for i, (first, last) in TURN.items():
         w = by[i]; far = w['p'][0] if first is not None else w['p'][-1]; k = max(range(len(w['p'])), key=lambda k: math.dist(w['p'][k], far)); rest = dict(w, id=i + '+', p=w['p'][k:], n=w['n'][k:]); w['p'] = w['p'][:k + 1]; w['n'] = w['n'][:k + 1]; ways.append(rest)
