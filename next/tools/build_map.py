@@ -171,6 +171,15 @@ def make_piers(k, water, ways, RANK):
                 if l.length > 2: m = l.interpolate(.5, normalized=True); out.append((m.x, m.y, math.atan2(u[1], u[0]), l.length / 2 - .5))
         last = best[1]
     return out
+# bridges that OpenStreetMap ends too early: [the bridge, the street after it, metres]. Colonel By Drive passes under the last metres of the first one
+LONGER = [('w76424504', 'w514434475', 9)]
+def lengthen(ways):
+    by = {w['id']: w for w in ways}
+    for a, b, m in LONGER:
+        a, b = by[a], by[b]; assert a['n'][-1] == b['n'][0] and len(b['p']) > 1, 'the map changed: ' + a['id']
+        (x, z), (X, Z) = b['p'][0], b['p'][1]; L = math.hypot(X - x, Z - z); assert L > m + 2; p = [x + (X - x) * m / L, z + (Z - z) * m / L]; La = sum(math.dist(p, q) for p, q in zip(a['p'], a['p'][1:])); rise = (a['ys'][-1] - a['ys'][0]) / La * m
+        n = max(1, round(m / La * (len(a['ys']) - 1))); a['ys'] = [a['ys'][0] + (a['ys'][-1] + rise - a['ys'][0]) * k / 40 for k in range(41)] if len(a['ys']) == 2 else a['ys'] + [a['ys'][-1] + rise * k / n for k in range(1, n + 1)]
+        a['p'].append(p); a['n'].append('end of ' + a['id']); b['p'][0] = p; b['n'][0] = a['n'][-1]
 def make_decks(ways, AREA):
     """Every bridge is one deck: the carriageways and the sidewalks beside them, joined to one shape. Its heights come from next/tools/ground.mjs, level from side to side."""
     span = [w for w in ways if w['bridge'] and w['ys'] and w['line'] is not None and w['id'] not in NOT_DECKS]
@@ -193,6 +202,7 @@ def main():
         if not s: return 0
         if s not in nameix: nameix[s] = len(names) + 1; names.append(s)
         return nameix[s]
+    lengthen(d['ways'])
     for w in d['ways']:
         w['line'] = LineString(w['p']) if len(w['p']) > 1 else None; w['up'] = 0
     decks = make_decks(d['ways'], AREA); below = unary_union([k['poly'] for k in decks])
