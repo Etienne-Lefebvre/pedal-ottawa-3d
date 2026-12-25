@@ -3,7 +3,7 @@
 // The feet are fixed to the pedals: hip, knee and pedal are solved as a two-bone chain from s.crank, so nothing slides.
 export const meta = {
   id: 'cyclist', name: 'Cyclist',
-  about: 'Laurier has had a protected bike lane since 2011.',
+  about: '',
   kind: 'vehicle', demo: { roll: .4, crank: .55, speed: 0 },
 };
 const BLUE = 0x2c4a40, BLUE2 = 0x223a32, RED = 0x2f3437, BLK = 0x17191b, SIL = 0xb4b9bc, STL = 0x8d9396, TYRE = 0x1a1b1c;

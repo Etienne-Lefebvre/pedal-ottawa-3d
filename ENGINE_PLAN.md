@@ -1,6 +1,6 @@
 # A new Ottawa, built on the Boris Bikes engine
 
-**Approved by the user on 24 December 2026. Step 1, the proof, is done. Step 2, the map, is built and measured and waits for the user to ride it: see its results below.**
+**Approved by the user on 24 December 2026. Step 1, the proof, is done. Step 2, the map, is done too: the user said "the map works" the same day and approved the next steps for the night. What each step brought is under its results below. Nothing is published.**
 
 [Boris Bikes](https://github.com/terminum-labs/boris-bikes) is a bike ride through London, published the same day under the MIT licence. The "engine" below is everything in it that isn't London: how light, walls, streets, people, cars, sound and riding work.
 
@@ -165,6 +165,24 @@ What is assumed here: for the other buildings, the style follows from their kind
 - 24 churches with their measured towers and spires, and roofs of slate or copper. Their windows, doors and buttresses are assumed, as in the current ride.
 - Canadian flags fly on the Peace Tower, East Block, West Block and at the Château.
 - The slope in front of the Château's terrace is cleared, so its arches show.
+
+### Results of step 6, night of 24 December 2026
+
+| Check | Result |
+|---|---|
+| Traffic lights | Yellow Ontario signals over the street at the end of an arm, with a second one on the pole, a walking person and a flashing hand. The green lasts as long as before |
+| Street name signs | On every corner with a named street, in English and French ("Laurier Ave. W./O.") |
+| Buses | OC Transpo's 524 courses of one weekday (1,435 trips) drive on their timetable, with number and destination on the front, side and back. Where you ride they served their stops within 8 seconds of it, apart from a few that came up to 70 seconds early or 30 late |
+| Parking | 5,197 stalls in 409 mapped parking lots, and 5.3 km of parked rows on the 39 streets where OpenStreetMap has them |
+| Speed at 2560 × 1440 | High 58 to 83 pictures a second, Medium 60 to 89, Low 122 to 175. The slowest is Elgin in the rain at night |
+
+What is assumed or left out here:
+
+- 64 % of the stalls are taken. No data says how many are.
+- Plates look like Ontario's (blue on white, four letters and three digits). The letters start with ones that Ontario hasn't given out yet, and the crown is left out. Buses carry no logo.
+- The crossing sound: Ottawa's lights call like a cuckoo for north and south, and play a melody for east and west. I didn't find its notes, so east and west stay silent.
+- 807 of the 5,437 stops are out of reach, most of them on Waller Street, where the map has no street for them. The bus drives past.
+- Winter clothes come with the seasons, in step 7.
 
 ## What changes in the way we work
 

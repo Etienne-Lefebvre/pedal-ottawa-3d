@@ -35,6 +35,7 @@ node next/check-steep.mjs     # rides down the steepest streets
 node next/check-ride.mjs      # is anything in the way on any street?
 node next/check-bridges.mjs   # rides over and under every bridge
 node next/check-paths.mjs     # rides every bike path, and the footpaths over and under bridges
+node next/check-buses.mjs     # finds a way for every bus of the timetable and drives four places for 160 seconds
 node next/measure.mjs "" high,medium all    # pictures a second at fixed places
 node next/memory.mjs          # what fills the graphics memory
 node next/look.mjs <folder> name=x,z,compass name=x,z,height,compass,pitch,fov    # pictures: from the bike, or from anywhere
@@ -51,6 +52,10 @@ node next/look.mjs <folder> name=x,z,compass name=x,z,height,compass,pitch,fov  
 - **Two levels.** `src/deck.js`: `data/decks.bin` holds the height of every bridge, on the same grid as the ground. Whatever moves carries `up`, 0 for the ground and more for a bridge, and `land(x, z, up)` and the walls ask for it. `src/deck-shapes.js` builds slabs, railings and piers. Where the piers stand is a guess (`make_piers` in `tools/build_map.py`), and so is the railing.
 - **Bike lanes.** `bike` in `data/streets.json` says for every street piece how wide the lanes are on each side and which way they go. `span(e)` in `src/streets.js` is what they leave to the cars: traffic, parking and paint use it. `src/road/cycling.js` paints the lanes and sets the curbs beside protected ones.
 - **Stairs and rails** are in `src/road/ways.js`.
+- **Traffic lights** are in `src/props.js` (`arms`, `signals`, `walking`) with the models `traffic_light`, `signal_arm` and `signal_head`. `src/name-signs.js` hangs the street names on the poles.
+- **Buses.** `src/buses.js` reads `js/ottawa-buses.js` of the current ride, finds a way over the streets from stop to stop and puts a bus where the timetable has one at that moment (`src/clock.js`). `src/traffic.js` drives it like a car and pulls it in to the curb.
+- **Parked cars.** `tools/parking.py` lays the stalls into the parking lots and the rows beside the streets where OpenStreetMap has parking. `src/parking.js` fills them.
+- **Shop floors.** A building has one floor level, but `level` in `src/buildings.js` starts each front with shops level with its own sidewalk.
 - **Landmarks.** `src/sights.js` puts the models of the current ride (`js/landmark-*.js`) on the map. `hide` in `data/buildings.json` names the plain buildings that give way: 1 keeps their walls as barriers, 2 leaves that to the model. Sizes on a model's corners (`aD`) are plain numbers: three.js turns them into half floats itself.
 - **Churches.** `src/churches.js` builds them with `js/churches.js` of the current ride: measured towers, windows between buttresses, roofs of slate or copper. `gather.mjs` puts their walls and the distance to the street into `ground.json`.
 - **Under a terrace** the ground is drawn lower than the game thinks (`dip` in `src/land.js`), so that no grass comes out through the arches.
