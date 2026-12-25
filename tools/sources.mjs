@@ -10,7 +10,7 @@ import { AREA } from '../js/ottawa-area.js';
 export { WIDE };
 export const ROOT = path.join(import.meta.dirname, '..');
 export const CACHE = process.env.OTTAWA_CACHE || path.join(ROOT, 'tools', 'data', 'cache');
-const NAMES = { 'osm_geneva.json': 'osm_ottawa.json', 'ottawa_trees.json': 'trees.json', 'ottawa_sidewalks.json': 'sidewalks.json' };
+const NAMES = { 'osm_geneva.json': 'osm_ottawa.json', 'bike.json': 'osm_bike.json', 'ottawa_trees.json': 'trees.json', 'ottawa_sidewalks.json': 'sidewalks.json' };
 /** The full path of a source */
 export const source = (name) => (WIDE ? path.join(CACHE, 'wide', NAMES[name] || name) : path.join(CACHE, name));
 export const readJson = (name) => JSON.parse(fs.readFileSync(source(name), 'utf8'));
