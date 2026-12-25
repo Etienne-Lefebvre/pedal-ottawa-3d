@@ -3,7 +3,7 @@
 //   node next/serve.mjs [port]
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 
-const NEXT = path.dirname(fileURLToPath(import.meta.url)), OURS = path.dirname(NEXT), CACHE = process.env.OTTAWA_CACHE || path.join(OURS, 'tools/data/cache'); // OTTAWA_CACHE: a second copy of the project (git worktree) borrows the downloads of the first
+const NEXT = path.dirname(fileURLToPath(import.meta.url)), OURS = path.dirname(NEXT), CACHE = path.resolve(process.env.OTTAWA_CACHE || path.join(OURS, 'tools/data/cache')); // OTTAWA_CACHE: a second copy of the project (git worktree) borrows the downloads of the first
 const THREE = path.join(CACHE, 'three-0.188/package');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
 const IMPORTS = '<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>';

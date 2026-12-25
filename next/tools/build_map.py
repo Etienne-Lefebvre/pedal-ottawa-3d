@@ -103,7 +103,7 @@ def tile(job):
     pav = clean(solid.difference(road)); pav = clean(buf(buf(pav, -.4, join_style=2), .4, join_style=2)).intersection(solid); road = clean(solid.difference(pav))     # no slivers of sidewalk too thin for a curb
     square = U('hard').difference(U('steep')); tar = U('tar').difference(walk).difference(U('paths')); hard = clean(unary_union([walk, U('paths'), square, tar, road.buffer(.35)])); loose = U('loose').difference(hard)
     park = U('grass').union(U('steep')).difference(square); yard = clean(solid.difference(park).difference(U('town'))); grass = clean(park.union(yard).difference(hard).difference(loose).intersection(pav))
-    grass = clean(buf(buf(grass, -.25, join_style=2), .25, join_style=2).simplify(.08)); grass = clean(grass.intersection(pav)); gravel = clean(clean(loose.intersection(pav)).difference(grass)); pave = clean(clean(pav.difference(grass)).difference(gravel)); trail = clean(clean(tar.difference(road.buffer(.35))).intersection(pave)); pave = clean(pave.difference(trail))
+    grass = clean(buf(buf(grass, -.25, join_style=2), .25, join_style=2).simplify(.08)); grass = clean(grass.intersection(pav)); gravel = clean(clean(loose.intersection(pav)).difference(grass)); pave = clean(clean(pav.difference(grass)).difference(gravel)); trail = clean(clean(tar.difference(road.buffer(.35))).intersection(pave)); pave = clean(pav.difference(buf(clean(grass.union(gravel).union(trail)), -.1, join_style=2)))     # the paving reaches 10 cm under the edge of a lawn, which lies 2 cm higher: no gap to look through
     ox, oz = tx * TILE, tz * TILE; deck = U('decks').intersection(b); layers = dict(road=road, pave=pave, grass=grass, gravel=gravel, path=trail); cut = lambda gs: {k: tri(g, ox, oz) for k, g in gs.items()}
     if deck.is_empty: out = cut({k: g.intersection(b) for k, g in layers.items()}); under = over = None
     else:       # the ground beside a bridge, the ground below it (bare earth, no lawn), and the bridge itself
@@ -261,7 +261,7 @@ def main():
         if w['kind'] not in DRIVE or w['area']: continue
         if w['passage'] and w['line'] is not None and not w['bridge']: w['on'] = True
         if not w['on'] or w['line'].length < .5: continue
-        (aloft if w['up'] else roads).append(w['line'].buffer(w['w'] / 2, cap_style=1, quad_segs=4))
+        q = w['line'].buffer(w['w'] / 2, cap_style=1, quad_segs=4); (aloft if w['up'] else roads).append(clean(q.difference(below)) if w['kind'] == 'motorway' and not w['up'] else q)      # the highway's round ends must not lie under its own bridges
         if w['passage']: passages.append(w['line'].buffer(max(1.6, w['w'] / 2), cap_style=2))
         if w['kind'] == 'motorway' or w['access'] == 'no' or w['service'] in ('parking_aisle', 'drive-through', 'emergency_access'): continue
         graph.append(w)
