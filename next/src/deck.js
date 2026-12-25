@@ -34,13 +34,15 @@ export const allDecks = () => D.list;
 export const need = n => D.list[n].closed ? 99 : D.list[n].slab + HEAD; // (a closed one is a street on a wall: nothing is under it)
 
 /** Every edge of every bridge in pieces of about 1 m: f(deck, a, b, outward, rise at a, rise at b, metres along). Points outside the map are left out. */
-export function alongRims(f) {
-  for (const { p, n } of D.rims) { let s = 0; for (let k = 2; k < p.length; k += 2) { const x = p[k - 2], z = p[k - 1], X = p[k], Z = p[k + 1], L = Math.hypot(X - x, Z - z); if (L < 1e-3) continue; const m = Math.max(1, Math.round(L)), o = [(Z - z) / L, (x - X) / L]; let a = [x, z], ra = side(x, z, o); for (let q = 1; q <= m; q++) { const b = [x + (X - x) * q / m, z + (Z - z) * q / m], rb = side(...b, o); f(D.list[n], a, b, o, ra, rb, s + L * (q - 1) / m, L / m); a = b; ra = rb; } s += L; } }
+export function alongRims(f, box) {
+  for (const { p, n, a: A, b: B, c: C, d: E } of D.rims) { if (box && (A > box[2] || C < box[0] || B > box[3] || E < box[1])) continue; let s = 0; for (let k = 2; k < p.length; k += 2) { const x = p[k - 2], z = p[k - 1], X = p[k], Z = p[k + 1], L = Math.hypot(X - x, Z - z); if (L < 1e-3) continue; const m = Math.max(1, Math.round(L)), o = [(Z - z) / L, (x - X) / L]; if (box && (Math.max(x, X) < box[0] || Math.min(x, X) > box[2] || Math.max(z, Z) < box[1] || Math.min(z, Z) > box[3])) { s += L; continue; } let a = [x, z], ra = side(x, z, o); for (let q = 1; q <= m; q++) { const b = [x + (X - x) * q / m, z + (Z - z) * q / m], rb = side(...b, o); if (!box || within(box, a[0], a[1])) f(D.list[n], a, b, o, ra, rb, s + L * (q - 1) / m, L / m); a = b; ra = rb; } s += L; } }
 }
+/** Does x, z belong to this block? */
+export const within = (box, x, z) => x >= box[0] && x < box[2] && z >= box[1] && z < box[3];
 const side = (x, z, o) => land(x, z, 1) - land(x + o[0] * .3, z + o[1] * .3, 0);
 /** The line on the ground under each bridge where the headroom becomes too little, as pieces { n, a, b } with the room on the left of a to b. */
 export function footLines() {
-  const out = [], G = GRID, H = GRID2.heights, h = G.heights, C = G.cols, c = G.cell; for (const d of D.list) { const L = D.rims.filter(r => r.n === d.n), lim = need(d.n), x0 = Math.min(...L.map(r => r.a)), x1 = Math.max(...L.map(r => r.c)), z0 = Math.min(...L.map(r => r.b)), z1 = Math.max(...L.map(r => r.d));
+  if (footLines.all) return footLines.all; const out = footLines.all = [], G = GRID, H = GRID2.heights, h = G.heights, C = G.cols, c = G.cell; for (const d of D.list) { const L = D.rims.filter(r => r.n === d.n), lim = need(d.n), x0 = Math.min(...L.map(r => r.a)), x1 = Math.max(...L.map(r => r.c)), z0 = Math.min(...L.map(r => r.b)), z1 = Math.max(...L.map(r => r.d));
     for (let j = Math.max(0, Math.floor((z0 - G.minZ) / c)); j <= Math.min(G.rows - 2, (z1 - G.minZ) / c); j++) for (let i = Math.max(0, Math.floor((x0 - G.minX) / c)); i <= Math.min(C - 2, (x1 - G.minX) / c); i++) for (const T of [[[0, 0], [1, 0], [1, 1]], [[0, 0], [1, 1], [0, 1]]]) {
       const P = T.map(([a, b]) => { const k = (j + b) * C + i + a; return [G.minX + (i + a) * c, G.minZ + (j + b) * c, H[k] - h[k] - lim]; }), Q = []; for (let k = 0; k < 3; k++) { const p = P[k], q = P[(k + 1) % 3]; if (p[2] > 0 !== q[2] > 0) { const t = p[2] / (p[2] - q[2]); Q.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); } } if (Q.length !== 2) continue;
       const w = P.find(p => p[2] > 0); let [a, b] = Q; if ((b[0] - a[0]) * (w[1] - a[1]) - (b[1] - a[1]) * (w[0] - a[0]) < 0) [a, b] = [b, a]; for (const [u, v] of inside(a, b, d.n)) out.push({ n: d.n, a: u, b: v }); } } return out;
@@ -53,7 +55,7 @@ export function deckWalls(S, gp) {
   for (const q of piers(gp)) for (let k = 0; k < 4; k++) S.wall(...q.ring[k], ...q.ring[(k + 1) % 4], 0);
 }
 /** The piers: rectangles under the decks. Where they stand is a guess: no data has them. */
-export function piers(gp) { const P = gp.get('pier'), out = []; for (let i = 0; i < P.length; i += 5) { let [n, x, z, a, w] = P.subarray(i, i + 5); const t = .55, [m, off] = nearest(MIDDLE, x, z), o = along(MIDDLE, m, {}); if (off < o.half + 5) { /* in the canal they follow the water, as far as the deck above lets them */ let d = Math.atan2(o.dz, o.dx) - a - Math.PI / 2; d = Math.atan2(Math.sin(2 * d), Math.cos(2 * d)) / 2; d = Math.max(-1, Math.min(1, d)); a += d; w = w / Math.cos(d) - t * Math.tan(Math.abs(d)); } const c = Math.cos(a), s = Math.sin(a); out.push({ n, x, z, a, w, ring: [[-t, -w], [t, -w], [t, w], [-t, w]].map(([u, v]) => [x + c * u - s * v, z + s * u + c * v]) }); } return out; }
+export function piers(gp) { if (piers.all) return piers.all; const P = gp.get('pier'), out = piers.all = []; for (let i = 0; i < P.length; i += 5) { let [n, x, z, a, w] = P.subarray(i, i + 5); const t = .55, [m, off] = nearest(MIDDLE, x, z), o = along(MIDDLE, m, {}); if (off < o.half + 5) { /* in the canal they follow the water, as far as the deck above lets them */ let d = Math.atan2(o.dz, o.dx) - a - Math.PI / 2; d = Math.atan2(Math.sin(2 * d), Math.cos(2 * d)) / 2; d = Math.max(-1, Math.min(1, d)); a += d; w = w / Math.cos(d) - t * Math.tan(Math.abs(d)); } const c = Math.cos(a), s = Math.sin(a); out.push({ n, x, z, a, w, ring: [[-t, -w], [t, -w], [t, w], [-t, w]].map(([u, v]) => [x + c * u - s * v, z + s * u + c * v]) }); } return out; }
 export { STEP };
 
 /** For the light: how high the deck lies above the ground (two bytes for 0 to 32 m) and how much it covers, for a map of W x H spots of `res` metres from x0, z0. */

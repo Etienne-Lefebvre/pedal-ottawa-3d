@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { U } from './data.js';
 import { land, lean, on } from './land.js';
-import { alongRims, allDecks, footLines, need, piers, rise, deckAt, RAIL, STEP } from './deck.js';
+import { alongRims, allDecks, footLines, need, piers, rise, deckAt, within, RAIL, STEP } from './deck.js';
 const FOOT = .32, WIDE = .3; // the concrete curb under a railing: how high above the deck, how wide
 
 /** Keeps the part of a shape where f(x, z) > 0, with everything attached to its corners. */
@@ -34,11 +34,11 @@ export function masonry(noise, stone) {
       diffuseColor.rgb *= (.66 + .5 * c1.r) * (1. - .3 * smoothstep(.5, .75, c2.r)) * (1. - .38 * jo) * mix(1., .62, uWet);`); }; m.customProgramCacheKey = () => 'masonry' + !!stone; return m;
 }
 
-/** tops: the finished pieces of the decks' surfaces, [shape, x, z of its zero]; the undersides follow them. */
-export function buildDecks(group, gp, tops, noise) {
-  const concrete = masonry(noise), stone = masonry(noise, true), steel = new THREE.MeshStandardMaterial({ color: 0x23282a, roughness: .5, metalness: .35 }), L = allDecks().map(d => ({ d, hard: new Shape(), iron: new Shape() })), add = o => { if (o) { o.geometry.computeBoundingSphere(); group.add(o); } return o; };
+/** Draws the parts of the bridges that lie in one block. tops: the finished pieces of the decks' surfaces, [shape, x, z of its zero]; the undersides follow them. */
+export const deckKit = (gp, noise) => { const concrete = masonry(noise), stone = masonry(noise, true), steel = new THREE.MeshStandardMaterial({ color: 0x23282a, roughness: .5, metalness: .35 }); return function* (group, tops, box) {
+  const L = allDecks().map(d => ({ d, hard: new Shape(), iron: new Shape() })), add = o => { if (o) { o.geometry.computeBoundingSphere(); group.add(o); } return o; };
   // undersides
-  const under = new Map(); for (const [g, ox, oz] of tops) { const P = g.attributes.position, I = g.index.array, c = clip(g, (x, z) => { const n = deckAt(x, z) || deckAt(x + .05, z) || deckAt(x - .05, z) || deckAt(x, z + .05) || deckAt(x, z - .05); return n ? rise(x, z) - need(n - 1) + .4 : -1; }, ox, oz); if (!c) continue; const p = c.attributes.position.array, ix = c.index.array; for (let i = 0; i < ix.length; i += 3) { const n = Math.max(1, deckAt((p[ix[i] * 3] + p[ix[i + 1] * 3] + p[ix[i + 2] * 3]) / 3 + ox, (p[ix[i] * 3 + 2] + p[ix[i + 1] * 3 + 2] + p[ix[i + 2] * 3 + 2]) / 3 + oz)) - 1, S = L[n].hard, o = S.p.length / 3; for (const k of [ix[i], ix[i + 2], ix[i + 1]]) { const x = p[k * 3] + ox, z = p[k * 3 + 2] + oz; S.p.push(x, land(x, z, 1) - L[n].d.slab, z); S.n.push(0, -1, 0); S.u.push(x * .8 + z * .6, z * .8 - x * .6); } S.i.push(o, o + 1, o + 2); } }
+  for (const [g, ox, oz] of tops) { const P = g.attributes.position, I = g.index.array, c = clip(g, (x, z) => { const n = deckAt(x, z) || deckAt(x + .05, z) || deckAt(x - .05, z) || deckAt(x, z + .05) || deckAt(x, z - .05); return n ? rise(x, z) - need(n - 1) + .4 : -1; }, ox, oz); if (!c) continue; const p = c.attributes.position.array, ix = c.index.array; for (let i = 0; i < ix.length; i += 3) { const n = Math.max(1, deckAt((p[ix[i] * 3] + p[ix[i + 1] * 3] + p[ix[i + 2] * 3]) / 3 + ox, (p[ix[i] * 3 + 2] + p[ix[i + 1] * 3 + 2] + p[ix[i + 2] * 3 + 2]) / 3 + oz)) - 1, S = L[n].hard, o = S.p.length / 3; for (const k of [ix[i], ix[i + 2], ix[i + 1]]) { const x = p[k * 3] + ox, z = p[k * 3 + 2] + oz; S.p.push(x, land(x, z, 1) - L[n].d.slab, z); S.n.push(0, -1, 0); S.u.push(x * .8 + z * .6, z * .8 - x * .6); } S.i.push(o, o + 1, o + 2); } yield; }
   // edges
   alongRims((d, a, b, o, ra, rb, s, len) => {
     const r = Math.max(ra, rb), { hard, iron } = L[d.n], ya = land(...a, 1), yb = land(...b, 1), n = [o[0], 0, o[1]], m = [-o[0], 0, -o[1]], low = Math.min(ra, rb), at = (p, y, i) => [p[0] - o[0] * i, y, p[1] - o[1] * i]; if (r < .02) return;
@@ -47,9 +47,9 @@ export function buildDecks(group, gp, tops, noise) {
     if (d.plaza) { hard.bar([a[0] - o[0] * .15, ya + top, a[1] - o[1] * .15], [b[0] - o[0] * .15, yb + top, b[1] - o[1] * .15], .42, .1); return; } if (d.closed) return;
     const mid = p => [p[0] - o[0] * .15, p[1] - o[1] * .15], [ax, az] = mid(a), [bx, bz] = mid(b), dx = (bx - ax) / len, dz = (bz - az) / len; iron.bar([ax, ya + RAIL - .05, az], [bx, yb + RAIL - .05, bz], .07, .06); iron.bar([ax, ya + top + .08, az], [bx, yb + top + .08, bz], .04, .04);
     if (Math.floor(s / 2) !== Math.floor((s + len) / 2) || !s) iron.post(ax, az, ya + top, ya + RAIL, .07, dx, dz); const c = Math.max(1, Math.round(len / .14)); for (let k = 0; k < c; k++) { const t = (k + .5) / c, y = ya + (yb - ya) * t; iron.post(ax + (bx - ax) * t, az + (bz - az) * t, y + top + .1, y + RAIL - .04, .018, dx, dz); }
-  });
+  }, box); yield;
   // the walls at both ends of the open space below
-  for (const { n, a, b } of footLines()) { const S = L[n].hard, d = L[n].d, l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 1e-3) continue; const w = [-(b[1] - a[1]) / l, 0, (b[0] - a[0]) / l], y = p => land(...p, 1) - d.slab + .05; S.quad([a[0], land(...a, 0) - .4, a[1]], [b[0], land(...b, 0) - .4, b[1]], [b[0], y(b), b[1]], [a[0], y(a), a[1]], w, a[0] * Math.abs(w[2]) + a[1] * Math.abs(w[0])); }
-  for (const { n, ring, x, z } of piers(gp)) { const S = L[n].hard, d = L[n].d, y0 = Math.min(...ring.map(p => land(...p, 0))) - 2; for (let k = 0; k < 4; k++) { const [a, b] = [ring[k], ring[(k + 1) % 4]], l = Math.hypot(b[0] - a[0], b[1] - a[1]); S.quad([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], land(...b, 1) - d.slab, b[1]], [a[0], land(...a, 1) - d.slab, a[1]], [(b[1] - a[1]) / l, 0, -(b[0] - a[0]) / l], 0); } }
+  for (const { n, a, b } of footLines()) { if (!within(box, ...a)) continue; const S = L[n].hard, d = L[n].d, l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 1e-3) continue; const w = [-(b[1] - a[1]) / l, 0, (b[0] - a[0]) / l], y = p => land(...p, 1) - d.slab + .05; S.quad([a[0], land(...a, 0) - .4, a[1]], [b[0], land(...b, 0) - .4, b[1]], [b[0], y(b), b[1]], [a[0], y(a), a[1]], w, a[0] * Math.abs(w[2]) + a[1] * Math.abs(w[0])); }
+  for (const { n, ring, x, z } of piers(gp)) { if (!within(box, x, z)) continue; const S = L[n].hard, d = L[n].d, y0 = Math.min(...ring.map(p => land(...p, 0))) - 2; for (let k = 0; k < 4; k++) { const [a, b] = [ring[k], ring[(k + 1) % 4]], l = Math.hypot(b[0] - a[0], b[1] - a[1]); S.quad([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], land(...b, 1) - d.slab, b[1]], [a[0], land(...a, 1) - d.slab, a[1]], [(b[1] - a[1]) / l, 0, -(b[0] - a[0]) / l], 0); } }
   for (const { d, hard, iron } of L) { const m = add(hard.mesh(d.plaza ? stone : concrete)); if (m) m.name = 'bridge ' + d.name; const r = add(iron.mesh(steel)); if (r) r.name = 'railing ' + d.name; }
-}
+}; };

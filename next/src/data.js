@@ -1,27 +1,20 @@
-// Reads the packed world files written by next/tools/build_map.py
+// Reads the packed world files written by next/tools/split.mjs
 import { lonLatToWorld } from '../ours/js/ottawa-frame.js';
 import { unshuffle } from './net.js';
 const TYPES = { float32: Float32Array, uint32: Uint32Array, int32: Int32Array, uint16: Uint16Array, int16: Int16Array, uint8: Uint8Array };
 
-export async function loadPack(url, onBytes) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`${url}: ${res.status}`);
-  const chunks = [];
-  const rd = res.body.getReader();
-  for (;;) { const { done, value } = await rd.read(); if (done) break; chunks.push(value); onBytes?.(value.length); }
-  // in a built copy the pack itself; otherwise a JSON list of base64 strings, which join into one
-  const parts = chunks[0]?.[0] === 76 ? chunks : JSON.parse(await new Blob(chunks).text()).map(s => { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s); const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; });
-  const buf = new Uint8Array(parts.reduce((t, p) => t + p.length, 0)); let o = 0;
-  for (const p of parts) { buf.set(p, o); o += p.length; }
-  const kind = String.fromCharCode(...buf.subarray(0, 4)); if (kind !== 'LDN1' && kind !== 'LDN2') throw new Error(`${url}: not a world file`);
-  const hl = new DataView(buf.buffer).getUint32(4, true);
-  const head = JSON.parse(new TextDecoder().decode(buf.subarray(8, 8 + hl)));
-  if (kind === 'LDN2') unshuffle(buf, head, 8 + hl);
-  const get = k => { const [t, off, len] = head.sections[k]; return new TYPES[t](buf.buffer, 8 + hl + off, len); };
+/** Opens a packed file: { head, get(name), lines(name) }. What the file doesn't hold is an empty list. */
+export async function openPack(url, onBytes, o) {
+  const res = await fetch(url, o); if (!res.ok) throw new Error(`${url}: ${res.status}`); const count = new TransformStream({ transform(c, to) { onBytes?.(c.length); to.enqueue(c); } });
+  const buf = new Uint8Array(await new Response(res.body.pipeThrough(count).pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); if (String.fromCharCode(...buf.subarray(0, 4)) !== 'LDN2') throw new Error(`${url}: not a world file`);
+  const hl = new DataView(buf.buffer).getUint32(4, true), head = JSON.parse(new TextDecoder().decode(buf.subarray(8, 8 + hl))); unshuffle(buf, head, 8 + hl);
+  const get = k => { const q = head.sections[k]; return q ? new TYPES[q[0]](buf.buffer, 8 + hl + q[1], q[2]) : new Uint32Array(0); };
   // polylines are stored as an offsets table plus one flat xz array
-  const lines = k => { const at = get(k + '.at'), xy = get(k + '.xy'); return { n: at.length - 1, at, xy, of: i => xy.subarray(at[i] * 2, at[i + 1] * 2) }; };
+  const lines = k => { const at = get(k + '.at'), xy = get(k + '.xy'); return { n: Math.max(0, at.length - 1), at, xy, of: i => xy.subarray(at[i] * 2, at[i + 1] * 2) }; };
   return { head, get, lines };
 }
+/** One of the three parts of a file: g the ground, b the buildings, s the streets. */
+export const part = (p, k) => ({ head: p.head[k], get: n => p.get(k + '.' + n), lines: n => p.lines(k + '.' + n) });
 
 export const hash = (a, b = 0) => { let h = (a * 374761393 + b * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 export const clamp = (v, a, b) => v < a ? a : v > b ? b : v;

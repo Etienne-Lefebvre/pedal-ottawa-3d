@@ -4,10 +4,11 @@ import { U } from './data.js';
 import { beyond } from './edge.js';
 import { roadMat, paveMat, pathMat, kerbMat } from './road/shade.js';
 import { waterMat, wallMat } from './road/water.js';
-import { findKerbs, cutRamps, Kerbs } from './road/kerb.js';
-import { HILLS, land, on, drape, layTile, raise, bendLine } from './land.js';
+import { cutRamps, Kerbs } from './road/kerb.js';
+import { readCrossings } from './road/crossings.js';
+import { HILLS, land, on, drape, layTile, bendLine } from './land.js';
 import { readDecks } from './deck.js';
-import { buildDecks, clear } from './deck-shapes.js';
+import { deckKit, clear } from './deck-shapes.js';
 
 export const KERB = .12, WATER = -5.2;
 
@@ -62,36 +63,34 @@ export function groundMat(tex, size, o = {}) {
   return m;
 }
 
+/** The ground: at once what reaches across the whole city (water, the walls beside it, the land beyond the map), and block by block the rest. */
 export function buildGround(pack, T, scene) {
-  const { head } = pack, V = pack.get('v'), I = pack.get('i'), group = new THREE.Group(); scene.add(group);
+  const { head } = pack, group = new THREE.Group(); scene.add(group);
   const mats = [
     roadMat(T), paveMat(T),
     groundMat(T.grass, 2, { noise: T.noise, key: 'grass', rough: 1, puddle: '0.', vary: '.6 + .9 * n1.r' }),
     groundMat(T.gravel, 2, { noise: T.noise, key: 'gravel', rough: 1 }),
     pathMat(T), // paths of asphalt
   ];
-  const Y = HILLS ? [0, KERB, KERB + .024, KERB + .014, KERB + .008] : [0, KERB, KERB + .015, KERB + .005, KERB + .003], /* two layers may each miss the ground by 8 mm */ tiles = new Map(), cross = findKerbs(pack), ramps = new Map(); // dropped kerbs, listed under every tile they touch
-  for (const c of cross) for (const r of c.side) if (r?.ramp) for (const k of new Set([[-3, -3], [3, -3], [3, 3], [-3, 3]].map(([a, b]) => Math.floor((r.x + a) / head.tile) + ',' + Math.floor((r.z + b) / head.tile)))) { if (!ramps.has(k)) ramps.set(k, []); ramps.get(k).push(r); }
-  readDecks(pack); const over = new Map(), tops = [];
-  // the ground beside the bridges, the ground below them, and the bridges themselves
-  for (const [t, up, below] of [...head.tiles.map(t => [t, 0]), ...head.under.map(t => [t, 0, 1]), ...head.over.map(t => [t, 1])]) {
-    const [tx, tz] = t, rec = { tx, tz, layers: [] }, hilly = [];
-    for (let k = 0; k < 5; k++) {
-      const [vo, vn, io, ii] = k < 4 ? t.slice(2 + k * 4, 6 + k * 4) : t.slice(22, 26); rec.layers.push([vo, vn, io, ii]); if (!ii) continue;
-      let p, n, ix = I.subarray(io, io + ii), y = Y[k]; const drop = k === 1 && ramps.get(tx + ',' + tz);
-      if (drop) { const f = new Float32Array(vn * 2); for (let i = 0; i < vn * 2; i++) f[i] = (V[vo * 2 + i] - 2000) / 100; const c = cutRamps(f, ix, drop, tx * head.tile, tz * head.tile, y); p = c.pos; n = c.nor; ix = c.idx; }
-      else { p = new Float32Array(vn * 3); n = new Float32Array(vn * 3); for (let i = 0; i < vn; i++) { p[i * 3] = (V[(vo + i) * 2] - 2000) / 100; p[i * 3 + 1] = y; p[i * 3 + 2] = (V[(vo + i) * 2 + 1] - 2000) / 100; n[i * 3 + 1] = 1; } }
-      if (HILLS) { hilly[k] = { p, n, ix, y }; continue; }
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 3)); if (k > 1) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(vn * 2), 2)); g.setIndex(new THREE.BufferAttribute(p.length / 3 > 65535 ? new Uint32Array(ix) : new Uint16Array(ix), 1));
-      const m = new THREE.Mesh(g, mats[k]); m.position.set(tx * head.tile, 0, tz * head.tile); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); group.add(m);
-    }
-    if (HILLS) on(up, () => layTile(Array.from({ length: 5 }, (_, k) => hilly[k]), tx * head.tile, tz * head.tile)).forEach((g, k) => { if (g && below) g = clear(g, tx * head.tile, tz * head.tile); if (!g) return; if (k > 1) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); const m = new THREE.Mesh(g, mats[k]); m.position.set(tx * head.tile, 0, tz * head.tile); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); group.add(m); if (up) tops.push([g, tx * head.tile, tz * head.tile]); });
-    if (below) (tiles.get(tx + ',' + tz) || rec).under = rec; else (up ? over : tiles).set(tx + ',' + tz, rec);
-  }
-  // kerbstones, gathered for blocks of three by three tiles. Paint, ironwork and the rest come later, from src/road/index.js
-  const K = pack.lines('kerb'), stones = kerbMat(); for (const [rows, up, below] of [[head.tiles, 0], [head.under, 0, 1], [head.over, 1]]) on(up, () => { const kb = new Map(); for (const t of rows) { const k = Math.floor(t[0] / 3) + ',' + Math.floor(t[1] / 3); if (!kb.has(k)) kb.set(k, new Kerbs()); const r = ramps.get(t[0] + ',' + t[1]) || []; for (let i = t[18]; i < t[18] + t[19]; i++) kb.get(k).add(K.of(i), r); }
-    kb.forEach(k => { if (!k.n) return; const m = k.mesh(stones, KERB); if (below) m.geometry = clear(m.geometry); group.add(m); }); });
-  buildDecks(group, pack, tops, T.noise);
+  const Y = HILLS ? [0, KERB, KERB + .024, KERB + .014, KERB + .008] : [0, KERB, KERB + .015, KERB + .005, KERB + .003], /* two layers may each miss the ground by 8 mm */ S = head.tile, tiles = new Map(), over = new Map(), cross = readCrossings(pack), ramps = new Map(), stones = kerbMat(); // dropped kerbs, listed under every tile they touch
+  for (const c of cross) for (const r of c.side) if (r?.ramp) for (const k of new Set([[-3, -3], [3, -3], [3, 3], [-3, 3]].map(([a, b]) => Math.floor((r.x + a) / S) + ',' + Math.floor((r.z + b) / S)))) { if (!ramps.has(k)) ramps.set(k, []); ramps.get(k).push(r); }
+  readDecks(pack); const decks = deckKit(pack, T.noise);
+  /** What the block holds is known from now on, to everybody who asks what lies where. Nothing is drawn yet. */
+  const know = ({ g }) => { const V = g.get('v'), I = g.get('i'), K = g.lines('kerb'), id = g.get('kerbid'); for (const [rows, up, below] of [[g.head.tiles, 0], [g.head.under, 0, 1], [g.head.over, 1]]) for (const t of rows) { const rec = { tx: t[0], tz: t[1], V, I, up, below, layers: Array.from({ length: 5 }, (_, k) => k < 4 ? t.slice(2 + k * 4, 6 + k * 4) : t.slice(22, 26)), kerbs: Array.from({ length: t[19] }, (_, i) => [id[t[18] + i], K.of(t[18] + i)]) }, k = t[0] + ',' + t[1]; if (below) (tiles.get(k) || rec).under = rec; else (up ? over : tiles).set(k, rec); (g.recs ??= []).push(rec); } };
+  /** Draws one block of 512 m into its group, a piece at a time. The ground beside the bridges, the ground below them, and the bridges themselves. */
+  const build = function* ({ g, box, group }) {
+    const tops = []; for (const rec of g.recs) { const { tx, tz, V, I, up, below } = rec, hilly = [];
+      for (let k = 0; k < 5; k++) {
+        const [vo, vn, io, ii] = rec.layers[k]; if (!ii) continue; let p, n, ix = I.subarray(io, io + ii); const y = Y[k], drop = k === 1 && ramps.get(tx + ',' + tz);
+        if (drop) { const f = new Float32Array(vn * 2); for (let i = 0; i < vn * 2; i++) f[i] = (V[vo * 2 + i] - 2000) / 100; const c = cutRamps(f, ix, drop, tx * S, tz * S, y); p = c.pos; n = c.nor; ix = c.idx; }
+        else { p = new Float32Array(vn * 3); n = new Float32Array(vn * 3); for (let i = 0; i < vn; i++) { p[i * 3] = (V[(vo + i) * 2] - 2000) / 100; p[i * 3 + 1] = y; p[i * 3 + 2] = (V[(vo + i) * 2 + 1] - 2000) / 100; n[i * 3 + 1] = 1; } } hilly[k] = { p, n, ix, y }; }
+      yield; const L = on(up, () => layTile(Array.from({ length: 5 }, (_, k) => hilly[k]), tx * S, tz * S)); yield;
+      for (let k = 0; k < 5; k++) { let g = L[k]; if (g && below) g = clear(g, tx * S, tz * S); if (!g) continue; if (k > 1) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); const m = new THREE.Mesh(g, mats[k]); m.position.set(tx * S, 0, tz * S); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'ground'; group.add(m); if (up) tops.push([g, tx * S, tz * S]); }
+      yield; }
+    // kerbstones. Paint, ironwork and the rest come from src/road/index.js
+    for (const [up, below] of [[0], [0, 1], [1]]) { const kb = new Kerbs(); on(up, () => { for (const r of g.recs) if (r.up === up && !!r.below === !!below) for (const [, l] of r.kerbs) kb.add(l, ramps.get(r.tx + ',' + r.tz) || []); }); yield; if (!kb.n) continue; const m = on(up, () => kb.mesh(stones, KERB)); if (below) { m.geometry = clear(m.geometry); if (!m.geometry) continue; } m.name = 'curbs'; group.add(m); yield; }
+    yield* decks(group, tops, box);
+  };
   // water, bridges, embankment
   const raw = (k, y, mat, shadow) => { const v = pack.get(k + '.v'), n = v.length / 2; if (!n) return; const levels = k === 'river' ? pack.get('river.y') : null; const p = new Float32Array(n * 3), nn = new Float32Array(n * 3); for (let i = 0; i < n; i++) { p[i * 3] = v[i * 2]; p[i * 3 + 1] = levels ? levels[i] : y; p[i * 3 + 2] = v[i * 2 + 1]; nn[i * 3 + 1] = mat.down ? -1 : 1; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nn, 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(pack.get(k + '.i')), 1)); const m = new THREE.Mesh(k === 'river' ? g : drape(g), mat); m.receiveShadow = !!shadow; group.add(m); return m; };
   const water = waterMat(T, true), pond = waterMat(T, false); const riverMesh = raw('river', WATER, water, true); raw('pond', -.45, pond, true);
@@ -102,7 +101,7 @@ export function buildGround(pack, T, scene) {
   { const meadow = groundMat(T.grass, 2, { noise: T.noise, key: 'beyond', rough: 1, puddle: '0.', vary: 'mix(.6 + .9 * n1.r, 1.05, smoothstep(80., 400., length(vViewPosition)))' }); meadow.side = THREE.DoubleSide; group.add(beyond(pack, head.bounds, meadow, water)); }
   // land beyond the edge of the data, under everything
   const far = new THREE.Mesh(new THREE.PlaneGeometry(26000, 26000).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x6f716c, roughness: 1 })); far.position.y = HILLS ? -60 : WATER - 9; group.add(far);
-  return { group, stones, tiles, over, cross, V, I, tile: head.tile, bounds: head.bounds, water, pond, river: riverMesh, keepIn: keeper(head), update(dt) { this.road?.update(dt); } };
+  return { group, stones, tiles, over, cross, tile: S, bounds: head.bounds, water, pond, river: riverMesh, keepIn: keeper(head), know, build, /** The kerb lines of one tile: [number, line]. */ kerbs: k => tiles.get(k)?.kerbs || [], update(dt) { this.road?.update(dt); } };
 }
 
 /** Holds the rider 6 m inside the outline of the ride area, which need not be a rectangle. */

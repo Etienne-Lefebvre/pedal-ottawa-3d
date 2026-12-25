@@ -3,17 +3,16 @@
 // Bridges are a second level: `up` says which of the two somebody or something is on. deck.js knows where they are.
 // next/tools/ground.mjs makes the grids from Ottawa's terrain, streets and the measured decks. Its height 0 is the street at Laurier and Elgin, where x and z are 0 as well.
 import * as THREE from 'three';
-import { parseTerrain, gridHeight } from '../ours/js/terrain-grid.js'; // the ride's own reader of heights
+import { gridHeight } from '../ours/js/terrain-grid.js'; // the ride's own reader of heights
+import { MAP } from './map.js';
 import { lay, cut, bend } from './lay.js';
 
 export const HILLS = true;
 export const SPAN = 64; // the picture for the shaders holds heights from -SPAN to SPAN
-const load = async () => { const r = await fetch('./data/ground.bin'); if (!r.ok) throw new Error('ground.bin: ' + r.status); return parseTerrain(await r.arrayBuffer()); };
 /** Heights on a grid of 4 m, each cell cut in two along one diagonal: exactly the ground that is drawn. */
-export const GRID = HILLS ? await load() : null;
+export const GRID = (() => { const { cols, rows, at: [cell, minX, minZ, scale] } = MAP.head.height, q = MAP.get('h.ground'), heights = new Float32Array(q.length); for (let i = 0; i < q.length; i++) heights[i] = q[i] * scale; return { cols, rows, cell, minX, minZ, heights }; })();
 /** The same grid with the decks of the bridges in place of the ground below them. Next to a bridge it goes on a few metres; elsewhere it is the ground. */
-export const GRID2 = HILLS ? { ...GRID, heights: await decks(GRID.heights) } : null;
-async function decks(h) { const r = await fetch('./data/decks.bin'); if (!r.ok) throw new Error('decks.bin: ' + r.status); const v = new DataView(await r.arrayBuffer()), n = v.getUint32(4, true), o = Float32Array.from(h); for (let i = 0; i < n; i++) o[v.getUint32(8 + i * 4, true)] = v.getInt16(8 + n * 4 + i * 2, true) * .005; return o; }
+export const GRID2 = (() => { const at = MAP.get('h.deckat'), y = MAP.get('h.deck'), heights = Float32Array.from(GRID.heights); for (let i = 0; i < at.length; i++) heights[at[i]] = y[i] * .005; return { ...GRID, heights }; })();
 let cur = GRID;
 /** The level that counts where nobody says which: 1 on the bridges, 0 on the ground. Set it back to 0 afterwards. */
 export let LEVEL = 0;
