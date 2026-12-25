@@ -49,6 +49,8 @@ export function drape(g, ox = 0, oz = 0, tol = TOL) {
 export const dip = { at: null };
 /** The ground as it is drawn there. */
 export const drawn = (x, z) => dip.at && !LEVEL ? Math.min(land(x, z), dip.at(x, z)) : land(x, z);
+/** Whether it is drawn lower than it is within r metres: nothing small may stand there, or it hangs in the air. */
+export const sunk = (x, z, r = 0) => { if (!dip.at || LEVEL) return false; for (const [a, b] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) if (dip.at(x + a, z + b) < land(x + a, z + b) - .02) return true; return false; };
 const tri = (R, H) => THREE.ShapeUtils.triangulateShape(R.map(p => new THREE.Vector2(p[0], p[1])), H.map(h => h.map(p => new THREE.Vector2(p[0], p[1]))));
 /** The layers of one tile of ground, laid together. layers: [{ p, n, ix, y }], p and n as three numbers a corner; whatever does not lie flat at height y (the ramps of dropped kerbs) is cut on its own. */
 export function layTile(layers, ox, oz) {
@@ -56,7 +58,7 @@ export function layTile(layers, ox, oz) {
   return lay(cur, flat, tri, { tol: TOL }).out.map(({ P, I }, k) => {
     if (!layers[k]) return null; const { p, n, y } = layers[k], { rest } = flat[k]; let m = P.length / 2, X = null; if (rest.length) { const V = new Float64Array(p.length * 2); for (let i = 0; i < p.length / 3; i++) V.set([p[i * 3] + ox, p[i * 3 + 2] + oz, p[i * 3 + 1], n[i * 3], n[i * 3 + 1], n[i * 3 + 2]], i * 6); X = cut(cur, V, 6, rest, TOL); X.V = V; X.n = p.length / 3; }
     const map = new Map(), extra = []; if (X) for (const i of X.index) if (!map.has(i)) { map.set(i, m + extra.length); extra.push(i); } const N = m + extra.length, q = new Float32Array(N * 3), nn = new Int8Array(N * 4), ix = N > 65535 ? new Uint32Array(I.length + (X?.index.length || 0)) : new Uint16Array(I.length + (X?.index.length || 0)), t = [0, 0];
-    const set = (i, x, h, z, a, b, c) => { q[i * 3] = x - ox; q[i * 3 + 1] = h + (dip.at && !LEVEL ? Math.min(land(x, z), dip.at(x, z)) : land(x, z)); q[i * 3 + 2] = z - oz; tilt(x, z, 2, t); a -= b * t[0]; c -= b * t[1]; const l = 127 / Math.hypot(a, b, c); nn[i * 4] = a * l; nn[i * 4 + 1] = b * l; nn[i * 4 + 2] = c * l; };
+    const set = (i, x, h, z, a, b, c) => { q[i * 3] = x - ox; q[i * 3 + 1] = h + drawn(x, z); q[i * 3 + 2] = z - oz; if (sunk(x, z, 2)) t[0] = t[1] = 0; else tilt(x, z, 2, t); a -= b * t[0]; c -= b * t[1]; const l = 127 / Math.hypot(a, b, c); nn[i * 4] = a * l; nn[i * 4 + 1] = b * l; nn[i * 4 + 2] = c * l; };
     for (let i = 0; i < m; i++) set(i, P[i * 2], y, P[i * 2 + 1], 0, 1, 0); extra.forEach((e, k) => { const o = e < X.n ? X.V : X.more, w = (e < X.n ? e : e - X.n) * 6; set(m + k, o[w], o[w + 2], o[w + 1], o[w + 3], o[w + 4], o[w + 5]); });
     for (let i = 0; i < I.length; i += 3) { ix[i] = I[i]; ix[i + 1] = I[i + 2]; ix[i + 2] = I[i + 1]; } X?.index.forEach((v, i) => { ix[I.length + i] = map.get(v); });
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(q, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nn, 4, true)); g.setIndex(new THREE.BufferAttribute(ix, 1)); return g; });
