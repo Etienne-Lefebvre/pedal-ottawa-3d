@@ -3,7 +3,7 @@ import test from 'node:test'; import assert from 'node:assert/strict'; import fs
 import { SEEN } from '../js/seen-walls.js'; import { SURFACES, faces, lookOf } from '../js/look.js'; import { HOUSES } from '../js/seen-houses.js'; import { houseWalls } from '../next/tools/houses.mjs';
 
 test('every description can be read, and says which photo it comes from', () => {
-  assert.ok(SEEN.size > 20); for (const [id, s] of SEEN) { assert.match(id, /^[wr]\d+([-_]\d+)?$/); const o = lookOf(s.look); assert.ok(o.surface in SURFACES, id); assert.match(s.source, /^(k \d+|c .+|f \w{16,}|https:\/\/.+)$/, `${id}: ${s.source}`); if (o.levels) assert.ok(o.levels >= 1 && o.levels < 60, id); if (o.bay && o.win) assert.ok(o.win[0] <= o.bay + 4, `${id}: windows wider than what they stand in`); }
+  assert.ok(SEEN.size > 20); for (const [id, s] of SEEN) { assert.match(id, /^[wr]\d+([-_]\d+)?$/); const o = lookOf(s.look); assert.ok(o.surface in SURFACES, id); assert.match(s.source, /^(k \d+|c .+|f \w{16,}|https:\/\/.+)$/, `${id}: ${s.source}`); if (o.up) assert.ok(o.up[0] > 1, `${id}: up${o.up[0]} is the whole wall: a number is the first storey of the other surface`); if (o.levels) assert.ok(o.levels >= 1 && o.levels < 60, id); if (o.bay && o.win) assert.ok(o.win[0] <= o.bay + 4, `${id}: windows wider than what they stand in`); }
 });
 test('every house names its photo, and none is described twice', () => {
   assert.ok(HOUSES.size > 1000); for (const [id, h] of HOUSES) { assert.match(id, /^[wr]\d+([-_]\d+)?$/); assert.ok(lookOf(h.look).house, id); assert.match(h.source, /^k \d+$/); }

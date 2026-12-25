@@ -10,6 +10,7 @@ import { KNOWN_FARTHER, KNOWN_WALLS } from '../js/known-walls.js';
 import { SEEN } from '../js/seen-walls.js';
 import { lookOf } from '../js/look.js';
 import { mainHeight } from '../js/building-shapes.js';
+import { corrected } from '../js/newer-buildings.js';
 import { read } from '../next/tools/ldn.mjs';
 
 const DATA = new URL('../next/data/', import.meta.url), open = (name) => read(fs.readFileSync(new URL(name, DATA)));
@@ -82,7 +83,8 @@ test('buildings are as high as the survey says', compared, () => {
   let off = 0, seen = 0;
   for (const b of CITY_DATA.buildings) {
     if (!(b.ring?.length >= 6)) continue;
-    const m = find(b), want = b.parts ? mainHeight(b.parts) : b.h || (b.levels || 6) * 3.4;
+    const r = b.ring, area = Math.abs(r.reduce((s, v, i) => i % 2 ? s : s + v * r[(i + 3) % r.length] - r[(i + 2) % r.length] * r[i + 1], 0)) / 2, better = corrected(b.id, r, b.kind, area, b.heightSource);
+    const m = find(b), want = better ? better.h : b.parts ? mainHeight(b.parts) : b.h || (b.levels || 6) * 3.4;
     if (m === undefined) { off++; continue; }
     seen++;
     let top = 0;

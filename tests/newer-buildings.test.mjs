@@ -1,0 +1,12 @@
+// The buildings that are newer than the height survey (js/newer-buildings.js)
+import test from 'node:test'; import assert from 'node:assert/strict'; import { NEWER, assumedHeight, corrected } from '../js/newer-buildings.js';
+test('every corrected height says where it comes from', () => {
+  for (const [id, n] of Object.entries(NEWER)) { assert.match(id, /^[wr]\d+$/); assert.ok(n.storeys >= 1 && n.storeys < 60, id); assert.match(n.source, /^(https:\/\/.+|f \w{16,}|OpenStreetMap, building:levels)$/, id); assert.ok(n.what, id); if (n.h) assert.ok(n.h / n.storeys > 2.6 && n.h / n.storeys < 4.5, id); }
+});
+test('a tower on its base: the pieces stand on each other and stay inside the outline', () => {
+  const ring = [-82.9, 244, -70.5, 265.6, -123.2, 295.4, -135.5, 273.7], c = corrected('w1144573701', ring, 'apartments', 1507, 'default'); assert.equal(c.levels, 27); assert.equal(c.parts.length, 2); assert.equal(c.parts[0].y, 0); assert.equal(c.parts[1].y, c.parts[0].p[0][0]); assert.equal(c.parts[1].p[0][0], c.h);
+  assert.deepEqual(c.parts[0].r, [-70.5, 265.6, -123.2, 295.4, -135.5, 273.7, -82.9, 244]); for (let i = 0; i < 8; i += 2) { assert.ok(c.parts[1].r[i] > -135.5 && c.parts[1].r[i] < -70.5); assert.ok(c.parts[1].r[i + 1] > 244 && c.parts[1].r[i + 1] < 295.4); }
+});
+test('heights nobody knows follow what the map calls the building; measured ones stay', () => {
+  assert.equal(corrected('w1', [0, 0, 9, 0, 9, 9], 'detached', 150, 'hrdem'), null); assert.equal(corrected('w1', [0, 0, 9, 0, 9, 9], 'detached', 150, 'default').h, 7.5); assert.equal(assumedHeight('garage', 20), 3); assert.equal(assumedHeight('train_station', 400), 5.5); assert.equal(assumedHeight('apartments', 1000), 14);
+});
