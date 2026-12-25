@@ -43,14 +43,18 @@ export class Lawn {
   paint() {
     let m; this.s.g.group?.traverse(o => { if (!m && o.isMesh && /grass/.test(o.material.customProgramCacheKey?.() || '')) m = o.material; }); if (!m || m.userData.lawn) return; m.userData.lawn = 1; const was = m.onBeforeCompile, key = m.customProgramCacheKey.bind(m);
     m.onBeforeCompile = (s, r) => { was.call(m, s, r); if (!/tNoise/.test(s.fragmentShader) || !/varying vec2 vW/.test(s.fragmentShader)) return; s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-      { float far = length(vViewPosition), g1 = texture2D(tNoise, vW / 37.).r, g2 = texture2D(tNoise, vW / 9.1).g, g3 = texture2D(tNoise, vW / 2.3).r, g4 = texture2D(tNoise, vW / 171.).g, g5 = texture2D(tNoise, vW.yx / .77).r, g6 = texture2D(tNoise, vW.yx / 113.).r; vec3 c = diffuseColor.rgb; float l = dot(c, vec3(.3, .59, .11));
+      { vec3 up = normalize(vNormal) * mat3(viewMatrix); float bank = smoothstep(.96, .88, up.y); /* a bank too steep to mow */ float far = length(vViewPosition), g1 = texture2D(tNoise, vW / 37.).r, g2 = texture2D(tNoise, vW / 9.1).g, g3 = texture2D(tNoise, vW / 2.3).r, g4 = texture2D(tNoise, vW / 171.).g, g5 = texture2D(tNoise, vW.yx / .77).r, g6 = texture2D(tNoise, vW.yx / 113.).r; vec3 c = diffuseColor.rgb; float l = dot(c, vec3(.3, .59, .11));
         c = mix(vec3(l), c, .8) * vec3(1.04, 1.06, .78) * 1.34; c *= (.62 + .76 * g3) * mix(1., .55 + .9 * g5, smoothstep(2., 9., far)); // tufts and hollows: without them a lawn is a carpet
         float a = floor(g4 * 5.) * .7, st = sin((vW.x * cos(a) + vW.y * sin(a)) * 3.1416 / 1.7), band = smoothstep(-.3, .3, st) * 2. - 1.; vec2 to = normalize(cameraPosition.xz - vW + 1e-3); // the mower goes up and comes back: a stripe is light when its blades lean away from you, dark when they lean towards you
-        c *= 1. - band * dot(to, vec2(-sin(a), cos(a))) * .15 * smoothstep(.4, .56, g1);
+        c *= 1. - band * dot(to, vec2(-sin(a), cos(a))) * .15 * smoothstep(.4, .56, g1) * (1. - bank); c *= mix(vec3(1.), vec3(.80, .84, .74) * (.78 + .44 * g2), bank);
         c = mix(c, c * vec3(.66, .92, .8), smoothstep(.55, .66, g2) * .75); // clover
         c = mix(c, l * vec3(1.75, 1.42, .74), smoothstep(.5, .78, g1 * .45 + (1. - g2) * .35 + g3 * .2) * .45); // dry
         c = mix(c, l * vec3(1.78, 1.47, .93) * (.8 + .5 * g3), lSnow.z * .9); // straw from late autumn to spring
         float track = 1. - smoothstep(.006, .02 + g3 * .012, abs(g6 - .5)), worn = max(smoothstep(.65, .74, g1 * .5 + g2 * .28 + g3 * .14 + g5 * .08), track * smoothstep(.3, .6, g2 * .5 + g5 * .3 + g3 * .3)); // where people cut the corner
-        c = mix(c, vec3(.19, .148, .1) * (.5 + g5 * .55 + g3 * .4), worn * .72 * (.55 + .7 * g5)); diffuseColor.rgb = c * mix(1., 1.38, uWet); }`).replace('#include <metalnessmap_fragment>', 'roughnessFactor = max(roughnessFactor, .92); // wet grass goes darker, it never turns into a grey mirror\n#include <metalnessmap_fragment>'); }; m.customProgramCacheKey = () => key() + 'lawn2'; m.needsUpdate = true;
+        c = mix(c, vec3(.19, .148, .1) * (.5 + g5 * .55 + g3 * .4), worn * .72 * (.55 + .7 * g5)); c = c * mix(1., 1.38, uWet);
+        float bare = 1. - smoothstep(.56, .70, up.y + (g3 - .5) * .16 + (g2 - .5) * .12); /* no lawn holds on ground steeper than about 50 degrees: there it is grey limestone, in beds, as along the river */
+        if (bare > .002) { float wy = cameraPosition.y - (vViewPosition * mat3(viewMatrix)).y + (g2 - .5) * .9, bed = fract(wy / .85 + g4 * 3.), one = fract(sin(floor(wy / .85 + g4 * 3.) * 12.9898) * 43758.5), seam = smoothstep(.0, .10, bed) * smoothstep(1., .93, bed);
+          vec3 rock = mix(vec3(.135, .132, .124), vec3(.255, .248, .23), one * .5 + g3 * .55) * mix(.42, 1., seam) * (.72 + .56 * g5) * mix(1., .72, uWet); rock = mix(rock, c * .8, smoothstep(.58, .72, g2) * .55); c = mix(c, rock, bare); }
+        diffuseColor.rgb = c; }`).replace('#include <metalnessmap_fragment>', 'roughnessFactor = max(roughnessFactor, .92); // wet grass goes darker, it never turns into a grey mirror\n#include <metalnessmap_fragment>'); }; m.customProgramCacheKey = () => key() + 'lawn4'; m.needsUpdate = true;
   }
 }
