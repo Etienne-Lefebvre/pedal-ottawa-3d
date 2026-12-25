@@ -227,13 +227,15 @@ def make_piers(k, water, ways, RANK):
     if s1 - s0 < 30: return []
     if 'tree' not in PIER: PIER['ways'] = [w for w in ways if w['on'] and not w['up']]; PIER['tree'] = STRtree([w['line'] for w in PIER['ways']])
     busy = unary_union([w['line'].buffer(w['w'] / 2 + 1.4, cap_style=2) for w in (PIER['ways'][i] for i in sorted(PIER['tree'].query(p, 'intersects')))]); out, last = [], s0
+    # none stands in the canal or a creek that one span can cross: it would leave no room to skate
+    narrow = [((np.asarray(l.coords[0]) - a) @ u, (np.asarray(l.coords[-1]) - a) @ u) for l in lines(LineString([a + u * s0, a + u * s1]).intersection(water)) if l.length < 24]
     while s1 - last > 34:
         best = None
         for q in np.arange(last + 14, min(last + 46, s1 - 9), 1):
             cut = LineString([a + u * q + v * (t.min() - 2), a + u * q + v * (t.max() + 2)]).intersection(p)
             for l in lines(cut):
                 if l.length < 2: continue
-                bad = l.intersection(busy).length > .1; wet = l.intersection(water).length > .1; cost = abs(q - last - 24) + 200 * bad + 26 * wet
+                bad = l.intersection(busy).length > .1; wet = l.intersection(water).length > .1; cost = abs(q - last - 24) + 200 * bad + (160 if any(min(e) - 1 < q < max(e) + 1 for e in narrow) else 26 * wet)
                 if best is None or cost < best[0]: best = (cost, q, cut)
         if best is None: break
         if best[0] < 150:
