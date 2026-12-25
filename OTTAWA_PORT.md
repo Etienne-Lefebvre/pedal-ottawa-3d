@@ -578,7 +578,7 @@ Approved on 24 December 2026, in two parts, on the whole map: first the trees, t
 - **Assumption:** a species without a shape of its own gets the most similar one: birches and ashes look like lindens, and hackberries like elms, for example.
 - **Cost** at 2560 × 1440 (published version before it): under the trees in Confederation Park 13.4 ms on High (15.7), 10.6 on Medium (13.1) and 5.4 on Low (6.9). On Elgin 14.5 ms on High (14.8). Drawing the depth of the nearest trees first made that possible: without it the park took 17.7 ms.
 
-**The lawns** (24 December 2026, not yet confirmed by the user). All lawns, parks and grassy banks show the grain of one photo of real grass (ambientCG, CC0, `tools/fetch-grass-photo.py`) in a calmer green. Around you, up to 16 m on High and 11 m on Medium, blades of grass stand on them and move in the wind (`js/grass.js`). Low, and so phones, has the photo only.
+**The lawns** (24 December 2026, confirmed by the user on 25 December 2026). All lawns, parks and grassy banks show the grain of one photo of real grass (ambientCG, CC0, `tools/fetch-grass-photo.py`) in a calmer green. Around you, up to 16 m on High and 11 m on Medium, blades of grass stand on them and move in the wind (`js/grass.js`). Low, and so phones, has the photo only.
 
 - **Nothing grows through a path.** A small map of the ground, drawn from above every 4 m of riding, says where lawn is what lies on top.
 - **Assumption:** the lawns are straw-coloured when the snow melts, green from early May to October, and fade before the snow. That follows from the usual temperatures (`strawOn` in `js/winter.js`), not from measurements. The menu's four seasons don't show it: only Today, or a date in the address such as `?jour=2027-04-12`.

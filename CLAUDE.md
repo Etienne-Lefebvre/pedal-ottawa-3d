@@ -35,7 +35,7 @@ Checkpoints, all confirmed by the user:
 24. [x] The sky, part 1 (clouds, sky colours, sun disc, rain, fog and snow): tested by the user on the computer, not on a phone yet. (Confirmed and published 24 December 2026.)
 25. [x] The sky, part 2 (real sun by season and hour, Golden Hour two hours before sunset as the user chose, Blue Hour, moon and stars, cloud shadows): tested by the user on the computer, not on a phone yet. (Confirmed and published 24 December 2026.) That completes batch 3.
 26. [x] Trees and grass, part 1 (the trees): the user says they look right; not tried on a phone yet. (Confirmed and published 24 December 2026.)
-27. [ ] Trees and grass, part 2 (the lawns and the blades of grass): built on 24 December 2026, waiting for the user to look at it. Not pushed or published.
+27. [x] Trees and grass, part 2 (the lawns and the blades of grass): the user says the lawns look right; not tried on a phone yet. (Confirmed 25 December 2026.) That completes batch 4.
 28. [x] The proof of `ENGINE_PLAN.md` (London on Ottawa's hills, a bridge, speed): tested by the user, who approved step 2 (24 December 2026). Only on the local branch `next`.
 29. [x] Step 2 of `ENGINE_PLAN.md`, Ottawa's map on the new engine: tested by the user ("the map works", 24 December 2026). Only on the branch `next`.
 30. [ ] Steps 3 to 6 of `ENGINE_PLAN.md` (bridges, canal, bike lanes and markings; walls; landmarks and churches; street life with buses and parked cars): built on 24 December 2026, reviewed by an agent, waiting for the user to look at them.
