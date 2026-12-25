@@ -32,15 +32,14 @@ export function clutter(f) {
   if (brick || wall === 'stucco') { // vents and flues
     if (r(20) < .6) for (const q of up.slice(0, 3)) for (const x of piers(q)) if (hash(p.seed + q.i * 13 + Math.round(x * 10), 710) < .4) f.put('vent', x + .2, q.y + .36, { z: .004 });
     if (r(21) < .5 * poor) { const q = up[Math.floor(r(22) * up.length)], x = at(q, 23); if (x !== null) f.put('vent', x - .16, q.y + Math.min(1.5, q.h * .5), { o: { kind: 'flue' } }); } }
-  if (brick && p.era !== 'postwar' && f.H > 9 && r(30) < .2) for (const q of up.slice(1, 3)) for (const x of [.22, .5, .78]) f.put('tieplate', W * x, q.y + .02, { o: { kind: r(31) < .5 ? 0 : 1 } }); // iron plates that hold an old front to its floors
-  if (r(40) < (f.main ? .012 : .3) * poor) { const q = up[Math.max(0, up.length - 1 - Math.floor(r(41) * 2))], x = at(q, 42); if (x !== null) f.put( /* dishes hang at the back and the side, high up */ 'dish', x, q.y + q.h * .55, { o: { k: Math.floor(r(43) * 3) } }); }
-  if (shop && !has('alarm') && r(44) < .4) f.put('alarm', W * (.15 + .7 * r(45)), y1 + .28, { color: [0xd9b12f, 0xcfd3d4, 0xa8332c, 0x3a5a8c][Math.floor(r(46) * 4)] }); if (shop && r(47) < .3) f.put('camera', r(48) < .5 ? .3 : W - .3, y1 - .12, { z: .02 });
+  // (London's iron plates on old fronts, its boxes of burglar alarms over the shops and the buddleia in its gutters are left out: Ottawa has none to speak of)
+  if (r(40) < (f.main ? .008 : .12) * poor) { const q = up[Math.max(0, up.length - 1 - Math.floor(r(41) * 2))], x = at(q, 42); if (x !== null) f.put( /* dishes hang at the back and the side, high up */ 'dish', x, q.y + q.h * .55, { o: { k: Math.floor(r(43) * 3) } }); }
+  if (shop && r(47) < .3) f.put('camera', r(48) < .5 ? .3 : W - .3, y1 - .12, { z: .02 });
   if (shop && r(49) < .14 * poor && p.district !== 'mayfair') { const x = at(F[1], 50); if (x !== null) f.put('vent', x, y1 + .5, { o: { kind: 'unit' }, z: .02 }); }
   // plants: pots along a balcony, boxes on a few sills
   const bal = f.list.filter(q => q.id === 'balcony'); if (bal.length && !shop && r(60) < .5) for (const b of bal) { const w = b.o?.w ?? 1, d = b.o?.d ?? .4, n = Math.min(5, Math.max(1, Math.round(w / 1.1))); for (let i = 0; i < n; i++) { const k = hash(p.seed + i * 7 + Math.round(b.x * 10), 720); if (k < .45) f.put('potplant', b.x + ((i + .5) / n - .5) * (w - .4), b.y + .01, { z: d * .62, o: { k: Math.floor(k * 9) } }); } }
   if (!shop && !has('windowbox') && !bal.length && r(61) < .13) f.each(o => { if (hash(p.seed + o.i * 7 + o.floor, 730) < .6) f.put('windowbox', o.x, o.y, { o: { w: o.w, kind: Math.floor(r(62) * 3) } }); }, { from: 0, to: 1 });
   if (!smart && f.main && AGENTS.length && r(70) < .055) { const x = r(71) < .5 ? .4 : W - .4, i = AGENTS[Math.floor(r(72) * AGENTS.length)], c = [0x23395b, 0x7a1f24, 0x1f4a3a, 0xe6e2d6][Math.floor(r(73) * 4)], y = Math.max(3.3, y1 + .35); f.put('letboard', x, y, { color: c, stay: true, far: true }); f.sign(x, y + .5, .8, .16, i, c, { z: .62, turn: Math.PI / 2, off: .0145, both: true }); f.sign(x, y + .26, .8, .14, AGENTS[0], c, { z: .62, turn: Math.PI / 2, off: .0145, both: true }); }
-  if (r(80) < .07 && !smart && f.H > 8) f.put('weed', W * (.1 + .8 * r(81)), f.H - .1, { z: .04, o: { k: Math.floor(r(82) * 3) } }); // buddleia in the gutter
 }
 
 /** Foliage: n thin blades round x, y, z, reaching r out and h up; green, dusty and dry by turns. */
