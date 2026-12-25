@@ -264,3 +264,123 @@ For the canal's railing and lamps, the lamps of Confederation Boulevard, the yel
 - The Ottawa River Pathway: [Sentier de la Rivière-des-Outaouais - 01 to 21](https://commons.wikimedia.org/wiki/File:Sentier_de_la_Riviere-des-Outaouais_-_01.jpg), CC BY-SA 4.0
 - The curbs of Laurier Avenue's bike lanes: [Bicycle lane with concrete barrier ottawa 2011](https://commons.wikimedia.org/wiki/File:Bicycle_lane_with_concrete_barrier_ottawa_2011.jpeg), CC BY-SA 3.0, and [Bike lanes Ottawa Bank and Laurier](https://commons.wikimedia.org/wiki/File:Bike_lanes_Ottawa_Bank_and_Laurier.jpg), CC BY-SA 2.0
 - The green paint at junctions: [Laurier Avenue - Elgin Street](https://commons.wikimedia.org/wiki/File:Laurier_Avenue_-_Elgin_Street.jpg), [Laurier Avenue - O Connor Street](https://commons.wikimedia.org/wiki/File:Laurier_Avenue_-_O_Connor_Street.jpg) and [O Connor Street - MacLaren Street](https://commons.wikimedia.org/wiki/File:O_Connor_Street_-_MacLaren_Street.jpg), CC BY-SA 4.0
+
+## Models of the larger map
+
+For the models and walls of the landmarks added on 25 December 2026. Outlines and heights come from the map and the survey; the pavilion at Dow's Lake was also compared with the pictures on its own site (https://www.dowslake.com/):
+
+### National Gallery of Canada
+
+- [National Gallery Of Canada (49119838)](https://commons.wikimedia.org/wiki/File:National_Gallery_Of_Canada_%2849119838%29.jpeg), Vanessa Sabino, CC BY 3.0
+- [Ottawa National Gallery of Canada 2017](https://commons.wikimedia.org/wiki/File:Ottawa_National_Gallery_of_Canada_2017.JPG), Pierre André, CC BY-SA 4.0
+- [National Gallery in Ottawa from the Peace Tower (2288779055)](https://commons.wikimedia.org/wiki/File:National_Gallery_in_Ottawa_from_the_Peace_Tower_%282288779055%29.jpg), elPadawan, CC BY-SA 2.0
+- [Nepean Point and National Gallery of Canada](https://commons.wikimedia.org/wiki/File:Nepean_Point_and_National_Gallery_of_Canada.jpg), Óðinn, CC BY-SA 2.5 ca
+- [National Gallery of Canada entryway](https://commons.wikimedia.org/wiki/File:National_Gallery_of_Canada_entryway.jpg), Homeskillet411, CC BY-SA 4.0
+
+### Canadian Museum of History
+
+- [Canadian Museum of Civilization panorama](https://commons.wikimedia.org/wiki/File:Canadian_Museum_of_Civilization_panorama.jpg), Óðinn, CC BY-SA 2.5 ca
+- [Canadian Museum of History (30397442792)](https://commons.wikimedia.org/wiki/File:Canadian_Museum_of_History_%2830397442792%29.jpg), remundo, CC BY-SA 2.0
+- [Canadian Museum of Civilization, Rue Laurier, Gatineau - panoramio (3)](https://commons.wikimedia.org/wiki/File:Canadian_Museum_of_Civilization%2C_Rue_Laurier%2C_Gatineau_-_panoramio_%283%29.jpg), Bob Linsdell, CC BY 3.0
+- [Museum of history oct 31 2020](https://commons.wikimedia.org/wiki/File:Museum_of_history_oct_31_2020.jpg), Cbuske46, CC BY-SA 4.0
+- [Curatorial wing of the Canadian Museum of Civilization](https://commons.wikimedia.org/wiki/File:Curatorial_wing_of_the_Canadian_Museum_of_Civilization.jpg), Daryl Mitchell from Saskatoon, Saskatchewan, Canada, CC BY-SA 2.0
+- [The Museum of Civilization (2935672782)](https://commons.wikimedia.org/wiki/File:The_Museum_of_Civilization_%282935672782%29.jpg), Reading Tom from Reading, UK, CC BY 2.0
+- [Museum of History, Gatineau (DSC04320)](https://commons.wikimedia.org/wiki/File:Museum_of_History%2C_Gatineau_%28DSC04320%29.jpg), Matti Blume, CC BY-SA 4.0
+- [Gatineau - QC - Museum of Civilisation3](https://commons.wikimedia.org/wiki/File:Gatineau_-_QC_-_Museum_of_Civilisation3.jpg), Wladyslaw, CC BY 3.0
+
+### Canadian Museum of Nature
+
+- [Canadian Museum of Nature December 2011](https://commons.wikimedia.org/wiki/File:Canadian_Museum_of_Nature_December_2011.jpg), Chester Oakley from Ottawa, Canada, CC BY 2.0
+- [Canadian Museum of Nature - 01](https://commons.wikimedia.org/wiki/File:Canadian_Museum_of_Nature_-_01.jpg), Jeangagnon, CC BY-SA 4.0
+- [Canadian Museum of Nature - 03](https://commons.wikimedia.org/wiki/File:Canadian_Museum_of_Nature_-_03.jpg), Jeangagnon, CC BY-SA 4.0
+- [Canadian Museum of Nature - 05](https://commons.wikimedia.org/wiki/File:Canadian_Museum_of_Nature_-_05.jpg), Jeangagnon, CC BY-SA 4.0
+- [Canadian Museum of Nature - 08](https://commons.wikimedia.org/wiki/File:Canadian_Museum_of_Nature_-_08.jpg), Jeangagnon, CC BY-SA 4.0
+- [Canadian Museum of Nature - 11](https://commons.wikimedia.org/wiki/File:Canadian_Museum_of_Nature_-_11.jpg), Jeangagnon, CC BY-SA 4.0
+
+### Supreme Court of Canada
+
+- [Supreme Court of Canada, Ottawa](https://commons.wikimedia.org/wiki/File:Supreme_Court_of_Canada%2C_Ottawa.jpg), D. Gordon E. Robertson, CC BY-SA 3.0
+- [Supreme Court of Canada Facade](https://commons.wikimedia.org/wiki/File:Supreme_Court_of_Canada_Facade.jpg), Dwong33, CC0
+- [Supreme Court of Canada, Wellington St, Ottawa (492068) (9447796355)](https://commons.wikimedia.org/wiki/File:Supreme_Court_of_Canada%2C_Wellington_St%2C_Ottawa_%28492068%29_%289447796355%29.jpg), Robert Linsdell from St. Andrews, Canada, CC BY 2.0
+- [Supreme Court of Canada front view October 2018 (2)](https://commons.wikimedia.org/wiki/File:Supreme_Court_of_Canada_front_view_October_2018_%282%29.jpg), Jon Kolbert, CC BY-SA 4.0
+
+### Canadian War Museum
+
+- [Canadian war museum panorama](https://commons.wikimedia.org/wiki/File:Canadian_war_museum_panorama.jpg), Paulshannon, CC BY-SA 3.0
+- [Regeneration Hall Canadian War Museum](https://commons.wikimedia.org/wiki/File:Regeneration_Hall_Canadian_War_Museum.jpg), Guinness323, CC BY 3.0
+- [Canadian War Museum, Vimy Pl, Ottawa (491934) (9447650675)](https://commons.wikimedia.org/wiki/File:Canadian_War_Museum%2C_Vimy_Pl%2C_Ottawa_%28491934%29_%289447650675%29.jpg), Robert Linsdell from St. Andrews, Canada, CC BY 2.0
+- [Canadian War Museum, Vimy Pl, Ottawa (491916) (9450418834)](https://commons.wikimedia.org/wiki/File:Canadian_War_Museum%2C_Vimy_Pl%2C_Ottawa_%28491916%29_%289450418834%29.jpg), Robert Linsdell from St. Andrews, Canada, CC BY 2.0
+- [Canadian War Museum, Vimy Pl, Ottawa (491898) (9450402662)](https://commons.wikimedia.org/wiki/File:Canadian_War_Museum%2C_Vimy_Pl%2C_Ottawa_%28491898%29_%289450402662%29.jpg), Robert Linsdell from St. Andrews, Canada, CC BY 2.0
+- [Canadian War Museum (2935573606)](https://commons.wikimedia.org/wiki/File:Canadian_War_Museum_%282935573606%29.jpg), Reading Tom from Reading, UK, CC BY 2.0
+
+### Tabaret Hall
+
+- [Tabaret Hall - 01](https://commons.wikimedia.org/wiki/File:Tabaret_Hall_-_01.jpg), Jeangagnon, CC BY-SA 4.0
+- [Tabaret Hall - 02](https://commons.wikimedia.org/wiki/File:Tabaret_Hall_-_02.jpg), Jeangagnon, CC BY-SA 4.0
+- [Tabaret Hall - 04](https://commons.wikimedia.org/wiki/File:Tabaret_Hall_-_04.jpg), Jeangagnon, CC BY-SA 4.0
+
+### Notre-Dame Cathedral Basilica
+
+- [Notre-Dame Ottawa Canada](https://commons.wikimedia.org/wiki/File:Notre-Dame_Ottawa_Canada.jpg), R Wolsak, CC BY-SA 2.0
+- [Notre-Dame Basilica Ottawa](https://commons.wikimedia.org/wiki/File:Notre-Dame_Basilica_Ottawa.jpg), Ymblanter, CC BY-SA 4.0
+- [Notre-Dame Roman Catholic Basilica from behide](https://commons.wikimedia.org/wiki/File:Notre-Dame_Roman_Catholic_Basilica_from_behide.JPG), Suwannee.payne, CC BY-SA 3.0
+
+### Senate of Canada Building
+
+- [Government Conference Centre - 01](https://commons.wikimedia.org/wiki/File:Government_Conference_Centre_-_01.jpg), Jeangagnon, CC BY-SA 4.0
+- [Government Conference Centre - 02](https://commons.wikimedia.org/wiki/File:Government_Conference_Centre_-_02.jpg), Jeangagnon, CC BY-SA 4.0
+- [The Senate of Canada Building, Ottawa, ON](https://commons.wikimedia.org/wiki/File:The_Senate_of_Canada_Building%2C_Ottawa%2C_ON.jpg), AsifaliWiki, CC BY-SA 4.0
+
+### Rogers Centre Ottawa
+
+- [Ottawa Convention Centre (6704591049)](https://commons.wikimedia.org/wiki/File:Ottawa_Convention_Centre_%286704591049%29.jpg), tsaiproject from Canada, CC BY 2.0
+- [Ottawa Convention Centre (8129733024)](https://commons.wikimedia.org/wiki/File:Ottawa_Convention_Centre_%288129733024%29.jpg), V. L., CC0
+
+### Confederation Building
+
+- [The Confederation Building](https://commons.wikimedia.org/wiki/File:The_Confederation_Building.jpg), Hudation, CC BY-SA 3.0
+- [Confederation Building, Parliament Hill, Ottawa, Ontario (30035268316)](https://commons.wikimedia.org/wiki/File:Confederation_Building%2C_Parliament_Hill%2C_Ottawa%2C_Ontario_%2830035268316%29.jpg), Ken Lund from Reno, Nevada, USA, CC BY-SA 2.0
+- [The Confederation Building (2935584458)](https://commons.wikimedia.org/wiki/File:The_Confederation_Building_%282935584458%29.jpg), Reading Tom from Reading, UK, CC BY 2.0
+- [Confederation Building (513088054)](https://commons.wikimedia.org/wiki/File:Confederation_Building_%28513088054%29.jpg), Vince Alongi from Delta, B.C., Canada, CC BY 2.0
+
+### Aberdeen Pavilion
+
+- [Aberdeen Pavilion - The Cattle Castle (47659737012)](https://commons.wikimedia.org/wiki/File:Aberdeen_Pavilion_-_The_Cattle_Castle_%2847659737012%29.jpg), joanne clifford, CC BY 2.0
+- [Aberdeen Pavilion - image 1](https://commons.wikimedia.org/wiki/File:Aberdeen_Pavilion_-_image_1.jpg), Cbuske46, CC BY-SA 4.0
+- [Aberdeen Pavilion - image 2](https://commons.wikimedia.org/wiki/File:Aberdeen_Pavilion_-_image_2.jpg), Cbuske46, CC BY-SA 4.0
+- [Aberdeen Pavilion - image 4](https://commons.wikimedia.org/wiki/File:Aberdeen_Pavilion_-_image_4.jpg), Cbuske46, CC BY-SA 4.0
+
+### Rideau Hall
+
+- [Rideau Hall 05](https://commons.wikimedia.org/wiki/File:Rideau_Hall_05.jpg), Thomas1313, CC BY-SA 4.0
+- [Rideau Hall 10](https://commons.wikimedia.org/wiki/File:Rideau_Hall_10.jpg), Thomas1313, CC BY-SA 4.0
+- [10 Rideau Hall P1350154](https://commons.wikimedia.org/wiki/File:10_Rideau_Hall_P1350154.jpg), Paul Tavares, CC BY-SA 3.0
+- [Rideau Hall 20](https://commons.wikimedia.org/wiki/File:Rideau_Hall_20.jpg), Thomas1313, CC BY-SA 4.0
+
+### Royal Canadian Mint
+
+- [Royal Canadian Mint](https://commons.wikimedia.org/wiki/File:Royal_Canadian_Mint.JPG), Suwannee.payne, CC BY-SA 3.0
+- [Royal Canadian Mint - panoramio (1)](https://commons.wikimedia.org/wiki/File:Royal_Canadian_Mint_-_panoramio_%281%29.jpg), Jiaqian AirplaneFan, CC BY 3.0
+- [The Royal Canadian Mint (2935632706)](https://commons.wikimedia.org/wiki/File:The_Royal_Canadian_Mint_%282935632706%29.jpg), Reading Tom from Reading, UK, CC BY 2.0
+
+### Ottawa Station
+
+- [Ottawa Central Station - 01](https://commons.wikimedia.org/wiki/File:Ottawa_Central_Station_-_01.jpg), Jeangagnon, CC BY-SA 4.0
+- [Ottawa Train Station, 2017 (20170814 171059)](https://commons.wikimedia.org/wiki/File:Ottawa_Train_Station%2C_2017_%2820170814_171059%29.jpg), Matti Blume, CC BY-SA 4.0
+- [Gare d'Ottawa - Ottawa Train Station (17405300501)](https://commons.wikimedia.org/wiki/File:Gare_d'Ottawa_-_Ottawa_Train_Station_%2817405300501%29.jpg), Tony Webster from Minneapolis, Minnesota, United States, CC BY 2.0
+
+### Dow's Lake Pavilion
+
+- [Dows Lake, Ottawa (492013) (9447751719)](https://commons.wikimedia.org/wiki/File:Dows_Lake%2C_Ottawa_%28492013%29_%289447751719%29.jpg), Robert Linsdell from St. Andrews, Canada, CC BY 2.0
+- [Dows Lake, Ottawa (492011) (9447747609)](https://commons.wikimedia.org/wiki/File:Dows_Lake%2C_Ottawa_%28492011%29_%289447747609%29.jpg), Robert Linsdell from St. Andrews, Canada, CC BY 2.0
+- [Dows Lake, Ottawa (492016) (9450536966)](https://commons.wikimedia.org/wiki/File:Dows_Lake%2C_Ottawa_%28492016%29_%289450536966%29.jpg), Robert Linsdell from St. Andrews, Canada, CC BY 4.0
+- [Dows Lake, Ottawa (492010) (9447745849)](https://commons.wikimedia.org/wiki/File:Dows_Lake%2C_Ottawa_%28492010%29_%289447745849%29.jpg), Robert Linsdell from St. Andrews, Canada, CC BY 2.0
+- [Dows Lake, Ottawa (492012) (9447749729)](https://commons.wikimedia.org/wiki/File:Dows_Lake%2C_Ottawa_%28492012%29_%289447749729%29.jpg), Robert Linsdell from St. Andrews, Canada, CC BY 4.0
+- [Dows Lake, Ottawa (492018) (9450540076)](https://commons.wikimedia.org/wiki/File:Dows_Lake%2C_Ottawa_%28492018%29_%289450540076%29.jpg), Robert Linsdell from St. Andrews, Canada, CC BY 4.0
+
+### Embassy of the United States
+
+- [Embassy of the United States of America (14786429593)](https://commons.wikimedia.org/wiki/File:Embassy_of_the_United_States_of_America_%2814786429593%29.jpg), Tony Webster from Portland, Oregon, United States, CC BY 2.0
+- [US Embassy, Sussex Dr, Ottawa (491786) (9447538029)](https://commons.wikimedia.org/wiki/File:US_Embassy%2C_Sussex_Dr%2C_Ottawa_%28491786%29_%289447538029%29.jpg), Robert Linsdell from St. Andrews, Canada, CC BY 2.0
+- [US Embassy, Ottawa (30427449211)](https://commons.wikimedia.org/wiki/File:US_Embassy%2C_Ottawa_%2830427449211%29.jpg), remundo, CC BY-SA 2.0
+- [Embassy of the United States of America - Ottawa - Canada (54123847218)](https://commons.wikimedia.org/wiki/File:Embassy_of_the_United_States_of_America_-_Ottawa_-_Canada_%2854123847218%29.jpg), Tony Webster, CC BY 2.0

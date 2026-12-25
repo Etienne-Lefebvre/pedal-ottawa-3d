@@ -78,7 +78,6 @@ and the 171 from [Fotoshi](https://fotoshi.com), with the building each was look
 - 95 Wurtemburg Street: [Trade Representation of the Russian Federation in Canada - 95 Wurtemburg Street, Ottawa, Canada](https://commons.wikimedia.org/wiki/File:Trade_Representation_of_the_Russian_Federation_in_Canada_-_95_Wurtemburg_Street%2C_Ottawa%2C_Canada.jpg), Skeezix1000, CC BY-SA 3.0
 - 99 Metcalfe Street: [Ninety-Nine Metcalfe](https://commons.wikimedia.org/wiki/File:Ninety-Nine_Metcalfe.jpg), Jeangagnon, CC BY-SA 4.0
 - Aberdeen Pavilion: [Aberdeen Pavilion - image 2](https://commons.wikimedia.org/wiki/File:Aberdeen_Pavilion_-_image_2.jpg), Cbuske46, CC BY-SA 4.0
-- Academic Writing Help Centre: [Academic Writing Help Centre](https://commons.wikimedia.org/wiki/File:Academic_Writing_Help_Centre.jpg), Jeangagnon, CC BY-SA 4.0
 - Army Officers' Mess, 149 Somerset Street West: [149 Somerset Street West - 01](https://commons.wikimedia.org/wiki/File:149_Somerset_Street_West_-_01.jpg), Jeangagnon, CC BY-SA 4.0
 - Bank Street Chambers: [Bank Street Chambers](https://commons.wikimedia.org/wiki/File:Bank_Street_Chambers.jpg), Jeangagnon, CC BY-SA 4.0
 - Billings Estate: [Billings Estate (20170819 100846)](https://commons.wikimedia.org/wiki/File:Billings_Estate_%2820170819_100846%29.jpg), MB-one, CC BY-SA 4.0
@@ -148,6 +147,7 @@ and the 171 from [Fotoshi](https://fotoshi.com), with the building each was look
 - Ottawa Police Headquarters, 474 Elgin Street: [474 Elgin](https://commons.wikimedia.org/wiki/File:474_Elgin.jpg), Jeangagnon, CC BY-SA 4.0
 - Ottawa Public Library, 120 Metcalfe Street: [120 Metcalfe Street](https://commons.wikimedia.org/wiki/File:120_Metcalfe_Street.jpg), Jeangagnon, CC BY-SA 4.0
 - Ottawa Rowing Club: [Rowing oars on Ottawa rowing club. Andy Binda Boathouse (3431090325)](https://commons.wikimedia.org/wiki/File:Rowing_oars_on_Ottawa_rowing_club._Andy_Binda_Boathouse_%283431090325%29.jpg), Iouri Goussev, CC BY-SA 2.0
+- Pale stone with arches on the top storeys, the Blackburn Building, 85 Sparks Street: [Blackburn Building - 01](https://commons.wikimedia.org/wiki/File:Blackburn_Building_-_01.jpg), Jeangagnon, CC BY-SA 4.0
 - Parkdale Baptist Church: [Parkdale Baptist Church, Ottawa - 2025 - 1](https://commons.wikimedia.org/wiki/File:Parkdale_Baptist_Church%2C_Ottawa_-_2025_-_1.jpg), Amakuha, CC BY 4.0
 - Parma Ravioli: [Parma Ravioli (26268200960)](https://commons.wikimedia.org/wiki/File:Parma_Ravioli_%2826268200960%29.jpg), Ross Dunn, CC BY-SA 2.0
 - Photo Equatorial Building: [Photo Equatorial Building](https://commons.wikimedia.org/wiki/File:Photo_Equatorial_Building.JPG), Ndh3, CC BY-SA 3.0
