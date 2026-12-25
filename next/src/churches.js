@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { land } from './land.js';
 import { LandmarkModel } from '../ours/js/landmark-kit.js';
-import { besideTowers, buildChurch, churchLook, hexColour, towerCorners } from '../ours/js/churches.js';
+import { besideTowers, buildChurch, capped, churchLook, hexColour, towerCorners } from '../ours/js/churches.js';
 import { isFlat, mainHeight, piecesOf, roofFaces, widen } from '../ours/js/building-shapes.js';
 import { standBuilding } from '../ours/js/terrain-grid.js';
 
@@ -23,7 +23,7 @@ const inside = (r, x, z) => { let c = false; for (let i = 0, j = r.length - 1; i
 const meets = (flat, tower) => { const r = Array.from({ length: flat.length / 2 }, (_, i) => [flat[i * 2], flat[i * 2 + 1]]), along = (p, q) => p.some(([x, z], i) => { const [u, w] = p[(i + 1) % p.length], n = Math.ceil(Math.hypot(u - x, w - z)); for (let k = 0; k < n; k++) if (inside(q, x + (u - x) * k / n, z + (w - z) * k / n)) return true; return false; }); return along(r, tower) || along(tower, r); };
 /** One church in model m. zero: what heights are counted from (the first ride's models use the height above its own base). */
 function build(m, b, zero) {
-  const look = churchLook(b), parts = besideTowers(b.parts, look), outline = [], ground = (x, z) => land(x, z) + zero;
+  const look = churchLook(b), parts = capped(besideTowers(b.parts, look), look), outline = [], ground = (x, z) => land(x, z) + zero;
   b.walls.forEach(([ax, az, bx, bz, d, court]) => { const dx = bx - ax, dz = bz - az; outline.push({ a: { x: ax, z: az }, b: { x: bx, z: bz }, dx, dz, length: Math.hypot(dx, dz), road: d > 0 ? { distance: d } : null, street: d > 0, court: !!court }); });
   const pieces = piecesOf(parts, outline), low = pieces.filter(w => w.from < .5); if (!low.length) return; const H = mainHeight(parts), stand = standBuilding(low, { height: H, storey: 4, groundAt: ground }), lift = stand.top - H;
   for (const w of pieces) w.plain = !!parts[w.part].n; low.forEach((w, i) => { const { lowest, mean } = stand.walls[i]; w.ground = lowest; w.floor = mean > stand.floor || mean < stand.floor - 1.5 ? mean : stand.floor; });

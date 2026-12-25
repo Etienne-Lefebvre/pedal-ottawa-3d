@@ -1,0 +1,105 @@
+// js/more-churches.js — the churches of the larger map whose photographs were looked at, for js/churches.js. `seen`: the photograph, written as in js/seen-walls.js
+// (c: a file on Wikimedia Commons, f: Fotoshi, k: KartaView, otherwise an address). The colours are chosen by eye. Towers and domes stand where the federal survey has them, as wide and
+// high as it measured; what only the photographs show, such as the four small domes of a shrine, has its place from the survey and its shape from them.
+import { WINDOW } from './landmark-kit.js';
+const { POINTED, ROUND, RECT } = WINDOW;
+const lin = hex => [0, 2, 4].map(i => { const c = parseInt(hex.slice(i, i + 2), 16) / 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; });
+const DATA = { brick: [.076, .22, .04, .45], stone: [.3, .62, .05, .1], rubble: [.28, .5, .05, -.3], render: [4, 4, .03, .97] };
+/* the ride's sun makes strong colours stronger than a photograph does: a third less of them */ const calm = c => { const l = c[0] * .21 + c[1] * .72 + c[2] * .07; return c.map(v => (v + (l - v) * .36) * .9); };
+const wall = (kind, hex, trim = 'b9b1a0') => ({ color: calm(lin(hex)), data: DATA[kind], trim: lin(trim) });
+export const GOLD = 'gold', COPPER = 'copper';
+const plain = (walls, arch, roof, seen, more = {}) => ({ walls, arch, roof: '#' + roof, seen, towers: [], ...more });
+
+export const MORE_CHURCHES = {
+  // ---------- domes
+  // St. John the Baptist, the Ukrainian shrine on Green Valley Crescent: a gold dome on a drum, four small ones round it
+  w248137847: plain(wall('render', 'd0c8b8', 'dcd5c6'), ROUND, '949b9d', 'c St John the Baptist Ukrainian Catholic National Shrine.jpg', { cap: 12.2, domes: [
+    { at: [-833.7, 4939.3], r: 4.7, from: 12.2, drum: 17.6, top: 25, tip: 28.5, shape: 'onion', cover: GOLD, windows: 12 },
+    ...[[-837, 4931.4], [-826, 4935.5], [-841.4, 4941.8], [-830.2, 4947]].map(at => ({ at, r: 1.7, from: 12.2, drum: 16.4, top: 19.2, tip: 21, shape: 'onion', cover: GOLD, windows: 6 }))] }),
+  // The Protection of the Holy Virgin, Stonehurst: white walls, five gold onions
+  w156957310: plain(wall('brick', 'dfe0de', 'eceeee'), ROUND, '6f8797', 'c Protection of the Holy Virgin Memorial Church.jpg', { cap: 16.4, domes: [
+    { at: [-2744.6, 1528.4], r: 3.4, from: 16.4, drum: 20.8, top: 26.6, tip: 29.6, shape: 'onion', cover: GOLD, windows: 8, share: .8 },
+    ...[[-2752.7, 1526.4], [-2742.8, 1520.8], [-2737.2, 1530.4], [-2747.4, 1536.4]].map(at => ({ at, r: 1.35, from: 13.4, drum: 18.9, top: 21.4, tip: 23.2, shape: 'onion', cover: GOLD, windows: 4, share: .76 }))] }),
+  // The former St. Elijah's, Lyon Street: a low copper dome and two open cupolas over the front
+  w481266757: plain(wall('stone', 'b7b0a0'), RECT, '7d7f7c', 'c St Elijah\'s Housing.JPG', { cap: 9.8, domes: [
+    { at: [-547.2, 868.4], r: 6.8, from: 9.8, drum: 10.8, top: 15.5, tip: 17, shape: 'round', cover: COPPER, windows: 0 },
+    ...[[-551.9, 879.7], [-558.2, 868.5]].map(at => ({ at, r: 1.35, from: 9.8, drum: 12.9, top: 14.4, tip: 15, shape: 'round', cover: COPPER, open: 8 }))] }),
+  // St. Peter and St. Paul, the Melkite church on North River Road
+  w68710405: plain(wall('brick', 'b28d5a'), RECT, '6f6a62', 'c St Peter and Paul Melkite church Ottawa.jpg', { front: [2452.6, 13], domes: [
+    { at: [2440.4, 12.8], r: 5.3, from: 10.6, drum: 11.4, top: 17.3, tip: 19.4, shape: 'round', cover: COPPER, windows: 0 },
+    ...[[2449.2, 6.4], [2449.8, 18.8]].map(at => ({ at, r: 1.5, from: 9.4, drum: 12.2, top: 13.8, tip: 15.2, shape: 'round', cover: COPPER, open: 8 }))] }),
+  // The old synagogue on King Edward, a Seventh-day Adventist church: pale onions on both corners of the front
+  w301178496: plain(wall('brick', '8c3a33', 'd6cdb8'), ROUND, '55524e', 'c Ottawa French Seventh-day Adventist Church.jpg', { towers: [{ at: [560.7, -947.4], turn: -.5158, u: [0, 3.7], v: [0, 3.7], top: 12.6, crown: false }, { at: [567.7, -935], turn: -.5158, u: [0, 3.7], v: [-3.7, 0], top: 12.6, crown: false }],
+    domes: [[563.2, -946.7], [568.4, -937.5]].map(at => ({ at, r: 1.5, from: 12.6, drum: 13.8, top: 17.4, tip: 18.2, shape: 'onion', cover: 'd8d3c2', windows: 0, cross: false })) }),
+
+  // ---------- spires and towers
+  // St. Francis of Assisi, Wellington West: two unequal towers with belfries of silver metal
+  w68657520: plain(wall('stone', '9d978b', 'b5afa3'), ROUND, '4d4844', 'c Église Saint-François d\'Assise (Ottawa, Ontario) - 1.jpg', { towers: [
+    { at: [-2420, 1860], turn: -.5309, u: [-4.2, 3.5], v: [-3.2, 4], top: 28, spire: 47.6, tip: 49.8, cover: 'c3c8cb', bends: [[31, .9], [36, .66], [37.5, .5]] },
+    { at: [-2435, 1869], turn: -.5309, u: [-3.3, 3], v: [-1.9, 4], top: 27.5, spire: 36.9, tip: 38.6, cover: 'c3c8cb', bends: [[32.4, .72], [34.6, .55]] }] }),
+  // Christ Church Cathedral, Sparks Street
+  w264390493: plain(wall('rubble', '827665', 'a79d8b'), POINTED, '848e8b', 'c Christ Church Anglican Cathedral Ottawa.jpg', { buttress: true, towers: [{ at: [-1177, 328], turn: -.5322, u: [-4.2, 2.8], v: [-1.9, 4.2], top: 21, spire: 39.2, tip: 41.6, copper: true, bends: [[26, .68]] }] }),
+  // St. Anthony of Padua, Booth Street: the clock tower, its narrower belfry and a copper spire
+  w367654386: plain(wall('brick', 'b3a283', 'cdc3ac'), ROUND, '5a5650', 'c St Anthony\'s Roman Catholic church Ottawa.jpg', { towers: [
+    { at: [-1190, 1682], turn: -.3861, u: [-1.8, 4], v: [-2, 4.3], top: 20.4, crown: false },
+    { at: [-1190, 1682], turn: -.3861, u: [-1.2, 3.2], v: [-1.3, 3.5], from: 20.4, top: 23.8, spire: 28.6, tip: 30.4, copper: true, sides: 4, pinnacles: false }] }),
+  // Cathédrale Saint-Joseph, Hull
+  w68588346: plain(wall('rubble', '99917f', 'b3ab99'), POINTED, '5b5e60', 'c Church at Boulevard St Joseph.JPG', { towers: [{ at: [-3145, -1653], turn: .0584, u: [-3, 3.9], v: [-3.7, 3], top: 18.2, spire: 29.4, tip: 31, copper: true, sides: 4, bends: [[20.8, .74]] }] }),
+  // St. Clement, Old St. Patrick Street: a belfry of grey metal on the gable
+  w68665502: plain(wall('rubble', '85877c', 'a3a497'), ROUND, '87908f', 'c Ste-Anne\'s Church Ottawa.jpg', { towers: [{ at: [778, -1509], turn: -.5547, u: [-2.4, 3.3], v: [-2.3, 3.7], top: 18.6, spire: 29.5, tip: 31.2, cover: '9aaaa7', pinnacles: false, bends: [[21.5, .78], [23.6, .6], [25.4, .42]] }] }),
+  // Saint-Charles, Vanier: brick, the belfry of silver metal under a small dome
+  w319341216: plain(wall('brick', '70493a', 'dcd8cf'), ROUND, '55504c', 'c St-Charles - Borromée, Ottawa.JPG', { towers: [{ at: [1566, -2210], turn: -.6523, u: [-3.2, 4], v: [-2.3, 4.3], top: 21, spire: 32, tip: 34.4, cover: 'cdd2d5', pinnacles: false, bends: [[26.5, .8], [29, .66], [30.6, .42]] }], front: [1564.7, -2207.7] }),
+  // Notre-Dame-de-l'Île, Hull: a needle of white concrete
+  w68853830: plain(wall('brick', '94604a'), RECT, '7a4f42', 'c Eglise de Notre-Dame-de-l Ile.jpg', { towers: [{ at: [-1647, -1839], turn: -.1092, u: [-2.9, 3.8], v: [-2.9, 3.6], top: 18.6, spire: 32.5, tip: 34.5, cover: 'dfe1e0', pinnacles: false, bends: [[22, .7], [24, .42]] }] }),
+  // Glebe St. James: a corner tower, and a metal lantern over the middle
+  w584485103: plain(wall('rubble', 'a59f96', 'bdb8ae'), POINTED, '56585b', 'c Ottawa, Ontario - Glebe St. James United Church - 2.jpg', { towers: [
+    { at: [46, 1965], turn: -.5057, u: [-3.4, 2.5], v: [-3, 2.9], top: 16.6, spire: 24, tip: 25.2, cover: '4c4f54', sides: 4, bends: [[18.6, .78]] },
+    { at: [27, 1968], turn: -.5057, u: [-3.7, 4.2], v: [-2.7, 5.2], from: 11, top: 18.4, spire: 22.4, cover: 'd0d3d4', sides: 4, walls: wall('render', 'aeb3b5', 'd0d3d4') }] }),
+  // McPhail Memorial Baptist, Bronson: a steep pyramid on the corner tower
+  w237109480: plain(wall('brick', '9f5a43', '3f6f58'), ROUND, '4d5156', 'c McPhail Memorial Baptist Church Ottawa.jpg', { towers: [{ at: [-1049, 894], turn: -.5374, u: [-1.9, 2.7], v: [-1.7, 3], top: 10.8, spire: 16.4, tip: 17.6, cover: '4a4e54', sides: 4 }] }),
+  // MacKay United, Dufferin Road
+  w58591642: plain(wall('rubble', 'a09d96', 'b9b6ae'), ROUND, '5d5e5f', 'c MacKay United church Ottawa.jpg', { towers: [{ at: [817, -2170], turn: .4219, u: [-2.5, 3.4], v: [-2.5, 2.6], top: 13.6, spire: 19.4, tip: 20.2, cover: '4a4641', sides: 4 }] }),
+  // St. Luke's, Somerset West: red brick on a stone foot, green edges
+  w68588464: plain(wall('brick', '80503f', 'c2b8a4'), POINTED, '4c504e', 'c St Luke\'s Anglican, Ottawa.JPG', { towers: [{ at: [-1201, 1180], turn: -.3727, u: [-2.4, 4.2], v: [-2.7, 2.8], top: 16.6, spire: 18, sides: 4, cover: '4c7a5e', cross: false }] }),
+  // St. Mary's, Young Street: copper on the corners of its tower
+  w68661098: plain(wall('rubble', 'a09a92', 'b8b2a8'), POINTED, '5a5f62', 'c St Mary\'s Catholic Church (Ottawa, Ontario).jpg', { buttress: true, towers: [{ at: [-1866, 2255], turn: -.4064, u: [-3.8, 2.4], v: [-2.9, 3.3], top: 19.2, horns: 4.2 }] }),
+  // St. Matthew's, the Glebe
+  w68661139: plain(wall('stone', 'bcb7ab', 'cbc6ba'), POINTED, '6a6f73', 'c St Matthews Ottawa.jpg', { buttress: true, towers: [{ at: [200, 1829], turn: -.5167, u: [-3.6, 3], v: [-3, 3.4], top: 21.8, pinnacles: false }] }),
+  // Blessed Sacrament, Fourth Avenue: the tower narrows towards the top
+  w68661184: plain(wall('stone', 'b4a993', 'c7bda8'), POINTED, '625d55', 'c Blessed Sacrament Roman Catholic church Ottawa.jpg', { buttress: true, towers: [{ at: [-38, 2347], turn: -.5193, u: [-1.8, 5.9], v: [-1.9, 6.2], top: 25, crown: false }, { at: [-38, 2347], turn: -.5193, u: [-1.2, 4.9], v: [-1, 5.4], from: 25, top: 29.6, pinnacles: false }] }),
+  // Centretown United, Bank at Argyle, and its hall
+  w68588608: plain(wall('rubble', '8b8178', 'a59b90'), POINTED, '53585b', 'c Centretown United Church - 01.jpg', { buttress: true, towers: [{ at: [45, 1180], turn: -.3768, u: [-2, 4.8], v: [-1.6, 4.2], top: 19, pinnacles: false }] }),
+  w374382553: plain(wall('rubble', '8b8178', 'a59b90'), POINTED, '53585b', 'c Centretown United Church - 03.jpg'),
+  // St. Peter's Lutheran, Sparks Street
+  w68588692: plain(wall('rubble', 'ab9b77', 'bdb091'), POINTED, '5b5e60', 'c St Peter\'s Lutheran church Ottawa.jpg', { towers: [{ at: [-1121, 287], turn: -.5264, u: [-1.8, 4.1], v: [-2.8, 3.4], top: 15.5, pinnacles: false }] }),
+  // Parkdale United and its hall
+  w68657597: plain(wall('brick', '80513d', 'a89a86'), ROUND, '55504c', 'k 202567083', { towers: [{ at: [-2768, 2360], turn: -.3821, u: [-2.9, 4], v: [-2.9, 3.8], top: 17.4, pinnacles: false }] }),
+  w674586861: plain(wall('brick', '80513d', 'a89a86'), RECT, '55504c', 'k 8016237'),
+  // The Annunciation, Spencer Street
+  w167842333: plain(wall('render', '9b9589', 'b9b4a9'), RECT, '5a5752', 'c Annunciation of the Blessed Virgin Mary Church (17154477718).jpg', { towers: [{ at: [-3803, 2379], turn: -.3544, u: [-3.6, .9], v: [-4.6, 1.2], top: 10.6, pinnacles: false }] }),
+  // Sunnyside Wesleyan, Grosvenor at Sunnyside
+  w249271188: plain(wall('rubble', 'c0a976', 'cdbb90'), RECT, '6b6257', 'k 34691877', { towers: [{ at: [513.2, 3091.4], turn: -.525, u: [-2.2, 2.2], v: [-2.4, 2.4], top: 11.8, pinnacles: false }] }),
+  // The Assumption, Olmstead Street: yellow brick, 1940
+  r9363391: plain(wall('brick', 'b3945f', 'cdbf9d'), ROUND, '5d5851', 'https://teresa-httpsitesgooglecomsitefaithful.blogspot.com/2022/08/church-history-in-vanier.html', { towers: [{ at: [2482, -1427], turn: -.5025, u: [-3, 2.7], v: [-2.8, 3.3], top: 14.8, spire: 24.6, tip: 26, bends: [[18.4, .72], [21, .58]], cover: '8d9693' }] }),
+
+  // ---------- walls and roofs only
+  w68657432: plain(wall('brick', '624c39', 'c6c0b3'), POINTED, '4e4c49', 'c St George\'s Church - Ottawa, ON.jpg'),
+  w87372403: plain(wall('stone', 'b2b0a7'), RECT, '6a5b4d', 'c Ottawa (Westboro), Ontario - Chapel of the Holy Spirit, All Saints Anglican Church - 1.jpg'),
+  w307246798: plain(wall('stone', 'b6a18f'), RECT, '857a70', 'c Parkdale Baptist Church, Ottawa - 2025 - 1.jpg'),
+  w333920712: plain(wall('stone', 'b2ac9d'), ROUND, '5e5b56', 'c St Stephen\'s Presbyterian Ottawa.JPG'),
+  w68588602: plain(wall('brick', 'b0805b'), RECT, '5a5651', 'c St. Leopold Mandic Croatian Catholic Church, Ottawa - 2025 - 1a.jpg'),
+  w180132357: plain(wall('brick', '6d4537'), POINTED, '53504c', 'k 371407921'),
+  w68661109: plain(wall('brick', '8f4a38', 'd5ccb9'), POINTED, '7d7d7a', 'c St. Giles Presbyterian Church, Ottawa - 2025 - 1.jpg'),
+  w68661171: plain(wall('brick', '9c553e'), ROUND, '55514d', 'k 55937080'),
+  w68588600: plain(wall('brick', '7a4a3d', 'dcd8cc'), ROUND, '5b5753', 'k 148435653'),
+  w167484408: plain(wall('brick', '8d4c3d'), RECT, '5b5753', 'k 24477059'),
+  w464641344: plain(wall('brick', '8a4f3d', 'd2cbba'), POINTED, '4f6c61', 'k 74468975'),
+  w68657493: plain(wall('rubble', '8c8375', 'a39a8b'), POINTED, '55585a', 'k 2023816', { buttress: true }),
+  w68588350: plain(wall('rubble', '9d968a', 'b3ac9f'), POINTED, '8a877e', 'c Église St. James Hull QC 20190421 160604.jpg'),
+  w305633247: plain(wall('brick', '85503f', 'b8ac98'), ROUND, '574a42', 'k 20933023'),
+  w68586330: plain(wall('brick', 'b28a55', 'cfc6b0'), RECT, '5d5a55', 'https://teresa-httpsitesgooglecomsitefaithful.blogspot.com/2022/08/church-history-in-vanier.html'),
+  w68585945: plain(wall('brick', 'bdae97'), RECT, '6d6e70', 'https://teresa-httpsitesgooglecomsitefaithful.blogspot.com/2022/08/church-history-in-vanier.html'),
+  w237316012: plain(wall('brick', 'a18763'), ROUND, '5a5550', 'k 8864658'),
+  w68853675: plain(wall('rubble', '8f8b83', 'aaa69d'), POINTED, '7c8387', 'c St Bartholomew\'s Anglican Church Ottawa.jpg'),
+  w68665401: plain(wall('rubble', 'afa183', 'c2b699'), POINTED, '4d4d4e', 'c St Margaret\'s (Vanier).JPG')
+};

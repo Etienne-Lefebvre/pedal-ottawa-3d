@@ -1,11 +1,13 @@
 import { WINDOW, outward } from './landmark-kit.js';
+import { COPPER, GOLD, MORE_CHURCHES } from './more-churches.js';
 
 // The churches: walls of stone or brick, arched windows between buttresses, and the towers and spires.
 //
 // Data: the outlines are OpenStreetMap's and the shapes of the naves and aisles the federal survey's, as for every other
 // building (tools/shape-buildings.mjs). The towers are measured in that survey, their width at every height; the tips
 // come from the City's 3D buildings, which have the highest point. What the walls are made of was looked up where it says
-// so (`known`). Windows, doors, buttresses, crosses and the colours of the roofs are assumptions.
+// so (`known`), or seen on a photograph (js/more-churches.js, for the larger map). Windows, doors, buttresses, crosses and
+// the colours of the other roofs are assumptions; so is all of PLAIN, for the churches nobody has a photograph of.
 
 const GREY = { color: [0.3, 0.292, 0.268], data: [0.3, 0.62, 0.05, 0.1], trim: [0.44, 0.43, 0.4] }; // Gloucester limestone
 const NEPEAN = { color: [0.34, 0.288, 0.215], data: [0.28, 0.6, 0.05, 0.05], trim: [0.48, 0.44, 0.36] };
@@ -18,6 +20,10 @@ const SLATE = '#4b5056', PALE = '#8b9093';
 // Towers: at: its centre, turn: the direction of its u axis (radians, x towards z), u and v: its sides from there, top:
 // the height its walls end at above the ground, then `spire` (its point; sides 8 or 4), `tip` (the cross), or
 // battlements, with a pinnacle on every corner unless `pinnacles` is false; `bends`: [height, share of the width] where a spire isn't straight.
+// `cover`: the colour of a metal or slate spire, `crown: false`: a flat top without battlements, `from`: a narrower stage that starts up there,
+// `horns`: the height of copper spirelets on its corners, `walls`: its own.
+// Domes: at, r: its widest, from: where its drum starts, drum: where that ends, top and tip (the cross), shape: onion or round, cover, windows in the drum,
+// `open`: so many columns instead of a drum. `front`: a point on the wall with the main door, where a photograph shows it. `cap`: the survey's roofs end there (it sees a dome as a steep roof).
 export const CHURCHES = {
   // First Baptist, Laurier at Elgin (OpenStreetMap: grey stone; its green spire: tools/data/landmark-photos.md)
   w68588391: { walls: GREY, arch: POINTED, buttress: true, known: true, towers: [{ at: [-5.6, 20.2], turn: -0.5292, u: [-2.7, 3.1], v: [-2.8, 2.9], top: 23.5, spire: 45.2, tip: 47.7, copper: true }] },
@@ -69,7 +75,7 @@ export const CHURCHES = {
 const PLAIN = { walls: RED, arch: POINTED, towers: [] };
 
 export const isChurch = (building) => /^(church|cathedral)$/.test(building.kind);
-export const churchLook = (building) => { const look = CHURCHES[building.id] ?? PLAIN; return { roof: SLATE, ...look }; };
+export const churchLook = (building) => { const look = CHURCHES[building.id] ?? MORE_CHURCHES[building.id] ?? PLAIN; return { roof: SLATE, ...look }; };
 
 const at = ({ at: [x, z], turn }, u, v) => [x + u * Math.cos(turn) - v * Math.sin(turn), z + u * Math.sin(turn) + v * Math.cos(turn)];
 /** The four corners of a tower in the world, or of a square `by` metres wider all round */
@@ -81,6 +87,9 @@ export const besideTowers = (parts, { towers }) => parts.filter(({ r }) => {
   const corners = Array.from({ length: r.length / 2 }, (_, i) => [r[i * 2], r[i * 2 + 1]]);
   return !towers.some((t) => corners.every(([x, z]) => inTower(t, x, z, 1.6)));
 });
+
+/** The parts cut off level where a dome stands on them */
+export const capped = (parts, { cap }) => cap ? parts.filter((p) => (p.y || 0) < cap - 0.5).map((p) => ({ ...p, p: [...p.p, [cap, 0, 0]] })) : parts;
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -97,7 +106,8 @@ export function buildChurch(m, look, pieces, { lift, floor }) {
   // The main door: in the tower towards a street, else in the widest gable or wall there
   const streets = pieces.filter((p) => p.road && p.length > 4), beside = (p) => Math.min(...towers.map((t) => { const [x, z] = at(t, (t.u[0] + t.u[1]) / 2, (t.v[0] + t.v[1]) / 2); return Math.hypot(p.x - x, p.z - z); }), 99);
   const worth = (p) => (gable(p) > 1.5 ? 25 : 0) + Math.min(p.length, 16) - p.road.distance + (beside(p) < 6 ? 45 : beside(p) < 14 ? 30 : 0);
-  const front = streets.sort((p, q) => worth(q) - worth(p))[0], doorTower = front && towers.find((t) => inTower(t, front.x, front.z, 2.5));
+  const near = look.front && pieces.filter((p) => p.ground !== undefined && p.length > 2.9).sort((p, q) => Math.hypot(p.x - look.front[0], p.z - look.front[1]) - Math.hypot(q.x - look.front[0], q.z - look.front[1]))[0];
+  const front = near || streets.sort((p, q) => worth(q) - worth(p))[0], doorTower = front && towers.find((t) => inTower(t, front.x, front.z, 2.5));
 
   for (const p of pieces) {
     const A = [p.b.x, p.b.z], B = [p.a.x, p.a.z], steps = p.ground === undefined && p.from > 0.3 && p.from < 2.6, onGround = p.ground !== undefined || steps, foot = p.ground !== undefined ? p.floor : lift + p.from, y0 = p.ground !== undefined ? p.ground - 0.4 : foot;
@@ -159,13 +169,44 @@ export function buildChurch(m, look, pieces, { lift, floor }) {
   }
 
   for (const t of towers) drawTower(m, t, look, { ground: Math.min(...pieces.map((p) => p.ground ?? Infinity)), floor, lift, door: t === doorTower ? front : null });
+  for (const d of look.domes || []) drawDome(m, d, look, lift);
 }
 
-function drawTower(m, t, { walls, arch, roof }, { ground, floor, lift, door }) {
-  const corners = towerCorners(t), W = Math.min(t.u[1] - t.u[0], t.v[1] - t.v[0]), y0 = ground - 0.5, y1 = lift + t.top, H = y1 - floor, [cx, cz] = at(t, (t.u[0] + t.u[1]) / 2, (t.v[0] + t.v[1]) / 2);
-  const cover = t.copper ? { kind: 'copper' } : { kind: 'plain', color: hexColour(roof), data: [0.75, 0.05, 0.03, 0] };
+const ONION = [[0.96, 0.07], [1, 0.17], [0.97, 0.28], [0.86, 0.4], [0.68, 0.52], [0.47, 0.63], [0.28, 0.74], [0.13, 0.86], [0.03, 1]], BOWL = [15, 30, 45, 60, 75, 89].map((a) => [Math.cos(a * Math.PI / 180), Math.sin(a * Math.PI / 180)]);
+const coverOf = (c, copper, roof) => copper || c === COPPER ? { kind: 'copper' } : c === GOLD ? { kind: 'plain', color: [0.72, 0.43, 0.1], data: [0.28, 0.85, 0.02, 0] } : { kind: 'plain', color: hexColour(c ? '#' + c : roof), data: c ? [0.5, 0.35, 0.03, 0] : [0.75, 0.05, 0.03, 0] };
+/** A dome on its drum, or on a ring of columns */
+function drawDome(m, d, { walls, roof }, lift) {
+  const [x, z] = d.at, y0 = lift + d.from, y1 = lift + d.drum, y2 = lift + d.top, share = d.share ?? (d.shape === 'onion' ? 0.86 : 1), r = d.r * share, n = d.r > 3 ? 28 : 14, cover = coverOf(d.cover, false, roof);
+  if (d.open) {
+    m.lathe(x, z, [[r * 1.12, y0 - 0.3], [r * 1.12, y0 + 0.5], [0.01, y0 + 0.55]], n, { smooth: false, color: walls.color });
+    for (let i = 0; i < d.open; i++) { const a = i / d.open * Math.PI * 2; m.lathe(x + Math.cos(a) * r * 0.84, z + Math.sin(a) * r * 0.84, [[0.11, y0 + 0.4], [0.1, y1]], 6, cover); }
+    m.lathe(x, z, [[r * 0.7, y1 - 0.3], [r * 1.06, y1 - 0.25], [r * 1.06, y1 + 0.05], [r, y1 + 0.06]], n, { ...cover });
+  } else {
+    m.lathe(x, z, [[r, y0 - 0.4], [r, y1]], n, { smooth: true });
+    m.lathe(x, z, [[r, y1 - 0.3], [r * 1.07, y1 - 0.24], [r * 1.07, y1], [r * 0.9, y1 + 0.02]], n, { color: walls.trim });
+    const w = Math.min(2 * Math.PI * r / (d.windows || 1) * 0.42, 1.2), h = (y1 - y0) * 0.56;
+    for (let i = 0; i < d.windows; i++) { const a = (i + 0.5) / d.windows * Math.PI * 2, nx = Math.cos(a), nz = Math.sin(a), k = r * Math.cos(Math.asin(Math.min(1, w / 2 / r))); m.window(x + nx * k, z + nz * k, nx, nz, y1 - 0.5 - h, w, h, ROUND, { lights: 1 }); }
+  }
+  m.lathe(x, z, [[r, y1], ...(d.shape === 'onion' ? ONION : BOWL).map(([k, s]) => [d.r * k, y1 + (y2 - y1) * s])], n, { ...cover, smooth: true });
+  const tip = lift + (d.tip ?? d.top + 1), metal = d.cover === GOLD ? cover : { kind: 'plain', color: [0.09, 0.085, 0.075], data: [0.5, 0.6, 0, 0] }, t = Math.max(0.045, d.r * 0.018);
+  m.box(x, z, t, t, y2 - 0.3, tip, metal);
+  if (d.cross !== false) m.box(x, z, (tip - y2) * 0.24, t * 0.9, tip - (tip - y2) * 0.42, tip - (tip - y2) * 0.34, { ...metal, bottom: true });
+}
+
+function drawTower(m, t, look, place) {
+  if (t.walls) { m.style.stone = { color: t.walls.color, data: t.walls.data }; m.style.trim = t.walls.trim; }
+  raiseTower(m, t, t.walls ? { ...look, walls: t.walls } : look, place);
+  if (t.walls) { m.style.stone = { color: look.walls.color, data: look.walls.data }; m.style.trim = look.walls.trim; }
+}
+function raiseTower(m, t, { walls, arch, roof }, { ground, floor, lift, door }) {
+  const corners = towerCorners(t), W = Math.min(t.u[1] - t.u[0], t.v[1] - t.v[0]), y0 = t.from ? lift + t.from - 0.3 : ground - 0.5, y1 = lift + t.top, H = y1 - floor, [cx, cz] = at(t, (t.u[0] + t.u[1]) / 2, (t.v[0] + t.v[1]) / 2);
+  const cover = coverOf(t.cover, t.copper, roof);
   const belfry = Math.min(W * 0.95, H * 0.28), strings = [y1 - belfry - W * 0.32, y1 - 0.45].concat(H > 16 ? [floor + H * 0.36] : []);
-  corners.forEach((A, i) => {
+  if (t.from) corners.forEach((A, i) => { /* a stage on another: openings, no door and nothing to run into */
+    const B = corners[(i + 1) % 4], [{ x, z, nx, nz }] = m.facade(A, B, y0, y1, { n: 1, strings: [y1 - 0.4] }), L = Math.hypot(B[0] - A[0], B[1] - A[1]), ux = (B[0] - A[0]) / L, uz = (B[1] - A[1]) / L, T = y1 - y0;
+    for (const s of L > 6 ? [-0.3, 0, 0.3] : [-0.2, 0.2]) m.window(x + ux * L * s, z + uz * L * s, nx, nz, y0 + T * 0.2, L * (L > 6 ? 0.18 : 0.26), T * 0.58, LOUVRE, { lights: 1 });
+  });
+  else corners.forEach((A, i) => {
     const B = corners[(i + 1) % 4], face = m.facade(A, B, y0, y1, { n: 1, strings });
     const [{ x, z, nx, nz }] = face, L = Math.hypot(B[0] - A[0], B[1] - A[1]), ux = (B[0] - A[0]) / L, uz = (B[1] - A[1]) / L;
     for (const s of [-0.2, 0.2]) m.window(x + ux * L * s, z + uz * L * s, nx, nz, y1 - belfry - W * 0.1, L * 0.27, belfry * 0.9, LOUVRE, { lights: 1 });
@@ -180,9 +221,11 @@ function drawTower(m, t, { walls, arch, roof }, { ground, floor, lift, door }) {
     m.solidWall(A[0], A[1], B[0], B[1], ground - 1, y1);
   });
   m.flat(corners, y1, { kind: 'stone', color: walls.trim });
+  if (t.horns) for (const [x, z] of corners) m.lathe(x + (cx - x) * 0.14, z + (cz - z) * 0.14, [[0.75, y1 - 0.1], [0.7, y1 + t.horns * 0.35], [0.03, y1 + t.horns]], 4, { kind: 'copper', phase: Math.PI / 4 + t.turn });
   if (!t.spire) {
+    if (t.crown === false) return;
     m.battlements(corners, y1, { h: 1.5, low: 0.75, t: 0.45, pitch: 1.9 });
-    if (t.pinnacles !== false) corners.forEach(([x, z], i) => { if (t.turret && i === tallest(t, corners)) m.pinnacle(x + (cx - x) * 0.16, z + (cz - z) * 0.16, y1, y1 + (lift + t.turret - y1) * 0.55, lift + t.turret, W * 0.12, { rot: t.turn }); else m.pinnacle(x + (cx - x) * 0.07, z + (cz - z) * 0.07, y1, y1 + 1.7, y1 + 3.2, 0.4, { rot: t.turn }); });
+    if (t.pinnacles !== false && !t.horns) corners.forEach(([x, z], i) => { if (t.turret && i === tallest(t, corners)) m.pinnacle(x + (cx - x) * 0.16, z + (cz - z) * 0.16, y1, y1 + (lift + t.turret - y1) * 0.55, lift + t.turret, W * 0.12, { rot: t.turn }); else m.pinnacle(x + (cx - x) * 0.07, z + (cz - z) * 0.07, y1, y1 + 1.7, y1 + 3.2, 0.4, { rot: t.turn }); });
     return;
   }
   const profile = [[1, y1], ...(t.bends || []).map(([y, share]) => [share, lift + y]), [0.012, lift + t.spire]];
@@ -192,8 +235,10 @@ function drawTower(m, t, { walls, arch, roof }, { ground, floor, lift, door }) {
   } else {
     const r = (W / 2 / Math.cos(Math.PI / 8)) * 0.98;
     m.lathe(cx, cz, profile.map(([k, y]) => [r * k, y]), 8, { ...cover, phase: t.turn + Math.PI / 8 });
-    for (const [x, z] of corners) m.pinnacle(x + (cx - x) * 0.1, z + (cz - z) * 0.1, y1, y1 + W * 0.18, y1 + W * 0.62, W * 0.075, { rot: t.turn });
+    const first = t.bends?.[0]; if (t.cover && first && first[1] > 0.7) { /* the openings of a belfry of metal */ const mid = (1 + first[1]) / 2 * r * Math.cos(Math.PI / 8), high = lift + first[0] - y1; for (let i = 0; i < 4; i++) { const a = t.turn + i * Math.PI / 2, nx = Math.cos(a), nz = Math.sin(a); m.window(cx + nx * (mid + 0.12), cz + nz * (mid + 0.12), nx, nz, y1 + high * 0.14, r * 0.52, high * 0.72, LOUVRE, { lights: 1 }); } }
+    if (t.pinnacles !== false) for (const [x, z] of corners) m.pinnacle(x + (cx - x) * 0.1, z + (cz - z) * 0.1, y1, y1 + W * 0.18, y1 + W * 0.62, W * 0.075, { rot: t.turn });
   }
+  if (t.cross === false) return;
   const tip = lift + (t.tip ?? t.spire + 1.1), from = lift + t.spire - 0.3, metal = { kind: 'plain', color: [0.09, 0.085, 0.075], data: [0.5, 0.6, 0, 0], rot: t.turn };
   m.box(cx, cz, 0.06, 0.06, from, tip, metal);
   m.box(cx, cz, (tip - from) * 0.2, 0.055, tip - (tip - from) * 0.36, tip - (tip - from) * 0.29, { ...metal, bottom: true });
