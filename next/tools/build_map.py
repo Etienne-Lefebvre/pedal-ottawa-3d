@@ -13,7 +13,7 @@ from shapely.geometry import LineString, MultiLineString, MultiPoint, Point, Pol
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
 import mapbox_earcut as earcut
-import parking      # next/tools/parking.py
+import parking, roadside      # next/tools/parking.py, roadside.py
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')); CACHE = os.environ.get('OTTAWA_CACHE') or os.path.join(ROOT, 'tools/data/cache'); WIDE = os.environ.get('OTTAWA_MAP') != 'small'
 SRC = os.path.join(CACHE, 'wide/ottawa.json' if WIDE else 'next/ottawa.json'); OUT = os.path.join(CACHE, 'wide/built' if WIDE else 'next/built'); TERRAIN = os.path.join(CACHE, 'wide/terrain.bin') if WIDE else os.path.join(ROOT, 'data/ottawa-terrain.bin')
@@ -69,17 +69,23 @@ def bike_sides(w):
     for right, c in enumerate(w['cyc'] or '--'):
         along = (right or w['one']) == (not c.islower()); out.append(0 if c not in 'LlS' or (c != 'S' and out[right] < 8) else (1 if along else 2) + (2 if c == 'S' else 0))
     return out
+GUARD = {'': 0, 'curb': 1, 'track': 2}      # what separates a lane in the street from the traffic: not known, a barrier on the street, or its own level beside it (the City's cycling network)
 def cycling(s, d):
     """the bike paths and protected lanes, the curbs between those lanes and the traffic, and where bikes cross a street"""
-    T = [w for w in d['ways'] if w['kind'] == 'cycleway' and w['on'] and w['line'].length > 4]; s.polylines('track', [np.asarray(w['p'], np.float32) for w in T]); s.add('trackat', [v for w in T for v in (int(round(w['w'] * 10)), w['one'], w['centre'], w['inStreet'], 1 if w['up'] else 0)], np.uint8)
+    T = [w for w in d['ways'] if w['kind'] == 'cycleway' and w['on'] and w['line'].length > 4]; s.polylines('track', [np.asarray(w['p'], np.float32) for w in T]); s.add('trackat', [v for w in T for v in (int(round(w['w'] * 10)), w['one'], w['centre'], w['inStreet'], 1 if w['up'] else 0, GUARD[w['guard']], w['plow'])], np.uint8)
+    s.polylines('snowed', d['snowed'])
+    s.polylines('fence', [np.asarray(l.coords, np.float32) for _, _, l in d['fences']]); s.add('fenceat', [v for k, h, _ in d['fences'] for v in (roadside.KINDS.index(k), int(round(h * 10)))], np.uint8)
     M = [(w, l) for w in d['ways'] if w['kind'] == 'motorway' and w['on'] for l in ([w['line']] if w['up'] else lines(w['line'].difference(d['below']))) if l.length > 8]; s.polylines('hwy', [np.asarray(l.coords, np.float32) for w, l in M]); s.add('hwyat', [v for w, l in M for v in (int(round(w['w'] * 10)), w['lanes'] or 1, 1 if w['up'] else 0)], np.uint8)
-    F = [w for w in d['ways'] if w['kind'] == 'steps' and w['on'] and not w['up'] and w['line'].length > .8]; s.polylines('stair', [np.asarray(w['p'], np.float32) for w in F]); s.add('stairat', [v for w in F for v in (int(round(max(1.2, w['w']) * 10)), min(255, w['steps']), w['rail'])], np.uint8)
+    F = [w for w in d['ways'] if w['kind'] == 'steps' and w['on'] and not w['up'] and w['line'].length > .8]; along = [w for w in T if not w['inStreet'] and not w['up']]; atree = STRtree([w['line'] for w in along])
+    def flight(l):      # stairs are mapped to the middle of the pathway they lead to: the first step is at its edge
+        cut = [along[i]['line'].buffer(along[i]['w'] / 2 + .15, quad_segs=2) for i in atree.query(l.buffer(3))]; rest = max(lines(l.difference(unary_union(cut))), key=lambda q: q.length, default=l) if cut else l; return rest if rest.length > .5 * l.length and rest.length > .8 else l
+    s.polylines('stair', [np.asarray(flight(w['line']).coords, np.float32) for w in F]); s.add('stairat', [v for w in F for v in (int(round(max(1.2, w['w']) * 10)), min(255, w['steps']), w['rail'])], np.uint8)
     K = [k for k in d['rails'] if not k['tunnel']]; s.polylines('railway', [np.asarray(k['p'], np.float32) for k in K]); log('highway %d pieces, stairs %d (%d with their steps counted, %d with a handrail), rails %.0f m' % (len(M), len(F), sum(w['steps'] > 0 for w in F), sum(w['rail'] for w in F), sum(LineString(k['p']).length for k in K)))
-    curbs, up = [], []
+    curbs, up = [], []       # up: 1 on a bridge, plus twice what separates the lane
     for w in T:
         for a, b, side in w['sep']:
-            for l in lines(shapely.ops.substring(w['line'], a, b).offset_curve(side * (w['w'] / 2 + .22))): curbs.append(np.asarray(l.coords, np.float32)); up.append(1 if w['up'] else 0)
-    s.polylines('sep', curbs); s.add('sepup', up, np.uint8); X = d['crossrides']; s.polylines('ride', [np.asarray(c['pts'], np.float32).reshape(-1, 2) for c in X]); s.add('rideat', [v for c in X for v in (int(round(c['width'] * 10)), 1 if c.get('dashes') else 0, 1 if c.get('centre') else 0)], np.uint8)
+            for l in lines(shapely.ops.substring(w['line'], a, b).offset_curve(side * (w['w'] / 2 + .22))): curbs.append(np.asarray(l.coords, np.float32)); up.append((1 if w['up'] else 0) + 2 * GUARD[w['guard']])
+    s.polylines('sep', curbs); s.add('sepup', up, np.uint8); X = d['crossrides']; s.polylines('ride', [np.asarray(c['pts'], np.float32).reshape(-1, 2) for c in X]); s.add('rideat', [v for c in X for v in (int(round(c['width'] * 10)), 1 if c.get('dashes') else 0, 1 if c.get('centre') else 0, c.get('green', 0))], np.uint8)
     log('bike paths %.1f km, in the street %.1f km, curbs %.1f km, crossings %d' % (sum(w['line'].length for w in T) / 1000, sum(w['line'].length for w in T if w['inStreet']) / 1000, sum(float(np.hypot(*np.diff(c, axis=0).T).sum()) for c in curbs) / 1000, len(X)))
 def split_walks(walk, trails):
     """The City outlines sidewalks and asphalt pathways alike. Where a pathway of asphalt runs along inside an outline, that part is asphalt; where it only crosses one, the sidewalk goes on."""
@@ -88,7 +94,7 @@ def split_walks(walk, trails):
         close = [i for i in along.query(g.buffer(.5)) if wide[i].intersects(g)]; mine = []
         for p in polys(g.intersection(unary_union([wide[i] for i in close]))) if close else []:
             room = p.buffer(.5); run = sum(trails[i][0].intersection(room).length for i in close)      # metres of pathway inside this piece
-            if run > 9 and p.buffer(-.6).area > .2 * p.area: mine.append(p)
+            if (run > 9 or run > 2 and p.area > .7 * g.area) and p.buffer(-.6).area > .2 * p.area: mine.append(p)      # (a short outline that lies wholly under the pathway is a piece of it)
         if not mine: stay.append(g); continue
         m = unary_union(mine); rest = g.difference(m); thick = rest.buffer(-.45).buffer(.5).intersection(rest); black += polys(g.difference(thick)); stay += [p for p in polys(thick) if p.area > 1]
     done = STRtree(black) if black else None
@@ -554,7 +560,7 @@ def main():
         L = dl[i].length; s = dl[i].project(Point(x, z)); lights = (ctl[i][0] == 1 and s < 30) or (ctl[i][1] == 1 and L - s < 30) or any(math.hypot(gxy[n][0] - x, gxy[n][1] - z) < 24 for n in lit); cross.append((x, z, y, w, 2 if lights else 1)); style.append((st, turn))
     log('crosswalks', len(cross), 'with lights', sum(c[4] == 2 for c in cross), '| junctions with lights', len(lit), '| stop lines', len(bars), 'of them at signs', sum(b[6] == 2 for b in bars))
     # ---- things that stand on the ground: only what is mapped
-    KIND = ['tree', 'lamp', 'phone', 'post', 'bollard', 'busstop', 'bench', 'tube', 'signal', 'dock', 'bin', 'belisha', 'cabinet', 'rack']; K = {k: i for i, k in enumerate(KIND)}; pts, more = [], []; ways = [w for w in d['ways'] if w['on'] and RANK.get(w['kind'], 11) >= 8]; wtree = STRtree([w['line'] for w in ways])
+    KIND = ['tree', 'lamp', 'phone', 'post', 'bollard', 'busstop', 'bench', 'tube', 'signal', 'dock', 'bin', 'belisha', 'cabinet', 'rack', 'fix', 'tap', 'table']; K = {k: i for i, k in enumerate(KIND)}; pts, more = [], []; ways = [w for w in d['ways'] if w['on'] and RANK.get(w['kind'], 11) >= 8]; wtree = STRtree([w['line'] for w in ways])
     hl = [w for w in d['ways'] if w['on']]; high_or_low = STRtree([w['line'] for w in hl]); aloft_pts = []
     def facing(x, z, r=25, walkers=False):
         q = Point(x, z); a = road_at(x, z, r, 7); best = (a[2], a[3], a[4] - edges[a[0]][5] / 20) if a else None
@@ -586,9 +592,25 @@ def main():
             if spots: p = max(spots, key=lambda p: round(ground.distance(p), 3)); t[0], t[1] = p.x, p.y; stepped += 1; break
     log('trees moved to the edge of a path', stepped)
     for t in d['trees']: add('tree', t[0], t[1], (t[0] * 12.9898 + t[1] * 78.233) % 6.283, None, int(t[2] * 10), (t[3], t[4], t[5]))
-    for x, z, mount, lamp in T['lamp']: add('lamp', x, z, facing(x, z, 25, True), None, 1 if mount == 'bent_mast' else 3 if mount == 'wall' else 2 if mount == 'straight_mast' else 0)
+    # Where cars cross the lanes of Laurier Avenue West and O'Connor Street the lane is painted green (photos of 2011 to 2017, tools/data/landmark-photos.md). Nobody mapped the colour anywhere else
+    painted = {nm('Laurier Avenue West'), nm("O'Connor Street")}
+    for c in d['crossrides']:
+        l = LineString(np.asarray(c['pts']).reshape(-1, 2)); m = l.interpolate(.5, normalized=True); a, b = l.coords[0], l.coords[-1]; turn = math.atan2(b[1] - a[1], b[0] - a[0]); r = [i for i in dtree.query(m.buffer(12), 'intersects') if edges[i][2] in painted]
+        for i in r:
+            s_ = dl[i].project(m); p, q = dl[i].interpolate(max(0, s_ - 3)), dl[i].interpolate(min(dl[i].length, s_ + 3))
+            if abs(math.cos(math.atan2(q.y - p.y, q.x - p.x) - turn)) > .9: c['green'] = 1
+    log('bike crossings painted green', sum(c.get('green', 0) for c in d['crossrides']))
+    canal = unary_union([poly(w['ring'], w['holes']) for w in d['water'] if roadside.CANAL.search(w['name'] or '')]); shapely.prepare(canal)
+    d['fences'], moved, away = roadside.fences(d.get('barriers', []), canal, below, [(w['line'], w['w'] / 2) for w in d['ways'] if w['on'] and not w['up'] and RANK.get(w['kind'], 11) < 8], [(w['line'], max(.7, w['w'] / 2)) for w in ways if not w['up'] and not w['inStreet']], bld, water, inner)
+    log('fences', {k: round(sum(l.length for q, _, l in d['fences'] if q == k)) for k in roadside.KINDS}, 'm;', moved, 'points moved off a path, %d m left open for ways and buildings' % away); lamps = Counter()
+    for x, z, mount, tall, arms, _, gatineau in T['lamp']:
+        q = Point(x, z); r = road_at(x, z, 14, 6); street = r[4] - edges[r[0]][5] / 20 if r else 99; path = min((ways[i]['line'].distance(q) - ways[i]['w'] / 2 for i in wtree.query(q.buffer(8)) if ways[i]['walk'] not in ('sidewalk', 'crossing')), default=99); v = roadside.lamp(mount, tall, arms, street, path, canal.distance(q), gatineau)
+        lamps[v % 10] += 1; add('lamp', x, z, facing(x, z, 25, True), None, v)
+    log('lamps', {k: lamps[n] for k, n in roadside.LAMPS.items()})
     for x, z, way, back in T['bench']: add('bench', x, z, math.radians(way - 90) if way is not None else facing(x, z, 25, True), None, back)
     for x, z in T['bin']: add('bin', x, z, facing(x, z))
+    for k in ('fix', 'tap', 'table'):       # for people on bikes: repair stations, drinking water, picnic tables
+        for x, z in T[k]: add(k, x, z, facing(x, z, 25, True))
     for x, z in T['bollard']: add('bollard', x, z, facing(x, z))
     for x, z, name, shelter, ref in T['stop']: add('busstop', x, z, facing(x, z), name, shelter)
     for x, z, ax, az, yaw in d['poles']: add('signal', x, z, math.atan2(-math.cos(yaw), -math.sin(yaw)), None, round(-ax * math.cos(yaw) + az * math.sin(yaw), 2))     # v: how far its arm reaches to the left of the traffic it stops
@@ -617,6 +639,18 @@ def main():
     for i, p in enumerate(pts):
         if i not in top: bypt[(math.floor(p[1] / TILE), math.floor(p[2] / TILE))].append((i, (p[1], p[2], p[0])))
     btree = STRtree(bld)
+    # ---- the paths that nobody clears in winter, as far as their asphalt goes: outlines without holes, in pieces of 64 m
+    left = [w for w in d['ways'] if w['plow'] == 2 and w['on'] and not w['inStreet'] and not w['up'] and RANK.get(w['kind'], 11) >= 8 and w['kind'] != 'steps' and w['line'].length > 4]; firm = tar + walk + paths; ftree = STRtree(firm); snow = []
+    for w in left:
+        half = max(.7, w['w'] / 2); room = w['line'].buffer(half + 2.2, cap_style=2, quad_segs=2); snow.append(unary_union([w['line'].buffer(half + .05, quad_segs=2)] + [firm[i].intersection(room) for i in ftree.query(room, 'intersects')]))
+    swept = [w['line'].buffer(max(.7, w['w'] / 2) + .4, cap_style=2, quad_segs=2) for w in d['ways'] if w['on'] and not w['up'] and w['line'].length > .5 and RANK.get(w['kind'], 11) >= 8 and w['plow'] != 2] + roads + corners + lots; wtree2 = STRtree(swept); snowed = []
+    def whole(p):      # a piece with a hole is cut through the hole
+        if not p.interiors: return [p]
+        x = p.interiors[0].centroid.x; a, b, c, e = p.bounds; return [r for q in (box(a, b, x, e), box(x, b, c, e)) for g in polys(p.intersection(q)) for r in whole(g)]
+    for g in cells(unary_union(snow), 64):
+        hit = [swept[i] for i in wtree2.query(g, 'intersects')]; g = g.difference(unary_union(hit)) if hit else g
+        snowed += [np.asarray(q.exterior.coords, np.float32) for p in polys(g.simplify(.04)) if p.area > .5 for q in whole(p)]
+    d['snowed'] = snowed; log('paths nobody clears in winter: %.1f km, %d outlines' % (sum(w['line'].length for w in left) / 1000, len(snowed)))
     for e, l in zip(edges, dl):     # streets that run under a building keep their lanes: the game opens an archway there
         for i in btree.query(l):
             for q in lines(l.intersection(bld[i])):
@@ -680,7 +714,7 @@ def main():
     buildings(d, nm)
     # ---- streets and points
     s = Pack(); s.add('nodes', gxy, np.float32); s.head['nodes'][2] = len(gxy) * 2; s.add('edges', np.array(edges, np.int32).ravel()); s.polylines('edge', epts); s.add('lanes', elanes, np.uint8); s.add('busway', ebus, np.uint8); s.add('bike', np.array(ebike, np.uint8).ravel()); cycling(s, d); s.polylines('upy', [np.asarray(e, np.float32).reshape(-1, 2) for e in eup]); s.add('ctl', ctl.ravel()); s.add('trim', trim.ravel())
-    named = [w for w in d['ways'] if RANK.get(w['kind'], 11) >= 8 and w['name'] and w['on']]; s.polylines('walk', [np.asarray(w['p'], np.float32) for w in named]); s.add('walkname', [nm(w['name']) for w in named], np.uint32)
+    named = [w for w in d['ways'] if RANK.get(w['kind'], 11) >= 8 and w['name'] and w['on']]; s.polylines('walk', [np.asarray(w['p'], np.float32) for w in named]); s.add('walkname', [nm(w['name']) for w in named], np.uint32); s.add('walkat', [v for w in named for v in (int(round(w['w'] * 10)) if w['kind'] == 'cycleway' and not w['inStreet'] else 0, 1 if w['up'] else 0)], np.uint8)      # the width of a pathway one may ride on (a jump on the map lands there), 0 for the others
     q = [(p[0], *keep[i], *p[3:]) for i, p in enumerate(pts) if i in keep]; s.add('pts', np.array(q, np.float32).ravel()); s.add('ptsup', [1 if i in top else 0 for i in range(len(pts)) if i in keep], np.uint8); s.add('tree', [v for i, m in enumerate(more) if m and i in keep for v in m], np.float32)
     log('kept', {KIND[k]: n for k, n in sorted(Counter(p[0] for p in q).items())})
     s.add('signals', [v for x, z, y, w, i, end, k in bars if k == 1 for v in (x, z, y, i)], np.float32)
