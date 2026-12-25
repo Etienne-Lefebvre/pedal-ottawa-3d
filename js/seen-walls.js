@@ -163,5 +163,521 @@ w171702672 | concrete:8a7f70 L8 b2.3 w1.3x1.7 d.3 columns | k 202812955 | 200 La
 w257198022 | stucco:8f9498 L9 b4 w2.6x1.9 p2x1 bal:x rail:bars rc:b8bec0 slab:d8dad8 | k 32744838 | 171 O'Connor Street
 w171702676 | brick:9a6248 L22 b3.4 w2.2x1.7 p2x1 fr:4f8076 | k 57371773 | 150 Metcalfe Street
 w257198184 | brick:8a4a3a L6 b2.6 w1.2x1.9 cornice:5f6a68 lintel trim:cfc4ae low1:stone-a89c8a | k 52000521 | The Metcalfe Hotel, 123 Metcalfe Street
+w55411730 | concrete:cdbd9b L13 grid b3 w2.3x1.9 d.5 low3:glass-33383a | k 69610231 | 161 Laurier Avenue West
+w55411726 | concrete:938a80 L14 piers b1.6 w.9x2.8 d.3 | k 165955317 | 170 Laurier Avenue West
+w585000646 | concrete:b9aa90 L10 b4 w2.8x2 bal:x rail:glass balon:nw.se | k 49503788 | 180 Cooper Street
+w264397148 | buff:a8937a L11 b3.6 w2x1.5 blank:ne low1:stone-4a525c | k 70027265 | 131 Cooper Street
+w55411731 | concrete:cfd0cf L15 b3.6 w2x1.6 bal:.x rail:panel | k 56247979 | 30 Cartier Street
+w31813259 | brick:63504a L11 b3.4 w2x1.5 blank:nw bal:x.. rail:bars | k 77706937 | 25 Cartier Street
+w68588423 | brick:9c4c40 L3 b3.1 w1.3x2.1 arch lintel trim:b9a58a cornice:6a4a3a rc:3c4048 | k 54738884 | Cartier Square Drill Hall, 2 Queen Elizabeth Driveway
+w264497539 | concrete:9d958a L15 piers b3.3 w2.6x2 p2x1 d.5 fr:3a3c40 | k 77706947 | 111 Cooper Street
+w31813275 | buff:bcae9c L13 b4 w2x1.5 p2x1 bal:x. rail:bars slab:dfe0dd | k 77959603 | The Elizabeth, 86 Somerset Street West
+w31813255 | concrete:a5a49f L20 b4 w2.8x2 bal:xx. rail:panel | k 91026197 | 71 Somerset Street West
+w31813256 | concrete:a09a90 L17 b4 w2.4x2 bal:x rail:bars | k 91026195 | 10 The Driveway
+w31813257 | brick:5f4a42 L17 b4 w2x1.5 bal:x. rail:panel | k 55995751 | 20 The Driveway
+w31813258 | brick:8a5e4a L17 b3.6 w2x1.5 bal:x. rail:panel slab:e0d8cc | k 20932253 | 40 The Driveway
+w55448740 | brick:8a4c3c L8 b4 w2.2x1.5 trim:e4e4e2 low1:stone-c9c0ae | k 10477932 | 67 Cartier Street
+w31813274 | brick:80503f L12 b4 w2.6x2 bal:xx. rail:bars slab:cfcac2 | k 70027429 | 60 Cartier Street
+w257697590 | concrete:c3c5c9 L12 b4 w2.2x1.6 bal:x. rail:panel blank:sw | k 228328919 | 138 Somerset Street West
+w257616153 | concrete:c9cac8 L9 b3.5 w2.6x2 bal:x rail:panel slab:d5d6d4 | k 10477920 | 163 MacLaren Street
+w131639207 | brick:5f4842 L8 b4.5 w2.6x1.5 p2x1 trim:cfcbc4 low1:stone-b5ac98 | k 10444815 | 222 MacLaren Street
+w131639148 | brick:a0563c L8 b2.7 w1.5x1.4 slab:b08868 trim:e5e5e2 | k 24477436 | 255 Metcalfe Street
+w257615985 | concrete:c4c6c0 L7 bands b5 w5x1.6 p3x1 | k 119501929 | 222 Somerset Street West
+w131639150 | brick:6a4038 L5 b3.2 w1.5x1.9 p2x3 trim:e8e4d8 cornice:b9b3a4 low1:stone-a89f90 | k 14246769 | 280 Metcalfe Street
+w131639559 | buff:b89a70 L6 b5 w1.5x1.7 p2x1 lintel trim:d8cfc0 low1:stone-e0dccf | k 119501931 | 223 Somerset Street West
+w131639530 | brick:6e5c50 L6 piers b3.6 w2.2x2.6 fr:5a8a74 in:5f927c low1:stone-b5ae9e | k 95228005 | 245 Cooper Street
+w167410258 | brick:8a3a30 L4 b3 w1.7x1.9 p2x1 lintel trim:d8ccb8 cornice:6a3028 | k 52639732 | 250 Cooper Street
+w59377352 | brick:584e50 L12 b6 w1.6x1.6 slab:c0bfbd | k 228328881 | 225 Metcalfe Street, the apartments
+w59377355 | concrete:bfae8e L7 bands b6 w6x1.9 p4x1 columns low2:stone-b5a294 | k 82513945 | 225 Metcalfe Street, the offices
+w131639123 | concrete:9aa2a4 L11 piers b5 w4x2.6 p3x1 d.4 in:3a4850 | k 125722785 | 190 O'Connor Street
+w167817027 | buff:b5a582 L5 b3.4 w1.6x2.2 p2x3 | k 25903493 | 158 Gloucester Street
+w167410322 | brick:8a5a42 L8 b4 w2x1.6 bal:x. rail:glass slab:d5d8d0 | k 25903494 | 170 Gloucester Street
+w264389421 | concrete:b9b5aa L4 piers b1.7 w1.4x1.9 d.25 in:8f9f52 fr:4a4a48 | k 32746388 | Bank Street at Gloucester, the green panels
+w167409825 | panel:d5dad6 L12 bands b5 w5x1.5 p4x1 | k 52004449 | 222 Nepean Street
+w258418976 | brick:8f7a66 L14 b4 w2.4x1.6 slab:cfc9bc blank:ne.sw bal:x rail:bars | k 25903500 | 210 Gloucester Street
+w244374615 | brick:a0523c L11 b3.6 w1.5x1.7 trim:e4e0d6 up10:stucco-dfd8cc | k 52004449 | 375 Lisgar Street
+w258419186 | concrete:c3c3c4 L24 b4 w3x2 bal:x rail:panel | k 18816448 | 324 Laurier Avenue West
+w167410336 | buff:bfb092 L24 b4 w3x1.7 p3x1 bal:.x. rail:panel | k 143913451 | 199 Kent Street
+w167409880 | concrete:9c978c L11 b1.7 w1.4x1.6 d.5 columns | k 41268210 | 360 Laurier Avenue West
+w84462704 | glass:2f4154 L13 curtain b1.5 trim:3b4a58 | k 47262415 | 200 Kent Street
+w264388276 | buff:9a8f7c L4 b4.5 w1.3x1.8 | k 33482246 | 55 Murray Street
+w264388279 | brick:7d4a3c L8 b3.2 w2x1.6 trim:b9b0a0 | k 37507570 | 144 Clarence Street
+w255241416 | brick:7a5a50 L8 b3.7 w2.4x1.6 bal:xx. rail:bars slab:d9d7d2 | k 9434075 | 363 Besserer Street
+w237756912 | buff:cbb893 L14 b3.6 w2.2x1.8 p2x1 bal:x.x rail:glass slab:e4dccb | k 36933850 | The Galleria II, 238 Besserer Street
+w264388272 | panel:8a929c L24 grid b3 w2.5x1.9 fr:2a3038 d.15 | k 56044080 | The St. George, 160 George Street
+w226284619 | brick:7a5648 L5 b4.2 w2.9x2 p3x2 low1:stone-cfc2a2 cornice:5a4038 | k 37268763 | The Major Building, 126 York Street
+w264399319 | buff:b5aa98 L22 b3.4 w2x1.8 p2x1 bal:..x.. rail:glass | k 35328170 | 90 George Street
+w167637392 | brick:5f4238 L5 b4.4 w3x1.9 p3x2 trim:bdb29c low2:stone-c3b9a4 glazed cornice:5a4038 | k 165924807 | Clarendon Lanes, Sussex Drive
+w167637394 | brick:5c3c33 L4 b4 w2.6x1.9 p3x2 trim:bdb29c low1:stone-cfc5b0 glazed cornice:5a4038 | k 37268606 | Clarendon Lanes, George Street
+w264388273 | stone:938873 L7 piers b4.2 w2.4x2.6 p3x2 d.4 cornice:8a7f6e | k 23599194 | Connaught Building, 555 Mackenzie Avenue
+w264381912 | brick:b47a62 L6 b3.6 w2.2x1.5 low1:concrete-b5b0a8 glazed | k 21098386 | Novotel, 33 Nicholas Street
+w46016942 | stone:a3977f L4 b3 w1.2x1.6 lintel roof:5a5650 | k 20933565 | The old Carleton County Gaol, 75 Nicholas Street
+w55448742 | brick:7a5246 L4 b3.4 w1.3x2.2 arch cornice:4f4a48 | k 55713277 | Academic Hall, University of Ottawa
+w255235227 | buff:b5a68e L9 b3.6 w2.2x1.6 bal:xx. rail:panel rc:8a8fa5 | k 55932943 | 27 Henderson Avenue
+w60923582 | buff:b09a74 L4 b7 w5x1.1 p3x1 columns | k 35773087 | 130 Louis-Pasteur Private, University of Ottawa
+w68710222 | concrete:a9a496 L4 piers b1.9 w1.5x1.8 d.3 in:4a5566 | k 35773087 | 30 Marie-Curie Private, University of Ottawa
+w164257817 | glass:332c28 L4 curtain b1.6 trim:4a3a30 low1:concrete-b5ac98 cornice:cfc8b8 | k 35773099 | Lamoureux Hall, University of Ottawa
+w68665290 | concrete:a9a595 L6 b5.2 w3.6x2 p3x1 mask:xx.x | k 19135079 | Morisset Hall, University of Ottawa
+w1353212025 | concrete:b0b0ae L9 grid b1.8 w1.45x2.4 p1x2 d.3 | k 56044168 | 80 Elgin Street
+w264223339 | panel:d8cdbd L22 piers b4.5 w3.6x3.4 p3x2 d.15 fr:2f5068 in:35586f roof:7fa58a | https://www.skyscrapercenter.com/building/performance-court/24843 | Performance Court, 150 Elgin Street
+w264237281 | stone:a08a6c L3 b2.2 w1.2x2.3 arch trim:b39c78 cornice:8a7458 | k 42163681 | Bell Block, 40 Elgin Street
+w264237279 | brick:8a4a42 L4 b2.4 w1.2x2.2 arch trim:c9c0b0 cornice:8a7f70 low1:stone-b8b0a2 | k 63253023 | Scottish Ontario Chambers, 42-50 Sparks Street
+w40836246 | stone:b29a6c L4 b3 w1.5x2.6 arch trim:a88f60 cornice:a08a5c roof:4a4a50 | k 326112653 | Office of the Prime Minister, 80 Wellington Street
+w167464019 | brick:6f5044 L10 b2.7 w1.4x1.7 low3:stone-a89c84 trim:b5a88f cornice:9a8a74 | k 25904017 | Victoria Building, 140 Wellington Street
+w264223331 | concrete:c3c4be L26 grid b3.2 w2.6x1.8 p3x1 d.2 | k 83929367 | Delta Ottawa City Centre
+w264401051 | glass:4a6a8c L19 curtain b1.5 trim:5a7894 | k 256472523 | Constitution Square
+w167409820 | metal:26272a L6 piers b1.5 w1.25x2.4 d.2 fr:1b1c1e | k 14684411 | Copeland Building, 294 Albert Street
+w264388284 | stone:aca085 L5 b3 w1.2x1.6 cornice:b5a98e | k 283685195 | 203 Queen Street
+w167409815 | granite:8f7060 L18 grid b3 w2.2x2.2 fr:2a3a48 d.2 | k 79967617 | Standard Life Centre, 280 Slater Street
+w264534315 | glass:6f7c80 L8 curtain b3 trim:c3c6c7 | k 225632051 | Telus Building, 215 Slater Street
+w249207942 | brick:7a4038 L5 b5 w3x1.6 p3x1 glazed | k 18739402 | 162 Bank Street
+w264534313 | concrete:a39c96 L8 plain slab:c5c3be | k 156236497 | Bell Canada, 78 O'Connor Street
+w229791515 | glass:7fa3ad L19 curtain b1.5 trim:a5bcc2 | k 232323543 | Export Development Canada, 150 Slater Street
+w131639108 | glass:5f7478 L11 curtain b1.6 trim:9aa6a6 | k 69610257 | 251 Laurier Avenue West
+w59377353 | buff:b5854f L7 b4 w1.6x1.5 trim:d8cfb8 | k 36265157 | 170 Metcalfe Street
+w264223342 | glass:3c484e L5 curtain b2.5 trim:b5bcbe slab:b5bcbe blank:ne ends:stucco-c9b09a | k 165955313 | 150 Laurier Avenue West
+w55439785 | buff:b5955a L11 b3.5 w2.4x1.4 p2x1 low1:concrete-b5a994 | k 17801867 | 26 Nepean Street
+w55439784 | concrete:b9aea0 L13 b4 w2.6x2 bal:x rail:bars slab:d5d0c8 low3:concrete-b5a698 | k 335979169 | 18 Nepean Street
+w55439783 | brick:8a5f4f L14 piers b3 w1.8x1.9 d.5 | k 43501299 | Barrister House, 180 Elgin Street
+w55411724 | concrete:9a9c94 L8 b3.6 w2.6x1.6 p4x1 bal:.x rail:panel rc:b5b9b4 | k 70028073 | 125 Somerset Street West
+w307247853 | panel:5a5f5a L5 b6 w4x2.6 p4x2 fr:3a5a54 cap:e4e6e6 glazed | k 59393765 | Advanced Research Complex, 25 Templeton Street
+w55448737 | brick:8a463a L6 b4.2 w2.6x1.2 s1.2 p3x1 bal:x. rail:bars slab:d8d5cc fr:e8e8e6 | k 70028015 | 99 Cartier Street
+w264538968 | concrete:a08f84 L12 grid b2.9 w2x2.2 d.8 | k 18808910 | PSAC Building, 233 Gilmour Street
+w131639147 | brick:6a4238 L7 b3.5 w1.6x1.6 p2x1 trim:cfc7ba low1:stone-b9b0a0 | k 42416436 | 260 Metcalfe Street
+w264396863 | concrete:b5b3aa L11 b4 w3x2 bal:x rail:panel slab:d5d5cf | k 52000487 | 270 Somerset Street West
+w131639561 | brick:54403e L6 b4 w2x1.9 bal:x. rail:bars trim:9a9088 | k 82513449 | 300 Cooper Street
+w59377357 | brick:8a4a3a L8 b3.6 w1.5x1.6 trim:d8d0c4 | k 56036612 | 196 Metcalfe Street
+w31813297 | buff:b59a88 L11 b3 w1.9x1.7 fr:e8e8e8 | k 33004102 | Algonquin Hotel Apartments, 225 Lisgar Street
+w131639129 | brick:8f5a48 L7 b3 w1.3x1.7 p2x1 fr:3a3c3e | k 32744644 | 299 Somerset Street West
+w264396864 | brick:6a4640 L11 b3.8 w2.2x1.4 p2x1 fr:e5e5e3 low1:stone-8f9090 | k 14246664 | 335 Cooper Street
+w131639572 | brick:7d6055 L11 b4 w2x1.5 bal:.x rail:glass slab:d9dbd8 | k 33004108 | 264 Lisgar Street
+w131639128 | brick:8a5c54 L4 b4.6 w3.4x2.6 p2x2 fr:5a6a78 | k 76749989 | The Primecorp Building, Bank Street
+w167410405 | panel:57504c L6 piers b4.2 w3.2x2.4 p2x1 d.3 in:4a4442 trim:9a6a44 | k 33004122 | 240 Bank Street
+w167410331 | glass:3a4a58 L10 curtain b1.7 trim:6b5040 slab:4a4440 columns | k 31221335 | Century Building, 360 Lisgar Street
+w167409899 | buff:9f8262 L13 b3.6 w2x1.5 bal:x. rail:panel rc:b09a7a | k 14652528 | Nepean Place, 215 Nepean Street
+w258419171 | stone:b5a590 L19 grid b2.8 w1.9x1.9 p2x2 bal:..x. rail:bars | k 14652521 | Hudson Park, Nepean Street
+w258419320 | stone:b5a590 L16 grid b2.8 w1.9x1.9 p2x2 bal:..x. rail:bars | k 166740581 | Hudson Park, 235 Kent Street
+w167409878 | granite:6f5248 L13 b2.4 w1.5x1.8 fr:5a9a8c slab:b5b8ac | k 25903496 | Sir Wilfrid Laurier Building, 340 Laurier Avenue West
+w258418710 | buff:b08a70 L11 b4 w2x1.5 bal:x rail:bars slab:e4e2dc | k 232307053 | The Gloucester Apartments, 230 Gloucester Street
+w66923911 | glass:6f8f9a L20 curtain b1.6 trim:cfd6d8 columns | k 47262417 | 365 Laurier Avenue West
+w167409900 | granite:9a7662 L11 piers b1.6 w.9x2.6 d.4 fr:2a2c2c | k 1660376 | 410 Laurier Avenue West
+w594401585 | glass:6a7f90 L22 curtain b1.6 trim:b9c0c4 | k 18739437 | Minto Place, Laurier Avenue West
+w244374425 | buff:b58a60 L11 b3.6 w2x1.7 bal:x.. rail:bars low3:stone-c9b291 fr:4f7a7a | k 400492014 | 450 Laurier Avenue West
+w60916797 | concrete:746a66 L24 b3.6 w2.4x1.6 bal:x. rail:panel | k 400492194 | 445 Laurier Avenue West
+w244374426 | buff:b5876c L11 b4 w1.8x1.5 bal:.x rail:bars | k 400492146 | 467 Laurier Avenue West
+w167826240 | stucco:cbbb9e L8 b4 w2.6x1.8 bal:.xx rail:bars slab:e0dccd | k 4238082 | 235 Bay Street
+w37584164 | concrete:8a827c L23 b3 w1.8x1.6 bal:..x rail:panel | k 202812449 | 470 Laurier Avenue West
+w167468122 | concrete:b0aba0 L20 b3.6 w2x1.7 bal:x. rail:panel | k 3893804 | 475 Laurier Avenue West
+w31813304 | concrete:989690 L24 b4 w3x2 bal:x rail:panel | k 232324109 | Queen Elizabeth Towers
+w231262594 | concrete:cbbd9f L15 b4 w2.6x1.7 blank:sw.ne | k 232323387 | 200 Bay Street
+w264390922 | brick:8a5c3c L13 b5 w3.4x1.8 bal:xx.. rail:panel rc:b5a283 | k 232324205 | 151 Bay Street
+w231262167 | concrete:8f8c90 L12 b4 w3x2 bal:x rail:panel rc:a09d9f | k 4238114 | 435 Albert Street
+w229465580 | brick:8a4038 L11 b3.5 w1.8x1.6 blank:sw bal:..x rail:bars | k 50923696 | 402 Queen Street
+w231262166 | concrete:b39d78 L11 grid b2.5 w1.7x1.9 d.25 columns | k 232324049 | 473 Albert Street
+w231260598 | concrete:c9c7c2 L12 bands b5 w5x1.4 p4x1 low4:brick-95807a | k 50923692 | 434 Queen Street
+w264390499 | concrete:a39c90 L13 b4 w2.4x1.7 bal:x. rail:panel | k 38078487 | 100 Bronson Avenue
+w953846026 | brick:6f5f58 L6 b4 w2.8x1.9 p3x1 bal:..x rail:glass | k 53156572 | 300 Lett Street, north part
+w229467569 | buff:a89468 L13 b3.4 w2.4x1.9 p2x1 fr:6a9a86 bal:x. rail:glass | k 89177399 | 250 Lett Street
+w229467570 | buff:c09560 L13 b3.6 w2.8x2.1 p3x1 bal:..x rail:glass up7:glass-35505f | k 326115933 | 200 Lett Street
+w167817610 | concrete:b5b2a8 L11 b4.5 w3.4x2 bal:x rail:glass slab:2f3a38 | k 33691830 | 175 Bronson Avenue
+w167826092 | brick:9a5a48 L23 b3.6 w2.6x2 p2x1 bal:x. rail:glass fr:4f7a74 low2:stone-cfc8b8 | k 5090388 | 570 Laurier Avenue West
+w167826205 | brick:8f6a50 L24 b3.4 w2.2x1.7 bal:x.. rail:panel | k 232324109 | 556 Laurier Avenue West
+w31813312 | concrete:7f776e L20 b4 w2.8x2 bal:x rail:panel | k 232307233 | 420 Gloucester Street
+w167410413 | brick:b0694a L9 b3.4 w1.9x1.6 p2x1 bal:..x rail:glass | k 166740575 | 453 Cooper Street
+w162804680 | concrete:a8a698 L11 b4 w2.4x1.8 blank:sw.ne bal:x rail:panel | k 296251721 | 450 Cooper Street
+w31813340 | buff:b5876a L14 b3.4 w1.9x1.7 bal:x.x rail:bars slab:e5dcc8 | k 147170679 | 429 Somerset Street West
+w167468371 | brick:8a5a48 L4 piers b2 w.8x2.4 d.3 | k 143913395 | 441 MacLaren Street
+w31813288 | brick:6f655c L18 b3 w1.6x1.5 bal:x..x rail:panel rc:b5ada0 | k 53156824 | 395 Somerset Street West
+w264220226 | stone:a59a92 L6 bands b8 w7x1.6 p7x1 | k 166740547 | 359 Kent Street
+w31813292 | brick:a86f50 L9 b2.7 w1x1.5 p2x1 | k 56044235 | 400 Cooper Street
+w264220227 | brick:a04a34 L6 b4 w2.4x1.6 blank:sw.ne bal:x rail:panel | k 25001841 | 446 Gilmour Street
+w167410343 | brick:8f4f42 L6 b3.6 w1.6x1.8 bal:.xx rail:bars glazed | k 15203657 | 415 Gilmour Street
+w258419107 | concrete:b5aea2 L8 b5 w3.6x1.7 p3x1 | k 52004410 | 21 James Street
+w308499587 | concrete:c5c8b8 L9 b5 w3.6x1.7 p3x1 fr:4f6a5a | k 6389546 | 371 Gilmour Street
+w258419103 | concrete:c4c0b5 L7 grid b5 w4.5x1.5 p3x1 in:6a5548 d.1 | k 10795642 | 345 Waverley Street West
+w458003267 | brick:8a3f34 L5 b3 w1.7x1.7 p2x2 | k 15203951 | 310 O'Connor Street
+w266681006 | brick:8a7c70 L5 b3.2 w1.7x1.6 p2x1 trim:d5d0c5 | k 16828494 | 420 Lewis Street
+w258419102 | buff:bda583 L9 b4 w2.2x1.5 blank:sw.ne bal:x rail:bars | k 48541653 | 321 Waverley Street West
+w172333666 | buff:c09c70 L12 b4 w1.5x1.4 bal:.x rail:bars | k 33004071 | 330 Metcalfe Street
+w231385289 | brick:6f5f5a L8 b3.6 w2.2x1.2 bal:x.x rail:panel rc:d8d8d4 | k 48541665 | 305 Metcalfe Street
+w481782813 | brick:8a4f3c L5 b3 w1.5x1.8 trim:d9cdb5 low1:stone-d0c5ac | k 35010601 | 205 Gladstone Avenue
+w458005753 | panel:cfd6d6 L4 piers b1.2 w.8x2.6 blank:ne | k 148435519 | 210 Gladstone Avenue
+w222908229 | buff:b8a58c L13 b4 w2.4x1.6 bal:.xxxxx. rail:bars slab:d5d2c8 | k 33004052 | 201 McLeod Street
+w257836170 | concrete:c9c5c0 L15 grid b2.7 w1.9x1.4 in:4f4643 fr:4f4643 d.1 | k 70027981 | 125 McLeod Street
+w98894183 | buff:a89472 L8 b3 w1.7x1.4 p2x1 slab:b5a68a | k 95208349 | 150 Queen Elizabeth Driveway
+w481367189 | brick:5f5a5a L5 b3.6 w2.6x2.2 p3x2 bal:..x rail:glass | k 326114181 | 29 Main Street
+w362343727 | concrete:a9a294 L11 b5 w4.4x2.1 bal:x inset rail:panel | k 56043948 | 89 Main Street
+w313341165 | brick:9a5a45 L8 b2.6 w1.5x1.7 fr:d5d5d2 up7:siding-5a5a60 | k 27919090 | 464 Metcalfe Street
+w257836421 | brick:5f5550 L8 b3.2 w2x1.6 low2:stone-8f8a82 | k 11263550 | 377 O'Connor Street
+w258419357 | concrete:d0d6d2 L11 b4 w2.4x1.7 blank:sw.ne bal:x rail:panel | k 48557061 | 229 Argyle Avenue
+w257836494 | brick:a86a55 L9 b3.4 w2x1.7 p2x1 bal:.x rail:panel low4:stone-c5c5be | k 35950575 | 320 McLeod Street
+w308499673 | brick:8a4c38 L4 b3 w1.8x2 p2x2 trim:e0ddd5 slab:e0ddd5 cornice:5a5a5c | k 35958695 | 255 Argyle Avenue
+w258419610 | panel:d5d9d8 L8 b3.6 w2.8x2.1 p3x1 bal:x.x rail:glass low3:brick-8a4038 | k 76750035 | 354 Gladstone Avenue
+w264391965 | brick:9a4f40 L4 b2.4 w1.4x2 p2x2 arch glazed | k 33485574 | 414 Bank Street
+w264220230 | buff:b09a80 L5 b4 w2x1.7 bal:x. inset rail:bars low1:stone-c5baa5 | k 59400983 | 429 Kent Street
+w326903642 | brick:b08a74 L9 b3.4 w1.8x1.6 bal:..x rail:glass | k 25859182 | 80 Florence Street
+w477371947 | stone:a89a7c L8 plain | c E.B Eddy Digester Tower | E. B. Eddy digester tower
+w638327782 | concrete:9a9896 L5 piers b1.6 w1.3x2.6 d.3 in:565e70 | c Vanier Hall | Vanier Hall, University of Ottawa
+w264398861 | panel:d5dedb L6 b2.4 w2.1x2.6 fr:3f6f8c in:6fa5b0 mask:xx.xx.x | c CAREG | CAREG, University of Ottawa
+w68665368 | buff:d3c8a8 L5 b2.8 w1.6x1.7 | c Simard Hall | Simard Hall, University of Ottawa
+w264225731 | glass:5a6a70 L11 curtain b1.5 trim:8a9599 columns | c Ninety-Nine Metcalfe | 99 Metcalfe Street
+w131639097 | stone:a59f92 L7 b2.6 w1.9x2.2 p2x1 trim:b5ae9e cornice:a8a294 | c 73 North | Hope Building, Sparks Street
+w40836247 | stone:c3b599 L7 b3 w1.5x2 p2x2 cornice:b5a888 roof:8ab09e | c Central Post Office (2934884365) | Central Post Office, 59 Sparks Street
+w265138078 | brick:9a5c42 L5 b2.9 w2.2x1.9 p2x2 fr:4f8a90 low1:stucco-d9b878 cornice:8a5038 | c GoodLife Fitness - Sparks - 01 | Sparks Street, the gymnasium
+w167410387 | glass:5f86a8 L11 curtain b1.8 trim:b5bcc0 low5:stone-aaa69c fr:9a4a3a | c CBC Ottawa Broadcast Centre - 01 | CBC Ottawa Broadcast Centre, 181 Queen Street
+w55448967 | stone:b5ae9c L2 b5 w2.6x6.5 s1.5 p3x5 cornice:a8a294 | c Sir John A. Macdonald Building, Ottawa, Ontario (30069220635) | Sir John A. Macdonald Building, 144 Wellington Street
+w68588484 | stone:a39c8c L8 b3 w1.6x1.9 p2x1 lintel trim:b5ae9c roof:83a595 cornice:9a9384 | c Justice Building, 294 Wellington Street, Ottawa | Justice Building, 294 Wellington Street
+w272850648 | stone:bdb2a0 L14 b3.4 w2.4x1.8 p2x1 fr:4a6a8a | c 250 Albert - 01 | 250 Albert Street
+w264527297 | metal:9aa3ad L25 piers b1.5 w1.1x2.6 d.35 fr:2c3846 low3:panel-d0d2d2 | c 151 OConnor Street | 234 Laurier Avenue West
+w649306156 | granite:8f867a L26 piers b1.5 w.9x2.4 d.4 fr:2a2a2a | c Gloucester - Metcalfe | Place Bell, 160 Elgin Street
+w60923578 | brick:c09a80 L5 bands b6 w5x2 p4x1 fr:5f8a8c | c D Iorio Hall | D'Iorio Hall, University of Ottawa
+w765258651 | brick:6a6c70 L16 b3 w1.5x1.7 p1x1 bal:..x rail:glass trim:e5e6e6 | c 287 Lisgar St, Ottawa | Claridge Onyx, 287 Lisgar Street
+w255230685 | brick:a5452f L3 b3 w1.3x1.8 trim:d5cdb8 up3:siding-8a8f7c porch | c 5 Blackburn.JPG | 
+w131639560 | brick:7a3a30 L5 b3 w1.5x1.7 p3x2 trim:c9bda5 cornice:b5a892 | c The Duncannon.JPG | The Duncannon, Metcalfe Street
+w131639534 | buff:c9a878 L3 b3 w1.3x1.8 trim:e5e0cf roof:4a5f58 porch | c 182-184 Lisgar Street.JPG | 182-184 Lisgar Street
+w649306160 | buff:c9a878 L3 b3 w1.3x1.8 trim:e5e0cf roof:4a5f58 porch | c 182-184 Lisgar Street.JPG | 182-184 Lisgar Street
+w491014703 | stone:8a5a48 L2 b2.6 w1.2x2.2 arch trim:9a7a68 | c Dominion Observatory.JPG | Dominion Observatory
+w264237278 | concrete:b5a890 L14 grid b3 w2.2x1.9 d.3 | c Central Chambers (2935737240).jpg | The Chambers, Queen Street
+w481446483 | brick:8a5238 L4 b3 w2x1.6 slab:e5e5e0 fr:e5e5e0 | c Trade Representation of the Russian Federation in Canada - 95 Wurtemburg Street, Ottawa, Canada.jpg | 95 Wurtemburg Street
+w222841209 | stone:a5a39c L4 b2.6 w1.2x1.7 lintel roof:5a5c60 low1:siding-e5e5e2 | c Union Mission Ottawa.JPG | The Ottawa Mission, Waller Street
+w139581491 | render:d5cfc2 L1 b3 w1x1.3 fr:3f8a70 roof:6a655c | c Maison Charron - Arrière.JPG | Maison Charron
+w491014702 | stone:8a5a48 L1 b2.5 w.8x1.2 | c Photo Equatorial Building.JPG | Photo Equatorial Building
+w491014701 | stone:8a5a48 L1 b2.5 w.8x1.2 | c South Azimuth Building.JPG | South Azimuth Building
+w68586153 | stone:a59a90 L3 b2.8 w1.2x1.8 lintel trim:b9b0a5 | c Rideau Hall (2935004923).jpg | Rideau Hall
+w485437733 | brick:a06a5c L2 b3 w1.1x1.7 lintel trim:a89c90 | c 350-352 Cumberland.jpg | 350-352 Cumberland Street
+w619344286 | brick:a06a5c L2 b3 w1.1x1.7 lintel trim:a89c90 | c 350-352 Cumberland.jpg | 350-352 Cumberland Street
+w230493477 | stone:8f8a7e L1 b3 w1x1.4 fr:f0f0ee roof:6a5a4c | c Fraser School House.JPG | Fraser School House
+r13825631 | stone:b3a78c L4 piers b3.2 w1.9x2.2 p2x2 d.4 cornice:b5a98e | c 100 Sussex Drive.jpg | National Research Council, 100 Sussex Drive
+w305806831 | stone:a09c90 L4 b3 w1.2x1.8 roof:4a3a38 cornice:8a8478 | c 463-465 Sussex Drive.jpg | 459-465 Sussex Drive
+w165790945 | buff:cdb888 L3 b3 w1.2x1.8 arch fr:3f8a78 roof:3f7a68 porch | c Laurier House, Ottawa.JPG | Laurier House
+w264237280 | brick:8f3f33 L6 b2.6 w1.8x2.1 p2x2 trim:b5a58a fr:4f5a5c cornice:7a8a80 low1:stone-b5a58a | c 40 rue Elgin.jpg | Central Chambers, Elgin Street
+w167692073 | brick:a8684a L3 b2.2 w1.2x1.8 arch low1:stone-b5b0a2 trim:d5cbb5 cornice:c5a88a glazed | c 419-423 - 431 Sussex Drive.jpg | 419-423 Sussex Drive
+w475935830 | concrete:6f665e L7 bands b6 w6x1.4 p4x1 d.4 | c 125 Sussex Drive - 01.jpg | Lester B. Pearson Building, 125 Sussex Drive
+w768382129 | concrete:c5bba8 L4 grid b3 w2x1.7 | c 111 Sussex Drive - 01.jpg | The old city hall, 111 Sussex Drive
+w689341904 | render:d9d6cc L2 bands b4 w3x1.6 | c 15 Sussex Drive - 01.jpg | South African High Commission, 15 Sussex Drive
+w636162566 | render:cfc8ba L2 b4 w2x3.4 arch | c Centrale de Hull - 01.jpg | Hull power station
+w477886750 | render:ecebe6 L2 b3 w1x1.5 roof:2f6a4c trim:2f6a4c porch | c 245, rue Papineau - 01.jpg | 245, rue Papineau
+w477886699 | brick:6a3f3a L3 b3 w1.2x1.6 up2:stucco-d5d0c5 roof:4a4a50 | c 175, rue Champlain.jpg | 175, rue Champlain
+w116045987 | brick:b5786a L3 b3 w1.3x1.7 fr:e8e8e8 trim:e8e5e0 porch | c 180-196, rue Champlain.jpg | 180-196, rue Champlain
+w477886743 | brick:b56a48 L2 b3.5 w1.2x1.8 cornice:3a3c3e | c 239, rue Champlain - 02.jpg | 239, rue Champlain
+w264408158 | brick:a05440 L9 b3 w1.6x1.6 bal:..x rail:bars | c 251 - 259, rue Champlain.jpg | rue Champlain, the tall apartments
+w382915322 | stucco:b5a890 L2 b3 w1.1x1.5 | c 287, rue Champlain.jpg | 287, rue Champlain
+w39635394 | siding:e8ebec L2 b3 w1.2x1.4 roof:a5483a | c Rowing oars on Ottawa rowing club. Andy Binda Boathouse (3431090325).jpg | Ottawa Rowing Club
+w167692068 | stone:9a8c72 L4 b2.8 w1.3x2 lintel roof:8a8478 glazed | c 471-499 Sussex Drive.jpg | 471-499 Sussex Drive
+w152488094 | buff:a89068 L3 b3 w1.8x2 p3x2 trim:b5a98e cornice:6a9a80 | c Hagen Hall - 04.jpg | Hagen Hall, University of Ottawa
+w485206977 | glass:3a4248 L3 curtain b1.4 trim:22262a | c 503-505 Cumberland St.jpg | 503-505 Cumberland Street
+w638313813 | glass:3a4248 L3 curtain b1.4 trim:22262a | c 503-505 Cumberland St.jpg | 503-505 Cumberland Street
+w460374517 | render:e5e2da L2 b2.6 w1x1.6 arch roof:3f6a50 porch | c 40 Stewart St.jpg | 40 Stewart Street
+w460374518 | brick:b5603f L2 b2.6 w1x1.7 trim:e5e5e0 porch | c 38 Stewart St.jpg | 38 Stewart Street
+w460374519 | brick:a5604f L2 b2.8 w1.2x1.7 roof:6a6c70 trim:8a90a0 porch | c 30 - 36 Stewart St.jpg | 34-36 Stewart Street
+w620515964 | brick:a5604f L2 b2.8 w1.2x1.7 roof:6a6c70 trim:8a90a0 porch | c 34-36 Stewart St.jpg | 34-36 Stewart Street
+w259633283 | render:e4e5e6 L3 b2.4 w1.1x1.6 cornice:6a5a5c porch | c 30 - 36 Stewart St.jpg | 30 Stewart Street
+w264398863 | concrete:a8a59a L20 b3.4 w1.8x1.5 d.4 | c Thompson Residence.jpg | Thompson Residence, University of Ottawa
+w34244686 | panel:e0e0dc L3 bands b6 w6x2 p4x1 columns | c Jock Turcot University Centre.jpg | Jock Turcot University Centre
+w638327787 | concrete:b5b2a8 L1 plain | c Academic Writing Help Centre.jpg | Academic Writing Help Centre
+w162799164 | concrete:d5d3cb L3 bands b8 w8x3 p6x2 glazed | c Montpetit Hall.jpg | Montpetit Hall, University of Ottawa
+w98894185 | concrete:c0bfb5 L17 b4 w3x1.8 bal:xx. rail:panel | c Elgin Square Apartments.jpg | Elgin Square Apartments
+w68710184 | concrete:c0b5a8 L4 bands b6 w5x1.5 | c 474 Elgin.jpg | Ottawa Police Headquarters, 474 Elgin Street
+w258419364 | brick:b5583f L8 b3.6 w2.6x2 bal:xx. rail:glass slab:dcdcd8 | c 360 McLeod Street - 01.jpg | Central 2, Bank Street
+w237170711 | panel:e6e4de L1 b3 w2.4x2.4 cap:c8352e glazed | c 450 Bank Street - 03.jpg | 450 Bank Street
+w674353387 | panel:e6e4de L1 b3 w2.4x2.4 cap:c8352e glazed | c 450 Bank Street - 03.jpg | 450 Bank Street
+w167409879 | stone:c0b090 L2 piers b3.4 w2x3 p2x3 d.4 cornice:b5a585 | c 186 Bank Street.jpg | 186 Bank Street, the old Bank of Nova Scotia
+w252962922 | brick:8f4a38 L3 b2.6 w1.2x1.8 arch cornice:5a4038 glazed | c 121 Clarence Street.jpg | 121 Clarence Street
+w333479069 | brick:8a5a44 L3 b2.6 w1.2x1.7 lintel cornice:5a5a58 glazed | c 110 Clarence Street.jpg | 110 Clarence Street
+w167816235 | concrete:c8c0b4 L3 b9 w3x1.8 p2x1 | c 120 Metcalfe Street.jpg | Ottawa Public Library, 120 Metcalfe Street
+w481816915 | brick:a05a3a L2 b2.8 w1.2x2 trim:e0d5c0 cornice:e5e0d0 roof:4a4a4e porch | c 149 Somerset Street West - 01.jpg | Army Officers' Mess, 149 Somerset Street West
+w257616151 | brick:9a5a48 L3 b2.6 w1.4x1.8 trim:d8c8a8 cornice:7a5a48 glazed | c 277-283 Elgin Street.jpg | 277-283 Elgin Street
+w131639203 | brick:8a3f38 L3 b3 w1.3x1.9 lintel trim:b5a88f roof:5a6a5c low1:stone-b5ac98 | c 252 Metcalfe Street (2935730338).jpg | John R. Booth Residence, 252 Metcalfe Street
+w258419366 | brick:a04a38 L3 b2.8 w1.6x1.9 arch trim:c9a080 cornice:3f5a4c glazed | c 375 Bank Street - 05.jpg | 375 Bank Street
+w300577236 | brick:7a443c L3 b3 w1.3x2 p2x2 trim:b5ac9c cornice:c0b8a8 | c 562 Booth Street, Ottawa (20140919-IMG 9872-HDR).jpg | 562 Booth Street
+w222839600 | stone:8f8070 L4 b3.6 w1.8x2.4 p2x2 lintel trim:a0937f cornice:8a7c6c | c Victoria Memorial Museum Building (Canadian Museum of Nature).jpg | Canadian Museum of Nature, Victoria Memorial Museum Building
+w68586146 | siding:e0cf9a L2 b4 w2x3 arch trim:5f8a70 roof:b5bdc2 | c Aberdeen Pavilion - image 2.jpg | Aberdeen Pavilion
+w264388283 | stone:d5cbb8 L7 b2.4 w1.4x1.9 p1x2 trim:cfc5b0 cornice:9aa898 | c 71-77 Bank Street.jpg | Sovereign Building, 71-77 Bank Street
+w370464403 | brick:a04a34 L3 b2.6 w1.1x1.7 cornice:d5d0c5 glazed | c 377-399 Bank Street.jpg | 395-399 Bank Street
+w364833589 | glass:4a5660 L45 b3.4 w3x2.3 bal:x.. rail:glass trim:6a747c | c Claridge Icon construction pit.jpg | Claridge Icon
+w307095147 | brick:a8694a L3 b4.5 w3x2 p3x2 trim:d5cdbd low1:stone-9a9890 | c Causeway (34404250311).jpg | Causeway
+w167410334 | glass:2f4a55 L5 curtain b2.2 trim:50666e low1:panel-dcdcd8 | c 203-209 Bank - 177 Nepean.jpg | 211 Bank Street
+w116643583 | brick:8a4f44 L3 b3 w1.1x1.9 trim:e5e0d8 porch | c Maison Gravelle-Leduc (autre nom Maison Arrimage) 116 promenade du Portage (1).jpg | Maison Gravelle-Leduc
+w253168631 | brick:55565a L17 b3 w1.6x1.7 bal:..x rail:glass | c 300 Lisgar St.jpg | SoHo Lisgar, 300 Lisgar Street
+w584817993 | brick:9a5a48 L2 b2.4 w1.5x2 trim:b5a585 cornice:5a7a4a glazed | c 301-305 Bank St.jpg | 301-305 Bank Street
+w460109609 | brick:9a4a3c L3 b2.6 w1.1x1.7 trim:c9a58a cornice:b59a80 glazed | c 311-313 Bank St.jpg | 311-313 Bank Street
+w308499977 | brick:b0503a L3 b2.8 w1.6x1.9 arch glazed cornice:5a4a40 | c 365-375 Bank Street.jpg | 365-375 Bank Street
+w370464251 | brick:b0503a L3 b2.8 w1.6x1.9 arch glazed cornice:5a4a40 | c 365-375 Bank Street.jpg | 365-375 Bank Street
+w258419362 | brick:6a4f42 L1 b2 w1.3x2.2 arch cornice:c5b590 | c 417 Bank Street.jpg | 417 Bank Street
+w200076676 | buff:b08a58 L3 b2.4 w1.2x1.7 cornice:7aa090 low1:stone-e5e2da glazed | c 513-517 Sussex Drive.jpg | 513-517 Sussex Drive
+w482251198 | brick:b56048 L3 b3.2 w1.2x1.8 roof:4a4c55 porch up3:siding-4a4c50 | c 407 Queen Street.jpg | 407 Queen Street
+w231259955 | brick:b5654a L3 b3 w1.2x1.8 up3:siding-d9cfae roof:5a5a60 porch trim:e8e2d0 | c 409-411 Queen Street.jpg | 409-411 Queen Street
+w482251206 | brick:b5654a L3 b3 w1.2x1.8 up3:siding-d9cfae roof:5a5a60 porch trim:e8e2d0 | c 409-411 Queen Street.jpg | 409-411 Queen Street
+w482251207 | brick:b5654a L3 b3 w1.2x1.8 up3:siding-d9cfae roof:5a5a60 porch trim:e8e2d0 | c 409-411 Queen Street.jpg | 409-411 Queen Street
+w231259956 | brick:b5603f L3 b3.2 w1.3x1.8 arch porch | c 407-409 Queen Street.jpg | Embassy of Nepal, 408 Queen Street
+w482251210 | stone:b59a6a L3 b3 w1.2x1.8 roof:4a4a50 | c Cathedral Hill - 71 Bronson - 01.jpg | 71 Bronson Avenue
+w264390496 | brick:8a7868 L17 b3 w2x1.7 bal:x.x rail:bars trim:b5a890 | c 85-95 Bronson Avenue.jpg | The Gardens, 95 Bronson Avenue
+w264390497 | brick:8a7868 L17 b3 w2x1.7 bal:x.x rail:bars trim:b5a890 | c 85-95 Bronson Avenue.jpg | The Gardens, 85 Bronson Avenue
+w264223338 | stone:8f8878 L3 b3 w1.4x2 lintel roof:4a4a52 | c 150 Elgin.jpg | Grant House, 150 Elgin Street
+w312879513 | brick:a87a58 L4 b3.4 w1.3x1.7 bal:x. rail:bars | c 198 OConnor Street.jpg | 198 O'Connor Street
+w264953489 | panel:b5b3ac L8 grid b3 w2.2x2 p2x1 fr:3a3c3e | c 300 Lett Street.jpg | 300 Lett Street
+w482251200 | panel:b5b3ac L6 grid b3 w2.2x2 p2x1 fr:3a3c3e columns | c 300 Lett Street.jpg | 300 Lett Street
+w953846025 | panel:b5b3ac L5 grid b3 w2.2x2 p2x1 fr:3a3c3e | c 300 Lett Street.jpg | 300 Lett Street
+w167409813 | panel:5a5c60 L4 bands b4 w3.6x1.5 p2x1 slab:c9cacc | c Bank Street Chambers.jpg | Bank Street Chambers
+w310452405 | brick:b5573c L3 b3.2 w1.2x1.9 fr:f0f0ee up3:siding-e5e5e0 roof:6a6a6e | c 295 Cooper Street.jpg | 295 Cooper Street
+w131639562 | brick:6a4a42 L4 b3.6 w2.6x1.6 bal:x. rail:panel rc:c5d0c0 slab:5a7a6a | c 297 Cooper Street.jpg | 297 Cooper Street
+w131640990 | brick:b5733f L2 b3 w1.2x1.8 arch roof:6a5a50 | c 310-312 Cooper Street.jpg | 310-312 Cooper Street
+w585000645 | brick:b5733f L2 b3 w1.2x1.8 arch roof:6a5a50 | c 310-312 Cooper Street.jpg | 310-312 Cooper Street
+w481786815 | brick:b06a4c L3 b2.6 w1.1x1.7 arch fr:f0f0ee roof:5a5c62 porch | c 315-317 Cooper Street.jpg | 315-317 Cooper Street
+w585000644 | brick:b06a4c L3 b2.6 w1.1x1.7 arch fr:f0f0ee roof:5a5c62 porch | c 315-317 Cooper Street.jpg | 315-317 Cooper Street
+w131639557 | buff:9a7a58 L4 b2.8 w1.6x1.5 p2x2 trim:d5c9b0 | c 325 Cooper Street.jpg | The Benmore, 325 Cooper Street
+w131641001 | brick:b5583a L3 b3.4 w1.2x1.8 roof:5a4a48 | c 323 Somerset St W, Ottawa.jpg | 323 Somerset Street West
+w481786827 | brick:a85a45 L2 b2.8 w1.5x1.8 arch | c 324 Somerset St W, Ottawa.jpg | 324 Somerset Street West
+w131640998 | brick:a3523f L2 b3 w1.2x1.8 arch roof:5a4a48 | c 326-332 Somerset St W, Ottawa.jpg | 326-332 Somerset Street West
+w131640999 | brick:9a4f3c L3 b3 w1.2x1.8 roof:5a4a48 | c 315-327 Somerset St W, Ottawa.jpg | 315-327 Somerset Street West
+w131641000 | brick:b0563f L2 b3 w1.2x1.8 roof:5a4a48 porch | c 331 Somerset St W, Ottawa.jpg | 331 Somerset Street West
+w131641002 | brick:a5604c L3 b3 w1.2x1.8 roof:6a5048 porch | c 337 Somerset St W, Ottawa.jpg | 337 Somerset Street West
+w481786828 | brick:a3523f L2 b3 w1.2x1.8 arch roof:5a4a48 | c 326-332 Somerset St W, Ottawa.jpg | 326-332 Somerset Street West
+w131640997 | brick:b5705a L3 b3 w1.2x1.8 roof:6a5048 porch | c 343 Somerset St W, Ottawa.jpg | 343 Somerset Street West
+w481786795 | brick:a85a40 L2 b3 w1.3x1.9 arch roof:5a4a48 | c 337-343 Somerset St W, Ottawa.jpg | 340 Somerset Street West
+w481786835 | brick:a5503f L3 b2.8 w1.2x1.8 roof:4f4a4a | c 337-343 Somerset St W, Ottawa.jpg | 338-346 Somerset Street West
+w481786794 | brick:a5503f L3 b2.8 w1.2x1.8 roof:4f4a4a | c 340-346 Somerset St W, Ottawa.jpg | 338-346 Somerset Street West
+w460109070 | brick:b0603f L3 b3 w1.1x1.9 roof:6a5a50 porch trim:d9cdb0 | c 421 Gilmour St, Ottawa.jpg | 421 Gilmour Street
+w460109066 | brick:9a4a3c L3 b3 w1.1x1.9 arch roof:5a4a4c | c 420-428 Gilmour St, Ottawa.jpg | 428-436 Gilmour Street
+w460109067 | brick:9a4a3c L3 b3 w1.1x1.9 arch roof:5a4a4c | c 428-436 Gilmour St, Ottawa.jpg | 428-436 Gilmour Street
+w460109068 | brick:9a4a3c L3 b3 w1.1x1.9 arch roof:5a4a4c | c 428-436 Gilmour St.jpg | 428-436 Gilmour Street
+w460109072 | brick:9a4a3c L3 b3 w1.1x1.9 arch roof:5a4a4c | c 428-436 Gilmour St, Ottawa.jpg | 428-436 Gilmour Street
+w460109071 | brick:8f4a40 L3 b3 w1.1x1.9 arch roof:4a4248 | c 427 Gilmour St, Ottawa.jpg | 427 Gilmour Street
+w258419109 | brick:8f7668 L10 b3.6 w2.6x1.7 bal:x rail:panel slab:d5d2cc blank:ne.sw | c 420-428 Gilmour St, Ottawa.jpg | The Gilmour, 420 Gilmour Street
+w466683863 | brick:9a7048 L2 b2.6 w1x1.7 trim:e5dcc5 cornice:8a6040 glazed | c 315 Lisgar St, Ottawa.jpg | 315 Lisgar Street
+w305636705 | brick:b85a35 L2 b3 w1.3x1.7 fr:f0f0ee roof:5a5a5e | c 231 Lisgar St, Ottawa.jpg | 231 Lisgar Street
+w305636280 | brick:8f453c L2 b3 w1.2x1.7 roof:5a5450 porch | c 230-234 Lisgar St, Ottawa.jpg | 230-234 Lisgar Street
+w305636450 | brick:8f453c L2 b3 w1.2x1.7 roof:5a5450 porch | c 230-234 Lisgar St, Ottawa.jpg | 230-234 Lisgar Street
+w305636452 | brick:8f453c L2 b3 w1.2x1.7 roof:5a5450 porch | c 230-234 Lisgar St, Ottawa.jpg | 230-234 Lisgar Street
+w305636453 | brick:a55a44 L2 b3 w1.1x1.7 fr:f0f0ee roof:3f8a70 porch | c 250-252 Lisgar St, Ottawa.jpg | 250 Lisgar Street
+w585001817 | render:dcdde0 L3 b3 w1.1x1.7 roof:4a6a5a trim:3f7a68 | c 250-252 Lisgar St, Ottawa.jpg | 252 Lisgar Street
+w264389420 | brick:a5583a L4 b2.8 w1.5x1.7 trim:d9cba8 cornice:b5a080 | c 172 OConnor St, Ottawa - 03.jpg | 172 O'Connor Street
+w381410358 | render:6f716b L1 b4 w2.4x1.8 fr:2a2a2a | c Soprema (23078534923).jpg | Soprema
+w68661015 | buff:a88560 L2 b4 w1.4x2.6 trim:d5cdb8 | c Entrance to the Glebe Community Centre (15798279433).jpg | Glebe Community Centre
+w237109083 | stucco:c9a06a L2 b3 w1.2x1.5 | c Prescott Hotel est. 1934 (39798957915).jpg | The Prescott
+w242713825 | brick:b5654a L2 b3 w1.2x1.6 trim:3f8a70 porch | c Dried Shrimp Noodle Roll - Jadeland Restaurant, Ottawa (6453179717).jpg | 625 Somerset Street West
+w242714036 | brick:8a3f38 L2 b3 w1.2x1.6 glazed | c Ju Xiang Yuan Restaurant - 641 Somerset st. W, Ottawa (6453820737).jpg | 641 Somerset Street West
+w40836249 | buff:b59a6e L10 b2.8 w1.3x1.7 low3:stone-c9b893 cornice:a88f62 | c National Press Building, Ottawa, Ontario (29441535834).jpg | National Press Building, 150 Wellington Street
+w68710011 | panel:6a6c6e L1 plain | c Loblaws, Ottawa, Ontario (29440346423).jpg | Loblaws
+w320337251 | brick:b5603f L3 b3.6 w2x1.6 p2x1 | c Grace Manor, on the former location of the Grace Hospital (51980363760).jpg | Grace Manor
+w459467713 | siding:5f8088 L2 b3 w1x1.5 roof:6a6c70 porch trim:e5e5e0 | c 163-165 Bolton Street (2934929165).jpg | 163-165 Bolton Street
+w459467714 | siding:5f8088 L2 b3 w1x1.5 roof:6a6c70 porch trim:e5e5e0 | c 163-165 Bolton Street (2934929165).jpg | 163-165 Bolton Street
+w333369209 | stucco:8f98a0 L2 b2.4 w1x1.6 fr:e5e5e0 roof:6a6f75 | c 288-90 St Patrick Street (2934925863).jpg | 288-290 St. Patrick Street
+w39675229 | stone:9a9a94 L3 b3 w1.2x1.7 roof:5a6a5c | c 24 Sussex Drive (2935020771).jpg | 24 Sussex Drive
+w264385769 | stone:9a9488 L4 b2.6 w1.2x1.7 roof:4a5060 | c Ottawa, Ontario - 47-49 Daly avenue.jpg | 47-49 Daly Avenue
+w131639137 | concrete:cfc0a5 L3 bands b7 w6x1.5 p4x1 d.5 closed | c "Be brave like ukraine" campaign banner, Embassy of Ukraine, Ottawa.jpg | Embassy of Ukraine
+w315054343 | stone:b59f78 L3 b4 w3x2.2 p2x2 fr:4a7a7a | c Wabano Centre - Ottawa.jpg | Wabano Centre
+w264237827 | stucco:c9cdd2 L2 b6 w4x2 p3x2 trim:d9b04a glazed | c Giant Tiger, 1961 original store.jpg | Giant Tiger, George Street
+w478859556 | brick:a5673f L3 b3.2 w2x1.6 bal:.x. rail:glass low1:stone-7f7c74 roof:5a5250 trim:e5ddd0 | c 520 Queen Elizabeth Driveway.jpg | 520 Queen Elizabeth Driveway
+w478859578 | brick:a5673f L3 b3.2 w2x1.6 bal:.x. rail:glass low1:stone-7f7c74 roof:5a5250 trim:e5ddd0 | c 520 Queen Elizabeth Driveway.jpg | 520 Queen Elizabeth Driveway
+w478859581 | brick:a5673f L3 b3.2 w2x1.6 bal:.x. rail:glass low1:stone-7f7c74 roof:5a5250 trim:e5ddd0 | c 520 Queen Elizabeth Driveway.jpg | 520 Queen Elizabeth Driveway
+w615419233 | brick:a5673f L3 b3.2 w2x1.6 bal:.x. rail:glass low1:stone-7f7c74 roof:5a5250 trim:e5ddd0 | c 520 Queen Elizabeth Driveway.jpg | 520 Queen Elizabeth Driveway
+w615419234 | brick:a5673f L3 b3.2 w2x1.6 bal:.x. rail:glass low1:stone-7f7c74 roof:5a5250 trim:e5ddd0 | c 520 Queen Elizabeth Driveway.jpg | 520 Queen Elizabeth Driveway
+w615419235 | brick:a5673f L3 b3.2 w2x1.6 bal:.x. rail:glass low1:stone-7f7c74 roof:5a5250 trim:e5ddd0 | c 520 Queen Elizabeth Driveway.jpg | 520 Queen Elizabeth Driveway
+w615419236 | brick:a5673f L3 b3.2 w2x1.6 bal:.x. rail:glass low1:stone-7f7c74 roof:5a5250 trim:e5ddd0 | c 520 Queen Elizabeth Driveway.jpg | 520 Queen Elizabeth Driveway
+w615419237 | brick:a5673f L3 b3.2 w2x1.6 bal:.x. rail:glass low1:stone-7f7c74 roof:5a5250 trim:e5ddd0 | c 520 Queen Elizabeth Driveway.jpg | 520 Queen Elizabeth Driveway
+w615419238 | brick:a5673f L3 b3.2 w2x1.6 bal:.x. rail:glass low1:stone-7f7c74 roof:5a5250 trim:e5ddd0 | c 520 Queen Elizabeth Driveway.jpg | 520 Queen Elizabeth Driveway
+w615419239 | brick:a5673f L3 b3.2 w2x1.6 bal:.x. rail:glass low1:stone-7f7c74 roof:5a5250 trim:e5ddd0 | c 520 Queen Elizabeth Driveway.jpg | 520 Queen Elizabeth Driveway
+w615419240 | brick:a5673f L3 b3.2 w2x1.6 bal:.x. rail:glass low1:stone-7f7c74 roof:5a5250 trim:e5ddd0 | c 520 Queen Elizabeth Driveway.jpg | 520 Queen Elizabeth Driveway
+w615419241 | brick:a5673f L3 b3.2 w2x1.6 bal:.x. rail:glass low1:stone-7f7c74 roof:5a5250 trim:e5ddd0 | c 520 Queen Elizabeth Driveway.jpg | 520 Queen Elizabeth Driveway
+w615419242 | brick:a5673f L3 b3.2 w2x1.6 bal:.x. rail:glass low1:stone-7f7c74 roof:5a5250 trim:e5ddd0 | c 520 Queen Elizabeth Driveway.jpg | 520 Queen Elizabeth Driveway
+w615419243 | brick:a5673f L3 b3.2 w2x1.6 bal:.x. rail:glass low1:stone-7f7c74 roof:5a5250 trim:e5ddd0 | c 520 Queen Elizabeth Driveway.jpg | 520 Queen Elizabeth Driveway
+w615419244 | brick:a5673f L3 b3.2 w2x1.6 bal:.x. rail:glass low1:stone-7f7c74 roof:5a5250 trim:e5ddd0 | c 520 Queen Elizabeth Driveway.jpg | 520 Queen Elizabeth Driveway
+w615419245 | brick:a5673f L3 b3.2 w2x1.6 bal:.x. rail:glass low1:stone-7f7c74 roof:5a5250 trim:e5ddd0 | c 520 Queen Elizabeth Driveway.jpg | 520 Queen Elizabeth Driveway
+r1077048 | stone:c5bcae L4 b2.6 w1.1x1.6 | k 55946306 | 96 Empress Avenue
+w258419044 | stone:a8a299 L4 b2.8 w1.2x1.7 roof:4a4e58 trim:e5e5e5 | k 55946312 | 85 Primrose Avenue East
+w68588566 | concrete:c5bb9d L14 b1.9 w1x2 d.4 | k 12938647 | 460 O'Connor Street
+w264548621 | brick:6a605c L14 b3 w2x1.6 bal:..x rail:panel | k 47262275 | 300 Queen Elizabeth Driveway
+w247898533 | buff:a88a62 L4 b4 w2.4x2 p2x2 glazed trim:b5b0a5 | k 33003645 | 617 Bank Street
+w171420579 | stone:b5ac9c L3 b4 w1.6x2 roof:4a5a54 | k 269289763 | Embassy of France, 42 Sussex Drive
+w264414970 | brick:a89a8c L21 b3.4 w2x1.6 bal:..x rail:panel rc:d5d2cc | k 228336323 | 90 Landry Street
+w264414971 | buff:9a8a70 L21 b3.4 w2x1.6 bal:..x fr:5f8a88 rail:glass | k 59365447 | 70 Landry Street
+w682571098 | buff:b5ada0 L15 b3.4 w2x1.3 bal:x.. rail:panel | k 53156153 | 40 Landry Street
+w255404004 | brick:8a7060 L7 b3.6 w1.8x1.5 up6:stucco-d5c9ae | k 53156164 | 30 Charlevoix Street
+w626052539 | buff:a8805c L7 b3.4 w2.2x1.5 slab:c5b08f | k 48357900 | New Edinburgh Square
+w375847547 | stone:b0a598 L7 b3.6 w2.4x2.2 p2x2 bal:.x.. rail:glass glazed | k 48357907 | 409 MacKay Street
+w319340248 | brick:b0684a L7 b3 w1.3x1.5 trim:e5dccb | k 228322873 | The Edinburgh, 10 Vaughan Street
+w462107497 | buff:a8967c L5 b4 w1.8x1.7 p2x2 | k 34036527 | 260, rue Saint-Rédempteur
+w55428883 | brick:9a4f3e L8 b3.4 w2.2x1.7 bal:x. rail:bars up8:metal-8a9a90 fr:b5b8b0 | k 362944587 | 240, boulevard Maisonneuve
+w382915241 | brick:55585e L10 b3.4 w1.8x2 bal:..x rail:glass low2:panel-dcdcd8 fr:b5bcc5 | k 63337793 | 250, boulevard Maisonneuve
+w303710542 | brick:4f4742 L10 b3.2 w1.7x2 bal:.x. rail:panel rc:d9d5cb low3:panel-ded9cc | k 362944573 | 260, boulevard Maisonneuve
+w264473186 | concrete:d5d5d0 L16 b3.4 w2.2x1.6 p2x1 bal:..x rail:panel | k 63337797 | 175, rue Laurier
+w55411091 | stucco:d8d3c4 L6 b3.2 w1.1x1.7 roof:5a4a42 low2:brick-7a5a4c | k 9435839 | 205, rue Laurier
+w54992803 | panel:6e6258 L15 b1.8 w1.3x1.9 d.3 | k 34630084 | 200, boulevard Sacré-Coeur
+w68665352 | stone:8f8a84 L5 b3 w1.1x2.2 arch lintel trim:cfc8ba | k 228336179 | 511 St. Patrick Street
+w264851421 | glass:4c566a L10 bands trim:8a92a0 | k 228336377 | 1625 Vanier Parkway
+w152674549 | brick:80584a L15 b3.8 w2.6x1.7 fr:4a6878 | k 23599069 | 215 Wurtemburg Street
+w68665171 | concrete:d9d1b8 L21 b3.4 w2x1.6 bal:.x. rail:panel rc:9cc4b0 | k 147172269 | 211 Wurtemburg Street
+w152674553 | brick:b86f3e L7 b3.6 w1.3x1.8 bal:..x rail:bars rc:e8e6e0 low2:stone-a89c90 | k 14406883 | 595 Rideau Street
+w152678863 | buff:8f7662 L5 b3.4 w2.4x1.6 trim:d8d2c6 | k 56346899 | Azzi Medical & Professional Centre
+w165789225 | concrete:b9b9b6 L7 b3.6 w1.8x2 fr:e0e0e0 | k 56346880 | 110 Cobourg Street
+w581627640 | concrete:c6c6c2 L7 b3.4 w1.6x1.9 fr:e0e0e0 | k 35772349 | 123 Augusta Street
+w319809959 | buff:aca392 L6 b4 w1.6x1.2 | k 35771915 | 345 Barber Street
+w264408161 | brick:7d6c69 L7 b3.6 w1.6x1.8 bal:x.. rail:panel rc:a09894 | k 131878819 | 110, rue Dollard-Des Ormeaux
+w688995210 | glass:5c8a8a L7 curtain | k 53243158 | 200, rue Montcalm
+w104504758 | panel:8d7d6c L4 b5 w4x1.6 p4x1 fr:6aa59a cornice:e0dcd4 | k 220756439 | 188, rue Montcalm
+w104504738 | brick:6f3d30 L8 b3.4 w1.3x1.5 fr:c5c0b8 | k 220761737 | 140, rue Montcalm
+w264408165 | brick:5e4238 L8 b4 w2x1.8 bal:xx rail:panel rc:6e5248 | k 14874263 | 25, rue Victoria
+w264408164 | panel:dde1e4 L6 b2.4 w1.4x1.9 low2:stone-7a7068 | k 362945179 | 41, rue Victoria
+w68588493 | buff:8c806a L5 b3.4 w1.2x1.6 lintel trim:d2cab8 | k 23580015 | school on rue Laurier
+w264415453 | brick:5c3b31 L22 b2.8 w1.6x1.9 trim:dcdcd8 fr:e0e0dc | k 14409334 | 160 Chapel Street
+w165789188 | concrete:a3a3a2 L4 b5 w2x2.4 | k 49503370 | 450 Rideau Street
+w264414973 | concrete:cbc4b6 L19 b1.6 w1.1x1.8 d.35 | k 29618143 | 333 North River Road
+w321904294 | buff:b5ab9c L5 b3.8 w2x2 bal:.x. rail:bars fr:3c3c3e | k 275170823 | 369 North River Road
+w264414974 | concrete:cbc4b6 L17 b1.6 w1.1x1.8 d.35 | k 29618143 | 355 North River Road
+w255230686 | buff:7c6651 L5 b3.4 w1.1x1.7 trim:c5bba8 | k 4236687 | 404 Laurier Avenue East
+w264549124 | brick:635854 L10 b3.6 w1.8x1.7 bal:.x rail:panel rc:c8c4bc | k 4236683 | 400 Laurier Avenue East
+w264544832 | metal:5c4538 L4 b3 w2.2x2.4 glazed | k 107751501 | 179, promenade du Portage
+w264407660 | panel:c0c8cc L6 b4 w3x2.4 p2x2 glass:4a78a0 | k 38076383 | office building, rue Eddy
+w669034364 | panel:8c9294 L12 b3.4 w1.6x2 bal:x.x rail:glass trim:9a3f34 | k 38076547 | 45, rue Saint-Jacques
+w104504751 | buff:7f6c52 L6 b3.6 w1.1x2 bal:..x rail:panel rc:e0e2e4 fr:3a5fae | k 14682274 | 114, rue Montcalm
+w688066042 | brick:6a4a38 L26 b2.4 w1.6x1.6 d.3 | k 248741117 | Terrasses de la Chaudière, 10, rue Wellington
+w116412826 | brick:6e4a3c L7 b3 w1.8x1.8 | k 34034402 | 1, promenade du Portage
+w688066041 | brick:5e3d33 L18 b2.4 w1.6x1.6 d.3 | k 27709034 | Édifice Jules-Léger
+w116643581 | concrete:a9a8a1 L5 b1.8 w1.2x1.8 d.4 | k 94369297 | 120, promenade du Portage
+w480692666 | concrete:b0aea6 L10 b1.8 w1.2x1.8 d.4 | k 91394965 | 140, promenade du Portage
+w68665379 | buff:847b74 L10 b4 w3.2x1.5 p3x2 fr:e8e8e8 | k 275167171 | 85 Range Road
+w68588682 | buff:b09a6c L3 b4 w2x2.4 p2x2 | k 326117003 | 4 Booth Street
+w984725238 | buff:cfc6b2 L4 b3.6 w1.3x2 arch | k 326116979 | old mill building, Chaudière
+w68710104 | buff:8f8070 L19 b3.2 w2x1.7 fr:d5cfc0 | k 224494047 | 171 Lees Avenue
+w68710402 | brick:9a7c68 L13 b3.2 w2.2x1.7 p2x1 trim:ded5c2 fr:ded5c2 | k 54493146 | 169 Lees Avenue
+w68710368 | buff:8a7a64 L20 b3.2 w2.2x1.7 p2x1 trim:cfc6b0 fr:cfc6b0 | k 16122882 | 170 Lees Avenue
+w68710339 | brick:6e625c L21 b3 w1.8x1.5 fr:d8d8d4 | k 12104374 | 180 Lees Avenue
+w68710150 | brick:64605e L21 b3 w2x1.5 fr:c9ccd0 | k 5111159 | 190 Lees Avenue
+w68710394 | concrete:d3d8dc L29 b3.2 w2.6x1.9 p2x1 glass:6f8aa5 | k 43859881 | 1480 Riverside Drive
+w264848272 | concrete:cfd1c8 L27 b3.4 w2.6x1.7 p2x2 bal:..x rail:panel | k 33691927 | 1510 Riverside Drive
+w171649004 | brick:b88048 L6 b3.6 w2x1.7 p2x1 fr:e8e8e4 bal:..x rail:bars low1:panel-8a8478 | k 200684787 | 18 Burnside Avenue
+w385058852 | panel:6e6a64 L5 b4 w2.2x1.9 inset trim:c0904e | k 229786281 | 55 Carruthers Avenue
+w237731692 | buff:a89c8e L9 bands fr:3c3c40 | k 27982138 | 250 City Centre Avenue
+w68710343 | stone:b0a998 L5 b4 w2.4x2.4 p2x2 cornice:b8b2a2 | k 326117247 | Deschâtelets Building, 60 Oblats Avenue
+w264548623 | brick:5e3c36 L11 b3.4 w2.4x1.9 bal:x rail:bars rc:6e6a62 | k 37894804 | 330 Queen Elizabeth Driveway
+w68661091 | brick:8a4238 L21 b3.2 w1.8x1.6 bal:.x. rail:bars fr:d8d4cc | k 89991461 | 280 Rochester Street
+w465222771 | panel:dcdee0 L5 b3.8 w2x1.9 bal:x. rail:glass rc:8c2a30 | k 26995462 | 1000 Wellington Street West
+w696925338 | brick:c8c7c2 L3 b3 w1x1.9 low1:brick-5a5350 | k 166738683 | 951 Gladstone Avenue
+w262866932 | glass:6f9a98 L11 bands trim:d5d8d8 | k 362936927 | 343 Preston Street
+r13572864_1 | brick:5c4540 L5 b4 w1.4x2 low1:concrete-a0a090 | k 9434591 | Booth Street complex
+w674571688 | buff:8d7c6c L5 b3.6 w2.6x1.6 p3x1 trim:c5c0b5 | k 95097011 | 555 Booth Street
+w262867822 | brick:a8644a L12 b3.4 w2x1.7 bal:x rail:bars blank:se | k 228328565 | 311 Bell Street South
+w358282103 | panel:7d8388 L4 b8 w6x1.6 p4x1 | k 24999815 | Cineplex, 325 Marché Way
+w584306511 | brick:b08868 L4 b5 w3x2.4 p3x1 low1:stone-d5d0c4 | k 148436007 | 225 Marché Way
+w262867474 | brick:94705a L8 b4.4 w2.8x1.7 d.5 | k 265221895 | 265 Carling Avenue
+w264547977 | buff:a09a88 L6 b3.6 w2x2.2 p2x2 | k 131379003 | 290 Powell Avenue
+w232951503 | brick:7c5f4f L8 b2.6 w1.1x1.3 | k 258081841 | 601 Booth Street
+w232951505 | buff:8d7a6c L7 b2.2 w1.6x1.5 | k 7956933 | 615 Booth Street
+w232951506 | buff:8a7768 L7 b2.2 w1.6x1.5 | k 55946511 | 601 Booth Street
+w68660888 | buff:8f7558 L4 b3 w1.2x1.6 | k 14787032 | 588 Booth Street
+w453444621 | concrete:6e5848 L21 b1.8 w1x2.2 d.3 | k 14787029 | 580 Booth Street
+w258272081 | stucco:d8c48c L3 b3.4 w1.6x1.6 fr:4a3c34 roof:4a4440 | k 9446257 | 95 Beech Street
+w258070395 | brick:6a5c50 L12 b3.4 w2x1.7 | k 63172913 | 100 Champagne Avenue South
+w632754024 | panel:cbb488 L28 b3 w1.4x1.8 | k 63172893 | 101 Champagne Avenue South
+w364833626 | panel:9aa0a6 L21 b3.2 w2.4x2.2 bal:.x. rail:glass glazed trim:d8dadc | k 220896307 | 111 Champagne Avenue South
+w237733116 | brick:6c5248 L6 b3.4 w.9x2.2 | k 229690909 | 560 Rochester Street
+w250696089 | brick:8a5f4c L7 b3.6 w1.6x2 bal:.x. rail:panel | k 56055089 | 77 Monk Street
+w250696133 | panel:b9b9ba L5 b3.4 w1.8x1.8 | k 56043751 | 1014 Bank Street
+w478859592 | panel:b5babd L6 b3 w1.2x2.4 low3:brick-9a6248 | k 94191789 | Lansdowne, Bank Street
+w163034507 | concrete:bcbdb6 L5 plain | k 148435979 | TD Place stands, 945 Bank Street
+w242714987 | panel:5a6a80 L11 b3.6 w2.6x1.5 p3x1 fr:d5d8da trim:b5b5b0 | k 95226637 | 315 Holmwood Avenue
+w264241528 | brick:5a433c L12 b3.6 w2x1.6 | k 220896355 | 875 Carling Avenue
+w68586700 | brick:8a4238 L4 b5 w3.4x1.4 p3x1 | k 34850128 | 17 Hopewell Avenue
+w460432543 | brick:8a6a54 L22 b3.4 w2x1.6 bal:.x rail:panel | k 328664503 | 515 St-Laurent Boulevard
+w68586634 | brick:b08468 L8 b3.6 w1.8x1.8 bal:.x rail:panel rc:d8d0c4 | k 70882215 | 520 St-Laurent Boulevard
+w68586323 | brick:b5906c L7 b3.8 w1.8x1.7 bal:.x rail:bars rc:5c7a6c | k 70882211 | 500 St-Laurent Boulevard
+w460432540 | panel:b0a692 L13 b3.4 w1.4x2 bal:..x rail:glass trim:4a4a50 | k 48040024 | 460 St-Laurent Boulevard
+w319341342 | buff:b5955c L10 b4 w2x1.8 bal:..x rail:glass glazed | k 16933873 | 222 Beechwood Avenue
+w618131473 | brick:7a4c3e L7 b4 w1.1x1.9 arch | k 41958494 | 100 Rideau Terrace
+w58592635 | buff:b09474 L10 b3.6 w1.8x1.4 fr:dcd8cc | k 46178734 | 124 Springfield Road
+w58592620 | buff:b5ac9a L12 b3.6 w2x1.6 bal:x.. rail:bars | k 56247188 | 80 Rideau Terrace
+w68586469 | brick:5c4038 L5 b4 w2x1.7 up5:metal-3e5a54 fr:c8ccd0 | k 91429743 | 275 Perrier Avenue
+w68586612 | buff:a8957c L30 b3 w1.8x1.7 | k 328664527 | 545 St-Laurent Boulevard
+w37673833 | brick:5f4a44 L15 b3.4 w2x1.6 bal:..x rail:panel slab:cfc8bc | k 43029851 | 400 Montfort Street
+w292838444 | brick:9a5a48 L15 b3.4 w1.8x1.7 bal:.x. rail:bars slab:d8cfc0 | k 14408362 | 390 Montréal Road
+w312872799 | brick:8a7466 L17 b3.2 w1.6x1.5 bal:.x. rail:panel rc:d0cbc4 | k 199672617 | 200 Lafontaine Avenue
+w104335567 | panel:b5b7b2 L4 bands fr:3a4248 | k 14722054 | 4, rue Taschereau
+w292836416 | brick:a8523a L5 b4 w2.6x2 p2x1 roof:7aa898 | k 14406011 | 214 Montréal Road
+w674535682 | brick:7a3228 L6 b3.4 w1.5x1.8 trim:d5c8a4 cornice:d5c8a4 | k 14407658 | 282 Dupuis Street
+w359895140 | brick:6e5046 L12 b3.6 w1.6x1.7 bal:x.. rail:bars | k 14406171 | 300 Lacasse Avenue
+w264408619 | brick:743a2e L8 b3.2 w1x2 bal:x... rail:bars low2:glass-4a6a6a | k 14722071 | 195, boulevard Saint-Joseph
+w39451292 | glass:50666a L3 curtain trim:5c4038 | k 124827805 | 211, rue Montcalm
+w301789973 | buff:b09c80 L9 b3.4 w1.2x1.8 bal:..x rail:glass | k 27708688 | 224, boulevard Alexandre-Taché
+w56065296 | glass:6f8488 L5 bands | k 208269633 | 285-295 Coventry Road
+w56065304 | brick:b0603f L5 b4 w2.6x2 p2x1 roof:3f6a5a | k 204899977 | 100 Coventry Road
+w242708876 | brick:b5714e L14 b3 w1.2x1.8 trim:d0b8a0 fr:7fa596 | k 208269661 | 200 Coventry Road
+w162037974 | buff:bfae90 L5 b3.6 w1.4x1.6 trim:ddd2ba | k 202809527 | 156, boulevard de Lucerne
+w162037975 | buff:b59c70 L5 b3.6 w1.4x1.6 trim:ddd2ba | k 9419630 | 154, boulevard de Lucerne
+w583839781 | glass:5c646e L9 bands trim:dfe3e6 low2:glass-9ab0b5 | k 15457211 | 405 Terminal Avenue
+w68709938 | brick:6e6058 L6 plain | k 37994678 | 1435 Sanford Fleming Avenue
+w264231282 | concrete:6e6e70 L15 b2.6 w2x2 d.4 trim:b0b0b0 | k 27709299 | Brooke Claxton Building, 70 Colombine Driveway
+w230493889 | concrete:bfb5a5 L5 b3 w1.2x2.6 d.4 up5:panel-9aa09a | k 27709364 | 50 Colombine Driveway
+w264547190 | brick:5e3c38 L10 b3.6 w1.8x1.6 bal:.x. rail:bars trim:b5aaa0 | k 27709326 | 50 Emmerson Avenue
+w262313966 | brick:a0603f L13 b3.2 w1.2x1.6 | k 269288421 | 44 Emmerson Avenue
+w264547189 | brick:8a5c48 L6 b3.8 w2.2x1.4 bal:.x rail:bars rc:e0e0dc | k 13166183 | 131 Parkdale Avenue
+w237731515 | buff:d0a565 L8 b3.4 w1.8x1.7 bal:.x rail:bars trim:b5633f rc:5c8a7c | k 220762411 | 151 Parkdale Avenue
+w631438368 | brick:a07a68 L13 b3.4 w1.8x1.6 bal:.x rail:panel rc:b5b0a8 | k 107760069 | 89 Forward Avenue
+w206518383 | brick:6a5548 L14 b3 w1.6x1.5 fr:d5cfc0 | k 225631441 | 215 Parkdale Avenue
+w237731513 | brick:6e5040 L16 b3 w1.8x1.5 ends:stone-a8a095 fr:dcd8d0 | k 283928987 | 201 Parkdale Avenue
+w68657427 | brick:6c5f5a L26 b2 w1.3x1.8 d.3 | k 298871489 | R.H. Coats Building, 100 Tunney's Pasture Driveway
+w300112926 | concrete:cdb593 L13 b5 w3.6x1.7 p4x1 fr:4a4440 | k 283928963 | 170 Tunney's Pasture Driveway
+w79879851 | buff:a08f78 L4 b3 w1.2x2 | k 98823115 | 150 Tunney's Pasture Driveway
+w68588408 | concrete:8a7f78 L22 b1.6 w1x2 d.4 | k 298870959 | Jeanne Mance Building, 200 Eglantine Driveway
+w68657446 | brick:8a6450 L4 b5 w3.6x1.8 p4x1 | k 326113663 | 251 Sir Frederick Banting Driveway
+w68657591 | buff:b08a62 L4 bands | k 298871187 | 101 Goldenrod Driveway
+w68657718 | buff:b5906c L9 b3.6 w1.8x1.8 bal:.x rail:bars low2:brick-9a5c4c rc:6a7a74 | k 9458945 | 35 Holland Avenue
+w237731517 | brick:8a6458 L8 b3 w1.8x1.8 glass:3a4450 | k 298871559 | Holland Cross, 1600 Scott Street
+w84072608 | brick:7a5048 L9 b3.6 w1.8x1.7 bal:x.. rail:bars | k 9458934 | 45 Holland Avenue
+r18001097 | brick:8a6a4c L15 b3.4 w1.8x1.7 bal:x. rail:panel rc:d8ceb0 trim:d8ceb0 | k 68557635 | 1735 Frobisher Lane
+w68586170 | brick:5a4a44 L12 b3.6 w2.6x1.9 bal:x rail:panel rc:3c5048 slab:e5e8e2 | k 68557633 | 1725 Frobisher Lane
+w68587106 | concrete:857d6c L26 b3.6 w2.4x1.8 bal:.x. rail:panel rc:9a9484 | k 200103927 | 1755 Frobisher Lane
+w68586622 | concrete:857d6c L26 b3.6 w2.4x1.8 bal:.x. rail:panel rc:9a9484 | k 180778181 | 1785 Frobisher Lane
+w154350104 | brick:6a4a42 L6 b4.4 w3.4x2.6 p3x2 fr:2c3034 low1:stone-b0aca4 up6:glass-5a6874 | k 14875115 | 1140 Wellington Street West
+w598657015 | brick:7a6054 L12 b3.6 w2x1.7 bal:x rail:panel rc:9a8c82 | k 199498743 | 1171 Wellington Street West
+w167825619 | brick:9a6a4c L7 b4 w1.6x1.5 bal:x rail:bars | k 18739502 | 266 Bronson Avenue
+w153107545 | concrete:b5a99a L13 b3.2 w1.8x1.8 bal:.x. rail:panel | k 262032277 | 1227 Wellington Street West
+w156986190 | concrete:9a9a98 L8 b3.6 w2.2x1.7 bal:x rail:panel blank:n | k 56580956 | 99 Holland Avenue
+w359677649 | brick:7a5c46 L10 b3.6 w1.6x1.7 bal:x rail:bars rc:c8b898 slab:c8b898 | k 262032317 | 1265 Wellington Street West
+w153012308 | brick:7a6250 L7 b3.4 w1.3x1.8 bal:..x rail:bars trim:c0a880 | k 201567127 | 1277 Wellington Street West
+w264547480 | panel:b5bfbc L33 b3 w2.4x2.2 glazed glass:6f8a8a | k 14413104 | Minto Metropole, 38 Metropole Private
+w153026588 | brick:57565e L6 b3.6 w1.8x1.9 bal:..x rail:glass trim:c8b088 | k 201938403 | 101 Richmond Road
+w305408732 | panel:5f666c L9 b3.2 w2.6x2.4 glazed bal:..x rail:glass trim:b5ada0 | k 201938397 | 88 Richmond Road
+w153025598 | brick:55585e L6 b3.6 w2.2x2 bal:.x rail:glass trim:b5b8bc | k 5341837 | 1433 Wellington Street West
+w324382161 | buff:b09878 L6 b3.6 w2x1.7 bal:..x rail:bars trim:cfc0a4 | k 5341838 | 1422 Wellington Street West
+w155028065 | stucco:cbbda5 L7 b4 w3x1.4 bal:.x ends:brick-a05c40 rail:panel | k 363710385 | 1278 Wellington Street West
+w237736167 | panel:5f6f85 L9 b3.6 w1.8x1.6 | k 265221341 | 199 Holland Avenue
+w68586761 | brick:5a4a44 L12 b3.6 w2.6x1.9 bal:x rail:panel rc:3c5048 slab:e5e8e2 | k 200103893 | 1833 Frobisher Lane
+w318665946 | glass:5a7590 L7 bands trim:d8dce0 | k 228336797 | 1870 Alta Vista Drive
+w305408830 | stone:a59e94 L9 b3.6 w2.4x2 bal:..x rail:glass glazed | k 220925965 | 98 Richmond Road
+w305408831 | buff:a8957a L9 b3.6 w2.4x2 bal:..x rail:glass glazed low1:stone-b0a898 | k 9422836 | 108 Richmond Road
+w153197097 | buff:a8937a L6 b3.6 w2.6x2.2 p2x1 low1:stone-c5c0b5 | k 199668015 | 111 Richmond Road
+w205623087 | buff:b5aa9a L8 b3.6 w2.2x2.2 bal:x.. rail:glass glazed | k 228325691 | 236 Richmond Road
+w155425180 | brick:7a6c62 L4 bands trim:d8c89a | k 279180175 | 300 Richmond Road
+w68657497 | brick:6a5a50 L4 b3.4 w1.6x1.6 | k 64825029 | laboratory, 960 Carling Avenue
+w68661197 | buff:7f7058 L5 b3.6 w1.6x1.6 p2x1 | k 65452875 | laboratory, 960 Carling Avenue
+w68586691 | concrete:d0d0cc L7 b3 w1.4x1.7 d.5 | k 168066663 | 2197 Riverside Drive
+w232458638 | concrete:c9c9c4 L9 b2.4 w1.2x2 d.6 | k 220894959 | 1081 Carling Avenue
+w232458641 | brick:b05a34 L8 b3.4 w1.6x1.6 p2x1 trim:d8ccae roof:c8803f low1:stone-d8ccae arch | k 220894959 | 1095 Carling Avenue
+w259151703 | concrete:bfbcae L4 b6 w3x2.6 p2x1 | k 296553119 | 1105 Carling Avenue
+w244436923 | brick:6e3a34 L6 b3 w1.4x1.4 | k 243355257 | Carleton University residence
+w242714238 | brick:6a4f48 L10 b3.2 w1.3x1.5 fr:b5b8bc | k 243072017 | Carleton University residence
+w130299327 | panel:ccd0d4 L2 b6 w5x2 p3x1 | k 243325369 | Carleton University athletics
+w154350914 | panel:d0d0cc L8 b3.6 w1.8x1.8 bal:.x rail:glass trim:b09a7c | k 199668247 | 131 Holland Avenue
+w68586531 | brick:a08878 L7 bands trim:dcdad4 | k 34447711 | 1355 Bank Street
+w68586165 | buff:9a8c7e L21 b3.2 w2x1.6 bal:.x rail:panel rc:cfc8bc | k 43280018 | 2201 Riverside Drive
+w68586891 | buff:a89c8c L17 b3.2 w1.6x1.6 bal:x. rail:bars fr:d0d0cc | k 9105912 | 1365 Bank Street
+w130330991 | glass:7fa5a5 L4 bands low1:brick-4a4a4c | k 21672288 | Carleton University, Colonel By Drive
+w24763071 | brick:6e4c44 L3 b5 w1.6x2 d.4 trim:dcd8d0 slab:dcd8d0 | k 243414171 | Carleton University, Colonel By Drive
+w24762927 | brick:84665a L6 b3.4 w1.8x1.5 | k 44970775 | Carleton University, Colonel By Drive
+w220485352 | brick:a5764c L5 b3.4 w1.6x1.7 | k 243359213 | Carleton University, Colonel By Drive
+w220485351 | brick:7c6a66 L7 b5 w4x1.8 p4x1 | k 243377921 | Carleton University, Colonel By Drive
+w671842709 | panel:8f9a94 L5 bands | k 44959005 | Carleton University, Colonel By Drive
+w89181645 | brick:6a5048 L22 b1.8 w.9x2.4 | k 17795639 | Dunton Tower, Carleton University
+w68999465 | concrete:7a6450 L4 bands | k 243403897 | Carleton University, Colonel By Drive
+w89181642 | brick:6e5f58 L4 b5 w4x1.2 p3x1 fr:d0d4d4 | k 44970424 | Carleton University, Colonel By Drive
+w244435010 | glass:4f6070 L5 curtain trim:7a5048 | k 243381265 | Carleton University, Colonel By Drive
+w242713818 | brick:7c6a68 L6 b5 w3.6x1.8 p4x1 | k 243408143 | Carleton University, Colonel By Drive
+w68586854 | concrete:b5b2a2 L11 b4.4 w3.4x2 p3x1 d.5 | k 33699509 | office building, Confederation Heights
+w671607069 | concrete:cdcfbe L5 b3 w1.8x2.6 d.4 | k 143912877 | office building, Confederation Heights
+w68999458 | panel:a5a09a L6 grid | k 174630315 | 719 Heron Road
+w68999440 | concrete:c0bdb8 L4 b6 w5x1.4 p5x1 trim:8a7468 | k 174630397 | 1111 Prince of Wales Drive
+w68999425 | glass:4a7a78 L12 bands low2:concrete-c0bcae | k 180778507 | Canada Post Place, 2701 Riverside Drive
+w68999476 | brick:7a4a3c L5 b2.4 w2x1.8 p2x1 ends:brick-7a4a3c glass:5a7a8a trim:9aa5a8 | k 109416727 | 2720 Riverside Drive
 `;
 export const SEEN = new Map(LINES.trim().split('\n').filter(Boolean).map((l) => { const [id, look, source, what = ''] = l.split('|').map((s) => s.trim()); return [id, { look, source, what }]; }));
