@@ -122,7 +122,7 @@ What is assumed, because no data says it:
 - Meadow and river beyond the edge of the map are only there so that it doesn't end in a cliff. Nobody can ride there.
 - Slopes steeper than 36 % are grass.
 
-What is still missing:
+What was still missing then. All of it came with steps 3 to 6, in the night of 24 December 2026:
 
 - **Step 3:** the bridges of Laurier, Mackenzie King, Alexandra, Corktown and Highway 417. The streets end there. To reach the east side, take Wellington and Rideau: Plaza Bridge is solid ground for now. Under the end of Laurier's bridge, Colonel By Drive has a bump of 59 cm. Bike lanes, railway, stairs and retaining walls come with this step too.
 - **Step 4:** the walls are London's styles, chosen by material, height and size. Shop fronts nobody mapped are offices.
@@ -251,6 +251,26 @@ How publishing will go, each time only when you say so:
 GitHub only lets the branch `main` publish, so the new ride has to be merged into `main` first. The first ride's lawns and blades of grass are in there too. They aren't published yet, and would come along.
 
 What is left out or not tried: the new ride on a real phone, on a Mac or on a weaker computer. The typefaces come from Google Fonts, as in the first ride.
+
+### Repairs after the reviews, night of 24 December 2026
+
+An agent reviewed every step and tested the ride. What it called a must-fix is repaired. After that these were done too:
+
+- Banks steeper than about 50 degrees are grey limestone, no longer stretched lawn: Nepean Point, the cliffs along the river, the banks by the locks.
+- The canal's wall has a smooth edge.
+- A neighbourhood's name is on the street sign only near its point in OpenStreetMap. Elsewhere the sign says Ottawa.
+- The shop windows mirror a row of Bank Street. It was a street in London with made-up shop names. The bills on the glass are in English and French, and London's burglar alarm boxes and iron wall plates are gone.
+
+What still isn't right, most visible first:
+
+- **National Arts Centre, canal side:** the paving lies on a slope like tilted slabs. The real place has steps and terraces, which the 4 m height grid smears.
+- **Canal bank between the Mackenzie King and Laurier bridges:** the path's edge climbs the bank in three peaks, and one tree stands on it (about 238,-192).
+- **Nepean Point:** the paving at the top folds over the edge of the cliff.
+- **Argyle:** a row of houses has walls without windows towards Elgin.
+- **Buses** have no visible driver.
+- **War Memorial:** no floodlight at night.
+- **Small jolts** while riding at Laurier Bridge (36,-211), Mackenzie King Bridge (286,-357), Alexandra Bridge (-972,-1076) and Albert Street (80,-239).
+- **Around the map** the land is an empty plain, and Alexandra Bridge ends in the river. That is the edge you chose not to move.
 
 ## What changes in the way we work
 
