@@ -8,12 +8,14 @@ mast counts), not its typical roof.
 Every shell's footprint is sampled on a STEP grid, so that the builder can weigh the pieces of a building by area.
 Output: tools/data/cache/ottawa_heights.json { step, field, points: [E, N, height, ...] } in UTM 18N.
 
-usage: .venv/Scripts/python.exe tools/fetch-ottawa-heights.py
+usage: .venv/Scripts/python.exe -I tools/fetch-ottawa-heights.py
+With OTTAWA_MAP=wide it takes every neighbourhood of the index that touches the new ride's map, and writes tools/data/cache/wide/ottawa_heights.json.
 """
 import json
 import os
 import re
 import struct
+import urllib.parse
 import urllib.request
 import zipfile
 
@@ -36,8 +38,21 @@ FIELD = "HGT_LIDAR"
 MIN_E, MIN_N, MAX_E, MAX_N = 444800, 5028900, 446800, 5031300  # FRAME.utm in js/ottawa-frame.js (UTM 18N)
 MARGIN = 100
 STEP = 2
-CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "cache")
+HERE = os.path.dirname(os.path.abspath(__file__))
+CACHE = OUT = os.environ.get("OTTAWA_CACHE") or os.path.join(HERE, "data", "cache")
 FOLDER = os.path.join(CACHE, "ottawa_lod1")
+INDEX = "https://services.arcgis.com/G6F8XLCl5KtAlZ2G/arcgis/rest/services/3D_Buildings_LOD1/FeatureServer/0/query?"
+if os.environ.get("OTTAWA_MAP") == "wide":
+    OUT = os.path.join(CACHE, "wide")
+    with open(os.path.join(HERE, "../js/ottawa-frame.js"), encoding="utf8") as f:
+        MIN_E, MIN_N, MAX_E, MAX_N = map(int, re.search(r"wide: \[([\d, ]+)\]", f.read()).group(1).split(","))
+    ask = urllib.parse.urlencode({"where": "1=1", "geometry": f"{MIN_E},{MIN_N},{MAX_E},{MAX_N}", "geometryType": "esriGeometryEnvelope", "inSR": 32618,
+                                  "spatialRel": "esriSpatialRelIntersects", "outFields": "ONS_Name,GDB", "returnGeometry": "false", "f": "json"})
+    ITEMS = {}
+    for feature in json.load(urllib.request.urlopen(INDEX + ask, timeout=60))["features"]:
+        with urllib.request.urlopen(feature["attributes"]["GDB"], timeout=60) as page:  # a short link to the item's page
+            ITEMS[feature["attributes"]["ONS_Name"]] = re.search(r"[0-9a-f]{32}", page.geturl()).group(0)
+    print(len(ITEMS), "neighbourhoods:", ", ".join(ITEMS), flush=True)
 to_utm = Transformer.from_crs(2951, 32618, always_xy=True)
 
 
@@ -112,8 +127,8 @@ for name, item in ITEMS.items():
             points += [int(e), int(n), round(float(height), 2)]
         here += 1
     kept += here
-    print(f"{name}: {len(heights)} building shapes, {here} in the map area")
+    print(f"{name}: {len(heights)} building shapes, {here} in the map area", flush=True)
 
-with open(os.path.join(CACHE, "ottawa_heights.json"), "w") as f:
+with open(os.path.join(OUT, "ottawa_heights.json"), "w") as f:
     json.dump({"step": STEP, "field": FIELD, "points": points}, f, separators=(",", ":"))
-print(f"{kept} building shapes, {len(points) // 3} sample points every {STEP} m ({skipped} slivers skipped in all seven files)")
+print(f"{kept} building shapes, {len(points) // 3} sample points every {STEP} m ({skipped} slivers skipped)")

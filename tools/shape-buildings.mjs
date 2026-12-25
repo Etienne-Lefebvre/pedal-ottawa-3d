@@ -4,17 +4,14 @@
 //      federal survey: most were estimated, some 7 m off
 //   2. everywhere else, what the survey shows (tools/fit-roofs.mjs)
 //   3. where the survey is older than the building, its mapped storeys or height
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { cutRings, inRings, isFlat, pairs, roofAt, signedArea, toRings } from '../js/building-shapes.js';
 import { churchLook, isChurch, towerCorners } from '../js/churches.js';
 import { KNOWN_WALLS } from '../js/known-walls.js';
 import { cleanRing, polygons } from './osm-geometry.mjs';
 import { mappedPart, metres } from './mapped-parts.mjs';
 import { fitAll, readHighest, readSurvey } from './survey-heights.mjs';
+import { Squares, readJson } from './sources.mjs';
 
-const DIR = path.dirname(fileURLToPath(import.meta.url));
 const r1 = (v) => Math.round(v * 10) / 10, r2 = (v) => Math.round(v * 100) / 100;
 export const WORSHIP = /^(church|cathedral|chapel|synagogue|mosque|temple|monastery)$/;
 
@@ -93,16 +90,16 @@ export function withMansard(parts, ring, [rise, run], shared = () => false) {
 export async function shapeBuildings(buildings, { plain = new Set(), log = () => {} } = {}) {
   const { at } = readSurvey(), highest = readHighest();
   const all = buildings.filter((b) => !plain.has(b.id)).map((b) => { const rings = toRings(pairs(b.ring), b.holes.map(pairs)), xs = rings[0].map((p) => p[0]), zs = rings[0].map((p) => p[1]); return { b, rings, box: [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)], parts: [] }; });
-  const standing = new Set(plain);
+  const standing = new Set(plain), squares = new Squares();
+  for (const a of all) squares.add(a, ...a.box);
   const unused = [];
-  for (const e of JSON.parse(fs.readFileSync(path.join(DIR, 'data', 'cache', 'osm_parts.json'), 'utf8')).elements) for (const p of polygons(e)) {
+  for (const e of readJson('osm_parts.json').elements) for (const p of polygons(e)) {
     const ring = cleanRing(p.ring, 0.05), holes = p.holes.map((h) => cleanRing(h, 0.05));
     if (ring.length < 3) continue;
     const points = samples(toRings(ring, holes));
     let best = null, most = points.length * 0.5;
-    for (const a of all) {
-      const [x0, z0, x1, z1] = a.box;
-      if (!points.length || points[0][0] < x0 - 80 || points[0][0] > x1 + 80 || points[0][1] < z0 - 80 || points[0][1] > z1 + 80) continue;
+    const xs = points.map((q) => q[0]), zs = points.map((q) => q[1]);
+    for (const a of points.length ? squares.box(Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)) : []) {
       const n = points.filter(([x, z]) => inRings(a.rings, x, z)).length;
       if (n > most) { most = n; best = a; }
     }
@@ -161,7 +158,7 @@ export async function shapeBuildings(buildings, { plain = new Set(), log = () =>
   // The survey blurs a mansard into a flat roof with soft edges. Those seen on photographs are listed with the walls.
   for (const { b, rings } of all) {
     const steep = KNOWN_WALLS.get(b.id)?.mansard;
-    if (steep) b.parts = withMansard(b.parts || [{ r: b.ring, p: [[b.h, 0, 0]] }], rings[0], steep, (x, z) => all.some((o) => o.b !== b && inRings(o.rings, x, z)));
+    if (steep) b.parts = withMansard(b.parts || [{ r: b.ring, p: [[b.h, 0, 0]] }], rings[0], steep, (x, z) => squares.near(x, z).some((o) => o.b !== b && inRings(o.rings, x, z)));
   }
   log(`building shapes: ${tally.mapped} modelled in OSM, ${tally.surveyed} from the survey (${pieces} parts), ${tally.storeys} from mapped storeys (newer than the survey), ${tally.flat} with one flat roof, ${tally.plain} without a shape`);
   if (tally.newer.length) log(`  ${tally.newer.length} much lower in the survey than their mapped storeys, so newer: ${tally.newer.join(', ')}`);

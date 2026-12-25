@@ -41,6 +41,7 @@ export const FRAME = {
   N0: 5029957,
   H0: 41.45, // the lowest ground in the frame (the Ottawa River), CGVD2013
   utm: [444800, 5028900, 446800, 5031300], // [minE, minN, maxE, maxN]: 2.0 x 2.4 km
+  wide: [439632, 5024837, 450128, 5033029], // the whole map of the new ride: 10.5 x 8.2 km around the outline in js/ottawa-area.js
   terrainCell: 4
 };
 
@@ -49,7 +50,8 @@ export const worldToUtm = (x, z) => ({ E: FRAME.E0 + x, N: FRAME.N0 - z });
 export const lonLatToWorld = (lon, lat) => { const p = wgs84ToUtm(lon, lat); return utmToWorld(p.E, p.N); };
 export const worldToLonLat = (x, z) => { const p = worldToUtm(x, z); return utmToWgs84(p.E, p.N); };
 
+/** The data tools can build the whole map (OTTAWA_MAP=wide) or the centre alone */
+export const WIDE = globalThis.process?.env?.OTTAWA_MAP === 'wide';
+const [MIN_E, MIN_N, MAX_E, MAX_N] = WIDE ? FRAME.wide : FRAME.utm;
 // World bounds [minX, minZ, maxX, maxZ]
-export const WORLD_BOUNDS = [
-  FRAME.utm[0] - FRAME.E0, FRAME.N0 - FRAME.utm[3], FRAME.utm[2] - FRAME.E0, FRAME.N0 - FRAME.utm[1]
-];
+export const WORLD_BOUNDS = [MIN_E - FRAME.E0, FRAME.N0 - MAX_N, MAX_E - FRAME.E0, FRAME.N0 - MIN_N];

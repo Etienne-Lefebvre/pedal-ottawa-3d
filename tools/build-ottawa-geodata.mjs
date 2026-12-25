@@ -12,9 +12,9 @@
 // Frame: js/ottawa-frame.js (UTM 18N offset: x = east, z = south, metres). Terrain heights live in
 // data/ottawa-terrain.bin (tools/fetch-ottawa-terrain.py, then tools/build-ottawa-terrain.mjs).
 // usage: node tools/build-ottawa-geodata.mjs [out.js]
+// With OTTAWA_MAP=wide it builds the whole map of the new ride from tools/data/cache/wide/ into there (tools/sources.mjs).
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { FRAME, WORLD_BOUNDS, lonLatToWorld, utmToWorld } from '../js/ottawa-frame.js';
 import { parseTerrain, gridHeight } from '../js/terrain-grid.js';
 import { placeTrees } from './place-trees.mjs';
@@ -23,24 +23,25 @@ import { measureWidths } from './street-widths.mjs';
 import { placeSignals } from './traffic-signals.mjs';
 import { placeStreetSigns } from './street-signs.mjs';
 import { shapeBuildings } from './shape-buildings.mjs';
-import { readHighest, readSurvey, roofLimit } from './survey-heights.mjs';
+import { cityHeights, readHighest, readSurvey, roofLimit } from './survey-heights.mjs';
+import { CITY_FILE, MARGIN, ROOT, Squares, TERRAIN_FILE, WIDE, beyondArea, byOutline, readJson, source } from './sources.mjs';
+import { AREA } from '../js/ottawa-area.js';
 import { roadBeside, joinPath, deckReach } from './bridge-decks.mjs';
 import { GATE_WALK, LOCKS, fromLocks, gateDeck, gateOf } from '../js/ottawa-locks.js';
 import { layBikeLanes, carLanes, streetClipper } from './bike-lanes.mjs';
 
-const DIR = path.dirname(fileURLToPath(import.meta.url));
-const OUT = process.argv[2] || path.join(DIR, '..', 'js', 'ottawa-geodata.js');
-const CACHE = path.join(DIR, 'data', 'cache');
-const readJson = (name) => JSON.parse(fs.readFileSync(path.join(CACHE, name), 'utf8'));
+const OUT = process.argv[2] || CITY_FILE;
 const osm = readJson('osm_geneva.json');
 const winterOnly = (t) => t?.seasonal === 'winter';
 // Is (x, z) inside a flat ring [x, z, x, z, ...]?
 const inRing = (ring, x, z) => { let c = false; for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) { if ((ring[i + 1] > z) !== (ring[j + 1] > z) && x < ((ring[j] - ring[i]) * (z - ring[i + 1])) / (ring[j + 1] - ring[i + 1]) + ring[i]) c = !c; } return c; };
 const log = (...a) => console.log('[ottawa-geodata]', ...a);
-const terrainFile = fs.readFileSync(path.join(DIR, '..', 'data', 'ottawa-terrain.bin'));
+const terrainFile = fs.readFileSync(TERRAIN_FILE);
 const TERRAIN = parseTerrain(terrainFile.buffer.slice(terrainFile.byteOffset, terrainFile.byteOffset + terrainFile.byteLength));
 const r2 = (v) => Math.round(v * 100) / 100;
 
+// Is a thing too far outside the map's outline to be built? (never on the small map)
+const beyond = (pts) => WIDE && pts.every(([x, z]) => beyondArea(x, z) > MARGIN);
 const r1 = (v) => Math.round(v * 10) / 10;
 const num = (v) => { const n = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? n : null; };
 
@@ -72,7 +73,7 @@ for (const e of osm.elements) {
 
 // Buildings mapped only as 3D parts, without an outline around them
 {
-  const covered = ([x, z]) => buildings.some((b) => inRing(b.ring, x, z));
+  const squares = byOutline(buildings), covered = ([x, z]) => squares.near(x, z).some((b) => inRing(b.ring, x, z));
   let alone = 0;
   for (const e of readJson('osm_parts.json').elements) for (const [i, p] of polygons(e).entries()) {
     const ring = cleanRing(p.ring), levels = num(e.tags['building:levels']), area = Math.abs(ringArea(ring)), box = bbox(ring), { x0, z0, x1, z1 } = box;
@@ -82,6 +83,7 @@ for (const e of osm.elements) {
     if (points.filter(covered).length > points.length * 0.3) continue;
     const h = r1(levels * 3.2 + 1);
     buildings.push({ id: `${e.type[0]}${e.id}${i ? '_' + i : ''}`, ring: flat(ring), holes: p.holes.map((hh) => flat(cleanRing(hh))), h, roofHeight: 0, roofShape: 'flat', levels, name: '', kind: 'yes', heightSource: 'building:levels', tagged: { h, src: 'building:levels' } });
+    squares.add(buildings[buildings.length - 1], x0, z0, x1, z1);
     alone++;
   }
   log(`${alone} buildings from 3D parts without an outline`);
@@ -96,7 +98,7 @@ for (const e of osm.elements) {
 // 3. OSM's tags last: some are wrong (Centre Block is tagged 1 m).
 {
   const ROOF = 0.7, MIN_COVER = 0.3, BARE = 2; // share of the roof, share of the footprint with data, metres
-  const { step, points } = readJson('ottawa_heights.json');
+  const { step, points } = cityHeights();
   const CELL = 40, grid = new Map();
   for (let i = 0; i < points.length; i += 3) {
     const { x, z } = utmToWorld(points[i], points[i + 1]);
@@ -105,12 +107,9 @@ for (const e of osm.elements) {
     grid.get(k).push([x, z, points[i + 2]]);
   }
   const [X0, Z0, X1, Z1] = WORLD_BOUNDS, W = X1 - X0, H = Z1 - Z0;
-  const raw = fs.readFileSync(path.join(CACHE, 'ottawa_roofs.f32'));
-  if (raw.length !== W * H * 4) throw new Error(`ottawa_roofs.f32: expected ${W} x ${H} values`);
-  const roofs = new Float32Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length));
   const flatArea = (ring) => Math.abs(ringArea(Array.from({ length: ring.length / 2 }, (_, i) => [ring[i * 2], ring[i * 2 + 1]])));
   const at = (sorted, share) => sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * share))];
-  const survey = readSurvey(), highest = readHighest(), pairs = (list) => Array.from({ length: list.length / 2 }, (_, i) => [list[i * 2], list[i * 2 + 1]]);
+  const survey = readSurvey(), roofs = survey.cells, highest = readHighest(), pairs = (list) => Array.from({ length: list.length / 2 }, (_, i) => [list[i * 2], list[i * 2 + 1]]);
   let bare = 0, capped = 0, newer = 0;
   for (const b of buildings) {
     const inside = (x, z) => inRing(b.ring, x, z) && !b.holes.some((hole) => inRing(hole, x, z));
@@ -120,7 +119,7 @@ for (const e of osm.elements) {
     // the survey: the footprint's square metres, those along the walls left out when enough remain
     const all = [], core = [];
     for (let j = Math.max(0, Math.floor(z0 - Z0)); j < Math.min(H, z1 - Z0); j++) for (let i = Math.max(0, Math.floor(x0 - X0)); i < Math.min(W, x1 - X0); i++) {
-      const h = roofs[j * W + i], x = X0 + i + 0.5, z = Z0 + j + 0.5;
+      const h = roofs(j * W + i), x = X0 + i + 0.5, z = Z0 + j + 0.5;
       if (!Number.isFinite(h) || !inside(x, z)) continue;
       all.push(h);
       if (inside(x - 1, z) && inside(x + 1, z) && inside(x, z - 1) && inside(x, z + 1)) core.push(h);
@@ -149,10 +148,18 @@ for (const e of osm.elements) {
   log(`  survey: ${bare} footprints on bare ground (built since, or gone), ${capped} capped to the City's highest point (trees), ${newer} higher than the City has them (built up since)`);
 }
 
+// The buildings beyond the map's outline: only the skyline sees them, as plain blocks
+const far = [];
+for (let i = buildings.length - 1; i >= 0; i--) {
+  const { ring, h } = buildings[i], pts = Array.from({ length: ring.length / 2 }, (_, k) => [ring[k * 2], ring[k * 2 + 1]]);
+  if (beyond(pts)) { far.push({ ring: flat(cleanRing(pts, 1)).map(r1), h }); buildings.splice(i, 1); }
+}
+if (WIDE) log(`${buildings.length} buildings on the map, ${far.length} beyond it`);
+
 // --- Real shapes: gables, wings, towers and domes instead of one flat block ------------------------------------------------
 {
   // (the landmarks somebody built by hand: js/landmark-models.js)
-  const models = fs.readFileSync(path.join(DIR, '..', 'js', 'landmark-models.js'), 'utf8');
+  const models = fs.readFileSync(path.join(ROOT, 'js', 'landmark-models.js'), 'utf8');
   await shapeBuildings(buildings, { plain: new Set(models.match(/\b[wr]\d{6,}\b/g)), log });
 }
 
@@ -177,12 +184,12 @@ const SHOP_DEPTH = 15, SHOP_NEAR = 6;
     return best;
   };
   let placed = 0, indoors = 0, away = 0;
-  const elements = readJson('osm_shops.json').elements;
+  const elements = readJson('osm_shops.json').elements, squares = byOutline(buildings);
   for (const e of elements) {
     const t = e.tags || {}, { x, z } = lonLatToWorld(e.lon ?? e.center.lon, e.lat ?? e.center.lat);
     if (t.indoor === 'yes' || (t.level && !String(t.level).split(';').includes('0'))) { indoors++; continue; }
-    let home = buildings.find((b) => inRing(b.ring, x, z)), distance = home ? wallDistance(home.ring, x, z) : SHOP_NEAR;
-    if (!home) for (const b of buildings) { const d = wallDistance(b.ring, x, z); if (d < distance) { distance = d; home = b; } }
+    let home = squares.near(x, z).find((b) => inRing(b.ring, x, z)), distance = home ? wallDistance(home.ring, x, z) : SHOP_NEAR;
+    if (!home) for (const b of squares.near(x, z, SHOP_NEAR)) { const d = wallDistance(b.ring, x, z); if (d < distance) { distance = d; home = b; } }
     if (!home) { away++; continue; }
     if (e.type === 'node' && distance > SHOP_DEPTH) { indoors++; continue; }
     (home.shops ||= []).push(r1(x), r1(z), SHOP_KINDS.indexOf(kindOf(t)));
@@ -229,13 +236,12 @@ const tramStops = [];
 let trees = [];
 // Ways end at the edge of the map: there is no ground beyond it
 const cuts = new Map(); // the nodes made where a way is cut: id -> { a, b, t } between two nodes of the way
-const elements = osm.elements.flatMap((e) => (e.type === 'way' && e.geometry && (e.tags?.highway || e.tags?.railway) ? cutAtFrame(e, cuts) : [e]));
+const elements = osm.elements.flatMap((e) => (e.type === 'way' && e.geometry && (e.tags?.highway || e.tags?.railway) ? (beyond(geomPts(e.geometry)) ? [] : cutAtFrame(e, cuts)) : [e]));
 // Streets as wide as the City's sidewalks leave them; the others (and all of them without that file) by kind and lanes
 const measuredWidth = new Map();
 {
-  const SIDEWALKS = path.join(CACHE, 'ottawa_sidewalks.json');
-  if (fs.existsSync(SIDEWALKS)) {
-    const rings = JSON.parse(fs.readFileSync(SIDEWALKS, 'utf8')).sidewalks.map((r) => r.map(([E, N]) => { const p = utmToWorld(E, N); return [p.x, p.z]; }));
+  if (fs.existsSync(source('ottawa_sidewalks.json'))) {
+    const rings = readJson('ottawa_sidewalks.json').sidewalks.map((r) => r.map(([E, N]) => { const p = utmToWorld(E, N); return [p.x, p.z]; }));
     const streets = elements.filter((e) => e.type === 'way' && DRIVABLE.has(e.tags?.highway) && !(e.tags.tunnel && e.tags.tunnel !== 'no') && !((num(e.tags.layer) ?? 0) < 0))
       .map((e) => ({ id: e.id, name: e.tags.name || '', pts: e.pts, kind: e.tags.highway, lanes: num(e.tags.lanes) ?? LANES[e.tags.highway.replace(/_link$/, '')] ?? 1, oneway: /^(yes|1|-1)$/.test(e.tags.oneway || ''), bridge: !!e.tags.bridge && !/^(no|culvert)$/.test(e.tags.bridge) }));
     const n = measureWidths(streets, rings);
@@ -255,7 +261,7 @@ for (const e of elements) {
   const t = e.tags || {};
   if (e.type === 'node') {
     const [x, z] = toWorld(e.lon, e.lat);
-    if (!inFrame(x, z)) continue;
+    if (!inFrame(x, z) || beyondArea(x, z) > MARGIN) continue;
     if (t.natural === 'tree') trees.push({ x, z, ref: t.ref, conifer: t.leaf_type === 'needleleaved' });
     else if (t.highway === 'traffic_signals') signals.push({ x: r1(x), z: r1(z) });
     else if (t.amenity === 'fountain') fountains.push({ x: r1(x), z: r1(z), name: t.name || '' });
@@ -401,6 +407,7 @@ const roadGraph = (() => {
 // --- Water, parks, woods & plazas ------------------------------------------------------------------------------------------------
 const water = [];
 const parks = [];
+const beyondIsInside = (ring) => AREA.some(([x, z]) => inRing(flat(ring), x, z)); // (an area around the whole map has no corner near it)
 for (const e of osm.elements) {
   const t = e.tags || {};
   if (e.type === 'node') continue;
@@ -413,7 +420,7 @@ for (const e of osm.elements) {
   if (t.location === 'underground' || t.tunnel === 'culvert') continue;
   for (const p of polygons(e)) {
     const ring = clipToFrame(cleanRing(p.ring, 0.6));
-    if (ring.length < 3 || Math.abs(ringArea(ring)) < 20) continue;
+    if (ring.length < 3 || Math.abs(ringArea(ring)) < 20 || (!isWater && beyond(ring) && !beyondIsInside(ring))) continue;
     const holes = p.holes.map((h) => clipToFrame(cleanRing(h, 0.6))).filter((h) => h.length >= 3).map(flat);
     if (isWater) water.push({ id: `water${water.length}`, ring: flat(ring), holes, name: nameOf(t), kind: t.water || t.waterway || 'water' });
     else parks.push({ id: `${e.type[0]}${e.id}`, ring: flat(ring), holes, name: nameOf(t), kind: paved ? 'plaza' : isWood ? 'wood' : t.leisure || t.landuse || t.natural });
@@ -440,14 +447,13 @@ const terrainPatches = []; // bridgeheads where the terrain must rise to the sur
 // (tools/fetch-ottawa-decks.py, HRDEM); nodes without a (credible) sample are solved on the graph of bridge
 // ways, interpolated harmonically (inverse-length weights), i.e. linearly along each chain.
 {
-  const DECKS = path.join(CACHE, 'bridge_decks.json');
-  const surveyed = fs.existsSync(DECKS) ? JSON.parse(fs.readFileSync(DECKS, 'utf8')).decks : {};
+  const surveyed = fs.existsSync(source('bridge_decks.json')) ? readJson('bridge_decks.json').decks : {};
   for (const [id, { a, b, t }] of cuts) if (Number.isFinite(surveyed[a]) && Number.isFinite(surveyed[b])) surveyed[id] = surveyed[a] + (surveyed[b] - surveyed[a]) * t;
   const pos = new Map(), adj = new Map(), majorDeck = new Set();
   // Under a tree the surface model reads the crown, not the deck (the Schanzengrabenpromenade, a boardwalk along the
   // canal, measured 11-19 m up): samples more than 3 m up within a municipal tree's crown are ignored.
   const TREE_CELL = 32, crowns = new Map();
-  const treeFile = path.join(CACHE, 'geneva_trees.json');
+  const treeFile = source('geneva_trees.json');
   for (const t of fs.existsSync(treeFile) ? JSON.parse(fs.readFileSync(treeFile, 'utf8')).trees : []) {
     if (!t.crown) continue;
     const { x, z } = utmToWorld(t.E, t.N), k = `${Math.floor(x / TREE_CELL)}/${Math.floor(z / TREE_CELL)}`;
@@ -661,7 +667,7 @@ const terrainPatches = []; // bridgeheads where the terrain must rise to the sur
 // --- Quarters (Quartiere, OSM admin_level 10) -----------------------------------------------------------------------------
 const areas = [];
 // (optional: no neighbourhood names without the file)
-for (const e of fs.existsSync(path.join(CACHE, 'osm_geneva_areas.json')) ? readJson('osm_geneva_areas.json').elements : []) {
+for (const e of fs.existsSync(source('osm_geneva_areas.json')) ? readJson('osm_geneva_areas.json').elements : []) {
   const name = e.tags?.name;
   if (!name) continue;
   const polys = polygons(e).map((p) => ({ ring: flat(cleanRing(p.ring, 2)), holes: p.holes.map((h) => flat(cleanRing(h, 2))) }));
@@ -689,9 +695,8 @@ for (const b of buildings) {
 
 // --- Trees: the City's list and OpenStreetMap's others, as tall and wide as the survey shows them (tools/place-trees.mjs) ----
 {
-  const file = path.join(CACHE, 'ottawa_trees.json');
-  if (!fs.existsSync(file)) throw new Error('tools/data/cache/ottawa_trees.json is missing: run tools/fetch-ottawa-trees.py');
-  const city = readJson('ottawa_trees.json').trees.map(([E, N, species, trunk]) => ({ ...utmToWorld(E, N), species, trunk })).filter((t) => inFrame(t.x, t.z));
+  if (!fs.existsSync(source('ottawa_trees.json'))) throw new Error('tools/data/cache/ottawa_trees.json is missing: run tools/fetch-ottawa-trees.py');
+  const city = readJson('ottawa_trees.json').trees.map(([E, N, species, trunk]) => ({ ...utmToWorld(E, N), species, trunk })).filter((t) => inFrame(t.x, t.z) && beyondArea(t.x, t.z) < MARGIN);
   trees = placeTrees({ city, others: trees, buildings, at: readSurvey().at, log }).map(([x, z, h, w, ...kind]) => [r1(x), r1(z), r1(h), r1(w), ...kind]);
 }
 
@@ -709,7 +714,9 @@ const signalPoles = [], signalHeads = [], streetSigns = [];
   // [ax, az, bx, bz, how far the poles stay from its axis] of each segment: 0.6 m beside a carriageway, 0.4 m beside a bike path
   const streets = [];
   for (const r of roads) if ((DRIVABLE.has(r.kind) || r.kind === 'cycleway') && !r.tunnel) for (let i = 0; i + 3 < r.pts.length; i += 2) streets.push([...r.pts.slice(i, i + 4), r.kind === 'cycleway' ? (r.width || 2.5) / 2 + 0.4 : (r.width || 6) / 2 + 0.6]);
-  const onRoad = (x, z) => !inFrame(x, z) || streets.some(([ax, az, bx, bz, h]) => {
+  const lines = new Squares(24);
+  for (const s of streets) lines.add(s, Math.min(s[0], s[2]) - s[4], Math.min(s[1], s[3]) - s[4], Math.max(s[0], s[2]) + s[4], Math.max(s[1], s[3]) + s[4]);
+  const onRoad = (x, z) => !inFrame(x, z) || lines.near(x, z).some(([ax, az, bx, bz, h]) => {
     const dx = bx - ax, dz = bz - az, q = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
     return Math.hypot(ax + dx * q - x, az + dz * q - z) < h;
   });
@@ -747,11 +754,11 @@ log('winter:', Object.entries(winter).map(([k, v]) => `${v.length} ${k}`).join('
 // --- Canada Post's letterboxes on the streets (js/street-details.js) --------------------------------------------------------
 const postBoxes = [];
 {
-  const elements = readJson('osm_post.json').elements, indoors = [];
+  const elements = readJson('osm_post.json').elements, indoors = [], squares = byOutline(buildings);
   for (const e of elements) {
     const [x, z] = toWorld(e.lon ?? e.center.lon, e.lat ?? e.center.lat).map(r1);
-    if (!inFrame(x, z)) continue;
-    if (e.tags.indoor === 'yes' || buildings.some((b) => inRing(b.ring, x, z))) indoors.push(e.id);
+    if (!inFrame(x, z) || beyondArea(x, z) > MARGIN) continue;
+    if (e.tags.indoor === 'yes' || squares.near(x, z).some((b) => inRing(b.ring, x, z))) indoors.push(e.id);
     else postBoxes.push({ x, z });
   }
   log(`letterboxes: ${postBoxes.length} of ${elements.length}, ${indoors.length} inside a building`);
@@ -761,7 +768,7 @@ const data = {
   meta: {
     name: FRAME.name, city: 'Ottawa',
     bounds: WORLD_BOUNDS,
-    utm: FRAME.utm,
+    utm: WIDE ? FRAME.wide : FRAME.utm,
     frame: `x = UTM 18N east - ${FRAME.E0}, z = ${FRAME.N0} - UTM 18N north, metres; y = height - ${FRAME.H0} m (CGVD2013)`,
     coordinateSystem: 'x east, z south, metres (UTM zone 18N, EPSG:32618)',
     origin: { E: FRAME.E0, N: FRAME.N0, H: FRAME.H0 },
@@ -774,7 +781,7 @@ const data = {
     areas, shopKinds: SHOP_KINDS, french,
     counts: { buildings: buildings.length, roads: roads.length, water: water.length, parks: parks.length, railways: railways.length, trees: trees.length, signals: signals.length, fountains: fountains.length, tramStops: tramStops.length }
   },
-  buildings, roads, water, parks, railways, trees, signals, fountains, tramStops, landmarks, crossrides, crossings, roadGraph, terrainPatches, underpasses, signalPoles, signalHeads, streetSigns, winter, postBoxes
+  buildings, roads, water, parks, railways, trees, signals, fountains, tramStops, landmarks, crossrides, crossings, roadGraph, terrainPatches, underpasses, signalPoles, signalHeads, streetSigns, winter, postBoxes, ...(WIDE && { far })
 };
 fs.writeFileSync(OUT, `// js/ottawa-geodata.js — GENERATED by tools/build-ottawa-geodata.mjs, do not edit by hand.\n// Central Ottawa in the UTM 18N world frame of js/ottawa-frame.js. © OpenStreetMap contributors (ODbL), City of Ottawa, Natural Resources Canada.\nexport const CITY_DATA = ${JSON.stringify(data)};\n`);
 log(`wrote ${OUT} (${(fs.statSync(OUT).size / 1048576).toFixed(1)} MB)`, JSON.stringify(data.meta.counts));

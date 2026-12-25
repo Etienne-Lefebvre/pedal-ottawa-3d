@@ -2,33 +2,31 @@
 // once on several processor cores (used by tools/build-ottawa-geodata.mjs).
 import fs from 'node:fs';
 import os from 'node:os';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { WORLD_BOUNDS, utmToWorld } from '../js/ottawa-frame.js';
 import { inRings, pairs, toRings } from '../js/building-shapes.js';
 import { fitRoofs } from './fit-roofs.mjs';
+import { aboveGround, source } from './sources.mjs';
 
-const CACHE = path.join(path.dirname(fileURLToPath(import.meta.url)), 'data', 'cache');
 const [X0, Z0, X1, Z1] = WORLD_BOUNDS, W = X1 - X0, H = Z1 - Z0;
 
 /** The federal 1 m survey (tools/fetch-ottawa-roofs.py): height above the ground at (x, z), trees included, or NaN */
 export function readSurvey() {
-  const raw = fs.readFileSync(path.join(CACHE, 'ottawa_roofs.f32'));
-  if (raw.length !== W * H * 4) throw new Error(`ottawa_roofs.f32: expected ${W} x ${H} values`);
-  const cells = new Float32Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length));
+  const cells = aboveGround();
   const at = (x, z) => {
     const fx = x - X0 - 0.5, fz = z - Z0 - 0.5, i = Math.floor(fx), j = Math.floor(fz);
     if (i < 0 || j < 0 || i >= W - 1 || j >= H - 1) return NaN;
     const u = fx - i, v = fz - j, k = j * W + i;
-    return (cells[k] * (1 - u) + cells[k + 1] * u) * (1 - v) + (cells[k + W] * (1 - u) + cells[k + W + 1] * u) * v;
+    return (cells(k) * (1 - u) + cells(k + 1) * u) * (1 - v) + (cells(k + W) * (1 - u) + cells(k + W + 1) * u) * v;
   };
   return { cells, at };
 }
 
+/** The City's survey as it was downloaded: { step, points: [E, N, height, ...] }, none where its file is missing (Gatineau isn't in it) */
+export const cityHeights = () => { const file = source('ottawa_heights.json'); return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : { step: 2, points: [] }; };
 /** The highest point the City's survey (tools/fetch-ottawa-heights.py) has inside an outline; 0 where it has nothing */
 export function readHighest() {
-  const { step, points } = JSON.parse(fs.readFileSync(path.join(CACHE, 'ottawa_heights.json'), 'utf8'));
+  const { step, points } = cityHeights();
   const w = Math.ceil(W / step), h = Math.ceil(H / step), grid = new Float32Array(w * h);
   for (let i = 0; i < points.length; i += 3) {
     const { x, z } = utmToWorld(points[i], points[i + 1]), a = Math.floor((x - X0) / step), b = Math.floor((z - Z0) / step);

@@ -17,7 +17,8 @@ import { LOCKS, alongLocks, bankAt, copingAt, lockWater, lockWaterBelow, toLocks
 //    (roads, paths, lawns, rivers: subdivided and lifted vertex by vertex), placeOnTerrain() for everything else
 //    (street furniture, trees, facades, …).
 
-const TERRAIN_URL = new URL('../data/ottawa-terrain.bin', import.meta.url);
+// (the data tools of the new ride name another file for its whole map: next/tools/ours.mjs)
+const TERRAIN_URL = new URL(globalThis.process?.env?.OTTAWA_TERRAIN || '../data/ottawa-terrain.bin', import.meta.url);
 
 // Heights of the drawn surfaces above the terrain. The engine's flat world has the roadway at 0 and raised sidewalks
 // (0.22 m, city-config.js ISLAND_BOUNDS.sidewalkHeight); here the terrain itself is the sidewalk, and the roads are
