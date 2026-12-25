@@ -5,9 +5,8 @@ Ottawa on the engine of [Boris Bikes](https://github.com/terminum-labs/boris-bik
 `src/` holds the files of their engine that had to change, taken from commit `bcf2465`, and the ones written for Ottawa. Everything else comes from an untouched copy in `tools/data/cache/` (not in Git). Nothing of London's map is used.
 
 ```sh
-git clone https://github.com/terminum-labs/boris-bikes tools/data/cache/boris-bikes && git -C tools/data/cache/boris-bikes checkout bcf2465
-(mkdir -p tools/data/cache/three-0.188 && cd tools/data/cache/three-0.188 && npm pack three@0.188.0 && tar xzf three-0.188.0.tgz)
-node next/serve.mjs   # http://127.0.0.1:8777/    ?at=x,z,compass starts anywhere
+node next/fetch-engine.mjs   # once: fetches the engine and three.js, always the same versions, into tools/data/cache/
+node next/serve.mjs          # http://127.0.0.1:8777/    ?at=x,z,compass starts anywhere
 ```
 
 ## The map
@@ -42,6 +41,18 @@ node next/measure.mjs "" high,medium,low all    # pictures a second at fixed pla
 node next/memory.mjs          # what fills the graphics memory
 node next/look.mjs <folder> name=x,z,compass name=x,z,height,compass,pitch,fov    # pictures: from the bike, or from anywhere
 ```
+
+## Publishing
+
+```sh
+node next/build.mjs <folder>          # one small program and its zipped data, 24 MB, for any web host
+node next/check-site.mjs <folder>     # opens the folder as a stranger's browser would: missing files, errors, size, time until the ride begins (--line=25: on a line of 25 Mbit/s)
+node next/serve.mjs 8780 <folder>     # looks at it at http://127.0.0.1:8780/
+```
+
+`tools/assemble-site.mjs <folder> <version> first|test|both` puts the whole site together: `first` is the first ride alone, `test` adds the new one at `next/`, which nothing links to and search engines are asked to leave out, `both` sends computers on to the new ride while phones and tablets stay (`tools/start-choice.js`). `?ride=first` and `?ride=new` choose by hand. The workflow Pages asks for the same choice. It takes `first` when nothing is said.
+
+`build.mjs` lists the engine's own data that travels along. If something new is needed, `check-site.mjs` says which file is missing.
 
 ## How it works
 
