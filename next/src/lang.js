@@ -5,7 +5,7 @@ const own = () => typeof navigator !== 'undefined' && /^fr/i.test(navigator.lang
 /** k: 'en', 'fr', or 'auto' for the browser's own language. */
 export function speak(k) { lang.choice = k === 'en' || k === 'fr' ? k : 'auto'; lang.id = lang.choice === 'auto' ? own() : lang.choice; if (typeof document !== 'undefined') document.documentElement.lang = lang.id === 'fr' ? 'fr-CA' : 'en-CA'; return lang.id; }
 export const tr = (en, fr) => lang.id === 'fr' ? fr : en;
-/** Where the ride keeps what it remembers (ui.js). */
+/** Where the ride keeps what it remembers (ui.js). It has the ride's old name, so that nobody loses the sights they found before the new one. */
 export const SAVED = 'slop-ottawa-next';
 /** The language chosen on an earlier visit, for what the page says before the rest of the program is there. */
 export function speakAsBefore() { let k; try { k = JSON.parse(localStorage.getItem(SAVED))?.lang; } catch { /* nothing kept */ } return speak(k); }

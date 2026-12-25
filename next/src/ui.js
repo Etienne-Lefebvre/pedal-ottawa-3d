@@ -16,7 +16,7 @@ export class UI {
     this.loadEl = root.querySelector('.load'); speak(this.saved.lang); this.head();
   }
   /** The loading screen's title and the page's own, in the language of the day. */
-  head() { this.loadEl.querySelector('h1 span').textContent = tr('A ride through the city', 'Une balade en ville'); document.title = tr('Slop Ottawa: a ride through the city', 'Slop Ottawa : une balade en ville'); }
+  head() { this.loadEl.querySelector('h1 span').textContent = tr('A ride through the city', 'Une balade en ville'); document.title = tr('Pedal Ottawa 3D: a ride through the city', 'Pedal Ottawa 3D : une balade en ville'); }
   progress(f, t) { this.loadEl.querySelector('i').style.width = (f * 100).toFixed(1) + '%'; if (t) this.loadEl.querySelector('p').textContent = t; }
   save() { try { localStorage.setItem(KEY, JSON.stringify(this.saved)); } catch {} }
   /** The album's pictures. When the browser has no more room, the oldest go. */
@@ -70,7 +70,7 @@ export class UI {
   layout(cam) { const v = this.v ??= new THREE.Vector3(), w = innerWidth, h = innerHeight, used = []; for (const l of this.labels) { v.set(l.x, 6, l.z).project(cam); const x = (v.x + 1) / 2 * w, y = (1 - v.y) / 2 * h; let on = v.z < 1 && x > -20 && x < w + 20 && y > -10 && y < h + 10; if (on && !l.cls) { l.w ||= l.e.offsetWidth || 90; const b = [x - l.w / 2 - 3, y - 17, x + l.w / 2 + 3, y + 17]; if (used.some(q => q[0] < b[2] && q[2] > b[0] && q[1] < b[3] && q[3] > b[1])) on = false; else used.push(b); } l.e.style.display = on ? '' : 'none'; if (on) l.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; } }
 
   open(tab = this.tab) {
-    this.tab = tab; const p = this.panel, A = this.A; p.classList.remove('off'); p.innerHTML = ''; const c = el('div', 'card', '', p); c.setAttribute('role', 'dialog'); c.setAttribute('aria-label', 'Menu'); const h = el('header', '', '<h2>Slop Ottawa</h2>', c), on = text('button', '', tr('Ride on', 'Continuer'), h); on.onclick = () => A.resume(); const n = el('nav', '', '', c);
+    this.tab = tab; const p = this.panel, A = this.A; p.classList.remove('off'); p.innerHTML = ''; const c = el('div', 'card', '', p); c.setAttribute('role', 'dialog'); c.setAttribute('aria-label', 'Menu'); const h = el('header', '', '<h2>Pedal Ottawa 3D</h2>', c), on = text('button', '', tr('Ride on', 'Continuer'), h); on.onclick = () => A.resume(); const n = el('nav', '', '', c);
     for (const [k, t] of [['ride', tr('Ride', 'Balade')], ['jobs', tr('Deliveries', 'Livraisons')], ['sights', tr('Sights', 'Attraits')], ['album', 'Album'], ['keys', tr('Controls', 'Touches')], ['about', tr('Credits', 'Crédits')]]) { const b = text('button', '', t, n); b.setAttribute('aria-selected', k === tab); b.onclick = () => this.open(k); }
     this['tab_' + tab](el('section', '', '', c)); on.focus({ preventScroll: true });
   }
@@ -81,7 +81,7 @@ export class UI {
     row(tr('Graphics', 'Graphisme'), [['auto', 'Auto'], ['low', tr('Low', 'Bas')], ['medium', tr('Medium', 'Moyen')], ['high', tr('High', 'Élevé')]], s.quality, k => { s.quality = k; A.quality(k); });
     { const d = el('div', 'row', '', q); text('span', '', tr('Sound', 'Son'), d); const v = el('input', '', '', d); Object.assign(v, { type: 'range', min: 0, max: 1, step: .05 }); v.setAttribute('aria-label', tr('Sound volume', 'Volume du son')); v.value = s.vol; v.oninput = () => { s.vol = +v.value; A.volume(s.vol); this.save(); }; }
     row(tr('Language', 'Langue'), [['en', 'English'], ['fr', 'Français']], lang.id, k => { s.lang = k; speak(k); this.words(); });
-    { const u = firstRide(); if (u) { const d = el('div', 'row', '', q); text('span', '', tr('First ride', 'Première balade'), d); text('button', '', tr('Open the first Slop Ottawa', 'Ouvrir le premier Slop Ottawa'), d).onclick = () => { this.save(); location.href = u; }; } }
+    { const u = firstRide(); if (u) { const d = el('div', 'row', '', q); text('span', '', tr('First ride', 'Première balade'), d); text('button', '', tr('Open Slop Ottawa, the first ride', 'Ouvrir Slop Ottawa, la première balade'), d).onclick = () => { this.save(); location.href = u; }; } }
     const u = el('ul', 'stats', '', q), all = tr(' of ', ' sur '); for (const [b, t] of [[num(Math.max(0, s.metres) / 1000, 1), tr('km ridden', 'km parcourus')], [s.found.length + all + SIGHTS.length, tr('sights', 'attraits')], [Object.keys(s.album).length + all + ALBUM, tr('photographed', 'photographiés')], [Object.keys(s.medals).length + all + JOBS.length, tr('delivered', 'livrées')]]) { const li = el('li', '', '', u); text('b', '', String(b), li); li.append(t); }
   }
   tab_jobs(q) {

@@ -39,12 +39,12 @@ export const MOVED = `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Slop Ottawa</title>
+<title>Pedal Ottawa 3D</title>
 <meta name="robots" content="noindex">
 <script>location.replace('../' + location.search + location.hash)</script>
 <noscript><meta http-equiv="refresh" content="0; url=../"></noscript>
 </head>
-<body><p><a href="../">Slop Ottawa</a></p></body>
+<body><p><a href="../">Pedal Ottawa 3D</a></p></body>
 </html>
 `;
 
