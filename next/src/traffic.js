@@ -1,9 +1,11 @@
 // Cars and vans keeping right. People on the pavements live in people.js; Traffic starts them, moves them on and stops for them.
-import { hash, clamp, damp, angleTo } from './data.js';
+import { U, hash, clamp, damp, angleTo } from './data.js';
+import { season } from './season.js';
 import { Fleet } from './world.js';
 import { lightState } from './streets.js';
 import { People } from './people.js';
 import { Buses } from './buses.js';
+import { Trails, Riders } from './trails.js';
 import { H, W } from './models/oc_bus.js';
 
 const CARS = [0x17191b, 0x9da2a6, 0xd9dbda, 0x2a3f5f, 0x4c5155, 0x6e1519, 0x2d4438, 0x77848d];
@@ -24,12 +26,12 @@ const wait = (v, o, d) => { if (!v.nt || d < v.nd) { v.nt = o; v.nd = d; } };
 export class Traffic {
   constructor(scene, streets) {
     this.s = streets; this.scene = scene; this.v = []; this.density = 1;
-    this.types = KINDS.map(k => ({ ...k, n: 0, items: [] })); this.sig = 0; this.k = 1; this.at = {}; this.outs = new Map(); this.halve = new Map(); this.people = new People(scene, streets); this.buses = new Buses(streets);
+    this.types = KINDS.map(k => ({ ...k, n: 0, items: [] })); this.sig = 0; this.k = 1; this.at = {}; this.outs = new Map(); this.halve = new Map(); this.people = new People(scene, streets); this.buses = new Buses(streets); this.trails = this.people.trails = new Trails(); this.riders = new Riders(this.trails, this);
   }
   get p() { return this.people.p; } get np() { return this.people.np; } get walkers() { return this.people.walkers; } get touch() { return this.people.touch; }
   async load(say) { const f = (id, o) => new Fleet(this.scene, id, [], { live: true, ...o }).load().then(r => { say?.(); return r; }), P = this.people.load(say); for (const t of this.types) { const big = t.L > 6; t.fleet = await f(t.id, { near: big ? 42 : 30, far: 300, maxNear: big ? 6 : 8, maxFar: 26 }); } await P; }
   rnd() { return hash(this.k++, 991); }
-  clear() { this.v.length = 0; this.buses.out.clear(); this.buses.warm = 0; this.people.clear(); for (const t of this.types) t.n = 0; }
+  clear() { this.v.length = this.riders.v.length = 0; this.buses.out.clear(); this.buses.warm = 0; this.people.clear(); for (const t of this.types) t.n = 0; }
   spawnCar(x, z, near) {
     const a = this.rnd() * 6.283, r = near + this.rnd() * (230 - near), q = this.s.nearest(x + Math.cos(a) * r, z + Math.sin(a) * r, 40, 5); if (!q) return; const S = this.s, e = q.e, rk = S.rank[e]; let R = this.rnd() * TOTAL, ti = 0; while (ti < KINDS.length - 1 && (R -= KINDS[ti].p) > 0) ti++; let t = this.types[ti]; if ((t.top && rk > t.top) || !t.fleet) return; if (t.n >= 40 || (!t.slow && S.parking?.tight(e)) || S.len[e] < t.L + 2 || Math.hypot(q.x - x, q.z - z) < near) return;
     const only = t.slow ? 0 : S.parking?.only(e), dir = only || (S.one[e] || this.rnd() < .5 ? 1 : -1); if (!this.open(e * 2 + (dir > 0 ? 1 : 0))) return; for (const k of S.sig.get(e) || []) { if (k.d !== dir) continue; const m = (k.s - q.s) * dir - t.L / 2; if (m > -1 && m < 4) return; } /* not on top of a stop line */ this.put(t.id, e, dir > 0 ? q.s : S.len[e] - q.s, dir);
@@ -130,9 +132,9 @@ export class Traffic {
     }
   }
   update(dt, B, t, on) {
-    const wantV = on ? Math.round(74 * this.density) : 0; const cold = this.v.length < 10; for (let i = 0; i < (cold ? 160 : 3) && this.v.length < wantV; i++) this.spawnCar(B.x, B.z, cold ? 22 : 120); const P = this.people; P.density = this.density; P.bf = this.bf; P.bv = this.bv; if (on) this.buses.update(dt, this, B, on); P.update(dt, B, t, on, this.v); this.drive(dt, B, t);
-    this.near = 99; this.siren = 0; for (const T of this.types) T.items.length = 0; for (const v of this.v) { const T = this.types[v.t], d = Math.hypot(v.x - B.x, v.z - B.z), q = v.state; this.near = Math.min(this.near, d); if (q.siren) this.siren = Math.max(this.siren, 1 - d / 130); q.speed = v.v; q.brake = v.brake; q.roll += v.v * dt / (T.wheel || .32); q.crank += v.v * dt / 1.05; T.items.push(v); }
+    const wantV = on ? Math.round(74 * this.density) : 0; const cold = this.v.length < 10; for (let i = 0; i < (cold ? 160 : 3) && this.v.length < wantV; i++) this.spawnCar(B.x, B.z, cold ? 22 : 120); const P = this.people; P.density = this.density; P.bf = this.bf; P.bv = this.bv; if (on) this.buses.update(dt, this, B, on); P.update(dt, B, t, on, this.v); this.drive(dt, B, t); this.riders.update(dt, B, cold, on ? (season.snow > .15 ? 3 : 12) * Math.min(1.5, this.density) * (U.uNight.value > .5 ? .5 : 1) * (U.uWet.value > .25 ? .5 : 1) : 0);
+    this.near = 99; this.siren = 0; for (const T of this.types) T.items.length = 0; for (const v of this.v) { const T = this.types[v.t], d = Math.hypot(v.x - B.x, v.z - B.z), q = v.state; this.near = Math.min(this.near, d); if (q.siren) this.siren = Math.max(this.siren, 1 - d / 130); q.speed = v.v; q.brake = v.brake; q.roll += v.v * dt / (T.wheel || .32); q.crank += v.v * dt / 1.05; T.items.push(v); } this.types[this.riders.type].items.push(...this.riders.v);
     for (const T of this.types) if (T.fleet) { T.fleet.list = T.items; T.fleet.place(B.x, B.z, !on); T.fleet.draw(t); } if (on) P.draw(dt, B, t);
   }
-  hit(B, v) { for (const o of this.v) { if (o.low !== (B.low || 0)) continue; const T = this.types[o.t], fx = Math.sin(o.yaw), fz = -Math.cos(o.yaw), rx = B.x - o.x, rz = B.z - o.z, f = rx * fx + rz * fz, s = rx * -fz + rz * fx, hl = T.L / 2 + .55, hw = T.w + .38; if (Math.abs(f) < hl && Math.abs(s) < hw) { const df = hl - Math.abs(f), ds = hw - Math.abs(s); if (ds < df) { B.x += -fz * Math.sign(s) * ds; B.z += fx * Math.sign(s) * ds; } else { B.x += fx * Math.sign(f) * df; B.z += fz * Math.sign(f) * df; } this.last = o; return true; } } return false; }
+  hit(B, v) { for (const o of this.riders.v.length ? [...this.v, ...this.riders.v] : this.v) { if (o.trail ? o.up !== (B.up || 0) : o.low !== (B.low || 0)) continue; const T = this.types[o.t], fx = Math.sin(o.yaw), fz = -Math.cos(o.yaw), rx = B.x - o.x, rz = B.z - o.z, f = rx * fx + rz * fz, s = rx * -fz + rz * fx, hl = T.L / 2 + .55, hw = T.w + .38; if (Math.abs(f) < hl && Math.abs(s) < hw) { const df = hl - Math.abs(f), ds = hw - Math.abs(s); if (ds < df) { B.x += -fz * Math.sign(s) * ds; B.z += fx * Math.sign(s) * ds; } else { B.x += fx * Math.sign(f) * df; B.z += fz * Math.sign(f) * df; } this.last = o; return true; } } return false; }
 }
