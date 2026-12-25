@@ -41,12 +41,12 @@ export const WINTER = {
   paint: `if (lSnow.x > .005) diffuseColor.a *= 1. - snowOpen(vP) * max(lSnow.w * .9, snowLies(snowPatches(w, 5.), .4, .92));`,
   water: `if (lSnow.y > .005) { float q = snowPatches(w, 26.), fz = smoothstep(q * .8, q * .8 + .2, lSnow.y), dr = snowOpen(vP) * snowLies(snowPatches(w, 9.), .55, 1.), cr = smoothstep(.028, .0, abs(texture2D(tN, w / 31.).r - .5)) + .6 * smoothstep(.02, .0, abs(texture2D(tN, w / 9.).g - .5)); vec3 ice = mix(vec3(.115, .150, .165), vec3(.30, .36, .39), clamp(texture2D(tN, w / 5.).b * .7 + cr * .8, 0., 1.)); ice = mix(ice, SNOW * (.88 + .2 * n3.g), dr); diffuseColor.rgb = mix(diffuseColor.rgb, ice, fz); gRough = mix(gRough, mix(.22, .9, dr), fz); gN = normalize(mix(gN, vec3((n3.r - .5) * .12, 1., (n3.g - .5) * .12), fz)); gStill = mix(gStill, mix(.8, .08, dr), fz); }`,
 };
-export function patch(m, key, { head = '', vary = '', vhead = '', vert = '', colour, uniforms = {}, rough = 'gRough', light = RAINLIGHT, winter = '' }) {
+export function patch(m, key, { head = '', vary = '', vhead = '', vert = '', colour, uniforms = {}, rough = 'gRough', light = RAINLIGHT, winter = '', level = false /* water lies flat, whatever the ground below it does */ }) {
   if (winter) { m.defines.NO_SNOW = ''; colour += '\n  ' + WINTER[winter]; }
   m.onBeforeCompile = s => { Object.assign(s.uniforms, R, uniforms);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vP; ${vary} ${vhead}`).replace('#include <begin_vertex>', `#include <begin_vertex>\n${vert}\nvP = (modelMatrix * vec4(transformed, 1.)).xyz;`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nprecision highp sampler2DArray; uniform sampler2DArray tStone, tStoneN; float gRough, gGloss = 0., gShut = 1.; vec3 gN = vec3(0., 1., 0.); ${vary}\n${WHERE}\n${RAIN}\n${head}`)
-      .replace('#include <map_fragment>', '').replace('#include <color_fragment>', `{ ${colour} }`).replace('#include <roughnessmap_fragment>', `float roughnessFactor = ${rough};`).replace('#include <normal_fragment_maps>', 'vec2 gT = landTilt(vP.xz); normal = normalize((viewMatrix * vec4(gN.x - gT.x * gN.y, gN.y, gN.z - gT.y * gN.y, 0.)).xyz);').replace('#include <lights_fragment_maps>', light); };
+      .replace('#include <map_fragment>', '').replace('#include <color_fragment>', `{ ${colour} }`).replace('#include <roughnessmap_fragment>', `float roughnessFactor = ${rough};`).replace('#include <normal_fragment_maps>', `vec2 gT = ${level ? 'vec2(0.)' : 'landTilt(vP.xz)'}; normal = normalize((viewMatrix * vec4(gN.x - gT.x * gN.y, gN.y, gN.z - gT.y * gN.y, 0.)).xyz);`).replace('#include <lights_fragment_maps>', light); };
   m.customProgramCacheKey = () => 'road:' + key; return m;
 }
 /** Rain on a flat surface: colour goes dark, the relief drowns, and pools appear. `soak` is how much a dry stone darkens. */
