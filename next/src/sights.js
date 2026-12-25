@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { U } from './data.js';
 import { land, dip } from './land.js';
+import { onClosed } from './deck.js';
 import { CHATEAU_TERRACE } from '../ours/js/landmark-terrace.js';
 import { CHATEAU_FRAME } from '../ours/js/landmark-chateau.js';
 import { LANDMARK_MODELS } from '../ours/js/landmark-models.js';
@@ -98,7 +99,7 @@ export class Sights {
     const l = this.left.shift(); if (!l) return true; const m = l.build(); let tris = 0;
     for (const [kind, q] of m.parts) { const g = shape(q, this.zero), o = new THREE.Mesh(g, this.mat(kind + (m.name === 'National War Memorial' && /stone|bronze/.test(kind) ? '+flood' : ''))); o.name = m.name + ' ' + kind; o.castShadow = kind !== 'window'; o.receiveShadow = true; o.matrixAutoUpdate = false; this.group.add(o); tris += g.index.count / 3; }
     // what is solid at the height of someone who stands beside it
-    for (const c of m.colliders) { const { cx, cz, hx, cs, sn } = c.obb, y = land(cx, cz) + this.zero; if (c.maxY < y + .35 || c.minY > y + 1.6) continue; this.s.wall(cx - cs * hx, cz + sn * hx, cx + cs * hx, cz - sn * hx, 0); }
+    for (const c of m.colliders) { const { cx, cz, hx, cs, sn } = c.obb, L = [cx - cs * hx, cz + sn * hx, cx + cs * hx, cz - sn * hx]; for (const up of onClosed(...L) ? [0, 1] : [0]) { const y = land(cx, cz, up) + this.zero; if (c.maxY > y + .35 && c.minY < y + 1.6) this.s.wall(...L, up); } }
     if (m.flag) { const { x, z, y, w, h } = m.flag, [X, Z] = m.world(x, z), f = new THREE.Mesh(new THREE.PlaneGeometry(w, h, 24, 6).translate(w / 2, 0, 0).rotateY(-.45).translate(X, y + h / 2 - this.zero, Z), this.flag ||= flagMaterial()); f.name = m.name + ' flag'; f.matrixAutoUpdate = false; this.group.add(f); }
     if (m.name === 'Château Laurier terrace') { const F = CHATEAU_FRAME, l = Math.hypot(F.ux, F.uz), P = u => [F.ox + (F.ux * u + F.uz * 16.6) / l, F.oz + (F.uz * u - F.ux * 16.6) / l]; for (let u = -20; u < 82; u += 6) this.s.wall(...P(u), ...P(Math.min(82, u + 6)), 0); } /* nobody walks up the strip between the wall and the path below it, where the ground is drawn lower */
     this.list.push({ name: m.name, tris, frame: m.frame, flag: m.flag }); return !this.left.length;
