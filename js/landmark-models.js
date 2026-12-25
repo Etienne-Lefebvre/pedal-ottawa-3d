@@ -8,6 +8,18 @@ import { buildArtsCentre } from './landmark-arts-centre.js';
 import { buildLocks } from './landmark-locks.js';
 import { buildCityHall } from './landmark-city-hall.js';
 import { buildCityHallBridge, buildNormalSchool } from './landmark-normal-school.js';
+import { buildGallery, buildHundredFootLine, buildMaman } from './landmark-national-gallery.js';
+import { buildHistoryMuseum } from './landmark-museum-history.js';
+import { buildSupremeCourt } from './landmark-supreme-court.js';
+import { buildNatureMuseum } from './landmark-museum-nature.js';
+import { buildWarMuseum } from './landmark-war-museum.js';
+import { buildTabaret } from './landmark-tabaret.js';
+import { buildSenate } from './landmark-senate.js';
+import { buildRogersCentre } from './landmark-rogers-centre.js';
+import { buildAberdeen } from './landmark-aberdeen.js';
+import { buildMint } from './landmark-mint.js';
+import { buildUsEmbassy } from './landmark-us-embassy.js';
+import { buildDowsLake } from './landmark-dows-lake.js';
 
 /** The hand-built landmarks, and the mapped buildings each one stands in for (their plain blocks are not drawn; those
  *  under `open` can be entered, the model says where they are solid) */
@@ -26,4 +38,24 @@ export const LANDMARK_MODELS = [
   { build: buildCityHall, buildings: ['w68588664'] },
   { build: buildNormalSchool, buildings: ['w68588510'] },
   { build: buildCityHallBridge, buildings: [] }
+];
+
+/** The same beyond the first ride's small map, for the new ride alone (heights checked in tests/more-landmarks.test.mjs) */
+export const MORE_LANDMARKS = [
+  { build: buildGallery, buildings: ['w39036376'] },
+  { build: buildMaman, buildings: [] },
+  { build: buildHundredFootLine, buildings: [] },
+  { build: buildHistoryMuseum, buildings: ['w68588595', 'w68588601'] },
+  // (with the terraces at its corners, which are mapped as buildings of their own)
+  { build: buildSupremeCourt, buildings: ['r2894646', 'w953823792', 'w953823793'] },
+  { build: buildNatureMuseum, buildings: ['w222839600'] },
+  { build: buildWarMuseum, buildings: ['w103438401'] },
+  { build: buildTabaret, buildings: ['w68665449'] },
+  { build: buildSenate, buildings: ['w68588701'] },
+  { build: buildRogersCentre, buildings: ['w264535169'] },
+  { build: buildAberdeen, buildings: ['w68586146'] },
+  { build: buildUsEmbassy, buildings: ['w264388274'] },
+  { build: buildDowsLake, buildings: ['w68660933'] },
+  // (the gate alone: it stands before the plain building)
+  { build: buildMint, buildings: [] }
 ];

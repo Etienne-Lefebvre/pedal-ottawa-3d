@@ -6,7 +6,7 @@ import { land, dip } from './land.js';
 import { onClosed } from './deck.js';
 import { CHATEAU_TERRACE } from '../ours/js/landmark-terrace.js';
 import { CHATEAU_FRAME } from '../ours/js/landmark-chateau.js';
-import { LANDMARK_MODELS } from '../ours/js/landmark-models.js';
+import { LANDMARK_MODELS, MORE_LANDMARKS } from '../ours/js/landmark-models.js';
 import { MEMORIAL_FRAME as MF, MEMORIAL_ARCH as MA } from '../ours/js/landmark-memorial.js';
 import { churches } from './churches.js';
 
@@ -92,7 +92,7 @@ function flagMaterial() {
 export const dig = zero => { const F = CHATEAU_FRAME, l = Math.hypot(F.ux, F.uz); dip.at = (x, z) => (-(x - F.ox) * F.uz + (z - F.oz) * F.ux) / l > -21 ? CHATEAU_TERRACE.bare(x, z) - zero : 1e9; };
 
 export class Sights {
-  constructor(scene, gp, streets, noise) { this.group = new THREE.Group(); this.group.name = 'sights'; scene.add(this.group); this.s = streets; this.zero = gp.head.zero; this.noise = noise; this.left = [...LANDMARK_MODELS, ...churches(gp.head.churches || [], this.zero)]; this.list = []; this.mats = new Map(); this.clock = { value: 0 }; const d = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23' }).formatToParts(new Date()), n = t => +d.find(q => q.type === t).value || 0; this.t0 = n('hour') * 3600 + n('minute') * 60 + n('second') - performance.now() / 1000; this.clock = { get value() { return (this.t + performance.now() / 1000) % 43200; }, t: this.t0 }; }
+  constructor(scene, gp, streets, noise) { this.group = new THREE.Group(); this.group.name = 'sights'; scene.add(this.group); this.s = streets; this.zero = gp.head.zero; this.noise = noise; this.left = [...LANDMARK_MODELS, ...MORE_LANDMARKS, ...churches(gp.head.churches || [], this.zero)]; this.list = []; this.mats = new Map(); this.clock = { value: 0 }; const d = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23' }).formatToParts(new Date()), n = t => +d.find(q => q.type === t).value || 0; this.t0 = n('hour') * 3600 + n('minute') * 60 + n('second') - performance.now() / 1000; this.clock = { get value() { return (this.t + performance.now() / 1000) % 43200; }, t: this.t0 }; }
   mat(kind) { if (!this.mats.has(kind)) this.mats.set(kind, material(kind, this.noise, this.clock, this.zero)); return this.mats.get(kind); }
   /** Builds one landmark. True once all of them stand. */
   step() {

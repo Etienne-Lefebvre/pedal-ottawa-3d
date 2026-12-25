@@ -8,8 +8,8 @@ const beyond = p => WIDE && p.every(([x, z]) => beyondArea(x, z) > MARGIN); // t
 const { CITY_DATA: C } = await ours('js/ottawa-geodata.js'), { lonLatToWorld, utmToWorld, FRAME } = await ours('js/ottawa-frame.js'), { wallsOf } = await ours('js/wall-colours.js');
 const { groundHeight, waterSurfaceHeight } = await ours('js/terrain.js'), { LOCKS, toLocks, fromLocks } = await ours('js/ottawa-locks.js'), { standBuilding } = await ours('js/terrain-grid.js');
 const { barrierOf, laneKinds } = await import('../../tools/bike-facts.mjs'), cityNet = WIDE ? read('cycling.json') : { network: [], winter: [], repair: [] }, laneKind = laneKinds(cityNet.network, utmToWorld);
-const { mainHeight, signedArea } = await ours('js/building-shapes.js'), { isChurch } = await ours('js/churches.js'), { signParts } = await ours('js/street-names.js'), { LANDMARK_MODELS } = await ours('js/landmark-models.js'), { cityAt } = await ours('js/ottawa-border.js');
-const built = new Map(LANDMARK_MODELS.flatMap(l => [...l.buildings.map(id => [id, 1]), ...(l.open || []).map(id => [id, 2])])); // the buildings a model stands in for (next/src/sights.js)
+const { mainHeight, signedArea } = await ours('js/building-shapes.js'), { isChurch } = await ours('js/churches.js'), { signParts } = await ours('js/street-names.js'), { LANDMARK_MODELS, MORE_LANDMARKS } = await ours('js/landmark-models.js'), { cityAt } = await ours('js/ottawa-border.js');
+const built = new Map([...LANDMARK_MODELS, ...MORE_LANDMARKS].flatMap(l => [...l.buildings.map(id => [id, 1]), ...(l.open || []).map(id => [id, 2])])); // the buildings a model stands in for (next/src/sights.js)
 const zero = Math.round(groundHeight(0, 0) * 100) / 100; // Laurier at Elgin counts as 0
 const r2 = v => Math.round(v * 100) / 100, [X0, Z0, X1, Z1] = C.meta.bounds, inside = (x, z, m = 0) => x > X0 + m && x < X1 - m && z > Z0 + m && z < Z1 - m, pairs = f => Array.from({ length: f.length / 2 }, (_, i) => [f[i * 2], f[i * 2 + 1]]);
 const world = (lon, lat) => { const p = lonLatToWorld(lon, lat); return [p.x, p.z]; }, num = v => { const m = /-?\d+(\.\d+)?/.exec(v ?? ''); return m ? +m[0] : undefined; };
