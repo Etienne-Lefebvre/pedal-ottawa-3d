@@ -105,8 +105,9 @@ def tile(job):
     lot = U('lots').difference(walk).difference(bld.buffer(.5, join_style=2)); street = U('roads').difference(bld.buffer(.9, join_style=2)).union(U('passages')).union(U('corners').difference(walk))
     road = clean(street.union(lot).intersection(solid)); road = clean(buf(buf(buf(road, -.4, quad_segs=3), .9, quad_segs=3), -.5, quad_segs=3).simplify(.06))
     pav = clean(solid.difference(road)); pav = clean(buf(buf(pav, -.4, join_style=2), .4, join_style=2)).intersection(solid); road = clean(solid.difference(pav))     # no slivers of sidewalk too thin for a curb
+    # (the paving around larger buildings is an assumption: it ends before a bank, whose squares of 4 m would leave a row of teeth of it)
     square = U('hard').difference(U('steep')); tar = U('tar').difference(walk).difference(U('paths')); hard = clean(unary_union([walk, U('paths'), square, tar, road.buffer(.35)])); loose = U('loose').difference(hard)
-    park = U('grass').union(U('steep')).difference(square); yard = clean(solid.difference(park).difference(U('town'))); grass = clean(park.union(yard).difference(hard).difference(loose).intersection(pav))
+    park = U('grass').union(U('steep')).difference(square); town = U('town'); steep_ = U('steep'); town = town if steep_.is_empty else clean(town.difference(steep_.buffer(4.5, join_style=2))); yard = clean(solid.difference(park).difference(town)); grass = clean(park.union(yard).difference(hard).difference(loose).intersection(pav))
     grass = clean(buf(buf(grass, -.25, join_style=2), .25, join_style=2).simplify(.08)); grass = clean(grass.intersection(pav)); gravel = clean(clean(loose.intersection(pav)).difference(grass)); pave = clean(clean(pav.difference(grass)).difference(gravel)); trail = clean(clean(tar.difference(road.buffer(.35))).intersection(pave)); pave = clean(pav.difference(buf(clean(grass.union(gravel).union(trail)), -.1, join_style=2)))     # the paving reaches 10 cm under the edge of a lawn, which lies 2 cm higher: no gap to look through
     ox, oz = tx * TILE, tz * TILE; deck = U('decks').intersection(b); layers = dict(road=road, pave=pave, grass=grass, gravel=gravel, path=trail); cut = lambda gs: {k: tri(g, ox, oz) for k, g in gs.items()}
     if deck.is_empty: out = cut({k: g.intersection(b) for k, g in layers.items()}); under = over = None
@@ -622,7 +623,7 @@ def main():
     jobs = [(tx, tz) for tx in range(math.floor(X0 / TILE), math.ceil(X1 / TILE)) for tz in range(math.floor(Z0 / TILE), math.ceil(Z1 / TILE)) if AREA.intersects(box(tx * TILE, tz * TILE, (tx + 1) * TILE, (tz + 1) * TILE))]; log('tiles', len(jobs))
     def work():      # every tile gets only what is near it: the whole map eight times over would not fit into the memory
         for job in jobs: b = around(*job); yield job, dict({k: [gs[i] for i in tr.query(b)] if gs else [] for k, (tr, gs) in share.items()}, pts=bypt.get(job, []))
-    with Pool(8, init, (dict(edge=AREA),)) as pool: res = list(pool.imap(safe_tile, work(), chunksize=2))
+    with Pool(int(os.environ.get('OTTAWA_JOBS', 8)), init, (dict(edge=AREA),)) as pool: res = list(pool.imap(safe_tile, work(), chunksize=2))
     bad = [r for r in res if len(r) == 2]
     if bad: log(len(bad), 'tiles failed'); [print(j, t[-900:]) for j, t in bad[:3]]; sys.exit(1)
     tot = Counter()
