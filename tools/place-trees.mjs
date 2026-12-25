@@ -4,6 +4,7 @@
 //   list as it was in 2013 (those trees carry a `ref`), which is left out, and others, such as those on federal land.
 // - Height and width of the crown are measured in the federal 1 m survey (tools/fetch-ottawa-roofs.py). Beside a building or
 //   under a bigger tree it shows those, and it doesn't know a tree planted since: the trunk tells whether to believe it.
+// - Trees in neither list, most of them along the canal and the rivers and in Gatineau, come from that survey alone (tools/find-trees.mjs).
 // - Assumption: a tree without a species gets that of a City tree of about its height.
 import { TREE_SHAPES, TREE_YEARS } from '../js/phenology.js';
 import { inRings, pairs, toRings } from '../js/building-shapes.js';
@@ -92,9 +93,9 @@ export function sizeOf({ top, width }, trunk, kind) {
 
 /**
  * The ride's trees: [x, z, height, width of the crown, shape, year], the last two by their places in js/phenology.js.
- * city: [{ x, z, species, trunk }], others: OpenStreetMap's [{ x, z, ref, conifer }], buildings: the data's, at: the survey
+ * city: [{ x, z, species, trunk }], others: OpenStreetMap's [{ x, z, ref, conifer }], found: the survey's [[x, z, height]], buildings: the data's, at: the survey
  */
-export function placeTrees({ city, others, buildings, at, log = () => {} }) {
+export function placeTrees({ city, others, found = [], buildings, at, log = () => {} }) {
   // Buildings by squares of 16 m
   const CELL = 16, squares = new Map();
   for (const b of buildings) {
@@ -131,10 +132,11 @@ export function placeTrees({ city, others, buildings, at, log = () => {} }) {
   // (the survey is blurred by a metre along a roof's edge)
   const roofed = (x, z) => built(x, z) || wall(x, z, 0) < 1;
 
-  const placed = [], count = { city: 0, others: 0, old: 0, twice: 0, moved: 0, indoors: 0, measured: 0 };
+  const placed = [], count = { city: 0, others: 0, found: 0, old: 0, twice: 0, moved: 0, indoors: 0, measured: 0 };
   const near = new Map(), spot = (x, z) => `${Math.floor(x / 4)}/${Math.floor(z / 4)}`;
   const taken = (x, z, r) => {
-    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if ((near.get(spot(x + i * 4, z + j * 4)) || []).some((t) => Math.hypot(t.x - x, t.z - z) < r)) return true;
+    const n = Math.ceil(r / 4);
+    for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) if ((near.get(spot(x + i * 4, z + j * 4)) || []).some((t) => Math.hypot(t.x - x, t.z - z) < r)) return true;
     return false;
   };
   const add = (t, from) => {
@@ -155,6 +157,9 @@ export function placeTrees({ city, others, buildings, at, log = () => {} }) {
     if (taken(t.x, t.z, 3)) { count.twice++; continue; }
     add({ ...t, trunk: 0, kind: t.conifer ? [shape('spruce'), year('evergreen')] : null }, 'others');
   }
+  // (the top of a crown isn't right above its trunk: a crown this close to a known tree is that tree's)
+  const listed = placed.length, free = found.filter(([x, z, h]) => !taken(x, z, Math.max(3, Math.min(6, h * 0.35))));
+  for (const [x, z] of free) add({ x, z, trunk: 0, kind: null }, 'found');
   const trees = placed.map((t) => {
     let kind = t.kind;
     if (!kind) {
@@ -167,6 +172,6 @@ export function placeTrees({ city, others, buildings, at, log = () => {} }) {
     // (a crown keeps off the walls beside it)
     return [t.x, t.z, h, Math.min(w, Math.max(2, 2 * (wall(t.x, t.z, h * 0.35) + 0.5))), ...kind];
   });
-  log(`trees: ${trees.length}: ${count.city} of the City's and ${count.others} others, ${count.measured} with a measured height; left out ${count.old} of the City's in 2013, ${count.twice} mapped twice, ${count.indoors} inside a building; ${count.moved} moved out of a wall`);
+  log(`trees: ${trees.length}: ${count.city} of the City's, ${count.others} others and ${count.found} that only the survey shows (${found.length - free.length} crowns there belong to the ${listed} listed ones), ${count.measured} with a measured height; left out ${count.old} of the City's in 2013, ${count.twice} mapped twice, ${count.indoors} inside a building; ${count.moved} moved out of a wall`);
   return trees;
 }

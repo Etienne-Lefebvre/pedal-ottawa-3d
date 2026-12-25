@@ -19,6 +19,7 @@ import path from 'node:path';
 import { FRAME, WORLD_BOUNDS, lonLatToWorld, utmToWorld } from '../js/ottawa-frame.js';
 import { parseTerrain, gridHeight } from '../js/terrain-grid.js';
 import { placeTrees } from './place-trees.mjs';
+import { findTrees, treeGround } from './find-trees.mjs';
 import { toWorld, flat, geomPts, inFrame, ringArea, bbox, bboxInFrame, rdp, simplifyWay, closed, cleanRing, polygons, clipToFrame, cutAtFrame } from './osm-geometry.mjs';
 import { measureWidths } from './street-widths.mjs';
 import { placeSignals } from './traffic-signals.mjs';
@@ -698,7 +699,9 @@ for (const b of buildings) {
 {
   if (!fs.existsSync(source('ottawa_trees.json'))) throw new Error('tools/data/cache/ottawa_trees.json is missing: run tools/fetch-ottawa-trees.py');
   const city = readJson('ottawa_trees.json').trees.map(([E, N, species, trunk]) => ({ ...utmToWorld(E, N), species, trunk })).filter((t) => inFrame(t.x, t.z) && beyondArea(t.x, t.z) < MARGIN);
-  trees = placeTrees({ city, others: trees, buildings, at: readSurvey().at, log }).map(([x, z, h, w, ...kind]) => [r1(x), r1(z), r1(h), r1(w), ...kind]);
+  const survey = readSurvey(), [X0, Z0, X1, Z1] = WORLD_BOUNDS, size = { X0, Z0, W: X1 - X0, H: Z1 - Z0 };
+  const found = WIDE ? findTrees({ at: survey.cells, ...size, wanted: treeGround({ buildings, roads, railways, water, ...size }) }).filter(([x, z]) => beyondArea(x, z) < MARGIN) : []; // (the first ride keeps the trees it was approved with)
+  trees = placeTrees({ city, others: trees, found, buildings, at: survey.at, log }).map(([x, z, h, w, ...kind]) => [r1(x), r1(z), r1(h), r1(w), ...kind]);
 }
 
 // --- Traffic lights: poles on the corners of the junctions OpenStreetMap marks (tools/traffic-signals.mjs) -----------------
