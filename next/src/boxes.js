@@ -29,7 +29,7 @@ function materials(T) {
 export class Boxes {
   constructor(T) { this.T = T; this.tiles = new Map(); this.n = 0; }
   /** x, y, z: the corner at the start of the wall, on the wall, at the foot. tx, tz: the way along the wall; out from it is (-tz, tx). w, h, d: along, up, out. */
-  add(x, y, z, tx, tz, w, h, d, c, mat, kind = 0, seed = 0) { const k = Math.floor(x / TILE) + ',' + Math.floor(z / TILE); let t = this.tiles.get(k); if (!t) this.tiles.set(k, t = []); const a = Math.max(w, h), b = Math.min(w, h); t.push([x, y, z, tx, tz, w, h, d, c, mat, kind, seed & 1023, kind === 1 ? h : Math.max(b, Math.min(a, d))]); this.n++; }
+  add(x, y, z, tx, tz, w, h, d, c, mat, kind = 0, seed = 0, far = 0) { const k = Math.floor(x / TILE) + ',' + Math.floor(z / TILE); let t = this.tiles.get(k); if (!t) this.tiles.set(k, t = []); const a = Math.max(w, h), b = Math.min(w, h); t.push([x, y, z, tx, tz, w, h, d, c, mat, kind, seed & 1023, far || (kind === 1 ? h : Math.max(b, Math.min(a, d)))]); this.n++; }
   flush(group) {
     const U = unit(), [mat, depth] = materials(this.T); this.meshes = [];
     for (const [key, L] of this.tiles) {
