@@ -4,7 +4,7 @@ import { KERB } from './ground.js';
 import { LEVEL } from './land.js';
 import { deckWalls, levelAt, topAt } from './deck.js';
 // OpenStreetMap knows a neighbourhood only as a point. Its name is on the street sign this near to it, in metres, and nowhere else: farther away it would often be the wrong one, and the sign says Ottawa
-const REACH = { Centretown: 480, 'Byward Market': 290, Lowertown: 360, 'Sandy Hill': 480, 'Golden Triangle': 260 };
+const REACH = { Centretown: 480, 'Byward Market': 290, Lowertown: 260, 'Sandy Hill': 480, 'Golden Triangle': 260 };
 const C = 24, key = (i, j) => i * 73856 + j;
 class Grid { constructor(c = C) { this.c = c; this.m = new Map(); } cell(x, z) { return this.m.get(key(Math.floor(x / this.c), Math.floor(z / this.c))); }
   add(v, x1, z1, x2, z2) { const c = this.c; for (let i = Math.floor(Math.min(x1, x2) / c); i <= Math.floor(Math.max(x1, x2) / c); i++) for (let j = Math.floor(Math.min(z1, z2) / c); j <= Math.floor(Math.max(z1, z2) / c); j++) { const k = key(i, j); let a = this.m.get(k); if (!a) this.m.set(k, a = []); a.push(v); } }
