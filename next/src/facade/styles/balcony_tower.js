@@ -1,0 +1,14 @@
+// Apartment towers of 1960 to 1985: slabs of concrete or brick, sliding windows, a balcony for every flat.
+import { bar, balcony, bays, shops, isShop, storeys } from '../ottawa.js';
+export const meta = { id: 'balcony_tower', name: 'Apartment tower with balconies' };
+export function fits(p) { return p.wall === 'homes' ? 1 : 0; }
+function plan(f, h) { const p = f.plot, n = f.W < 2.4 ? 0 : Math.max(1, Math.round(f.W / h.range(p, 'b', 3.2, 3.9))), blind = f.W < 16 && f.W > 6 && h.chance(f, 'blind', .5) && !f.main; return { p, n: blind ? 0 : n, B: f.W / Math.max(1, n), shop: isShop(f), on: blind || f.W < 6 ? [] : bays(n, f, h), rail: p.rail ?? h.pick(p, 'rail', [0, 0, 1, 1, 0]) }; }
+export function layout(f, h) {
+  const { p, n, B, shop, on, rail } = plan(f, h), hs = h.storeys(f.H - .8), solids = [], c = p.color, brick = p.mat === 'red' ? 1 : p.mat === 'stock' ? 0 : 5, slab = brick === 5 ? h.tone(c, 1.04) : 0xb9b4a8, front = rail === 1 ? h.pick(p, 'fr', [h.tone(c, 1.06), h.tone(c, .82), 0xcfcabd, 0x8f8a80]) : 0x33383b;
+  const floors = hs.map((H, i) => ({ h: H, n, sills: false, win: { w: Math.min(1.9, B - 1), h: Math.min(1.35, H - 1.2), sill: .88, cols: 2, rows: 1, fw: .05, depth: .1 }, ...(on.length && i ? { doors: on.filter(b => b < 12), door: { w: Math.min(2.2, B - .8), h: 2.1, fan: 0, sill: .05, color: 0xc9c7c0, kind: 'glazed', depth: .1 } } : {}) }));
+  if (shop) floors[0] = { h: hs[0], shops: shops(f, h, hs[0], { paints: [0x24282b, 0x3a4044, 0x5a4c3c], unit: 6.6 }) }; else if (n) floors[0] = { h: hs[0], n, sills: false, win: { ...floors[0].win }, ...(f.main ? { doors: [n >> 1], door: { w: Math.min(2.6, B - .4), h: Math.min(2.6, hs[0] - .3), fan: .4, sill: .1, color: 0x2c3033, kind: 'glazed', depth: .3 } } : {}) };
+  for (const [y, H, i] of storeys(hs)) { if (brick === 5 || h.chance(p, 'edges', .5)) solids.push(bar(0, f.W, y - .16, y + .06, .035, slab)); let run = null; for (const b of [...on, -9]) { if (run && b === run[1] + 1) { run[1] = b; continue; } if (run) { const a = run[0] * B + .15, e = (run[1] + 1) * B - .15; balcony(solids, (a + e) / 2, e - a, y, 1.45, rail, slab, front); if (run[1] > run[0]) solids.push(bar((a + e) / 2 - .06, (a + e) / 2 + .06, y, y + H - .19, 1.4, slab)); } run = [b, b]; } }
+  solids.push(bar(0, f.W, f.H - .3, f.H + .02, .06, slab)); if (f.main && !shop && f.W > 7) { const x = ((n >> 1) + .5) * B; solids.push(bar(x - 2.4, x + 2.4, hs[0] - .5, hs[0] - .22, Math.min(2.6, Math.max(.8, f.pave - 1.6)), slab)); }
+  return { wall: brick === 5 ? 'concrete' : brick ? 'red' : 'stock', color: c, trim: slab, frame: h.pick(p, 'frame', [0xd6d4cc, 0x8e9294, 0x3a3f42]), dirt: h.range(p, 'dirt', .15, .5), cornice: null, floors, solids };
+}
+export function dress(f, h) { const { shop } = plan(f, h); if (shop) f.shopfront({ kind: 'plain', blinds: .1, signs: .2 }); }

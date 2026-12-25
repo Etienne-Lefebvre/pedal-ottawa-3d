@@ -481,7 +481,9 @@ def main():
 
 # ---------------------------------------------------------------- buildings
 # our kinds of walls (js/wall-colours.js) in the engine's materials: 0 stock brick, 1 red brick, 2 stucco, 3 stone, 4 glass, 5 concrete, 6 plain
-MAT = {0: 3, 1: 1, 2: 3, 3: 4, 6: 5, 7: 5, 8: 5, 9: 5, 10: 4, 11: 5, 12: 4, 13: 5}; GLASS = [0x6f8894, 0x7d9096, 0x5e7884, 0x8a979a, 0x566b78]
+MAT = {0: 3, 1: 1, 2: 3, 3: 4, 6: 5, 7: 5, 8: 5, 9: 5, 10: 4, 11: 5, 12: 3, 13: 5}; GLASS = [0x6f8894, 0x7d9096, 0x5e7884, 0x8a979a, 0x566b78]
+# what a building is for: 1 house, 2 flats, 3 offices and shops, 4 hotel, 5 school, university, public building, 6 garage or shed, 0 not said
+WHAT = {'house': 1, 'detached': 1, 'semidetached_house': 1, 'terrace': 1, 'apartments': 2, 'residential': 2, 'residence': 2, 'dormitory': 2, 'office': 3, 'commercial': 3, 'retail': 3, 'hotel': 4, 'university': 5, 'school': 5, 'public': 5, 'civic': 5, 'hospital': 5, 'college': 5, 'kindergarten': 5, 'government': 5, 'garage': 6, 'garages': 6, 'shed': 6}
 def buildings(d, nm):
     R, foot, at, abc, shops = [], [], [0], [], []
     for b in d['buildings']:
@@ -490,6 +492,7 @@ def buildings(d, nm):
         if mat == 1:
             r, g_, bl = colour >> 16, colour >> 8 & 255, colour & 255
             if r - g_ < 38 or g_ - bl > 32: mat = 0     # buff and brown brick
+        if b['style'] in (9, 11) and (colour >> 16) - (colour & 255) > 50: mat = 1 if (colour >> 16) - (colour >> 8 & 255) >= 38 else 0     # flats in brick, not concrete
         if church: mat = 6
         for p in b['parts']:
             ring, hs = p['r'], p['h']; x0, z0 = ring[0]; g = Polygon(ring, [h for h in hs if len(h) > 2]); g = g if g.is_valid else g.buffer(0)
@@ -513,9 +516,9 @@ def buildings(d, nm):
         for x, z, kind, name, osm in b['shops']:
             k = min((i for i in range(len(recs)) if recs[i][1] < 2.4 and not recs[i][9]), key=lambda i: polyg[i].boundary.distance(Point(x, z)), default=main); use[k] = max(use[k], 1 if kind != 'vacant' or not open_ else 0); shops.append((x, z, nm(name) if kind != 'vacant' else 0, first + k, ['vacant', 'restaurant', 'cafe', 'pub', 'bakery', 'grocery', 'pharmacy', 'bank', 'hair', 'books', 'boutique', 'other'].index(kind)))
         rc = 0x6f8f7d if b['roof'] == 'copper' else b['roof'] if isinstance(b['roof'], int) else -1
-        for i, r in enumerate(recs): R.append((*r, first + main, b['base'], b['levels'] or 0, b['known'], rc, use[i], nm(b['name']) if i == main else 0, b['style'], nm(b['shopStreet']), b['lobby'], b['hide']))
+        for i, r in enumerate(recs): R.append((*r, first + main, b['base'], b['levels'] or 0, b['known'], rc, use[i], nm(b['name']) if i == main else 0, b['style'], nm(b['shopStreet']), b['lobby'], b['hide'], WHAT.get(b['kind'], 0), b['glass'] or 0, {'': 0, 'white': 1, 'panels': 2}[b['rail']]))
     p = Pack(); p.polylines('ring', [r for f in foot for r in f]); p.add('rings', np.cumsum([0] + [len(f) for f in foot]).astype(np.uint32)); col = lambda i, t: np.array([r[i] for r in R]).astype(t)
-    for k, i, t in (('h', 0, 'float32'), ('mh', 1, 'float32'), ('rh', 2, 'float32'), ('mat', 3, 'uint8'), ('col', 4, 'int32'), ('seed', 5, 'uint16'), ('lm', 6, 'uint8'), ('main', 10, 'uint32'), ('base', 11, 'float32'), ('levels', 12, 'uint8'), ('known', 13, 'uint8'), ('rcol', 14, 'int32'), ('use', 15, 'uint8'), ('name', 16, 'uint32'), ('style', 17, 'uint8'), ('shopst', 18, 'uint32'), ('lobby', 19, 'uint8'), ('hide', 20, 'uint8')): p.add(k, col(i, t))
+    for k, i, t in (('h', 0, 'float32'), ('mh', 1, 'float32'), ('rh', 2, 'float32'), ('mat', 3, 'uint8'), ('col', 4, 'int32'), ('seed', 5, 'uint16'), ('lm', 6, 'uint8'), ('main', 10, 'uint32'), ('base', 11, 'float32'), ('levels', 12, 'uint8'), ('known', 13, 'uint8'), ('rcol', 14, 'int32'), ('use', 15, 'uint8'), ('name', 16, 'uint32'), ('style', 17, 'uint8'), ('shopst', 18, 'uint32'), ('lobby', 19, 'uint8'), ('hide', 20, 'uint8'), ('what', 21, 'uint8'), ('glass', 22, 'uint8'), ('rail', 23, 'uint8')): p.add(k, col(i, t))
     p.add('roof', np.array([7 if r[7] else 0 if not r[2] else 1 for r in R], np.uint8)); p.add('rdir', np.full(len(R), -1, np.float32)); p.add('plane.at', at, np.uint32); p.add('plane.abc', np.array(abc, np.float32).ravel()); p.add('shops', np.array(shops, np.float32).ravel())
     log('buildings', len(d['buildings']), 'in', len(R), 'parts, materials', dict(Counter(r[3] for r in R)), 'shops', len(shops)); p.save('buildings.json')
 if __name__ == '__main__': main()
