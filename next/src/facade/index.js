@@ -38,4 +38,5 @@ import * as s6 from './styles/balcony_tower.js';
 import * as s7 from './styles/condo.js';
 import * as s8 from './styles/glass_tower.js';
 import * as s9 from './styles/court.js';
-export const STYLES = { redbrick_house: s0, garage: s1, walkup: s2, main_street: s3, stone_block: s4, precast: s5, balcony_tower: s6, condo: s7, glass_tower: s8, court: s9 };
+import * as s10 from './styles/seen.js';
+export const STYLES = { redbrick_house: s0, garage: s1, walkup: s2, main_street: s3, stone_block: s4, precast: s5, balcony_tower: s6, condo: s7, glass_tower: s8, court: s9, seen: s10 };

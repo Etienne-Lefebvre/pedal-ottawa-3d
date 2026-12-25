@@ -2,6 +2,7 @@
 // What a wall looks like comes from the engine: a style (src/facade/styles) lays it out, the shader (src/facade/shader.js) draws it, and near the rider it gets
 // real mouldings (src/facade/relief.js). The vertex buffer, the things on the roofs and obb() are Boris Bikes' own (MIT, see LICENSE-boris-bikes); the rest is new,
 // because theirs guesses rows of houses and roofs that Ottawa's map already knows.
+import { lookOf } from '../ours/js/look.js';
 import * as THREE from 'three';
 import { hash, clamp } from './data.js';
 import { wallSurface } from './facade/surface.js';
@@ -31,6 +32,7 @@ class Buf {
 
 /** The kinds of walls in the data (js/wall-colours.js of the current ride). */
 const COPPER = 0x6f8f7d; // the roof colour that stands for copper (next/tools/build_map.py)
+const LOOKS = []; // the words of js/seen-walls.js, once they were read
 const WALL = ['stone', 'brick', 'granite', 'glass', 'glass', 'glass', 'ribbon', 'grid', 'piers', 'homes', 'condo', 'wide', 'strips', 'blank'];
 const LIST = Object.values(STYLES).map(s => ({ s, k: Math.floor(hash(s.meta.id.length * 77 + s.meta.id.charCodeAt(0), s.meta.id.charCodeAt(1) * 31 + s.meta.id.charCodeAt(s.meta.id.length - 1)) * 9999) }));
 
@@ -49,12 +51,12 @@ export class City {
   update(x, z, high, ms, y) { for (const b of this.blocks.values()) b.boxes.update(x, z, y); return this.relief.update(x, z, high, ms); }
 }
 /** The streets as the houses ask for them. How many streets meet at a node is counted once, for the whole city. */
-function roadsOf(S) { const deg = new Uint8Array(S.nodes.length / 2); for (let e = 0; e < S.n; e++) { deg[S.a[e]]++; deg[S.b[e]]++; } return { S, deg, names: S.names }; }
+function roadsOf(S) { const deg = new Uint8Array(S.nodes.length / 2); for (let e = 0; e < S.n; e++) { deg[S.a[e]]++; deg[S.b[e]]++; } return { S, deg, names: S.names, looks: S.looks }; }
 /** Those near one block. */
-function near({ S, deg, names }, [x0, z0, x1, z1]) { const seen = new Set(), r = Math.hypot(x1 - x0, z1 - z0) / 2 + 60; for (const i of S.grid.near((x0 + x1) / 2, (z0 + z1) / 2, r)) seen.add(S.segs[i][0]); const L = [...seen].sort((a, b) => a - b), E = new S.edges.constructor(L.length * 8); L.forEach((e, i) => E.set(S.edges.subarray(e * 8, e * 8 + 8), i * 8)); return { head: { names }, deg, get: () => E, lines: () => ({ n: L.length, of: i => S.pts.of(L[i]) }) }; }
+function near({ S, deg, names, looks }, [x0, z0, x1, z1]) { const seen = new Set(), r = Math.hypot(x1 - x0, z1 - z0) / 2 + 60; for (const i of S.grid.near((x0 + x1) / 2, (z0 + z1) / 2, r)) seen.add(S.segs[i][0]); const L = [...seen].sort((a, b) => a - b), E = new S.edges.constructor(L.length * 8); L.forEach((e, i) => E.set(S.edges.subarray(e * 8, e * 8 + 8), i * 8)); return { head: { names, looks }, deg, get: () => E, lines: () => ({ n: L.length, of: i => S.pts.of(L[i]) }) }; }
 
 function* houses(pack, sp, city, self, group) {
-  const T = city.T, signs = self.signs = makeSigns(pack.get('shops').length / 5); const G = Object.fromEntries(['h', 'mh', 'mat', 'col', 'rcol', 'roof', 'seed', 'lm', 'main', 'base', 'levels', 'lobby', 'hide', 'style', 'known', 'what', 'glass', 'rail', 'room', 'shopst', 'plane.at', 'plane.abc', 'shops', 'rings'].map(k => [k, pack.get(k)])), ring = pack.lines('ring'), N = pack.head.own /* the rest are the houses next to this block, only as outlines */, names = sp.head.names;
+  const T = city.T, signs = self.signs = makeSigns(pack.get('shops').length / 5); const G = Object.fromEntries(['h', 'mh', 'mat', 'col', 'rcol', 'roof', 'seed', 'lm', 'main', 'base', 'levels', 'lobby', 'hide', 'style', 'known', 'what', 'glass', 'rail', 'room', 'look', 'shopst', 'plane.at', 'plane.abc', 'shops', 'rings'].map(k => [k, pack.get(k)])), ring = pack.lines('ring'), N = pack.head.own /* the rest are the houses next to this block, only as outlines */, names = sp.head.names;
   const tiles = new Map(), frontTex = self.front = { value: null }, mat = self.mat = wallMat(T, signs.tex, frontTex), survey = new Survey(pack, sp), records = new Records(), relief = city.relief, walls = self.walls, styled = city.styled, boxes = self.boxes = new Boxes(city.box); relief.enter(self, signs.tex); yield;
   const parts = new Map(); for (let i = 0; i < N; i++) { const m = G.main[i]; if (!parts.has(m)) parts.set(m, []); parts.get(m).push(i); } const order = [...parts.keys()];
   const shops = new Map(); for (let i = 0; i < G.shops.length; i += 5) { const m = G.main[G.shops[i + 3]]; if (!shops.has(m)) shops.set(m, []); shops.get(m).push({ x: G.shops[i], z: G.shops[i + 1], name: G.shops[i + 2] ? names[G.shops[i + 2] - 1] : '', kind: KINDS[G.shops[i + 4]] }); }
@@ -125,7 +127,7 @@ function* houses(pack, sp, city, self, group) {
     // one style for the whole building, chosen by its best front
     let best = 0, front = null; for (const r of runs) { if (r[0].k !== 2 || r[0].from > .5) continue; let L = 0, e = -1, pave = 99; for (const w of r) { L += w.L; if (w.pave < pave) { pave = w.pave; e = w.e; } } r.e = e; const s = Math.min(L, 16) * (e < 0 ? .5 : 1.6 - survey.rank(e) * .1); if (s > best) { best = s; front = r; } }
     const e0 = front ? front.e : -1, street = survey.street(e0), rank = survey.rank(e0), st = G.shopst[m] ? names[G.shopst[m] - 1] : '', shop = here.length > 0 || !!st, len = front ? front.reduce((s, w) => s + w.L, 0) : Math.max(bb.w, bb.d), storey = storeysOf(high, G.levels[m], mm, shop);
-    const plot = { wall: WALL[G.style[m]] || 'brick', known: !!G.known[m], what: G.what[m], glass: G.glass[m], rail: [undefined, 0, 1][G.rail[m]], room: G.room[m] / 10, lift, id: m, y0: 0, seed, m: mm, mat: MATS[mm], use: shop ? 'shop' : 'house', H: high, area, district: '', street, rank, grand: false, sure: true, map: 0, x: bb.x, z: bb.z, sign: -1, count: 1, index: 0, W: len, D: Math.min(bb.w, bb.d), corner: false, roof: isFlat(M) ? 'parapet' : 'pitched', storey, levels: storey.n }; plot.era = era(mm, high, area, seed); city.plots++;
+    const look = G.look?.[m] ? LOOKS[G.look[m] - 1] ??= lookOf(sp.head.looks[G.look[m] - 1]) : null, plot = { look, wall: WALL[G.style[m]] || 'brick', known: !!G.known[m], what: G.what[m], glass: G.glass[m], rail: [undefined, 0, 1][G.rail[m]], room: G.room[m] / 10, lift, id: m, y0: 0, seed, m: mm, mat: MATS[mm], use: shop ? 'shop' : 'house', H: high, area, district: '', street, rank, grand: false, sure: true, map: 0, x: bb.x, z: bb.z, sign: -1, count: 1, index: 0, W: len, D: Math.min(bb.w, bb.d), corner: false, roof: isFlat(M) ? 'parapet' : 'pitched', storey, levels: storey.n }; plot.era = era(mm, high, area, seed); city.plots++;
     const styles = new Map(), dressed = q => { const k = matOf(q), c = G.col[q.i], id = k * 16777216 + c; if (!styles.has(id)) { const p = { ...plot, m: k, mat: MATS[k], color: dull(c, k) }; if (k === 4 && !/glass|condo/.test(p.wall)) p.wall = 'glass'; p.era = era(k, high, area, seed); p.style = choose(p); styles.set(id, p); } return styles.get(id); };
     // the shops go to the walls nearest to where the map has them
     const F = []; for (const r of runs) { const w = r[0], q = P[w.part], len = r.reduce((s, v) => s + v.L, 0); if (church || q.n || w.k === 0 || len < .9 || w.eave - w.from < 2.2) continue; const n = r.length, pts = []; for (let k = 0; k <= n; k++) pts.push(...(k === 0 ? r[n - 1].b : r[n - k].a)); const nl = starts.get(w.part + ':' + at(...r[n - 1].b)), nr = ends.get(w.part + ':' + at(...w.a)), turn = v => v && v !== w && v.k === 2 && w.k === 2 && Math.abs(v.eave - w.eave) < .3 && Math.abs(v.from - w.from) < .3 ? v.n : 0; let e = -1, pave = 99; for (const v of r) if (v.pave < pave) { pave = v.pave; e = v.e; }
