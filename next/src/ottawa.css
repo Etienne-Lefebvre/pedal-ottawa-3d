@@ -10,3 +10,6 @@
 .shot { display: block; width: min(420px, 100%); aspect-ratio: 4 / 3; object-fit: cover; margin: 6px 0 0 }
 .src { font-size: 13px; color: #55524a } .sights .src a { font-weight: 500 }
 @media (max-width: 640px) { .card nav { padding: 8px 12px 0; gap: 0 } .card nav button { padding: 0 8px; font-size: 15px } .card header { padding: 12px 18px } .card h2 { font-size: 24px } }
+.map .back { position: absolute; right: 20px; top: 20px; z-index: 4 } .map .back button { pointer-events: auto; height: 44px; padding: 0 17px; border-radius: 22px; background: #14161ae6; color: #fff; font-weight: 600 } .map .back button:hover { background: #14161a }
+.goal .drop { display: none; pointer-events: auto; flex: none; width: 44px; height: 44px; margin: 0 -12px 0 auto } .goal .drop svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round } .touch .goal .drop { display: grid; place-items: center }
+@media (max-width: 640px) { #ui:has(.goal:not(.off)) .toast { top: 172px } .touch .hint { left: 12px; transform: none; max-width: calc(100vw - 108px) } .map .back { right: 12px; top: 12px } }

@@ -13,7 +13,7 @@ export async function loadNames() { try { names = await (await fetch('./data/fre
 export const place = n => (lang.id === 'fr' ? names.fr : names.en)[n] ?? n;
 
 /** "near rue Bank" wants its article in French: près de la rue Bank, de l’avenue Gladstone, du pont Alexandra. */
-export const near = n => { const t = place(n); if (lang.id !== 'fr') return 'near ' + t; const w = t.split(' ')[0].toLowerCase(); return 'près ' + (/^(rue|promenade|place|ruelle|passerelle)$/.test(w) ? 'de la ' + t : /^(avenue|autoroute|allée)$/.test(w) ? 'de l’' + t : /^(chemin|pont|parc|sentier|croissant)$/.test(w) ? 'du ' + t : 'de ' + t); };
+export const near = n => { const t = place(n); if (lang.id !== 'fr') return 'near ' + t; const w = t.split(' ')[0].toLowerCase(); return 'près ' + (/^(rue|route|promenade|place|ruelle|passerelle)$/.test(w) ? 'de la ' + t : /^(avenue|autoroute|allée)$/.test(w) ? 'de l’' + t : /^(chemin|pont|parc|sentier|croissant|privé)$/.test(w) ? 'du ' + t : 'de ' + t); };
 
 export const num = (x, digits = 0) => x.toLocaleString(lang.id === 'fr' ? 'fr-CA' : 'en-CA', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 export const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
