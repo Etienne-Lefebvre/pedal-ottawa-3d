@@ -13,7 +13,7 @@ export { Grid };
 export class Streets {
   constructor(pack, ground, walls, gp) {
     this.names = pack.head.names; this.hoods = pack.head.hoods; this.nodes = pack.get('nodes'); this.pts = pack.lines('edge'); const E = pack.get('edges'), n = this.n = E.length / 8;
-    this.a = new Int32Array(n); this.b = new Int32Array(n); this.name = new Int32Array(n); this.rank = new Uint8Array(n); this.one = new Uint8Array(n); this.w = new Float32Array(n); this.len = new Float32Array(n); this.speed = new Uint8Array(n); /* 1: this street is a bridge */ this.up = new Uint8Array(n); this.lanes = pack.get('lanes'); this.adj = Array.from({ length: this.nodes.length / 2 }, () => []); this.grid = new Grid(); this.segs = [];
+    this.a = new Int32Array(n); this.b = new Int32Array(n); this.name = new Int32Array(n); this.rank = new Uint8Array(n); this.one = new Uint8Array(n); this.w = new Float32Array(n); this.len = new Float32Array(n); this.speed = new Uint8Array(n); /* 1: this street is a bridge */ this.up = new Uint8Array(n); this.lanes = pack.get('lanes'); this.bike = pack.get('bike'); this.adj = Array.from({ length: this.nodes.length / 2 }, () => []); this.grid = new Grid(); this.segs = [];
     for (let e = 0; e < n; e++) { [this.a[e], this.b[e], this.name[e], this.rank[e], this.one[e]] = E.subarray(e * 8, e * 8 + 5); this.w[e] = E[e * 8 + 5] / 10; this.up[e] = E[e * 8 + 6]; this.speed[e] = E[e * 8 + 7]; const p = this.pts.of(e); let s = 0; for (let k = 0; k < p.length / 2 - 1; k++) { const x1 = p[k * 2], z1 = p[k * 2 + 1], x2 = p[k * 2 + 2], z2 = p[k * 2 + 3], L = Math.hypot(x2 - x1, z2 - z1); if (L > 1e-3) { this.grid.add(this.segs.length, x1, z1, x2, z2); this.segs.push([e, x1, z1, x2, z2, L, s]); } s += L; } this.len[e] = s; this.adj[this.a[e]].push(e); this.adj[this.b[e]].push(e); }
     const W = pack.lines('walk'), wn = pack.get('walkname'); this.wgrid = new Grid(); this.wsegs = []; for (let i = 0; i < W.n; i++) { const p = W.of(i); for (let k = 0; k < p.length / 2 - 1; k++) { this.wgrid.add(this.wsegs.length, p[k * 2], p[k * 2 + 1], p[k * 2 + 2], p[k * 2 + 3]); this.wsegs.push([wn[i], p[k * 2], p[k * 2 + 1], p[k * 2 + 2], p[k * 2 + 3]]); } }
     // what is solid, once for the ground and once for the bridges
@@ -34,8 +34,10 @@ export class Streets {
     let cross = 0, cd = 170; for (const i of this.grid.near(x, z, 170)) { const g = this.segs[i], q = this.name[g[0]]; if (!q || q === nm || this.rank[g[0]] > 6) continue; const mx = (g[1] + g[3]) / 2 - x, mz = (g[2] + g[4]) / 2 - z, d = Math.hypot(mx, mz), f = (mx * fx + mz * fz) / (d || 1), c = d * (1.35 - f * .5); if (c < cd && this.touches(g[0], nm)) { cd = c; cross = q; } }
     let h = '', hd = 1e9; for (const q of this.hoods) { const d = Math.hypot(q[0] - x, q[1] - z); if (d < hd) { hd = d; h = q[2]; } } return { street: nm ? this.names[nm - 1] : '', cross: cross ? this.names[cross - 1] : '', hood: h };
   }
+  /** What street e leaves to cars, in metres to the right of its line as it is drawn: from, to. The rest are bike lanes. */
+  span(e) { const w = this.w[e] / 2, b = this.bike; return [b[e * 4] / 10 - w, w - b[e * 4 + 1] / 10]; }
   /** Lanes one way on street e, and how wide each is. A third lane of a two-way street is for turning, and nobody drives in it. */
-  ways(e) { const n = Math.max(1, this.lanes[e] || 1), one = this.one[e], k = one ? n : Math.max(1, Math.floor(n / 2)); return [k, Math.min(3.7, this.w[e] / (one ? k : Math.max(2, n)))]; }
+  ways(e) { const [a, b] = this.span(e), W = b - a, one = this.one[e], n = b - a < this.w[e] ? Math.max(1, Math.min(this.lanes[e] || 1, Math.floor(W / 2.6))) : Math.max(1, this.lanes[e] || 1), k = one ? n : Math.max(1, Math.floor(n / 2)); return [k, Math.min(3.7, W / (one ? k : Math.max(2, n)))]; }
   group(yaw) { return greenGroup(yaw); }
   touches(e, nm) { for (const v of [this.a[e], this.b[e]]) for (const q of this.adj[v]) if (this.name[q] === nm) return true; return false; }
   post(x, z, r, up) { this.on(up).posts.add([x, z, r], x - r, z - r, x + r, z + r); }

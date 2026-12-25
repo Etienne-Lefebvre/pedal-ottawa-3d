@@ -1,10 +1,11 @@
 // Road markings the way Ontario paints them: yellow between the two directions, white dashes between lanes that go the same way, a stop bar
 // across the lanes that arrive, and crosswalks as two lines, a ladder or bars. All paint is one material and one mesh per block.
-// Everything here follows from the map: lanes, traffic lights, stop signs and the look of each crosswalk are OpenStreetMap's. Bike lanes and arrows aren't here yet.
+// Everything here follows from the map: lanes, traffic lights, stop signs and the look of each crosswalk are OpenStreetMap's. Bike lanes: cycling.js.
 import * as THREE from 'three';
 import { hash } from '../data.js';
 import { Grid } from '../streets.js';
 import { drape, on } from '../land.js';
+import { paintLanes, paintTracks } from './cycling.js';
 export const WHITE = [150, 148, 140], YELLOW = [150, 96, 14]; // out of 255, as light reflected (not screen values)
 const BL = 512, Y = .010;
 
@@ -40,12 +41,14 @@ export function markings({ S, gp, sp, cross }) {
   });
   // ---- lines along the street, between the stop bars at its two ends and never through a crosswalk
   for (let e = 0; e < S.n; e++) {
-    const r = S.rank[e], L = S.len[e]; if (r > 5) continue; P.up = S.up[e]; const [n, lw] = S.ways(e), one = S.one[e], both = !one && r < 4 && S.w[e] > 6; if (!both && n < 2) continue;
+    const r = S.rank[e], L = S.len[e]; const bikes = S.bike[e * 4 + 2] || S.bike[e * 4 + 3]; if (r > 5 && !bikes) continue; P.up = S.up[e]; const [n, lw] = S.ways(e), [A, B] = S.span(e), mid = (A + B) / 2, one = S.one[e], both = !one && r < 4 && B - A > 6; if (!both && n < 2 && !bikes) continue;
     const gaps = (on.get(e) || []).sort((a, b) => a - b), pieces = []; let a = trim[e * 2]; for (const s of [...gaps, 1e9]) { const b = Math.min(L - trim[e * 2 + 1], s - 2.6); if (b - a > 2.5) pieces.push([a, b]); a = Math.max(a, s + 2.6); }
-    for (const [a, b] of pieces) { const p = cutLine(S.pts.of(e), a, b); if (!p) continue; if (both) for (const off of n > 1 ? [-.12, .12] : [0]) P.line(p, off, .11, YELLOW, age(e)); if (one) for (let i = 1; i < n; i++) dash(p, (i - n / 2) * lw, age(e, 2)); else for (let i = 1; i < n; i++) { dash(p, i * lw, age(e, 2)); dash(p, -i * lw, age(e, 2)); } }
+    for (const [a, b] of pieces) { const p = cutLine(S.pts.of(e), a, b); if (!p) continue; if (both) for (const off of n > 1 ? [-.12, .12] : [0]) P.line(p, mid + off, .11, YELLOW, age(e)); if (one) for (let i = 1; i < n; i++) dash(p, mid + (i - n / 2) * lw, age(e, 2)); else for (let i = 1; i < n; i++) { dash(p, mid + i * lw, age(e, 2)); dash(p, mid - i * lw, age(e, 2)); } if (bikes) paintLanes(P, S, e, p, a, age(e, 3)); }
   }
   // ---- stop bars, over the half of the street that arrives
-  for (let i = 0; i < stops.length; i += 7) { const [x, z, yaw, w, e] = stops.subarray(i, i + 7), dx = Math.cos(yaw), dz = Math.sin(yaw), lo = S.one[e] ? -w / 2 + EDGE : .15, hi = w / 2 - EDGE, m = (lo + hi) / 2; if (S.rank[e] > 6 || hi - lo < 1) continue; P.mark(x - dz * m, z + dx * m, -dz, dx, hi - lo, .45, WHITE, age(e, 5)); }
+  for (let i = 0; i < stops.length; i += 7) { const [x, z, yaw, w, e] = stops.subarray(i, i + 7), dx = Math.cos(yaw), dz = Math.sin(yaw), q = S.at(e, S.along(e, x, z), o), d = q.dx * dx + q.dz * dz < 0 ? -1 : 1, [A, B] = S.span(e), b = d > 0 ? B : -A, a = d > 0 ? A : -B, bar = (lo, hi) => { const m = (lo + hi) / 2; if (hi - lo > .8) P.mark(x - dz * m, z + dx * m, -dz, dx, hi - lo, .45, WHITE, age(e, 5)); }; if (S.rank[e] > 6) continue; P.up = S.up[e]; bar(S.one[e] ? a + EDGE : (a + b) / 2 + .15, b - EDGE); if (b < w / 2 - 1) bar(b + .5, w / 2 - EDGE); }
+  { const H = sp.lines('hwy'), q = sp.get('hwyat'); for (let i = 0; i < H.n; i++) { const [w10, n, up] = q.subarray(i * 3, i * 3 + 3), p = H.of(i), w = w10 / 20 - .55, lw = Math.min(3.7, 2 * w / n); P.up = up; P.line(p, -w, .11, YELLOW, .24); P.line(p, w, .11, WHITE, .24); for (let k = 1; k < n; k++) dash(p, (k - n / 2) * lw, .26); } }
+  paintTracks(P, sp, (x, z) => cross.some(c => Math.hypot(c.x - x, c.z - z) < 4));
   return P;
 }
 /** The piece of a flat polyline between two distances. */

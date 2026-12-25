@@ -7,7 +7,8 @@ import fs from 'node:fs'; import path from 'node:path'; import { ours, CACHE } f
 const read = f => JSON.parse(fs.readFileSync(path.join(CACHE, f), 'utf8'));
 const { CITY_DATA: C } = await ours('js/ottawa-geodata.js'), { lonLatToWorld, utmToWorld, FRAME } = await ours('js/ottawa-frame.js'), { wallsOf } = await ours('js/wall-colours.js');
 const { groundHeight, waterSurfaceHeight } = await ours('js/terrain.js'), { LOCKS, toLocks, fromLocks } = await ours('js/ottawa-locks.js'), { standBuilding } = await ours('js/terrain-grid.js');
-const { mainHeight } = await ours('js/building-shapes.js');
+const { mainHeight } = await ours('js/building-shapes.js'), { LANDMARK_MODELS } = await ours('js/landmark-models.js');
+const built = new Map(LANDMARK_MODELS.flatMap(l => [...l.buildings.map(id => [id, 1]), ...(l.open || []).map(id => [id, 2])])); // the buildings a model stands in for (next/src/sights.js)
 const zero = Math.round(groundHeight(0, 0) * 100) / 100; // Laurier at Elgin counts as 0
 const r2 = v => Math.round(v * 100) / 100, [X0, Z0, X1, Z1] = C.meta.bounds, inside = (x, z, m = 0) => x > X0 + m && x < X1 - m && z > Z0 + m && z < Z1 - m, pairs = f => Array.from({ length: f.length / 2 }, (_, i) => [f[i * 2], f[i * 2 + 1]]);
 const world = (lon, lat) => { const p = lonLatToWorld(lon, lat); return [p.x, p.z]; }, num = v => { const m = /-?\d+(\.\d+)?/.exec(v ?? ''); return m ? +m[0] : undefined; };
@@ -15,13 +16,18 @@ const world = (lon, lat) => { const p = lonLatToWorld(lon, lat); return [p.x, p.
 // ---------- streets and paths: the widths and names of the city data on the full points and junctions of OpenStreetMap
 const osm = read('osm_geneva.json').elements, tags = new Map(), at = new Map();
 for (const e of osm) if (e.type === 'way' && e.nodes && e.geometry) { tags.set('w' + e.id, e.tags || {}); e.nodes.forEach((n, i) => { const g = e.geometry[i]; if (g && !at.has(n)) at.set(n, world(g.lon, g.lat)); }); }
+// (painted bike lanes on the left and right of a street: L along it, l against it; S where bikes and cars share a lane, marked with arrows)
+const lanesOf = (r, t) => { const both = t['cycleway:both'] || t.cycleway, c = ['left', 'right'].map((k, i) => { const v = r.cyc?.[i]; return v && v !== '-' ? v : (t['cycleway:' + k] || both) === 'shared_lane' ? 'S' : '-'; }); if (r.reverse) c.reverse(); return c.join(''); };
+const metres = p => { let s = 0; for (let i = 1; i < p.length; i++) s += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return s; };
+// (the curbs beside the protected lanes, as metres along the way and the side they are on: tools/bike-lanes.mjs found them)
+const separators = (r, p) => { const L = metres(pairs(r.pts)), k = metres(p) / L; return (r.sep || []).map(([a, b, side]) => r.reverse ? [r2((L - b) * k), r2((L - a) * k), -side] : [r2(a * k), r2(b * k), side]); };
 const lost = [], ways = C.roads.map(r => {
   const id = r.id.replace(/-\d+$/, ''), t = tags.get(id) || {}, ends = pairs(r.pts); let n = r.nodeIds, p = n.map((k, i) => at.get(k) ?? (i === 0 ? ends[0] : i === n.length - 1 ? ends[ends.length - 1] : null));
   if (!n.length || p.some(q => !q)) { lost.push(r.id); p = ends; n = ends.map((_, i) => r.id + ':' + i); }
   let one = r.oneway ? 1 : 0; if (r.reverse) { n = [...n].reverse(); p = [...p].reverse(); } const kind = r.kind.replace(/_link$/, '');
   const speed = num(t.maxspeed) ?? ({ motorway: 100, primary: 50, secondary: 50, tertiary: 50, unclassified: 50, residential: 40, living_street: 20, pedestrian: 10 }[kind] ?? 20);
-  return { id: r.id, kind, link: /_link$/.test(r.kind) ? 1 : 0, name: r.name || '', w: r.width, one, lanes: r.lanes, speed, bridge: r.bridge ? 1 : 0, tunnel: r.tunnel ? 1 : 0, passage: t.tunnel === 'building_passage' ? 1 : 0, layer: r.layer, service: t.service || '', access: t.access || t.motor_vehicle || '', surface: t.surface || '', walk: t.footway || '',
-    cyc: r.reverse && r.cyc ? r.cyc[1] + r.cyc[0] : r.cyc || '', gate: r.gate ?? -1, inStreet: r.street ? 1 : 0, area: t.area === 'yes' ? 1 : 0, ys: (r.ys || []).map(y => r2(y - zero)), n: n.map(String), p: p.map(([x, z]) => [r2(x), r2(z)]) };
+  return { id: r.id, kind, link: /_link$/.test(r.kind) ? 1 : 0, name: r.name || '', w: r.width, one, lanes: r.lanes, speed, bridge: r.bridge ? 1 : 0, tunnel: r.tunnel ? 1 : 0, passage: t.tunnel === 'building_passage' ? 1 : 0, layer: r.layer, service: t.service || '', access: t.access || t.motor_vehicle || '', surface: t.surface || '', walk: t.footway || '', steps: num(t.step_count) || 0, rail: t.handrail === 'yes' || t['handrail:left'] === 'yes' || t['handrail:right'] === 'yes' || t['handrail:center'] === 'yes' ? 1 : 0,
+    cyc: lanesOf(r, t), bike: r.bike ? r.reverse ? [r.bike[1], r.bike[0]] : r.bike : [0, 0], centre: r.centre ? 1 : 0, sep: separators(r, p), gate: r.gate ?? -1, inStreet: r.street ? 1 : 0, area: t.area === 'yes' ? 1 : 0, ys: (r.ys || []).map(y => r2(y - zero)), n: n.map(String), p: p.map(([x, z]) => [r2(x), r2(z)]) };
 });
 
 // ---------- water: every stretch at its own level; the flight of locks is cut into its chambers by the build
@@ -38,7 +44,7 @@ const kinds = C.meta.shopKinds, buildings = C.buildings.filter(b => b.ring?.leng
   const ring = pairs(b.ring), A = area(ring), seed = (b.styleSeed || b.id).split('').reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) | 0, 701), rand = mulberry(seed); rand(); const height = Math.max(.15, b.h || (b.levels || 6) * 3.4), wall = wallsOf(b, height, A, rand);
   const outline = ring.map((a, i) => ({ a: { x: a[0], z: a[1] }, b: { x: ring[(i + 1) % ring.length][0], z: ring[(i + 1) % ring.length][1] }, street: false })), tall = b.parts ? mainHeight(b.parts) : height, base = standBuilding(outline, { height: tall, storey: 3.5, groundAt: groundHeight }).top - tall;
   const shops = []; for (let i = 0; i < (b.shops || []).length; i += 3) { const [x, z, k] = b.shops.slice(i, i + 3); let best = null, bd = .35; for (const s of shopNames) { const d = Math.hypot(s.x - x, s.z - z); if (d < bd) { bd = d; best = s; } } shops.push([x, z, kinds[k], best?.name || '', best?.kind || '']); }
-  return { id: b.id, name: b.name || '', kind: b.kind, seed: seed >>> 0 & 65535, base: r2(base - zero), h: height, levels: wall.levels ?? b.levels ?? 0, modelled: b.modelled ? 1 : 0, known: wall.source ? 1 : 0, style: wall.style, colour: wall.colour, glass: wall.glass ?? null, roof: wall.roof ?? (b.roofMaterial === 'copper' ? 'copper' : null), shopStreet: wall.shops || '', lobby: wall.lobby ? 1 : 0, material: b.material || '', shops,
+  return { id: b.id, name: b.name || '', kind: b.kind, seed: seed >>> 0 & 65535, base: r2(base - zero), h: height, levels: wall.levels ?? b.levels ?? 0, hide: built.get(b.id) || 0, known: wall.source ? 1 : 0, style: wall.style, colour: wall.colour, glass: wall.glass ?? null, roof: wall.roof ?? (b.roofMaterial === 'copper' ? 'copper' : null), shopStreet: wall.shops || '', lobby: wall.lobby ? 1 : 0, material: b.material || '', shops,
     parts: (b.parts || [{ r: b.ring, h: b.holes, p: [[height, 0, 0]] }]).map(p => ({ r: pairs(p.r), h: (p.h || []).map(pairs), y: p.y || 0, p: p.p, m: p.m || 0, n: p.n || 0, g: p.g || 0, w: typeof p.w === 'string' ? parseInt(p.w.replace('#', ''), 16) : p.w ?? null })) };
 });
 

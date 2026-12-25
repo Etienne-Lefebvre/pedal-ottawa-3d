@@ -59,6 +59,24 @@ def buf(g, d, **k):
         try: return g.buffer(d, **kw)
         except shapely.errors.GEOSException: g = shapely.set_precision(g, .02)
     return unary_union([p.buffer(d, quad_segs=1) for p in polys(g)])
+def bike_sides(w):
+    """what a street leaves to bikes on its left and right, in tenths of a metre, and what is painted there: 0 nothing, 1 a lane along the street, 2 a lane against it, 3 and 4 arrows in the car lane"""
+    out = [int(round(v * 10)) for v in w['bike']]
+    for right, c in enumerate(w['cyc'] or '--'):
+        along = (right or w['one']) == (not c.islower()); out.append(0 if c not in 'LlS' else (1 if along else 2) + (2 if c == 'S' else 0))
+    return out
+def cycling(s, d):
+    """the bike paths and protected lanes, the curbs between those lanes and the traffic, and where bikes cross a street"""
+    T = [w for w in d['ways'] if w['kind'] == 'cycleway' and w['on'] and w['line'].length > 4]; s.polylines('track', [np.asarray(w['p'], np.float32) for w in T]); s.add('trackat', [v for w in T for v in (int(round(w['w'] * 10)), w['one'], w['centre'], w['inStreet'], 1 if w['up'] else 0)], np.uint8)
+    M = [w for w in d['ways'] if w['kind'] == 'motorway' and w['on'] and w['line'].length > 8]; s.polylines('hwy', [np.asarray(w['p'], np.float32) for w in M]); s.add('hwyat', [v for w in M for v in (int(round(w['w'] * 10)), w['lanes'] or 1, 1 if w['up'] else 0)], np.uint8)
+    F = [w for w in d['ways'] if w['kind'] == 'steps' and w['on'] and not w['up'] and w['line'].length > .8]; s.polylines('stair', [np.asarray(w['p'], np.float32) for w in F]); s.add('stairat', [v for w in F for v in (int(round(max(1.2, w['w']) * 10)), min(255, w['steps']), w['rail'])], np.uint8)
+    K = [k for k in d['rails'] if not k['tunnel']]; s.polylines('railway', [np.asarray(k['p'], np.float32) for k in K]); log('highway %d pieces, stairs %d (%d with their steps counted, %d with a handrail), rails %.0f m' % (len(M), len(F), sum(w['steps'] > 0 for w in F), sum(w['rail'] for w in F), sum(LineString(k['p']).length for k in K)))
+    curbs, up = [], []
+    for w in T:
+        for a, b, side in w['sep']:
+            for l in lines(shapely.ops.substring(w['line'], a, b).offset_curve(side * (w['w'] / 2 + .22))): curbs.append(np.asarray(l.coords, np.float32)); up.append(1 if w['up'] else 0)
+    s.polylines('sep', curbs); s.add('sepup', up, np.uint8); X = d['crossrides']; s.polylines('ride', [np.asarray(c['pts'], np.float32).reshape(-1, 2) for c in X]); s.add('rideat', [v for c in X for v in (int(round(c['width'] * 10)), 1 if c.get('dashes') else 0, 1 if c.get('centre') else 0)], np.uint8)
+    log('bike paths %.1f km, in the street %.1f km, curbs %.1f km, crossings %d' % (sum(w['line'].length for w in T) / 1000, sum(w['line'].length for w in T if w['inStreet']) / 1000, sum(float(np.hypot(*np.diff(c, axis=0).T).sum()) for c in curbs) / 1000, len(X)))
 def split_walks(walk, trails):
     """The City outlines sidewalks and asphalt pathways alike. Where a pathway of asphalt runs along inside an outline, that part is asphalt; where it only crosses one, the sidewalk goes on."""
     along, wide = STRtree([l for l, _ in trails]), [l.buffer(h + 1.8, quad_segs=2) for l, h in trails]; stay, black = [], []
@@ -243,7 +261,7 @@ def main():
     for w in graph:
         for i in w['n']: use[i] += 1
         use[w['n'][0]] += 1; use[w['n'][-1]] += 1
-    gid, gxy, edges, epts, elanes, eup = {}, [], [], [], [], []
+    gid, gxy, edges, epts, elanes, eup, ebike = {}, [], [], [], [], [], []
     def gn(i, p):
         if i not in gid: gid[i] = len(gxy); gxy.append(p)
         return gid[i]
@@ -253,7 +271,7 @@ def main():
             if use[ids[j]] < 2 and j != len(ids) - 1: continue
             seg = [p for k, p in enumerate(pts[s:j + 1]) if not k or p != pts[s + k - 1]]
             if len(seg) > 1 and LineString(seg).length > .3:
-                edges.append((gn(ids[s], pts[s]), gn(ids[j], pts[j]), nm(w['name']), RANK[w['kind']], w['one'], int(round(w['w'] * 10)), 1 if w['up'] else 0, int(w['speed']))); eup.append(deck_heights(w, seg) if w['up'] else []); epts.append(np.asarray(seg, np.float32)); elanes.append(min(9, w['lanes'] or 1))
+                edges.append((gn(ids[s], pts[s]), gn(ids[j], pts[j]), nm(w['name']), RANK[w['kind']], w['one'], int(round(w['w'] * 10)), 1 if w['up'] else 0, int(w['speed']))); eup.append(deck_heights(w, seg) if w['up'] else []); epts.append(np.asarray(seg, np.float32)); elanes.append(min(9, w['lanes'] or 1)); ebike.append(bike_sides(w))
             s = j
     deg = Counter(); arms = defaultdict(list)
     for i, e in enumerate(edges): deg[e[0]] += 1; deg[e[1]] += 1; arms[e[0]].append((i, 0)); arms[e[1]].append((i, 1))
@@ -432,7 +450,7 @@ def main():
     for q, level in stretches:
         rest = unary_union([o for o, _ in stretches if o is not q]).buffer(.05)
         for l in lines(q.simplify(.1).boundary.intersection(inb).difference(rest)):
-            if l.length > .3: bank.append(np.asarray(l.coords, np.float32)); level_at.append(level)
+            if l.length > .3: bank.append(np.asarray(l.coords, np.float32)); level_at.extend([level] * len(l.coords))     # (one for every point)
     for k in ('pond', 'bridge', 'rail'): g.add(k + '.v', [], np.float32); g.add(k + '.i', [], np.uint32)
     g.polylines('bank', bank); g.add('bank.y', level_at, np.float32)
     for k in ('parapet', 'pondedge', 'railedge'): g.polylines(k, [])
@@ -442,10 +460,10 @@ def main():
             for r in (p.exterior, *p.interiors): rims.append(np.asarray(shapely.geometry.polygon.orient(Polygon(r)).exterior.coords, np.float32)); of.append(n)
     g.polylines('rim', rims); g.add('rimof', of, np.uint16); a, b = mesh(unary_union([k['poly'] for k in decks])); piers = [(n, *q) for n, k in enumerate(decks) for q in make_piers(k, water, d['ways'], RANK)]; log('piers', len(piers)); g.add('pier', [v for p in piers for v in p], np.float32)
     lone = [dict(p=w['p'], ys=w['ys'], w=w['w'], n=n) for n, k in enumerate(decks) if all(w['kind'] == 'motorway' for w in k['road']) for w in (k['road'] or k['ways'])]     # decks without traffic: the street network doesn't know them
-    g.save('ground.json', dict(tile=TILE, tiles=idx, under=lows, over=ups, bounds=[X0, Z0, X1, Z1], area=[[X0, Z0], [X1, Z0], [X1, Z1], [X0, Z1]], decks=[dict(name=k['name'], slab=1.15 if k['road'] else .55, plaza=int(k['plaza'])) for k in decks], lone=lone))
+    g.save('ground.json', dict(tile=TILE, tiles=idx, under=lows, over=ups, bounds=[X0, Z0, X1, Z1], area=[[X0, Z0], [X1, Z0], [X1, Z1], [X0, Z1]], zero=d['zero'], decks=[dict(name=k['name'], slab=1.15 if k['road'] else .55, plaza=int(k['plaza'])) for k in decks], lone=lone))
     buildings(d, nm)
     # ---- streets and points
-    s = Pack(); s.add('nodes', gxy, np.float32); s.head['nodes'][2] = len(gxy) * 2; s.add('edges', np.array(edges, np.int32).ravel()); s.polylines('edge', epts); s.add('lanes', elanes, np.uint8); s.polylines('upy', [np.asarray(e, np.float32).reshape(-1, 2) for e in eup]); s.add('ctl', ctl.ravel()); s.add('trim', trim.ravel())
+    s = Pack(); s.add('nodes', gxy, np.float32); s.head['nodes'][2] = len(gxy) * 2; s.add('edges', np.array(edges, np.int32).ravel()); s.polylines('edge', epts); s.add('lanes', elanes, np.uint8); s.add('bike', np.array(ebike, np.uint8).ravel()); cycling(s, d); s.polylines('upy', [np.asarray(e, np.float32).reshape(-1, 2) for e in eup]); s.add('ctl', ctl.ravel()); s.add('trim', trim.ravel())
     named = [w for w in d['ways'] if RANK.get(w['kind'], 11) >= 8 and w['name'] and w['on']]; s.polylines('walk', [np.asarray(w['p'], np.float32) for w in named]); s.add('walkname', [nm(w['name']) for w in named], np.uint32)
     q = [(p[0], *keep[i], *p[3:]) for i, p in enumerate(pts) if i in keep]; s.add('pts', np.array(q, np.float32).ravel()); s.add('ptsup', [1 if i in top else 0 for i in range(len(pts)) if i in keep], np.uint8); s.add('tree', [v for i, m in enumerate(more) if m and i in keep for v in m], np.float32)
     log('kept', {KIND[k]: n for k, n in sorted(Counter(p[0] for p in q).items())})
@@ -486,9 +504,9 @@ def buildings(d, nm):
         for x, z, kind, name, osm in b['shops']:
             k = min((i for i in range(len(recs)) if recs[i][1] < 2.4 and not recs[i][9]), key=lambda i: polyg[i].boundary.distance(Point(x, z)), default=main); use[k] = max(use[k], 1 if kind != 'vacant' or not open_ else 0); shops.append((x, z, nm(name) if kind != 'vacant' else 0, first + k, ['vacant', 'restaurant', 'cafe', 'pub', 'bakery', 'grocery', 'pharmacy', 'bank', 'hair', 'books', 'boutique', 'other'].index(kind)))
         rc = 0x6f8f7d if b['roof'] == 'copper' else b['roof'] if isinstance(b['roof'], int) else -1
-        for i, r in enumerate(recs): R.append((*r, first + main, b['base'], b['levels'] or 0, b['known'], rc, use[i], nm(b['name']) if i == main else 0, b['style'], nm(b['shopStreet']), b['lobby']))
+        for i, r in enumerate(recs): R.append((*r, first + main, b['base'], b['levels'] or 0, b['known'], rc, use[i], nm(b['name']) if i == main else 0, b['style'], nm(b['shopStreet']), b['lobby'], b['hide']))
     p = Pack(); p.polylines('ring', [r for f in foot for r in f]); p.add('rings', np.cumsum([0] + [len(f) for f in foot]).astype(np.uint32)); col = lambda i, t: np.array([r[i] for r in R]).astype(t)
-    for k, i, t in (('h', 0, 'float32'), ('mh', 1, 'float32'), ('rh', 2, 'float32'), ('mat', 3, 'uint8'), ('col', 4, 'int32'), ('seed', 5, 'uint16'), ('lm', 6, 'uint8'), ('main', 10, 'uint32'), ('base', 11, 'float32'), ('levels', 12, 'uint8'), ('known', 13, 'uint8'), ('rcol', 14, 'int32'), ('use', 15, 'uint8'), ('name', 16, 'uint32'), ('style', 17, 'uint8'), ('shopst', 18, 'uint32'), ('lobby', 19, 'uint8')): p.add(k, col(i, t))
+    for k, i, t in (('h', 0, 'float32'), ('mh', 1, 'float32'), ('rh', 2, 'float32'), ('mat', 3, 'uint8'), ('col', 4, 'int32'), ('seed', 5, 'uint16'), ('lm', 6, 'uint8'), ('main', 10, 'uint32'), ('base', 11, 'float32'), ('levels', 12, 'uint8'), ('known', 13, 'uint8'), ('rcol', 14, 'int32'), ('use', 15, 'uint8'), ('name', 16, 'uint32'), ('style', 17, 'uint8'), ('shopst', 18, 'uint32'), ('lobby', 19, 'uint8'), ('hide', 20, 'uint8')): p.add(k, col(i, t))
     p.add('roof', np.array([7 if r[7] else 0 if not r[2] else 1 for r in R], np.uint8)); p.add('rdir', np.full(len(R), -1, np.float32)); p.add('plane.at', at, np.uint32); p.add('plane.abc', np.array(abc, np.float32).ravel()); p.add('shops', np.array(shops, np.float32).ravel())
     log('buildings', len(d['buildings']), 'in', len(R), 'parts, materials', dict(Counter(r[3] for r in R)), 'shops', len(shops)); p.save('buildings.json')
 if __name__ == '__main__': main()
