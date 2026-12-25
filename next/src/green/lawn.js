@@ -43,7 +43,7 @@ export class Lawn {
     let m; this.s.g.group?.traverse(o => { if (!m && o.isMesh && /grass/.test(o.material.customProgramCacheKey?.() || '')) m = o.material; }); if (!m || m.userData.lawn) return; m.userData.lawn = 1; const was = m.onBeforeCompile, key = m.customProgramCacheKey.bind(m);
     m.onBeforeCompile = (s, r) => { was.call(m, s, r); if (!/tNoise/.test(s.fragmentShader) || !/varying vec2 vW/.test(s.fragmentShader)) return; s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
       { float far = length(vViewPosition), g1 = texture2D(tNoise, vW / 37.).r, g2 = texture2D(tNoise, vW / 9.1).g, g3 = texture2D(tNoise, vW / 2.3).r, g4 = texture2D(tNoise, vW / 171.).g, g5 = texture2D(tNoise, vW.yx / .77).r, g6 = texture2D(tNoise, vW.yx / 113.).r; vec3 c = diffuseColor.rgb; float l = dot(c, vec3(.3, .59, .11));
-        c = mix(vec3(l), c, .92) * vec3(1.04, 1.06, .78) * 1.34; c *= (.62 + .76 * g3) * mix(1., .55 + .9 * g5, smoothstep(2., 9., far)); // tufts and hollows: without them a lawn is a carpet
+        c = mix(vec3(l), c, .8) * vec3(1.04, 1.06, .78) * 1.34; c *= (.62 + .76 * g3) * mix(1., .55 + .9 * g5, smoothstep(2., 9., far)); // tufts and hollows: without them a lawn is a carpet
         float a = floor(g4 * 5.) * .7, st = sin((vW.x * cos(a) + vW.y * sin(a)) * 3.1416 / 1.7), band = smoothstep(-.3, .3, st) * 2. - 1.; vec2 to = normalize(cameraPosition.xz - vW + 1e-3); // the mower goes up and comes back: a stripe is light when its blades lean away from you, dark when they lean towards you
         c *= 1. - band * dot(to, vec2(-sin(a), cos(a))) * .15 * smoothstep(.4, .56, g1);
         c = mix(c, c * vec3(.66, .92, .8), smoothstep(.55, .66, g2) * .75); // clover

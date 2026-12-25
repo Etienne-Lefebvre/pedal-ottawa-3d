@@ -22,7 +22,7 @@ const WATER = river => `
 /** Distant ripples lean every way, so far water mirrors less than a flat sheet would, and what it mirrors comes from higher up. */
 const LIGHT = river => `#include <lights_fragment_maps>
   { vec3 vi = normalize(vP - cameraPosition), nw = gN; vec3 rr = reflect(vi, nw); rr.y = max(rr.y, .02); float gz = clamp(-vi.y, 0., 1.), jt = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); radiance *= mix(${river ? '.42, .92' : '.34, .8'}, smoothstep(.02, .35, gz)) * ${river ? '.86' : '.7'}; vec4 mr = mirror(vP + vec3(0., .1, 0.), normalize(rr + vec3(0., .02, 0.)), jt * .4, ${river ? '1.6' : '.7'}); radiance = mix(radiance, mr.rgb * .62, mr.a * .85); radiance *= gStill; }`;
-export function waterMat(T, river) { const t = { value: 0 }; W.tWave.value = T.water.normal; const m = patch(new THREE.MeshStandardMaterial(), 'water' + river, { head: 'uniform sampler2D tBank, tWave; uniform vec2 uBank, uFlow; float gStill = 1.;', colour: WATER(river), uniforms: W, light: LIGHT(river) }); m.userData.t = t; return m; }
+export function waterMat(T, river) { const t = { value: 0 }; W.tWave.value = T.water.normal; const m = patch(new THREE.MeshStandardMaterial(), 'water' + river, { head: 'uniform sampler2D tBank, tWave; uniform vec2 uBank, uFlow; float gStill = 1.;', colour: WATER(river), winter: 'water', uniforms: W, light: LIGHT(river) }); m.userData.t = t; return m; }
 
 /** River walls: courses of granite, a tide line, weed below it, white salts and rust runs above. uv.x runs along in metres. */
 export function wallMat(T) {

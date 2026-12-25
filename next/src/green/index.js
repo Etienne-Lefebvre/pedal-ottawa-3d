@@ -21,5 +21,7 @@ export class Greenery {
     F.plant(all); this.lawn = new Lawn(S, (geo, max, name) => { const c = new Copies(this.scene, geo, geo.userData.a, max, name); c.m.castShadow = false; return c; }); return this;
   }
   bake(renderer) { this.forest.bake(renderer); }
+  /** The trees have lost their leaves, or have them again: new pictures for the far ones. */
+  season(bare) { if (this.forest.r) this.forest.bake(undefined, bare > .6 ? 1 : 0); }
   update(x, z, t, high) { this.forest.update(x, z, high); this.lawn.update(x, z, high); }
 }

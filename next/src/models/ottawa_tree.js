@@ -43,5 +43,5 @@ const make = v => v < KINDS.length ? tree(KINDS[v]) : conifer(NEEDLES[v - KINDS.
 export const sizeOf = v => { const R = KINDS[v] || NEEDLES[v - KINDS.length]; return [R.h, KINDS[v] ? R.crown.r + .35 : R.r]; };
 /** The variant for a tree of this shape and height. */
 export const variantOf = (shape, h, id) => { const v = shape * 2, m = Math.sqrt(sizeOf(v)[0] * sizeOf(v + 1)[0]); return v + (h > m * (.94 + hash(id, 31) * .12) ? 1 : 0); };
-export const green = { variants: KINDS.length + NEEDLES.length, make, pic: true };
+export const green = { variants: KINDS.length + NEEDLES.length, make, pic: true, evergreen: v => v >= KINDS.length };
 export const build = (k, detail) => stand(green, detail);

@@ -8,7 +8,7 @@ const dark = new THREE.DepthTexture(1, 1, THREE.UnsignedShortType); dark.compare
 /** Uniforms that every lit or hazy material shares. The town map (lTown) has five layers: sky seen at 1.5 m, sky seen at 14 m, bounced sun + shade height, lamps, walls (colour and height). lAir: haze height, night, wet. Keep every loop here a fixed length: one that ends at a uniform costs 7 to 10 ms a frame on Apple chips. */
 export const L = {
   lTown: { value: open }, lMap: { value: new THREE.Vector4(-1e4, -1e4, 5e-5, 5e-5) }, lSun: { value: new THREE.Vector4(0, 1, 0, 0) }, lSunC: { value: new THREE.Vector3() }, lSky: { value: new THREE.Vector3(.4, .45, .5) }, lGlow: { value: new THREE.Vector4() }, lAir: { value: new THREE.Vector4(60, 0, 0, 0) },
-  lFar: { value: dark }, lFarM: { value: new THREE.Matrix4().makeTranslation(-9, -9, 0) }, lSh: { value: new THREE.Vector4(1, 1, 8, 0) }, lQ: { value: new THREE.Vector4(1, 1, 1, 1) },
+  lFar: { value: dark }, lFarM: { value: new THREE.Matrix4().makeTranslation(-9, -9, 0) }, lSh: { value: new THREE.Vector4(1, 1, 8, 0) }, lSnow: { value: new THREE.Vector4() } /* how much snow lies, how far the water is frozen, how far the lawns are straw, whether snow falls (season.js) */, lQ: { value: new THREE.Vector4(1, 1, 1, 1) },
 };
 export const WALL_H = 200; // the tallest height the map can hold; stored as a square root, so low walls stay exact
 
@@ -26,13 +26,20 @@ float hazeDepth(vec3 v, float eye, float k, float h) { float l = length(v), a = 
 C.fog_pars_fragment = `
 #ifndef LIGHT_PARS
 #define LIGHT_PARS
-uniform highp sampler2DArray lTown; uniform vec4 lMap, lSun, lGlow, lAir, lSh, lQ; uniform vec3 lSunC, lSky; uniform mat4 lFarM;
+uniform highp sampler2DArray lTown; uniform vec4 lMap, lSun, lGlow, lAir, lSh, lQ, lSnow; uniform vec3 lSunC, lSky; uniform mat4 lFarM;
 ${HAZE}
 vec3 lUv(vec2 p, float k) { return vec3((p - lMap.xy) * lMap.zw, k); }
 // how high the ground lies there, and its rise per metre east and south
 ${LAND_F}
 // bridges: a height above the ground becomes one above the deck for whoever is up there; for the rest, how much of the sky the bridge above leaves
 ${HILLS ? `float under(inout vec3 g, vec3 n) { vec4 a = texture(lTown, lUv(g.xz, 6.)); if (a.b < .01) return 1.; float h = (a.r * 65280. + a.g * 255.) / 65535. * 32.; if (g.y > h - 1.5 && n.y > -.5) { g.y -= h * smoothstep(.1, .4, a.b); return 1.; } float c = a.b * smoothstep(.8, 2.2, h - g.y); return 1. - c * mix(.93, .8, smoothstep(2., 9., h)); }` : 'float under(inout vec3 g, vec3 n) { return 1.; }'}
+// snow lies in patches at first and at last; least, most: how much of the surface it hides once it lies (cleared and trodden places keep some of their own colour)
+const vec3 SNOW = vec3(.80, .85, .905), TRODDEN = vec3(.56, .585, .62), SLUSH = vec3(.27, .275, .285);
+float snH(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float snN(vec2 p) { vec2 i = floor(p), f = fract(p); f *= f * (3. - 2. * f); return mix(mix(snH(i), snH(i + vec2(1., 0.)), f.x), mix(snH(i + vec2(0., 1.)), snH(i + 1.), f.x), f.y); }
+float snowPatches(vec2 p, float s) { return snN(p / s) * .65 + snN(p / (s * .23) + 17.) * .35; }
+float snowLies(float q, float least, float most) { return lSnow.x < .005 ? 0. : smoothstep(q * .75, q * .75 + .25, lSnow.x) * mix(least, most, smoothstep(.35, .68, q)); }
+float snowOpen(vec3 p) { vec3 g = vec3(p.x, p.y - landY(p.xz), p.z); return smoothstep(.3, .8, under(g, vec3(0., 1., 0.))); } // none under a bridge
 // how much of the sky a surface sees over the roofs around it: 1 in an open square, about .3 at the foot of a narrow street
 float skySeen(vec3 p, vec3 n) { vec3 q = lUv(p.xz + n.xz * 3.2, 0.); vec4 a = texture(lTown, q), b = texture(lTown, vec3(q.xy, 1.)); float t = (p.y + n.y - 1.5) / 12.5; a = mix(a, b, clamp(t, 0., 1.)); float side = clamp(a.g + dot(n.xz, a.ba * 2. - 1.) * 1.15, 0., 1.), v = mix(side, a.r, clamp(n.y * n.y + .12, 0., 1.)); return 1. - (1. - v) * exp(-max(t - 1., 0.) * 1.15); }
 // what a shiny surface mirrors: the sky, unless a building stands in the way (found by walking over the town map)
@@ -64,7 +71,19 @@ float sunShade(sampler2DShadow m, vec4 sc, float bias, vec2 size, vec3 w, vec3 n
   vec2 o = 1. - 2. * floor(fract(gl_FragCoord.xy * .5) * 2.); float sx = s + dFdx(s) * o.x * .5; return clamp(sx + dFdy(sx) * o.y * .5, 0., 1.); } // each block of four pixels shares its findings, so that the scatter does not show as a weave
 #endif`;
 { const at = C.lights_fragment_begin, a = at.indexOf('getShadow( directionalShadowMap'), b = at.indexOf(': 1.0;', a); if (a < 0) throw new Error('light: three.js changed the sun'); C.lights_fragment_begin = at.slice(0, a) + 'sunShade( directionalShadowMap[ i ], vDirectionalShadowCoord[ i ], directionalLightShadow.shadowBias, directionalLightShadow.shadowMapSize, lW, lN ) ' + at.slice(b); }
-C.lights_fragment_begin = `vec3 lW = cameraPosition - vViewPosition * mat3( viewMatrix ), lN = normal * mat3( viewMatrix ), lG = vec3( lW.x, lW.y - landY( lW.xz ), lW.z ); float lU = under( lG, lN ), lV = 1.;\n` + C.lights_fragment_begin;
+C.lights_fragment_begin = `vec3 lW = cameraPosition - vViewPosition * mat3( viewMatrix ), lN = normal * mat3( viewMatrix ), lG = vec3( lW.x, lW.y - landY( lW.xz ), lW.z ); float lU = under( lG, lN ), lV = 1.;
+#if defined( STANDARD ) && !defined( NO_SNOW ) && defined( LIGHT_PARS )
+  if ( lSnow.x > .005 && lN.y > .42 ) { float sU = smoothstep( .45, .8, lN.y ) * smoothstep( .3, .8, lU ) * snowLies( snowPatches( lW.xz, 3. ), 1., 1. );
+    #ifdef SNOW_MASK
+      sU *= SNOW_MASK;
+    #endif
+    vec3 sC = SNOW * ( .93 + .1 * snN( lW.xz * 2.3 ) ); material.diffuseColor = mix( material.diffuseColor, sC, sU ); material.diffuseContribution = mix( material.diffuseContribution, sC, sU ); material.metalness *= 1. - sU; material.specularColor = mix( material.specularColor, vec3( .02 ), sU ); material.specularColorBlended = mix( material.specularColorBlended, vec3( .02 ), sU ); material.roughness = mix( material.roughness, .9, sU ); normal = normalize( mix( normal, normalize( nonPerturbedNormal ) + ( viewMatrix * vec4( snN( lW.xz * 1.3 ) - .5, 0., snN( lW.zx * 1.7 ) - .5, 0. ) ).xyz * .16, sU * .85 ) ); /* it lies smooth over the grain below */
+    #ifdef USE_CLEARCOAT
+      material.clearcoat *= 1. - sU;
+    #endif
+  }
+#endif
+` + C.lights_fragment_begin;
 // the few real lamp lights share the work with the lamps in the town map
 // (a true loop instead of six written-out copies: every shader builds faster, and by day no lamp is worked out at all; lamps never cast shadows here)
 { const s = C.lights_fragment_begin, a = s.indexOf('#pragma unroll_loop_start'), e = '#pragma unroll_loop_end', b = s.indexOf(e, a) + e.length; if (a < 0 || !s.slice(a, b).includes('getPointLightInfo')) throw new Error('light: three.js changed the lamps'); C.lights_fragment_begin = s.slice(0, a) + `if ( lSh.z > .5 ) for ( int i = 0; i < NUM_POINT_LIGHTS; i ++ ) { pointLight = pointLights[ i ]; getPointLightInfo( pointLight, geometryPosition, directLight ); directLight.color *= .55; RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight ); }` + s.slice(b); }
@@ -75,7 +94,7 @@ swap('lights_pars_begin', 'return smoothstep( coneCosine, penumbraCosine, angleC
 // ---- light from the sky, from sunlit walls and paving, and from lamps
 swap('lights_fragment_maps', 'irradiance += getIBLIrradiance( geometryNormal );', /* glsl */`
   { lV = skySeen(lG, lN) * lU; /* lG: as lW, but its height counts from the street */ vec4 lB = texture(lTown, lUv(lW.xz + lN.xz * 3.2, 2.)); float hi = exp(-max(lG.y - 5., 0.) * .035);
-    irradiance = irradiance * mix(.3, 1., lV) + getIBLIrradiance(geometryNormal) * lV + lSky * (1. - lV) * lQ.w * vec3(1., .95, .87) + mix(vec3(dot(lB.rgb * lB.rgb, vec3(.3, .59, .11))), lB.rgb * lB.rgb, .55) * lSunC * hi * (1. - .45 * max(lN.y, 0.));
+    irradiance = irradiance * mix(.3, 1., lV) + getIBLIrradiance(geometryNormal) * lV + lSky * (1. - lV) * lQ.w * vec3(1., .95, .87) + mix(vec3(dot(lB.rgb * lB.rgb, vec3(.3, .59, .11))), lB.rgb * lB.rgb, .55) * lSunC * hi * (1. - .45 * max(lN.y, 0.)) * (1. + 1.3 * lSnow.x); /* snow throws much more of the sun back up */
     if (lAir.y > .05) { vec3 g = texture(lTown, lUv(lW.xz + lN.xz * 2.4, 3.)).rgb, o = texture(lTown, lUv(lW.xz - lN.xz * 2.4, 3.)).rgb; float y = max(lG.y - 4., 0.) / 4.5, f = dot(g, g), side = f / (f + dot(o, o) + .002); irradiance += g * g * 5. * lAir.y * (.62 + .38 * lN.y) * (.24 + 1.52 * side * side * (3. - 2. * side)) / (1. + y * y); } irradiance *= mix(.3, 1., lU); }`); // side: which way the light lies, so that faces, coats and cars have a bright and a dark side at night
 swap('lights_fragment_maps', 'radiance += iblRadiance;', /* glsl */`
   #ifdef STANDARD
