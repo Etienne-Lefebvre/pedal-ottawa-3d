@@ -2,6 +2,7 @@
 // Outlines come from OpenStreetMap and the City, heights from the federal survey (next/tools/build_map.py, ground.mjs). The deck is level from side to side.
 import * as THREE from 'three';
 import { land, GRID, GRID2 } from './land.js';
+import { MIDDLE, along, nearest } from './canal.js';
 export const HEAD = 2.3; // headroom somebody needs to pass; where there is less, the bridge stands on solid ground
 export const RAIL = 1.1; // height of the railings and walls beside a deck
 const STEP = .3; // a deck that lies this much higher than the ground beside it needs a railing
@@ -50,7 +51,7 @@ export function deckWalls(S, gp) {
   for (const q of piers(gp)) for (let k = 0; k < 4; k++) S.wall(...q.ring[k], ...q.ring[(k + 1) % 4], 0);
 }
 /** The piers: rectangles under the decks. Where they stand is a guess: no data has them. */
-export function piers(gp) { const P = gp.get('pier'), out = []; for (let i = 0; i < P.length; i += 5) { const [n, x, z, a, w] = P.subarray(i, i + 5), c = Math.cos(a), s = Math.sin(a), t = .55; out.push({ n, x, z, a, w, ring: [[-t, -w], [t, -w], [t, w], [-t, w]].map(([u, v]) => [x + c * u - s * v, z + s * u + c * v]) }); } return out; }
+export function piers(gp) { const P = gp.get('pier'), out = []; for (let i = 0; i < P.length; i += 5) { let [n, x, z, a, w] = P.subarray(i, i + 5); const t = .55, [m, off] = nearest(MIDDLE, x, z), o = along(MIDDLE, m, {}); if (off < o.half + 5) { /* in the canal they follow the water, as far as the deck above lets them */ let d = Math.atan2(o.dz, o.dx) - a - Math.PI / 2; d = Math.atan2(Math.sin(2 * d), Math.cos(2 * d)) / 2; d = Math.max(-1, Math.min(1, d)); a += d; w = w / Math.cos(d) - t * Math.tan(Math.abs(d)); } const c = Math.cos(a), s = Math.sin(a); out.push({ n, x, z, a, w, ring: [[-t, -w], [t, -w], [t, w], [-t, w]].map(([u, v]) => [x + c * u - s * v, z + s * u + c * v]) }); } return out; }
 export { STEP };
 
 /** For the light: how high the deck lies above the ground (two bytes for 0 to 32 m) and how much it covers, for a map of W x H spots of `res` metres from x0, z0. */

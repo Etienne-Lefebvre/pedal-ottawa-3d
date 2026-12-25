@@ -43,9 +43,10 @@ export class Bike {
   rider(on) { this.hands.visible = on; if (on) this.setView(this.view); else this.body.visible = this.arms.visible = this.far.visible = false; }
   setView(v) { this.view = v; const f = v === 0; this.body.visible = !f; this.arms.visible = f; this.far.visible = !f; }
   /** up: on the bridge (1) or below it (0), where there is one. */
-  place(x, z, yaw, up = topAt(x, z)) { this.pos.set(x, 0, z); this.pos.up = levelAt(x, z, up); this.yaw = this.camYaw = yaw; this.v = 0; this.steer = this.lean = 0; this.y = this.s.height(x, z, this.pos.up); this.vy = 0; this.look = this.camPitch = 0; this.feel.reset(); }
+  place(x, z, yaw, up = topAt(x, z)) { if (this.skates) this.skater.stop(null); this.pos.set(x, 0, z); this.pos.up = levelAt(x, z, up); this.yaw = this.camYaw = yaw; this.v = 0; this.steer = this.lean = 0; this.y = this.s.height(x, z, this.pos.up); this.vy = 0; this.look = this.camPitch = 0; this.feel.reset(); }
   fwd() { return [Math.sin(this.yaw), -Math.cos(this.yaw)]; } // yaw is a compass bearing
   update(dt, I, bus) {
+    if (this.skates) return this.skater.update(dt, I, bus);
     level(this.pos.up); // everything the bicycle touches is on its own level
     const surf = this.s.surface(this.pos.x, this.pos.z, this.pos.up), grass = surf === 2 || surf === 3; this.stand = damp(this.stand, I.sprint && I.go ? 1 : 0, 5, dt); const top = lerp(9.8, 15, this.stand) * (grass ? .7 : 1); this.effort = damp(this.effort, I.go ? 1 : 0, 4, dt);
     if (this.air <= 0) { let a = I.go ? 4.6 * (1 + this.stand * .45) * clamp(1.08 - this.v / top, -.4, 1) : 0; a -= .055 + this.v * this.v * .002 + (grass ? .35 : 0) * clamp(this.v, 0, 1); if (I.brake) { a -= this.v > .05 ? 7.6 : 0; if (this.v < .15) a = Math.max(a, -1); } if (I.skid && this.v > 2) a -= 3.4; this.v += a * dt; if (I.brake && this.v < .1 && !I.go) this.v = damp(this.v, I.brakeHeld > .7 ? -1 : 0, 3, dt); else if (this.v < 0) this.v = I.brake ? this.v : Math.min(0, this.v + 2 * dt); }
@@ -68,6 +69,7 @@ export class Bike {
   /** The cloth of the sleeves shifts as the bars turn, as she leans on them to brake and with each push on the pedals. */
   folds(dt, turn) { const f = this.arms.fold, b = Math.sin(this.crank) * .05 * this.effort * (1 + this.stand), k = .12 + this.brake * .22 - this.stand * .3 + clamp(this.bump * 4, -.15, .15); f.x = damp(f.x, clamp(k + b - turn / .32, -.6, 1.3), 9, dt); f.y = damp(f.y, clamp(k - b + turn / .32, -.6, 1.3), 9, dt); }
   camera(cam, dt, I) {
+    if (this.skates) return this.skater.camera(cam, dt, I);
     this.camYaw += angleTo(this.camYaw, this.yaw) * (1 - Math.exp(-dt * 9)); if (!I.looking) { this.look = damp(this.look, I.back ? 2.75 : 0, I.back ? 9 : 2.6, dt); this.camPitch = damp(this.camPitch, 0, 2.2, dt); }
     level(this.pos.up); if (this.view === 0) this.feel.eyes(cam, dt); else this.feel.chase(cam, dt); level(0);
     if (HILLS) this.uphill(cam); cam.updateProjectionMatrix();
