@@ -6,7 +6,7 @@ import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { CITY_FILE } from '../tools/sources.mjs';
 import { AREA } from '../js/ottawa-area.js';
-import { KNOWN_WALLS } from '../js/known-walls.js';
+import { KNOWN_FARTHER, KNOWN_WALLS } from '../js/known-walls.js';
 import { mainHeight } from '../js/building-shapes.js';
 import { read } from '../next/tools/ldn.mjs';
 
@@ -18,13 +18,13 @@ const compared = CITY_DATA ? {} : { skip: `${CITY_FILE} isn't there: npm run dat
 const ground = { head: MAP.head.g, get: (k) => MAP.get('g.' + k) }, streets = { head: MAP.head.s, get: (k) => MAP.get('s.' + k) };
 
 // All the blocks' own buildings one after the other, as if the city had never been cut
-const main = [], partRings = [], columns = { known: [], style: [], levels: [], h: [], col: [], hide: [] }, shops = [];
+const main = [], partRings = [], columns = { known: [], rcol: [], style: [], levels: [], h: [], col: [], hide: [] }, shops = [];
 for (const b of blocks) {
   const own = b.pack.head.b.own, first = main.length, at = b.pack.get('b.rings'), lines = b.pack.lines('b.ring'), m = b.pack.get('b.main'), of = Object.fromEntries(Object.keys(columns).map((k) => [k, b.pack.get('b.' + k)]));
   for (let i = 0; i < own; i++) { main.push(first + m[i]); partRings.push(lines.of(at[i])); for (const k in columns) columns[k].push(of[k][i]); }
   const s = b.pack.get('b.shops'); for (let i = 0; i < s.length; i += 5) shops.push([...s.subarray(i, i + 5)]);
 }
-const { known, levels, h: height, col: colour, hide } = columns;
+const { known, levels, h: height, col: colour, rcol: roof, hide } = columns;
 
 // Every corner of every part, so that a building is found by where it stands
 const corners = new Map();
@@ -57,20 +57,21 @@ test('the map covers the whole outline, and every block is there as the ride exp
   assert.equal(fs.readdirSync(new URL('b/', DATA)).length, blocks.length, 'files that belong to no block');
 });
 
-test('every building that was looked up arrives with its walls and storeys', compared, () => {
-  let checked = 0;
-  const wrong = [];
+test('every building that was looked up arrives with its walls, storeys and roof', compared, () => {
+  let checked = 0, roofs = 0;
+  const wrong = [], looked = (id) => KNOWN_WALLS.get(id) ?? KNOWN_FARTHER.get(id);
   for (const b of CITY_DATA.buildings) {
-    const wall = KNOWN_WALLS.get(b.osmId ?? b.id) ?? KNOWN_WALLS.get(b.id);
+    const wall = looked(b.osmId ?? b.id) ?? looked(b.id);
     if (!wall || !(b.ring?.length >= 6)) continue;
     const m = find(b);
     checked++;
+    if (m !== undefined && wall.roof) { roofs++; const want = wall.roof === 'copper' ? 0x6f8f7d : parseInt(wall.roof.slice(1), 16); if (roof[m] !== want) wrong.push(`${b.id} has the roof ${roof[m]}, not ${wall.roof}`); }
     if (m === undefined || !known[m]) wrong.push(`${b.id} isn't marked as known`);
     else if (wall.levels && levels[m] !== wall.levels) wrong.push(`${b.id} has ${levels[m]} storeys, not ${wall.levels}`);
     else if (typeof wall.colour === 'number' && !b.parts?.some((p) => p.w != null || p.g) && colour[m] !== wall.colour) wrong.push(`${b.id} is ${colour[m].toString(16)}, not ${wall.colour.toString(16)}`);
   }
   assert.deepEqual(wrong, []);
-  assert.ok(checked > 170, `${checked} buildings checked`);
+  assert.ok(checked > 170 && roofs > 25, `${checked} buildings and ${roofs} roofs checked`);
 });
 
 test('buildings are as high as the survey says', compared, () => {
