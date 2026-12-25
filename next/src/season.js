@@ -16,15 +16,15 @@ export function hourFor(light, day) {
   return light === 'noon' ? hourOf('midday', day) : light === 'golden' ? hourOf('goldenHour', day) : light === 'blue' ? sinksTo(day, -4) : hourOf('midnight', day);
 }
 export const season = {
-  id: 'summer', day: SEASONS.summer.day, snow: 0, ice: 0, straw: 0, skating: false, cold: 20, bare: false,
+  id: 'summer', day: SEASONS.summer.day, snow: 0, ice: 0, straw: 0, skating: false, cold: 20, bare: false, litter: 0, drop: 0, // the last two: how much of the autumn's leaves lies on the ground, and how many are coming down, both from 0 to 1
   /** Which season; a number is a day of the year (0 is 1 January). */
   set(id) { this.id = SEASONS[id] ? id : typeof id === 'number' ? 'day' : 'today'; this.day = typeof id === 'number' ? id : SEASONS[this.id].day ?? now(); return this.day; },
   /** Puts the season on everything. falling: snow falls, and lies in any season. */
   show(falling = 0) {
     const d = this.day; this.snow = Math.max(snowOn(d), falling ? .8 : 0); this.ice = iceOn(d); this.straw = strawOn(d); this.skating = skatewayOpenOn(d); this.cold = usualTemperature(d) + (falling ? Math.min(0, -3 - usualTemperature(d)) : 0);
-    L.lSnow.value.set(this.snow, this.ice, this.straw, falling ? 1 : 0); let bare = 0, n = 0;
-    TREE_YEARS.forEach((q, i) => { const y = yearOf(i, d); G.uYear.value[i].set(y.leaves, y.turned, y.bloom, q.evergreen ? 1 : 0); G.uAutumn.value[i].setHex(q.autumn ?? 0x808080); G.uFlower.value[i].setHex(q.flower ?? 0xffffff); const c = new THREE.Color(q.tint ?? 0xffffff); G.uSummer.value[i].set(c.r, c.g, c.b, q.tint ? .85 : 0); if (!q.evergreen) { n++; bare += 1 - y.leaves; } });
-    this.bare = bare / n; return this;
+    L.lSnow.value.set(this.snow, this.ice, this.straw, falling ? 1 : 0); let bare = 0, n = 0, lie = 0, drop = 0;
+    TREE_YEARS.forEach((q, i) => { const y = yearOf(i, d); G.uYear.value[i].set(y.leaves, y.turned, y.bloom, q.evergreen ? 1 : 0); G.uAutumn.value[i].setHex(q.autumn ?? 0x808080); G.uFlower.value[i].setHex(q.flower ?? 0xffffff); const c = new THREE.Color(q.tint ?? 0xffffff); G.uSummer.value[i].set(c.r, c.g, c.b, q.tint ? .85 : 0); if (!q.evergreen) { n++; bare += 1 - y.leaves; lie += y.turned; drop += y.turned * Math.min(1, y.leaves * 2); } });
+    this.bare = bare / n; this.litter = Math.max(lie / n, bare < n / 2 ? .05 : 0); this.drop = Math.max(drop / n, bare < n / 2 ? .04 : 0) * (1 - Math.min(1, this.snow * 2)); return this;
   },
   hour(light) { return hourFor(light, this.day); },
   /** Where the light comes from: compass bearing and height in degrees; at night the moon, which is always full here and so stands across from the sun. */

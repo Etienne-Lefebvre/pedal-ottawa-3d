@@ -8,6 +8,7 @@ import { decalMat } from './shade.js';
 import { deckAt } from '../deck.js';
 import { KINDS } from './decals/index.js';
 import { follow } from './paint.js';
+import { season } from '../season.js';
 const PX = 256, MAX = 7000, T = 256, F = 12, STEP = 12; // picture size; most decals at once; square size; numbers per decal; metres between refreshes
 const idOf = s => { let h = 7; for (const c of s) h = Math.imul(h, 31) + c.charCodeAt(0) | 0; return h & 0xffff; };
 
@@ -47,8 +48,8 @@ export class Decals {
   update(x, z, all = false) {
     const R = 150, want = []; for (let i = Math.floor((x - R) / T); i <= Math.floor((x + R) / T); i++) for (let j = Math.floor((z - R) / T); j <= Math.floor((z + R) / T); j++) want.push(i + ',' + j); let fresh = false; for (const k of want) if (!this.squares.has(k)) { this.squares.set(k, this.square(k)); fresh = true; if (!all) break; }
     if (this.squares.size > 24) for (const k of this.squares.keys()) { if (!want.includes(k)) { this.squares.delete(k); break; } }
-    if (!fresh && Math.hypot(x - this.at[0], z - this.at[1]) < STEP) return; this.at = [x, z]; const [A, B, C] = this.at3.map(a => a.array); let n = 0; const far = this.list.map(k => (k.far + STEP) ** 2);
-    for (let o = 0; o < 4; o++) for (const k of want) { const L = this.squares.get(k)?.[o]; if (!L) continue; for (let i = 0; i < L.length && n < MAX; i += F) { const dx = L[i] - x, dz = L[i + 2] - z; if (dx * dx + dz * dz > far[Math.floor(L[i + 6])]) continue; const q = n++ * 4; for (let j = 0; j < 4; j++) { A[q + j] = L[i + j]; B[q + j] = L[i + 4 + j]; C[q + j] = L[i + 8 + j]; } } }
+    if (this.lie !== season.litter) { this.lie = season.litter; fresh = true; } if (!fresh && Math.hypot(x - this.at[0], z - this.at[1]) < STEP) return; this.at = [x, z]; const [A, B, C] = this.at3.map(a => a.array); let n = 0; const far = this.list.map(k => (k.far + STEP) ** 2), fell = this.list.map(k => k.id.startsWith('leaves')); // leaves lie there from the autumn on
+    for (let o = 0; o < 4; o++) for (const k of want) { const L = this.squares.get(k)?.[o]; if (!L) continue; for (let i = 0; i < L.length && n < MAX; i += F) { const dx = L[i] - x, dz = L[i + 2] - z; if (dx * dx + dz * dz > far[Math.floor(L[i + 6])] || fell[Math.floor(L[i + 6])] && hash(Math.round(L[i] * 7), 13) >= this.lie) continue; const q = n++ * 4; for (let j = 0; j < 4; j++) { A[q + j] = L[i + j]; B[q + j] = L[i + 4 + j]; C[q + j] = L[i + 8 + j]; } } }
     this.g.instanceCount = this.count = n; for (const a of this.at3) { a.clearUpdateRanges(); a.addUpdateRange(0, n * 4); a.needsUpdate = true; }
   }
 }
