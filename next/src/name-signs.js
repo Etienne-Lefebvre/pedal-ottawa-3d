@@ -19,5 +19,5 @@ export function nameSigns(list, group) {
       b.translate(on ? w / 2 + .13 : 0, low + TALL / 2 + (1 - k) * (TALL + .03), 0); b.rotateY(two[k * 2 + 1]); b.translate(x, y, z); blades.push(b); }
     if (on) continue; const h = low + TALL * 2 + .05; posts.push(new THREE.CylinderGeometry(.032, .032, h, 8).translate(x, y + h / 2, z)); }
   const add = (L, m, name) => { if (!L.length) return; const q = new THREE.Mesh(mergeGeometries(L), m); q.name = name; q.receiveShadow = true; q.castShadow = true; q.matrixAutoUpdate = false; group.add(q); }, sheet = new THREE.MeshStandardMaterial({ map, roughness: .5 });
-  add(blades, sheet, 'street name signs'); add(posts, POST, 'sign posts'); return { dispose() { map.dispose(); sheet.dispose(); } };
+  add(blades, sheet, 'street name signs'); add(posts, POST, 'sign posts'); return { map, dispose() { map.dispose(); sheet.dispose(); } };
 }

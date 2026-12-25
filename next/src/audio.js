@@ -6,8 +6,10 @@ const rest = () => new Promise(r => setTimeout(r)), idle = () => new Promise(r =
 const order = (bank, slow) => new Promise(done => { let w = null, over = false; const here = () => { if (over) return; over = true; w?.terminate(); slow().then(done); }; try { w = new Worker(new URL('./sound/kitchen.js', import.meta.url), { type: 'module' }); w.onerror = e => { e.preventDefault?.(); here(); }; w.onmessage = e => { if (over) return; if (e.data) bank[e.data[0]] = e.data[1]; else { over = true; w.terminate(); done(bank); } }; } catch { here(); } });
 export class Sound {
   constructor() { this.vol = .8; this.bank = {}; this.world = {}; this.loading = true; this.cooked = order(this.bank, () => cook(this.bank, () => this.loading ? rest() : idle(), () => this.loading ? 6 : 3)).then(b => pour(b, () => this.loading ? rest() : idle())); addEventListener('visibilitychange', () => { if (this.c) document.hidden ? this.c.suspend() : this.c.resume(); }); }
-  /** The town to listen to: { traffic, life, props, streets, sky, camera, gp, bp, bounds }. */
-  async attach(world) { this.world = world; await Ears.survey(world, () => this.loading ? rest() : idle()); this.loading = false; }
+  /** The town to listen to: { traffic, life, props, streets, sky, camera, gp, bounds }. */
+  async attach(world) { world.houses ??= this.world.houses; this.world = world; await Ears.survey(world, () => this.loading ? rest() : idle()); this.loading = false; }
+  /** The houses of one more block: walls throw sound back. */
+  houses(P) { const w = this.world; (w.houses ??= []).push(P); if (w.map?.high) Ears.houses(w, P); }
   /** Browsers allow sound only after a click or a key. */
   start() { if (this.c) { if (this.c.state === 'suspended' && !document.hidden) this.c.resume(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return; try { this.c = new C({ sampleRate: 48000, latencyHint: 'interactive' }); } catch { this.c = new C(); } this.cooked.then(() => this.open(this.c)); }
   open(c) { this.m = new Mixer(c, this.bank, this.vol, this.only); this.ears = new Ears(this.m, this.world); this.age = 0; }
