@@ -308,6 +308,26 @@ The user drew a red line on a map of Ottawa and asked for everything inside it. 
 - Buses can't reach 523 of the 32,876 stops in their timetable and go on without them. Most lie behind the tunnel on Boulevard Maisonneuve, which the ride leaves out, or on private ground.
 - The survey of the canal south of Pretoria Bridge was flown on another day, with the water a metre lower. The ride gives the canal one level from the locks to Hartwells, as it has when it is open, and raises the banks where they would stand under water.
 
+### The bike network, 25 December 2026
+
+**Asked for:** bike infrastructure as it really is, with the scenery of the pathways: the railing and lamps of the canal, the trees of the river path.
+
+**Looked at:** the five projects the user named. BikeOttawa's maps and tagging guide say how to read the bike tags of OpenStreetMap. The City's cycling network says which lanes and paths are its own and which it clears of snow. The photographs are listed in `tools/data/landmark-photos.md`. No code or picture of theirs is in the ride.
+
+**What the ride has now:**
+
+- **Lanes** as mapped: width, side, direction, and what protects them: a curb, posts, parked cars or nothing. 21 crossings are painted green where OpenStreetMap says so.
+- **Along the pathways:** railings, fences, walls and hedges by their kind. The canal's concrete posts with their steel rails stand on the edge of its wall for 13.3 km. The lamps have their real form: the single globe of the canal, the double one, the four- and five-globe lamps of the centre, plain poles elsewhere.
+- **Trees:** 160,000 instead of 45,000. About 115,000 of them are on no list: the federal laser survey sees them, and `tools/find-trees.mjs` finds their tops. The woods along the river path come from there.
+- **Winter:** 128 km of paths that nobody clears lie under snow, as the City's list says. The others are ploughed.
+- **Riders:** people and cyclists on the pathways, repair stands, water taps and picnic tables. A jump on the map lands on a pathway if one is closer than the street.
+
+**What is assumed:** the species of the trees that only the survey sees (they take after the listed ones nearby). The height of a railing where OpenStreetMap gives none. How many people are on a path.
+
+**Where the City and OpenStreetMap disagree** about a protected lane, the ride follows OpenStreetMap: Sherwood Drive (1,124 m), Aylmer Avenue (893 m), Carruthers Avenue (187 m) and York Street (132 m). Someone who rides there would know.
+
+**Speed**, measured one after the other on the user's computer at the highest setting: 58 to 72 pictures a second at eight places in the centre, against 62 to 76 before.
+
 ## What changes in the way we work
 
 - **Two versions side by side.** The new one gets its own branch and folder (`next/`) in the same repository, and its own local address.
