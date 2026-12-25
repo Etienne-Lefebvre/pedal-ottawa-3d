@@ -13,13 +13,13 @@
 //   bal:.xx.         balconies: which windows have one, repeated along the wall · rail:bars, panel or glass · rc:hex its colour · bd1.5 how far they stand out · inset: they lie in the wall
 //   mask:xx.         windows that are left out, repeated along the wall · blank9: walls narrower than this have no windows · blank:ne.sw nor have those that face these ways · ends:stucco-d8cfae their surface, where it is another one
 //   balon:ne.sw      balconies only on the walls that face these ways: n ne e se s sw w nw
-//   roof:hex the colour of the roof · house: only the surface and its colour are known, the rest is drawn like any other house (js/seen-houses.js)
+//   porch, noporch   for houses · roof:hex the colour of the roof · house: only the surface and its colour are known, the rest is drawn like any other house (js/seen-houses.js)
 export const SURFACES = { brick: 1, buff: 0, stucco: 2, stone: 3, glass: 7, concrete: 5, render: 6, metal: 7, panel: 8, granite: 9, siding: 10 };
 /** The materials of the map (next/tools/build_map.py): what rooms and roofs go with a wall */
 export const MATERIAL = { brick: 1, buff: 0, stucco: 2, stone: 3, glass: 4, concrete: 5, render: 2, metal: 5, panel: 5, granite: 3, siding: 2 };
-const KINDS = new Set(['punch', 'grid', 'bands', 'piers', 'curtain', 'plain']), GROUND = new Set(['columns', 'glazed', 'same', 'closed']), FLAGS = new Set(['arch', 'lintel', 'inset', 'house']), COLOURS = new Set(['fr', 'in', 'trim', 'glass', 'cornice', 'cap', 'slab', 'rc', 'roof']);
+const KINDS = new Set(['punch', 'grid', 'bands', 'piers', 'curtain', 'plain']), GROUND = new Set(['columns', 'glazed', 'same', 'closed']), FLAGS = new Set(['arch', 'lintel', 'inset', 'porch', 'noporch', 'house']), COLOURS = new Set(['fr', 'in', 'trim', 'glass', 'cornice', 'cap', 'slab', 'rc', 'roof']);
 /* A phone takes the warm tint of daylight out of its pictures, and the ride's sun puts it back in: so a colour read off a photo has to lose it first */
-const hex = (s, t) => { if (!/^[0-9a-f]{6}$/.test(s)) throw new Error(`not a colour: ${s} in "${t}"`); const c = parseInt(s, 16), r = c >> 16, g = c >> 8 & 255, b = c & 255, l = Math.min(1, Math.max(0, (r * .3 + g * .59 + b * .11 - 120) / 100)), k = 1 - .16 * l /* pale walls: the ride's sun is brighter than a photo's */; return Math.round(r * .96 * k) << 16 | Math.round(g * k) << 8 | Math.min(255, Math.round(b * 1.09 * k)); };
+const hex = (s, t) => { if (!/^[0-9a-f]{6}$/.test(s)) throw new Error(`not a colour: ${s} in "${t}"`); const c = parseInt(s, 16), r = c >> 16, g = c >> 8 & 255, b = c & 255, l = r * .3 + g * .59 + b * .11, k = l < 100 ? .78 : l < 130 ? .78 + (l - 100) / 30 * .06 : .84 /* the ride's sun is brighter than a photo's, and dark walls gain most from it */; return Math.round(r * .96 * k) << 16 | Math.round(g * k) << 8 | Math.min(255, Math.round(b * 1.09 * k)); };
 const WAYS = ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw'], ways = (s, t) => s.split('.').map(w => { const i = WAYS.indexOf(w); if (i < 0) throw new Error(`not a direction: ${w} in "${t}"`); return i * 45; });
 /** Does a wall whose outside looks along (nx, nz) face one of these ways? */
 export const faces = (list, nx, nz) => { const a = Math.atan2(nx, -nz) * 180 / Math.PI; return list.some(b => Math.abs(((a - b + 540) % 360 + 360) % 360 - 180) < 36); };

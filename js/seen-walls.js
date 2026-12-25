@@ -994,5 +994,69 @@ w481375222 | siding:3a3c3c L2 b3 w.9x1.5 trim:4a6a4a | k 13242198 | yes
 w199552744 | buff:7a6650 L3 b4 w1.8x1.4 | k 46541730 | 316 Savard Avenue
 w68665328 | brick:7a4030 L3 b5 w1.6x1.4 | k 263418143 | 150 Montréal Road
 w292836122 | panel:b5aca0 L1 b6 w3x2 cornice:a83438 | k 263418183 | 120 Montréal Road
+w153383765 | brick:8a5a44 L1 b4 w2.8x1.6 cornice:4a322a | k 14406743 | Tim Hortons, 115 Montréal Road
+w460669834 | brick:9a6a4c L1 b5 w3x2 cornice:5a463c trim:d0c8b8 | k 9434196 | 94 Montréal Road
+w460669832 | metal:4c5052 L1 b8 w3x2.4 | k 14406759 | 99 Montréal Road
+w460669835 | siding:3f464a L2 b4 w1.2x1.6 trim:d8d5cc roof:45403c | k 46176889 | 90 Montréal Road
+w460669831 | panel:d0cdc2 L1 b4 w3.4x2.8 | k 14406763 | 89 Montréal Road
+w152844077 | brick:8a4c3e L3 b6 w4.6x2 p4x2 trim:c5bfb0 | k 15421850 | 307 Montgomery Street
+w460669830 | stucco:a89480 L2 b4 w2x1.4 | k 14406769 | 85 Montréal Road
+w152844073 | buff:cfcac0 plain | k 16618329 | 299 Montgomery Street
+w301179187 | brick:a8522e L1 b6 w4.4x2.6 cornice:9a4a2a | k 13242173 | 55 Montréal Road
+w616187605 | stucco:a08468 L2 b5 w1.4x1.3 trim:d0c5b5 | k 9433735 | retail
+w152674548 | buff:c5a05c L4 b3.6 w1.8x1.4 | k 14406864 | 655 Rideau Street
+w165789201 | buff:8a7c66 L4 b3.2 w1.2x1.6 trim:a89c88 cornice:b5ad9c | k 9435545 | 207 Charlotte Street
+w68665277 | brick:6a5044 L3 b4.6 w3.4x2 p3x2 trim:a89e8a | k 56346860 | 310 York Street
+w55428880 | panel:4a504c L1 b4 w3x2.2 trim:b5b0a4 | k 12103940 | 225 Boulevard Maisonneuve
+w308154096 | stucco:b5b5ae L2 b4.4 w1.6x1.4 cornice:5a5a58 | k 37145066 | yes
+w477886881 | buff:9a7a5c L1 b5 w2.6x2 cornice:6a4c3c | k 294238583 | yes
+w462132032 | siding:dedad2 L2 b4 w1.3x1.5 trim:4a2c30 | k 69014471 | yes
+w104448627 | stone:9a998c L4 b3 w1.4x1.8 up4:siding-b5c0b8 roof:6a8a7c | k 131879707 | 223 Rue Saint-Rédempteur
+w116643585 | brick:a8663c L2 b4 w1.8x1.4 trim:7a4a34 | k 37544128 | 85 Rue Morin
+w104504742 | stone:b5b0a6 L1 b5 w4x2.6 cornice:4a5450 | k 96457963 | 186 Rue Montcalm
+w68588641 | brick:9a5a40 L1 b5 w2.4x2.2 | k 220761705 | yes
+w104504749 | stucco:bfae7c L2 b6 w1.4x2.2 trim:8a8478 cornice:8a8478 | k 220761741 | retail
+w453786448 | siding:a5aeb8 L2 b5 w1.8x1.3 | k 34035753 | 12 Rue Garneau
+w459089267 | brick:7a4034 L3 b3.4 w1x1.6 up3:siding-cdbb7c cornice:3a4a4c | k 69014445 | apartments
+w462132017 | siding:dcdfe0 L2 b3.4 w1.4x1.5 low1:stucco-9a8c7c | k 14874488 | 185 Rue Eddy
+w462132036 | stucco:d0b498 L2 b3.6 w1.3x1.5 trim:7a4044 cornice:7a4044 | k 69014457 | Emmaüs, 175 rue Eddy
+w462132046 | brick:a83a38 L3 b3.4 w1.5x1.8 trim:4a3a34 | k 69014455 | yes
+w459089266 | brick:8a4a30 L3 b4 w1.8x1.4 up3:siding-d0b878 | k 294238713 | apartments
+w459089268 | siding:8a5c30 L1 b4 w2.4x1.8 roof:b5682c trim:5a3a24 | k 69014445 | 157 Rue Eddy
+w462124163 | siding:dcdfe2 L2 b4 w2x.9 | k 14874489 | yes
+w459089732 | siding:4a6480 L2 b3 w.9x1.8 roof:a5aeb5 trim:c5a878 | k 7957212 | 144 Rue Eddy
+w462124791 | siding:8a2e34 L3 b4 w1.2x1.7 trim:e0ddd5 cornice:5a2a2c | k 294238703 | yes
+w459089734 | siding:7aa89c L2 b3 w1x1.6 trim:dfe2e0 | k 14874479 | 148 Rue Eddy
+w459089464 | buff:8f7c6e L2 b3.4 w.9x1.7 arch cornice:3a3c3c | k 14874471 | 124 Rue Eddy
+w116045990 | brick:7a4232 L3 b3 w1x1.7 trim:d8c8b0 cornice:b5822c | k 363711669 | 174 Boulevard Maisonneuve
+w116046007 | buff:a5aab0 plain | k 12103981 | 180 Boulevard Maisonneuve
+w645789787 | buff:a08a64 L2 b3 w1x1.6 roof:4a5a54 | k 119505569 | yes
+w482253424 | stone:8a8078 L2 b4 w1.6x1.5 | k 40710296 | yes
+w463148880 | stone:8a8580 L2 b4.6 w1.6x1.4 cornice:d0cdc5 | k 14409332 | 464 Rideau Street
+w589715408 | brick:8a3c30 L2 b4 w1.8x1.4 | k 14405751 | 470 Rideau Street
+w482253429 | brick:6a3a30 L2 b3 w1.4x1.7 trim:c5b898 | k 14405754 | retail
+w594314484 | brick:9a5a44 L2 b4 w2.4x2.4 trim:c9b898 | k 14407032 | retail
+w481439837 | brick:6e3430 L3 b3.4 w1.1x1.7 roof:4a4648 | k 14405767 | 506 Rideau Street
+w481439993 | siding:4a524c L1 b4 w2.4x1.8 roof:6a7270 | k 4236143 | 530 Rideau Street
+w255324529 | brick:8a4c38 L3 b3.4 w1.2x1.6 roof:4a4648 trim:c5b484 | k 17063827 | 234 Charlotte Street
+w231384536 | brick:a55c34 L4 b3.4 w1.2x1.7 bal:x.. rail:bars rc:2c5a50 trim:2c5a50 | k 55713514 | yes
+w481440047 | brick:6a3c34 L4 b4 w1.8x1.5 trim:c5c0b0 cornice:3a6a64 | k 77960587 | 235 Charlotte Street
+w152689425 | brick:9a4c38 L3 b5 w3x1.8 | k 4236207 | 275 Charlotte Street
+w152684448 | stone:d5d3ca L3 piers b4.4 w2.4x2.6 | k 4236203 | 285 Charlotte Street
+w152845575 | brick:7a4e42 L2 bands b5 w5x1.6 d.1 | k 13627544 | 39 McArthur Avenue
+w480205077 | brick:8a4c34 L2 b3 w1x1.5 roof:6a5238 | k 16936030 | 178 McArthur Avenue
+w320910183 | brick:6e3430 L5 b4 w1.8x1.5 up5:panel-5a7a74 roof:6a9a8a | k 94188495 | 969 North River Road
+w332617018 | brick:a06a44 L2 b8 w3x1.8 | k 38076392 | commercial
+w477371967 | brick:8a4c38 L3 b3 w1x1.8 trim:d8d0c0 | k 107751511 | yes
+w477371935 | buff:b88f48 L2 b2.4 w1x2 arch trim:6a2c34 cornice:5a5a58 | k 107751513 | yes
+w332617028 | buff:b5b5a8 L2 b4 w1.4x2.4 trim:2e3230 | k 248748421 | commercial
+w385159736 | brick:a85a4c L2 b3.4 w1x1.7 roof:6a7a7a trim:5a6a6a | k 248741035 | 133 Rue Wellington
+w385159864 | brick:7e3c32 L3 b3.2 w1x2 arch trim:d0c8b8 | k 248741161 | yes
+w385159819 | brick:7a3a34 L2 b2 w1.6x1.5 trim:d0cdb0 cornice:b5b5a0 | k 38076556 | 58 Rue Eddy
+w116643580 | siding:c5cec9 L2 b3.4 w1.2x1.3 | k 38076560 | yes
+w385159866 | brick:9a3a40 L2 b3.4 w1x1.7 | k 38076556 | yes
+w450678603 | stucco:a89c8a L2 b3.6 w1.4x1.7 trim:c5bba5 cornice:c5bba5 | k 14874461 | yes
+w478081424 | brick:8a5a4a L2 b3.4 w1.1x1.8 roof:2f5a4c trim:dcd8cc | k 14874465 | yes
+w478081395 | brick:7a4a40 L2 b4 w1.4x1.3 cornice:3a5a54 | k 14874469 | yes
 `;
 export const SEEN = new Map(LINES.trim().split('\n').filter(Boolean).map((l) => { const [id, look, source, what = ''] = l.split('|').map((s) => s.trim()); return [id, { look, source, what }]; }));
