@@ -10,7 +10,10 @@ import { Decals } from './decals.js';
 import { buildCurbs } from './cycling.js';
 import { buildStairs, buildRails } from './ways.js';
 import { buildFences, buildSnow } from './fences.js';
+import { paintCourts, buildPlay } from './play.js';
+import { paintThings, buildThings } from './things.js';
 import { Banks } from './water.js';
+import { railsIn, buildLine } from '../trains.js'; import { buildWires } from '../wires.js';
 import { land, above } from '../land.js';
 import { season } from '../season.js';
 
@@ -20,7 +23,7 @@ export function dressRoads(ground, { renderer, camera, finish, streets: S, props
   const trees = props.K.tree, tg = props.treeGrid, sg = new Grid(48); for (const k of ['stop_shelter', 'stop_pole']) props.each(k, q => q.gone || sg.add({ x: q.x, z: q.z }, q.x, q.z, q.x, q.z));
   const decals = new Decals(scene, S, { cross, trees, height: KERB, ground }), mat = paintMat(T), sorted = sort(S, ground.cross, gp.get('stops'), blocks.key), trim = sp.get('trim'), near = (x, z) => cross.near(x, z, 4).some(c => Math.hypot(c.x - x, c.z - z) < 4);
   /** What is painted in one block, its low curbs, stairs, rails and fences, and the snow on its paths. */
-  const build = function* (b) { const P = yield* markings({ S, sp: b.s, trim, sorted, k: b.k, near }); b.paint = P.build(mat, b.group); yield; b.curbs = buildCurbs(b.s, T.noise, b.group); yield; b.curbs.push(...buildStairs(b.s, T.noise, b.group)); yield; b.curbs.push(...buildRails(b.s, T.noise, b.group)); yield; b.curbs.push(...yield* buildFences(b.s, T.noise, b.group, S, !b.stood)); b.snow = false; };
+  const build = function* (b) { const P = yield* markings({ S, sp: b.s, trim, sorted, k: b.k, near }); paintCourts(P, b.s, S); paintThings(P, b.s, S); b.paint = P.build(mat, b.group); yield; b.curbs = buildCurbs(b.s, T.noise, b.group); yield; b.curbs.push(...buildStairs(b.s, T.noise, b.group)); yield; b.curbs.push(...buildRails(railsIn(b), T.noise, b.group)); yield; b.curbs.push(...yield* buildFences(b.s, T.noise, b.group, S, !b.stood)); yield; b.curbs.push(...yield* buildPlay(b.s, T.noise, b.group, S, !b.stood)); yield; b.curbs.push(...yield* buildThings(b.s, b.group, S, !b.stood)); yield; b.curbs.push(...yield* buildLine(b, b.group, S, !b.stood)); yield; b.curbs.push(...yield* buildWires(b, b.group, S, !b.stood)); b.snow = false; };
   decals.bake(); const drain = decals.kinds.get('gully').n;
   const map = new RoadMap(renderer, S, ground, style, (x, z, h, cap) => { // what else leaves its mark: trees, crossings and stops, drains
     for (const t of tg.near(x, z, h)) cap(t.x, t.z, t.x, t.z, 4.2 * (t.tall || 13) / 13, 1); for (const c of cross.near(x, z, h)) { const a = c.w / 2 + 1; cap(c.x + c.s * a, c.z - c.c * a, c.x - c.s * a, c.z + c.c * a, 3.6, 2); } for (const b of sg.near(x, z, h)) cap(b.x, b.z, b.x, b.z, 5, 2);
