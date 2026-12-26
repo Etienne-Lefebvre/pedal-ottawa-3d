@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { cutRings, isFlat, joinRings, pairs, roofAt, roofFaces, signedArea, toPolygons, toRings, wallTop, wallsBetween } from '../js/building-shapes.js';
+import { cutRings, isFlat, joinRings, liftEaves, pairs, roofAt, roofFaces, signedArea, toPolygons, toRings, wallTop, wallsBetween } from '../js/building-shapes.js';
 import { withMansard } from '../tools/shape-buildings.mjs';
 
 const area = (rings) => rings.reduce((s, r) => s + signedArea(r), 0);
@@ -83,4 +83,11 @@ test('a mansard stands on the walls behind the bays, and none leans away from a 
   near(roofAt(row, 10, 4), 12); near(roofAt(row, 0, 4), 9, 0.02);
   // a low wing keeps its own roof
   assert.deepEqual(withMansard([...plain, { r: [10, 0, 14, 0, 14, 8, 10, 8], p: [[4, 0, 0]] }], ring, [3, 1.5])[1].p, [[4, 0, 0]]);
+});
+
+test('a roof that comes down to the ground gets eaves over its storey, as high as before', () => {
+  const steep = { r: [0, 0, 6, 0, 6, 8, 0, 8], p: [[0.5, 3, 0], [18.5, -3, 0]] }, [a, b] = [steep, liftEaves(steep)]; // a gable 9.5 m high with its eaves at half a metre
+  near(roofAt(a, 3, 4), 9.5); near(roofAt(b, 3, 4), 9.5, 0.3); assert.ok(roofAt(b, 0, 4) > 4 && roofAt(b, 6, 4) > 4); near(roofAt(b, 0, 4), roofAt(b, 6, 4), 0.02);
+  const shed = { r: [0, 0, 4, 0, 4, 4, 0, 4], p: [[2, 0.2, 0]] }, house = { r: [0, 0, 6, 0, 6, 8, 0, 8], p: [[5, 1, 0], [11, -1, 0]] }; // these are right already
+  assert.equal(liftEaves(shed), shed); assert.equal(liftEaves(house), house);
 });

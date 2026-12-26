@@ -17,6 +17,20 @@ export function roofAt(part, x, z) {
 
 export const isFlat = (part) => part.p.length === 1 && !part.p[0][1] && !part.p[0][2];
 
+/**
+ * A part whose roof was fitted too steep, so that it comes down to the ground or below it: the same roof, as high and with
+ * its ridge in the same place, but with eaves that leave room for the storey under them. Other parts come back as they are.
+ */
+export function liftEaves(part) {
+  if (part.y || isFlat(part)) return part;
+  const P = pairs(part.r), xs = P.map((p) => p[0]), zs = P.map((p) => p[1]); let low = Infinity, high = -Infinity;
+  for (const [x, z] of P) { const h = roofAt(part, x, z); low = Math.min(low, h); high = Math.max(high, h); }
+  for (let x = Math.min(...xs); x <= Math.max(...xs); x += 0.5) for (let z = Math.min(...zs); z <= Math.max(...zs); z += 0.5) if (inRings([P], x, z)) high = Math.max(high, roofAt(part, x, z));
+  if (low >= 2.2 || high < 4.2) return part;
+  const k = (high - Math.max(2.4, high * 0.45)) / (high - low), cut = (v) => Math.round(v * 1000) / 1000;
+  return { ...part, p: part.p.map(([a, b, c]) => [cut(high - (high - a) * k), cut(b * k), cut(c * k)]) };
+}
+
 /** Signed area of a list of [x, z] */
 export const signedArea = (ring) => { let s = 0; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) s += ring[j][0] * ring[i][1] - ring[i][0] * ring[j][1]; return s / 2; };
 export const pairs = (flat) => Array.from({ length: flat.length / 2 }, (_, i) => [flat[i * 2], flat[i * 2 + 1]]);
