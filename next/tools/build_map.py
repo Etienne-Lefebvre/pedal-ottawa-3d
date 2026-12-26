@@ -13,7 +13,7 @@ from shapely.geometry import LineString, MultiLineString, MultiPoint, Point, Pol
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
 import mapbox_earcut as earcut
-import fields, parking, roadside      # next/tools/fields.py, parking.py, roadside.py
+import fields, parking, pathways, roadside      # next/tools/fields.py, parking.py, pathways.py, roadside.py
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')); CACHE = os.environ.get('OTTAWA_CACHE') or os.path.join(ROOT, 'tools/data/cache'); WIDE = os.environ.get('OTTAWA_MAP') != 'small'
 SRC = os.path.join(CACHE, 'wide/ottawa.json' if WIDE else 'next/ottawa.json'); OUT = os.path.join(CACHE, 'wide/built' if WIDE else 'next/built'); TERRAIN = os.path.join(CACHE, 'wide/terrain.bin') if WIDE else os.path.join(ROOT, 'data/ottawa-terrain.bin')
@@ -559,6 +559,9 @@ def main():
         if s not in nameix: nameix[s] = len(names) + 1; names.append(s)
         return nameix[s]
     global ZERO; ZERO = d['zero']
+    # ---- the lines of the bike paths go to the middle of their asphalt, the lanes to their curb; next/tools/path-rider.mjs rides the moved lines
+    strips, went, told = pathways.centre(d['ways'], [poly(r[0], r[1:]) for r in d['sidewalks'] if len(r[0]) > 2], unary_union([poly(w['ring'], w['holes']) for w in d['water'] if roadside.CANAL.search(w['name'] or '')]), d['crossrides'], {*WALL['whole'], *(i for i, _, _ in WALL['split'])}, ground_at)
+    json.dump(went, open(os.path.join(OUT, 'lines.json'), 'w')); log(told)
     if WIDE: raise_ends(d['ways']); footbridges(d['ways'])
     lengthen(d['ways']); reach_banks(d['ways']); wall_ways(d['ways']); lids = covers(d) if WIDE else []; lidded = unary_union(lids) if lids else Polygon()
     for w in d['ways']:
@@ -687,7 +690,7 @@ def main():
         for q in polys(g.difference(sheer)): (scraps if q.area < min(40, .6 * g.area) else out).append(q)
         return out
     walk = [q for g in walk for q in level(g)]; log('scraps of sidewalk between steep places left out: %d, %d m2' % (len(scraps), sum(q.area for q in scraps))); hard = [q for g in hard for q in (polys(g.difference(sheer)) if sheer.intersects(g) else [g]) if q.area > .5]
-    walk, tar = split_walks(walk, trails); log('pathways in the City\'s outlines', round(sum(g.area for g in tar)), 'm2'); tar += [q for g in courts for q in (polys(g.difference(sheer)) if sheer.intersects(g) else [g]) if q.area > .5]       # a hard court is asphalt, not slabs
+    walk, tar = split_walks(walk, trails); tar += strips; log('pathways in the City\'s outlines', round(sum(g.area for g in tar)), 'm2'); tar += [q for g in courts for q in (polys(g.difference(sheer)) if sheer.intersects(g) else [g]) if q.area > .5]       # a hard court is asphalt, not slabs
     towny = unary_union([g.buffer(11, quad_segs=2) for g in town]).difference(unary_union([g.buffer(4.5, quad_segs=2) for g in dwell] + planted)); log('roads', len(roads), 'corners', len(corners), 'lots', len(lots), 'sidewalks', len(walk), 'paths', len(paths))
     # ---- crosswalks, where they are mapped; signals and stop signs at the ends of streets
     kinds = {'lines': 0, 'ladder': 1, 'zebra': 2}; hit = defaultdict(list); found = []
@@ -776,6 +779,21 @@ def main():
             spots = [p for k in range(24) for p in [Point(t[0] + r * math.cos(k * math.pi / 12), t[1] + r * math.sin(k * math.pi / 12))] if ground.distance(p) >= .3 and not any(g.distance(p) < .3 for g in blocked)]
             if spots: p = max(spots, key=lambda p: round(ground.distance(p), 3)); t[0], t[1] = p.x, p.y; stepped += 1; break
     log('trees moved to the edge of a path', stepped)
+    # nor does a lamp, a bench or a bin stand on a bike path: it moves out to the edge, on its own side if there is room
+    lanes = [w for w in trodden if w['kind'] == 'cycleway']; ltree = STRtree([w['line'] for w in lanes]); stepped = Counter()
+    for k, gap in (('lamp', .45), ('bench', .7), ('bin', .5), ('fix', .5), ('tap', .5), ('table', 1.3)):
+        for t in T[k]:
+            q = Point(t[0], t[1]); on = [(lanes[i]['line'].distance(q) - lanes[i]['w'] / 2, i) for i in ltree.query(q.buffer(5), 'intersects')]
+            if not on or min(on)[0] >= gap - .05: continue
+            w = lanes[min(on)[1]]; s = w['line'].project(q); c = w['line'].interpolate(s); r = c.distance(q)
+            if not 0 < s < w['line'].length: continue
+            e, f = w['line'].interpolate(max(0, s - 1)), w['line'].interpolate(min(w['line'].length, s + 1)); g = e.distance(f) or 1; nx, nz = -(f.y - e.y) / g, (f.x - e.x) / g; own = 1 if (q.x - c.x) * nx + (q.y - c.y) * nz > 0 else -1; far = w['w'] / 2 + gap
+            for side in (own, -own):
+                p = Point(c.x + nx * far * side, c.y + nz * far * side); room = p.buffer(.25 if k == 'lamp' else gap * .8)
+                if any((roads + lots)[i].intersects(room) for i in rdtree.query(room)) or any(bld[i].intersects(room) for i in bdtree.query(room)) or water.distance(p) < 1 or any(v['line'].distance(p) < v['w'] / 2 + .2 for v in (lanes[i] for i in ltree.query(p.buffer(4)))): continue
+                t[0], t[1] = p.x, p.y; stepped[k] += 1; break
+            else: stepped['no room'] += 1
+    log('moved to the edge of a bike path', dict(stepped))
     # nor does a tree stand on a court: its own outline is a tree's crown in the survey, or a trunk a few metres off
     field = [LineString(p).buffer(w / 2 + .6, cap_style=2) for k, p, w, _ in d['play'] if k in ('tennis', 'pickleball', 'badminton', 'volleyball', 'basketball', 'halfcourt', 'soccer', 'football')] + [poly(p).buffer(.5) for k, p, _, _ in d['play'] if k in ('pool', 'splash', 'bleachers', 'fountain') and len(p) > 2] + [g.buffer(1.2) for g in pumps]; fdtree = STRtree(field); was = len(d['trees'])
     d['trees'] = [t for t in d['trees'] if not any(field[i].contains(Point(t[0], t[1])) for i in fdtree.query(Point(t[0], t[1]), 'intersects'))]; log('trees on a field left out', was - len(d['trees']))
