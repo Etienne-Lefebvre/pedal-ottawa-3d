@@ -258,6 +258,7 @@ For the walls of eight sights (`KNOWN_FARTHER` in `js/known-walls.js`), looked a
 For the canal's railing and lamps, the lamps of Confederation Boulevard, the yellow line on the pathways, and the curbs and green paint of the bike lanes, looked at on 25 December 2026. They were taken between 2011 and 2017:
 
 - The railing along the canal: concrete posts, three black pipes and the edge of the wall: [Canal Rideau - 008](https://commons.wikimedia.org/wiki/File:Canal_Rideau_-_008.jpg), [010](https://commons.wikimedia.org/wiki/File:Canal_Rideau_-_010.jpg), [021](https://commons.wikimedia.org/wiki/File:Canal_Rideau_-_021.jpg), [028](https://commons.wikimedia.org/wiki/File:Canal_Rideau_-_028.jpg) and [032](https://commons.wikimedia.org/wiki/File:Canal_Rideau_-_032.jpg), CC BY-SA 4.0
+- How wide the path along the canal is, on 26 December 2026, from 008, 010 and 021 above: 3.1 to 3.2 m between the concrete edge and the lawn, if the railing's posts are 1.08 m high. The yellow line is in the middle
 - The canal's lamp and the yellow line: [Rideau Canal and the path](https://commons.wikimedia.org/wiki/File:Rideau_Canal_and_the_path.JPG), CC BY-SA 3.0
 - The black lamp with one globe, and the timber railing of a footbridge: [Calcadaemgatineau](https://commons.wikimedia.org/wiki/File:Calcadaemgatineau.jpg), CC BY-SA 3.0
 - The lamps with four and five globes: [Ruaottawa5](https://commons.wikimedia.org/wiki/File:Ruaottawa5,jpg.jpg) and [Cicloviaottawa](https://commons.wikimedia.org/wiki/File:Cicloviaottawa.jpg), CC BY-SA 3.0
