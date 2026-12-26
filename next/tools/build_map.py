@@ -269,7 +269,9 @@ def make_piers(k, water, ways, RANK):
 # bridges that OpenStreetMap ends too early: [the bridge, the street after it, metres]. Colonel By Drive passes under the last metres of the first one
 LONGER = [('w76424504', 'w514434475', 9)] + ([('w76730376', 'w1182202912', 13), ('w680262319', 'w680262320', 10), ('w680262523', 'w680262321', 10), ('w1182202914', 'w1182202918', 13), ('w1182202915', 'w1182202919', 13), ('w76443947', 'w76445665', 14), ('w76445161', 'w76443800', 14), ('w76422130', 'w76423892', 22), ('w76422130', 'w76424046', 20), ('w76423955', 'w103438397', 22), ('w76423955', 'w76422511', 20)] if WIDE else [])   # Bank Street over Colonel By Drive, Nicholas Street over Greenfield Avenue
 # where next/check-bridges.mjs found a jolt because a bridge ends right beside a street, a path or water below it
-BESIDE = [(3291, 319), (-2004, 1532), (-1604, -871), (361, 4341), (1833, 2433), (-1584, -732), (-1617, -725), (-244, 2956), (2148, 2004), (-275, 3041), (-1882, 1486), (-1574, -863), (1883, 403), (786, 1038), (2179, 1924), (-1614, 736), (-2024, -137), (1188, -1860), (-1976, 1504), (-2822, -1288), (1155, 279), (856, 1457), (845, 1443), (373, 4333), (-262, 2962), (-5050, 1338), (1838, 3149), (1833, 3161)]
+BESIDE = [(3291, 319), (-2004, 1532), (-1604, -871), (361, 4341), (1833, 2433), (-1584, -732), (-1617, -725), (-244, 2956), (2148, 2004), (-275, 3041), (-1882, 1486), (-1574, -863), (1883, 403), (786, 1038), (2179, 1924), (-1614, 736), (-2024, -137), (1188, -1860), (-1976, 1504), (-2822, -1288), (1155, 279), (856, 1457), (845, 1443), (373, 4333), (-262, 2962), (-5050, 1338), (1838, 3149), (1833, 3161), (-5532, 938), (-5302, 2784), (-5288, 2778)]
+# and where a path passes below at such an angle that one side of the street would still fall away before the bridge: so many metres more
+ASLANT = {'w76434940': 4, 'w680115857': 4}
 def early(ways):
     """A bridge that ends right beside something lower. On the ride's grid of 4 m the ground cannot fall that fast, so such a bridge starts some metres earlier: [the bridge, the way after it, metres]"""
     by = defaultdict(list); out = []
@@ -301,7 +303,7 @@ def early(ways):
                 s = ls[i].project(Point(P)); deep = [q for q in (ls[i].interpolate(s + k) for k in range(-40, 41, 2) if 0 <= s + k <= ls[i].length)]; at = [k for k, q in enumerate(deep) if ground_at(q.x, q.y) < y - 1.5]; deep = deep[at[0]:at[-1] + 1] if at else []     # (only as far as it runs lower: a path may climb beside the bridge. Between two such places the survey may show a hump that the bridge left)
                 if deep and min(q.distance(Point(P)) for q in deep) < 20: small = w['kind'] in ('footway', 'path', 'cycleway'); low.append((MultiPoint(deep), w['w'] / 2 + (6.5 if small else 9), .4 if small else 1))
             lack = lambda m: sum(max(0, d - head(m).distance(g)) * k for g, d, k in low)     # how much too close it is
-            m = 4 if not low else next((m for m in range(3, 27) if lack(m) < .1), None) or min(range(3, 17), key=lambda m: lack(m) + m * .1); m = min(m, free - 1.5)
+            m = 4 if not low else next((m for m in range(3, 27) if lack(m) < .1), None) or min(range(3, 17), key=lambda m: lack(m) + m * .1); m = min(m + ASLANT.get(a['id'], 0), free - 1.5)
             out.append((a['id'], b['id'], m, P, u, free - 1.5))
     # the carriageways, sidewalks and bike paths of one bridge start side by side
     wide = [(a, b, min(f, max(o[2] for o in out if math.dist(o[3], P) < 16 and o[4][0] * u[0] + o[4][1] * u[1] > .9))) for a, b, m, P, u, f in out]
