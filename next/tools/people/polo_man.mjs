@@ -1,0 +1,3 @@
+// An older man in a polo shirt, light shorts and a cap.
+export default { as: 'ped_man', seed: 64, tall: 1.75, body: { male: 1, age: 63, muscle: .45, weight: .66, race: { caucasian: 1 } }, skin: { tone: 0xd49a7c, red: .9, age: .75, stubble: .2 }, hairC: 0xbab4ab, eyes: 0x5a7080, hairline: { recede: .6 }, roots: 1, sole: .034,
+  wear: (p, k) => { const s = k.shoes(p, { kind: 'trainer' }), t = k.trousers(p, { short: .98, fit: 1.2, wide: .012, cargo: 1, bunch: .3 }), h = k.top(p, { slot: 'top', sleeve: .7, fit: 1.15, shirt: 1 }), c = k.collar(p, h, { stand: .016, fall: .04, gap: .35 }); return [s, t, h, c, k.cap(p, { thick: .008, side: .005, recede: .6 }), k.hat(p, 'cap', { slot: 'acc' }), ...k.glasses(p, { round: .3 })]; } };

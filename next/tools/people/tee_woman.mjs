@@ -1,0 +1,3 @@
+// A woman in a striped T-shirt and denim shorts, with a small bag.
+export default { as: 'ped_young', seed: 62, tall: 1.66, body: { male: 0, age: 26, muscle: .45, weight: .42, race: { caucasian: .6, asian: .4 } }, skin: { tone: 0xd9a888, red: .5, age: 0, lash: .0024, lips: 0xb8655e }, hairC: 0x3a2618, eyes: 0x3a2417, roots: 1, hairline: { recede: 0 }, sole: .034,
+  wear: (p, k) => { const s = k.shoes(p, { kind: 'trainer' }), t = k.trousers(p, { short: .42, fit: 1.05, wide: .01, fab: 'denim', bunch: .2 }), h = k.top(p, { slot: 'top', sleeve: .5, fit: .95, pat: { kind: 'hoops', c: .3, size: .04 } }); return [s, t, h, k.bag(p, { slot: 'acc', side: 1, cross: true, size: [.21, .15, .06] }), ...k.tail(p, { at: .07, len: .24, fat: .024 })]; } };

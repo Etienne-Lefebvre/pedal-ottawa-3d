@@ -1,0 +1,3 @@
+// A long light tunic, wide trousers and a headscarf.
+export default { as: 'ped_woman', seed: 69, tall: 1.64, body: { male: 0, age: 29, muscle: .4, weight: .44, race: { caucasian: .5, african: .5 } }, skin: { tone: 0xc08c6a, red: .4, age: .05, lash: .003, lips: 0xa85a52, brow: .005 }, hairC: 0x1a120e, eyes: 0x2e1c10, roots: 0, hairline: { recede: 0 }, sole: .034,
+  wear: (p, k) => { const s = k.shoes(p, { kind: 'trainer' }), t = k.trousers(p, { fit: 1, wide: .02, long: 1.02 }), h = k.top(p, { slot: 'top', sleeve: 1.9, long: p.crotch - .16, flare: .1, fit: 1.2 }); return [s, t, h, k.hijab(p, { slot: 'acc' }), k.bag(p, { slot: 'acc2', side: 1, cross: true, size: [.24, .18, .08] })]; } };

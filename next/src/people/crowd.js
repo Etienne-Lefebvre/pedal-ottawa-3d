@@ -42,6 +42,8 @@ class Under extends THREE.InstancedMesh {
   raycast() {}
 }
 export class Crowd extends THREE.BatchedMesh {
+  /** Gives back what the graphics card holds: another cast takes over when the weather turns */
+  dispose() { for (const t of [...this.tex, this.bones, this.list, this.weave]) t.dispose(); this.under.geometry.dispose(); this.under.material.dispose(); this.under.dispose(); this.customDepthMaterial.dispose(); this.material.dispose(); return super.dispose(); }
   /** bodies: from loadBody; props: [{ geo with uv, bone }] drawn with flat colours; max: people. */
   constructor(bodies, props = [], max = 240) {
     super(1, 3, 3, new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .85, defines: { STANDARD: '', NO_SNOW: '' } })); this.name = 'people'; this.max = max; this.bodies = bodies; props = [...props, ...bodies.filter(b => !HATLESS.includes(b.id)).map((b, i) => tuque(b.id, i % 2)), ...bodies.map(SHOD)]; const nv = bodies.reduce((s, b) => s + b.n, 0) + props.reduce((s, p) => s + p.geo.attributes.position.count, 0), ni = bodies.reduce((s, b) => s + b.i.length, 0) + props.reduce((s, p) => s + p.geo.index.count, 0);

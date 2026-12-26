@@ -1,0 +1,3 @@
+// A teenager in a wide T-shirt and basketball shorts, with a cap and a rucksack.
+export default { as: 'ped_young', seed: 68, tall: 1.76, body: { male: 1, age: 18, muscle: .5, weight: .35, race: { african: 1 } }, skin: { tone: 0x6e4a36, red: .15, age: 0 }, hairC: 0x120d0b, eyes: 0x22140c, hairline: { recede: 0 }, roots: 1, sole: .036,
+  wear: (p, k) => { const s = k.shoes(p, { kind: 'trainer', fat: .012 }), t = k.trousers(p, { short: 1.02, fit: 1.5, wide: .024, stripe: 1, bunch: .4 }), h = k.top(p, { slot: 'top', sleeve: .85, fit: 1.6, hemAt: .0 }); return [s, t, h, k.cap(p, { thick: .006, side: .004, curl: .0015 }), k.hat(p, 'cap', { slot: 'acc' }), k.backpack(p, { slot: 'acc2' })]; } };

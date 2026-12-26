@@ -1,0 +1,3 @@
+// An office worker in July: short sleeves and light trousers.
+export default { as: 'ped_city', seed: 65, tall: 1.77, body: { male: 1, age: 38, muscle: .5, weight: .5, race: { asian: 1 } }, skin: { tone: 0xc99470, red: .3, age: .15 }, hairC: 0x17110f, eyes: 0x24160e, hairline: { recede: .2 }, roots: 1,
+  wear: (p, k) => { const s = k.shoes(p, { kind: 'shoe' }), t = k.trousers(p, { crease: 1, fit: .95 }), h = k.top(p, { slot: 'top', sleeve: .78, shirt: 1, fit: 1.05, pat: { kind: 'check', c: .18, size: .035 } }), c = k.collar(p, h, { gap: .16 }); return [s, t, h, c, k.cap(p, { thick: .018, side: .006, side: .008, part: .03, recede: .2 }), ...k.glasses(p, { round: .2 })]; } };

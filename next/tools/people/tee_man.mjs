@@ -1,0 +1,3 @@
+// A man in a T-shirt and cotton shorts.
+export default { as: 'ped_man', seed: 61, tall: 1.79, body: { male: 1, age: 31, muscle: .55, weight: .48, race: { caucasian: 1 } }, skin: { tone: 0xd3a081, red: .6, age: .1, stubble: .7 }, hairC: 0x5a3d25, eyes: 0x4c6478, hairline: { recede: .25 }, roots: 1, sole: .034,
+  wear: (p, k) => { const s = k.shoes(p, { kind: 'trainer' }), t = k.trousers(p, { short: .9, fit: 1.2, wide: .014, bunch: .3, pockets: 'slant' }), h = k.top(p, { slot: 'top', sleeve: .62, fit: 1.05 }); return [s, t, h, k.cap(p, { thick: .02, side: .008, clump: .5, quiff: .006, recede: .25 })]; } };

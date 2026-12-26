@@ -1,0 +1,3 @@
+// A mother in a T-shirt and rolled trousers with a pushchair.
+export default { as: 'ped_woman', seed: 70, tall: 1.67, body: { male: 0, age: 33, muscle: .45, weight: .48, race: { caucasian: 1 } }, skin: { tone: 0xdba588, red: .6, age: .1, tired: .5, lash: .0024, lips: 0xb0605a }, hairC: 0x9a7345, browC: 0x6a4a2c, eyes: 0x4c6478, roots: 1, hairline: { recede: 0 }, sole: .034,
+  wear: (p, k) => { const s = k.shoes(p, { kind: 'trainer' }), t = k.trousers(p, { fit: .6, jeans: 1, fab: 'denim', crop: .12, bunch: .3 }), h = k.top(p, { slot: 'top', sleeve: .56, fit: 1.05 }); return [s, t, h, ...k.bun(p, { at: .1, size: .042 }), ...k.glasses(p, { round: .5, w: .026, h: .021, dark: true })]; } };

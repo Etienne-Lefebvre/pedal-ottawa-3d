@@ -1,0 +1,3 @@
+// A flowered summer dress and sunglasses.
+export default { as: 'ped_woman', seed: 63, tall: 1.68, body: { male: 0, age: 34, muscle: .4, weight: .45, race: { caucasian: 1 } }, skin: { tone: 0xddaa8d, red: .55, age: .1, lash: .0026, lips: 0xb04a48 }, hairC: 0x8a5c34, eyes: 0x4a5a3a, roots: 1, hairline: { recede: 0 },
+  wear: (p, k) => { const s = k.shoes(p, { kind: 'shoe' }), d = k.top(p, { slot: 'jacket', sleeve: .34, long: p.knee + .03, flare: .2, fit: .85, neck: 'v', vee: .12, pat: { kind: 'flower', c: .35, size: .07 } }); return [s, d, k.long(p, { to: .2, part: .02, body: .02, wave: .006 }), ...k.glasses(p, { round: .5, w: .026, h: .021, dark: true }), k.bag(p, { slot: 'acc', side: -1, cross: false, size: [.3, .24, .09], leather: 0 })]; } };
