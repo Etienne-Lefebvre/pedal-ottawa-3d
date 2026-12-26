@@ -262,8 +262,8 @@ export function fitRoofs({ ring, holes = [], heightAt, cap = Infinity, pitched =
   return { parts: pieces, before: before / total, after: after / total, shift, blocks: parts.length, area, models: parts.map((p) => p.model.kind) };
 }
 
-const within = (rings, [u0, u1, v0, v1]) => cutRings(cutRings(cutRings(cutRings(rings, 1, 0, -u0), -1, 0, u1), 0, 1, -v0), 0, -1, v1);
-const without = (rings, [u0, u1, v0, v1]) => [
+export const within = (rings, [u0, u1, v0, v1]) => cutRings(cutRings(cutRings(cutRings(rings, 1, 0, -u0), -1, 0, u1), 0, 1, -v0), 0, -1, v1);
+export const without = (rings, [u0, u1, v0, v1]) => [
   cutRings(rings, -1, 0, u0), cutRings(rings, 1, 0, -u1),
   cutRings(cutRings(cutRings(rings, 1, 0, -u0), -1, 0, u1), 0, -1, v0), cutRings(cutRings(cutRings(rings, 1, 0, -u0), -1, 0, u1), 0, 1, -v1)
 ].filter((r) => r.length);
