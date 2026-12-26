@@ -1,0 +1,8 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { bare, frontsOf, middleOf, sideOf } from '../tools/fronts.mjs';
+const house = { id: 'w1', ring: [0, 0, 10, 0, 10, 16, 0, 16] }, roads = [{ name: 'Elm Street', kind: 'residential', pts: [-50, -20, 60, -20] }, { name: 'Oak Avenue', kind: 'tertiary', pts: [22, -60, 22, 80] }, { name: '', kind: 'footway', pts: [-50, 18, 60, 18] }];
+const look = (street) => { const f = frontsOf({ buildings: [house], roads, streetOf: () => street }).get('w1'); return [f.known, Math.round(f.x), Math.round(f.z), sideOf(house.ring, f)]; };
+test('the front is towards the street of the address, though another one is nearer', () => { assert.deepEqual(look('Elm Street'), [true, 5, -20, 1]); assert.deepEqual(look('Oak Avenue'), [true, 22, 8, 64]); });
+test('without an address, or with one far away, it is towards the nearest street, never a footpath', () => { assert.deepEqual(look(undefined).slice(0, 3), [false, 22, 8]); assert.deepEqual(look('Main Street').slice(0, 3), [false, 22, 8]); });
+test('nothing near: no front', () => { assert.equal(frontsOf({ buildings: [{ id: 'w2', ring: [900, 900, 910, 900, 910, 910] }], roads, streetOf: () => 'Elm Street' }).size, 0); assert.equal(sideOf(house.ring, undefined), 0); });
+test('names are the same with and without accents and stops', () => { assert.equal(bare("Rue de Notre-Dame-de-l'Île"), bare('rue de Notre Dame de l’Ile')); });
+test('the middle of an outline counts its area, not its corners', () => { assert.deepEqual(middleOf([0, 0, 1, 0, 2, 0, 3, 0, 10, 0, 10, 10, 0, 10]).map(Math.round), [5, 5]); });
