@@ -24,20 +24,31 @@ railing along the canal and the other fences and walls, lamps by their kind, rep
 timetable. The sun and the moon stand where they stand over Ottawa on that date and at that hour.
 
 **Modelled by hand:** Parliament's three blocks with the Peace Tower and the Library, the National War Memorial, the Château Laurier, the
-National Arts Centre, City Hall, the Bytown Museum, the Ottawa Locks and a few more. Their outlines and heights are data. Their windows, ornaments, statues
+National Arts Centre, City Hall, the Bytown Museum, the Ottawa Locks and a few more. Outside the centre: the National Gallery with Maman, the
+museums of History, Nature and War, the Supreme Court, the Senate, Tabaret Hall, the Rogers Centre, the US Embassy, the Aberdeen Pavilion,
+Dow's Lake Pavilion, the dome of the Dominion Observatory and the gate of the Mint. Their outlines and heights are data. Their windows, ornaments, statues
 and ironwork are simplified, and follow openly licensed photographs listed in
 [tools/data/landmark-photos.md](tools/data/landmark-photos.md). Centre Block is shown as it was before its restoration began in 2019.
 24 churches have their measured towers and spires, with windows, doors and buttresses that are assumed.
 
 **Looked up one by one:** the walls of 183 buildings on and near Elgin, Bank, Lisgar, Laurier, Rideau and Wellington, with the source of each in
 [js/known-walls.js](js/known-walls.js). They come from [Capital Modern](https://capitalmodern.ca/), a few other sites and, for 126 buildings,
-mostly on Elgin, Bank and Lisgar, from photographs on Wikimedia Commons. Farther out, eight sights have the walls and roofs of such photographs.
+mostly on Elgin, Bank and Lisgar, from photographs on Wikimedia Commons.
+
+**Described after a photograph:** the walls of 2,567 buildings all over the map, each with its photograph in [js/seen-walls.js](js/seen-walls.js):
+surface, colour, storeys, windows, balconies and ground floor. 1,175 of them come from street photos on [KartaView](https://kartaview.org), 454 from
+Wikimedia Commons, 172 from Fotoshi ([list](tools/data/building-photos.md)), 104 from the City's Heritage Register and 662 from pages of landlords, sellers, builders and architects,
+of which some show a drawing, not a photo. 2,753 houses take their walls, porch and paint from the City of Ottawa's photograph of each in its
+Heritage Register ([js/heritage-houses.js](js/heritage-houses.js)), and 3,172 the kind of their roof, with dormers and bays
+([js/heritage-roofs.js](js/heritage-roofs.js)). For another 1,096 houses only the surface and its colour were read off a
+street photo ([js/seen-houses.js](js/seen-houses.js)).
 
 **Missing:** the City of Ottawa's lists end at the river. In Gatineau no sidewalk was measured, the kind of a tree isn't known, and no STO buses drive.
-The landmarks outside the centre, such as the Museum of History, are plain buildings with their real outline and height.
 
-**Assumed:** the walls of all other buildings, which follow from their kind, height and size. So do porches, balconies, cornices and what
-stands on the roofs. The rooms and goods behind windows are made up, and so are the little stories of the deliveries. How busy the streets and parking lots are is a guess. Most trees
+**Assumed:** the walls of all other buildings. About 32,000 houses take the wall of a photographed house near them, drawn by lot, so that a street
+has its usual mix of brick, boards and plaster, but not each house its own. Larger buildings without a photograph follow from their kind, height and size.
+So do their balconies, cornices and what stands on the roofs. Doors and porches are on the side of the street in a building's address (38,219 of
+them have one in OpenStreetMap). The rooms and goods behind windows are made up, and so are the little stories of the deliveries. How busy the streets and parking lots are is a guess. Most trees
 away from the streets are on no list: the federal laser survey shows where they stand and how high they are, but their kind is a guess. A fence
 without a recorded kind is wire mesh. How a railing, a lamp or a bike lane's curb looks follows photographs of a few places, and is the same
 everywhere. How many people walk and ride on the pathways is a guess too. Snow and ice come and go on typical dates, and

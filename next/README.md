@@ -42,15 +42,36 @@ node next/tools/french.mjs                          # next/data/french.json, the
 
 Metres: x east, z south, origin and axes as in the first ride. Heights are above the street at Laurier and Elgin.
 
-After changing `js/known-walls.js` or one of these tools, run the build again from the step that reads it, then `npm test`.
+After changing `js/seen-walls.js`, `js/seen-houses.js`, `js/heritage-houses.js` or `js/look.js`, `split.mjs` alone is enough (15 seconds). After changing `js/known-walls.js` or one of these tools, run the build again from the step that reads it, then `npm test`.
 
 `OTTAWA_MAP=small` in front of any of these builds the centre alone from the first ride's data (`js/ottawa-geodata.js`), for a quick try. `split.mjs <folder>` writes elsewhere, and `OTTAWA_DATA=<folder> node next/serve.mjs` rides on that map without touching `next/data`.
+
+### Buildings from photographs
+
+`js/seen-walls.js` has one line for every building that somebody looked at: its id, its look in the words of `js/look.js` (which explains them), the photograph and what it is. To add buildings:
+
+```sh
+node tools/fetch-wide-photos.mjs                                  # the list of KartaView's street photos, into tools/data/cache/wide/
+node tools/show-buildings.mjs <folder> <ids or a corner of the map>   # fetches the photos that show a building, and lays them on sheets with its outline drawn in
+node next/tools/split.mjs && node --test tests/seen-walls.test.mjs
+```
+
+- KartaView says where a photo was taken but often not which way it looks. `tools/photo-rides.py` finds that by comparing the skyline with the federal survey, one ride at a time.
+- `js/heritage-houses.js` has the houses of the City's Heritage Register: walls, porch, paint and gable. `node tools/heritage-register.mjs <OpenStreetMap id>` prints an entry with the address of its photograph; without an id it fetches all entries and finds their buildings.
+- `js/heritage-roofs.js` has the kind of roof, dormers and bays the register names. `tools/register-roofs.mjs` fits such a roof to the federal survey, and leaves the old one where the two don't agree. A change needs a full build.
+- `tools/fronts.mjs` finds the front of every building: the side towards the street of its address, or towards the nearest street if it has none. Doors, porches and gables go there.
+- `js/newer-buildings.js` has heights of buildings the federal survey missed or saw half-built, and what is assumed for the rest. It needs a full build. `RISEN` there has buildings OpenStreetMap still calls building sites, though a photograph shows them standing. `tools/clear-heights.mjs` frees sheds and houses of the height of a tree or tower over them, and `liftEaves` in `js/building-shapes.js` gives a roof eaves that the survey let come down to the ground. `js/more-churches.js` has the churches outside the centre; they need none.
+- `js/seen-houses.js` has the surface and colour of ordinary houses. `tools/house-photos.mjs`, `tools/photo-houses.py` and `tools/house-sheets.py` cut their fronts out of the photos and lay them on sheets.
+- `next/tools/houses.mjs` gives a house without a photo the wall of the one it's built against or, as an assumption, that of a photographed one nearby.
+- `node tools/photo-credits.mjs` writes `tools/data/building-photos.md`, the photographs from Wikimedia Commons and Fotoshi with their authors and licences.
+- Sites of sellers and builders may only be looked at. Leave a site alone that refuses programs, never keep its pictures in the project, and don't use captures of Google Street View, wherever they turn up. The photographs the City took of Sandy Hill (file names with PRE) are such captures.
 
 ### Files of the first ride
 
 The new ride and its tools read these in `js/`. Never delete one while clearing out what only the first ride needs:
 
 - **The map:** `ottawa-area.js`, `ottawa-frame.js`, `ottawa-locks.js`, `terrain.js`, `terrain-grid.js`, `street-names.js`, `building-shapes.js`, `known-walls.js`, `wall-colours.js`.
+- **Buildings from photographs:** `look.js`, `seen-walls.js`, `seen-houses.js`, `heritage-houses.js`, `newer-buildings.js`, `more-churches.js` (made for this ride).
 - **Models:** `churches.js` and every `landmark-*.js`, with what those import.
 - **Time:** `sun.js`, `winter.js`, `phenology.js`.
 
@@ -98,8 +119,8 @@ node next/serve.mjs 8780 <folder>     # looks at it at http://127.0.0.1:8780/
   - `src/data.js` reads the `.z` files, `tools/ldn.mjs` writes them: a JSON head and lists of numbers.
 - **Heights.** Every height in the game means "above the street at this spot". The ground is added only where something is drawn (`src/land.js`): once for what stands still, every frame for what moves. Shaders take it off again with `landY` where they mean "above the street".
 - **Ground.** `src/lay.js` cuts streets and sidewalks into squares as large as the ground allows. `onTop` in `src/land.js` keeps paint above the street. Five layers: street, sidewalk, grass, gravel, asphalt path. `src/edge.js` carries land and river on past the map.
-- **Buildings.** `src/buildings.js` is our own. Walls and roofs are the measured ones (`js/building-shapes.js`). All walls of a building keep the same storeys, and a street that runs into a building gets an archway or a garage door. Colour, storeys, shops and glass come from `js/known-walls.js` for the 183 researched buildings and from `js/wall-colours.js` for the others.
-- **Styles.** `src/facade/styles/` has ten for Ottawa: `redbrick_house`, `garage`, `walkup`, `main_street`, `stone_block`, `precast`, `balcony_tower`, `condo`, `glass_tower`, `court`. Each file says what it fits (`fits`), draws the wall (`layout`) and adds mouldings near you (`dress`), as in the engine's `docs/FACADES.md`. New here: `solids`, plain boxes for ribs, slabs, balconies, porches and cornices. `src/boxes.js` draws all of them from one small table, the big ones as far as you can see and the small ones only nearby. `room` in a block's file keeps porches off paths and sidewalks.
+- **Buildings.** `src/buildings.js` is our own. Walls and roofs are the measured ones (`js/building-shapes.js`). All walls of a building keep the same storeys, and a street that runs into a building gets an archway or a garage door. Colour, storeys, shops and glass come from `js/seen-walls.js` where a photograph was looked at, then from `js/known-walls.js` (183 researched buildings), then from `js/heritage-houses.js`, `js/seen-houses.js` and `next/tools/houses.mjs` for houses, and from `js/wall-colours.js` for the rest.
+- **Styles.** `src/facade/styles/` has ten for Ottawa: `redbrick_house`, `garage`, `walkup`, `main_street`, `stone_block`, `precast`, `balcony_tower`, `condo`, `glass_tower`, `court`. An eleventh, `seen`, draws whatever a line of `js/seen-walls.js` says. Each file says what it fits (`fits`), draws the wall (`layout`) and adds mouldings near you (`dress`), as in the engine's `docs/FACADES.md`. New here: `solids`, plain boxes for ribs, slabs, balconies, porches and cornices. `src/boxes.js` draws all of them from one small table, the big ones as far as you can see and the small ones only nearby. `room` in a block's file keeps porches off paths and sidewalks.
 - **Shops** stand where OpenStreetMap has them and carry their real names. A shop front nobody mapped becomes an office.
 - **Road markings** (`src/road/paint.js`) follow from the lanes, signals, stop signs and crosswalks in OpenStreetMap.
 - **Two levels.** `src/deck.js`: `map.z` holds the height of every bridge, on the same grid as the ground. Whatever moves carries `up`, 0 for the ground and more for a bridge, and `land(x, z, up)` and the walls ask for it. `src/deck-shapes.js` builds slabs, railings and piers. Where the piers stand is a guess (`make_piers` in `tools/build_map.py`), and so is the railing.
@@ -112,7 +133,7 @@ node next/serve.mjs 8780 <folder>     # looks at it at http://127.0.0.1:8780/
 - **Buses.** `src/buses.js` reads `data/buses.z`, finds a way over the streets from stop to stop and puts a bus where the timetable has one at that moment (`src/clock.js`). `src/traffic.js` drives it like a car and pulls it in to the curb.
 - **Parked cars.** `tools/parking.py` lays the stalls into the parking lots and the rows beside the streets where OpenStreetMap has parking. `src/parking.js` fills them.
 - **Shop floors.** A building has one floor level, but `level` in `src/buildings.js` starts each front with shops level with its own sidewalk.
-- **Landmarks.** `src/sights.js` puts the models of the current ride (`js/landmark-*.js`) on the map. `hide` in a block's file names the plain buildings that give way: 1 keeps their walls as barriers, 2 leaves that to the model. Sizes on a model's corners (`aD`) are plain numbers: three.js turns them into half floats itself.
+- **Landmarks.** `src/sights.js` puts the models of the current ride (`js/landmark-*.js`) on the map: `LANDMARK_MODELS`, which it shares with the first ride, and `MORE_LANDMARKS`, its own outside the centre. A new one needs a line there, its height and box in `tests/more-landmarks.test.mjs`, its photographs in `tools/data/landmark-photos.md` and a build from `gather.mjs` on. `hide` in a block's file names the plain buildings that give way: 1 keeps their walls as barriers, 2 leaves that to the model. Sizes on a model's corners (`aD`) are plain numbers: three.js turns them into half floats itself.
 - **Churches.** `src/churches.js` builds them with `js/churches.js` of the current ride: measured towers, windows between buttresses, roofs of slate or copper. `gather.mjs` puts their walls and the distance to the street into the map.
 - **Seasons.** `src/season.js` turns the day of the year into sun, moon, snow, ice, straw and leaves, with the plain-number files of the current ride (`js/sun.js`, `js/winter.js`, `js/phenology.js`). `season.show()` puts all of it into the shaders. The snow itself is in `src/light/`: a material with `NO_SNOW` in its `defines` stays bare.
 - **The canal and its ice.** `src/canal.js` has the water's middle line and edge in plain numbers from `data/ice.js` (written by `tools/ice.mjs`), `src/ice.js` where one can skate, with stairs, huts and rinks. `src/skateway.js` draws it, `src/skating.js` is you on skates, `skater` and `glide` in `src/people.js` are the others.

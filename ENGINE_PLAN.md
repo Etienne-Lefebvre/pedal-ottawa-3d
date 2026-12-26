@@ -295,8 +295,8 @@ The user drew a red line on a map of Ottawa and asked for everything inside it. 
 **What there is no data for:**
 
 - **Gatineau.** The City of Ottawa's lists end at the river: no sidewalk outlines, no list of trees with their species, no building heights of its own. There the streets have usual widths, trees stand where OpenStreetMap or the federal survey sees them, and heights come from the survey. The buses of the STO aren't in OC Transpo's timetable, so none drive there.
-- **Walls** outside the old map follow from a building's kind, age where it is known, height and size. The 183 researched buildings are all in the centre. Farther out only eight have looked-up walls and roofs, from photographs on Wikimedia Commons (`KNOWN_FARTHER` in `js/known-walls.js`): the War Museum, the Aberdeen Pavilion, the station, Laurier House, the Dominion Observatory, Earnscliffe, the Fleet Street Pumping Station and the Museum of History.
-- **The landmarks out there** (Museum of History, War Museum, Supreme Court, Rideau Hall, Lansdowne) are plain buildings with their real outline and height, not models of their own.
+- **Walls** outside the old map follow from a building's kind, age where it is known, height and size. The 183 researched buildings are all in the centre. Since 25 December many more follow photographs, see "Buildings from photographs" below.
+- **The landmarks out there** were plain buildings on 25 December in the morning. Thirteen have models of their own since then, see below. Rideau Hall, the stadium at Lansdowne and the station are still plain buildings.
 
 **What still isn't right on the larger map:**
 
@@ -327,6 +327,44 @@ The user drew a red line on a map of Ottawa and asked for everything inside it. 
 **Where the City and OpenStreetMap disagree** about a protected lane, the ride follows OpenStreetMap: Sherwood Drive (1,124 m), Aylmer Avenue (893 m), Carruthers Avenue (187 m) and York Street (132 m). Someone who rides there would know.
 
 **Speed**, measured one after the other on the user's computer at the highest setting: 58 to 72 pictures a second at eight places in the centre, against 62 to 76 before.
+
+### Buildings from photographs, 25 December 2026
+
+**Asked for:** buildings that look like the real ones, each after a public photograph if possible. The user named two that were wrong: the Pearkes Building at 101 Colonel By and the Wentworth Plaza at 257 Lisgar.
+
+**What the ride has now:**
+
+| Where a wall comes from | Buildings |
+|---|---|
+| A model of its own, after photographs, outside the centre (`MORE_LANDMARKS`) | 13 and two sculptures. Of the Mint only the gate, of the Dominion Observatory only the dome, the stair tower and the door |
+| Described after a photograph: storeys, windows, balconies, ground floor, colours (`js/seen-walls.js`) | 2,567: 1,175 from KartaView, 454 from Wikimedia Commons, 172 from Fotoshi, 104 from the City's Heritage Register, 662 from pages of landlords, sellers, builders and architects |
+| Walls, porch, paint and gable read off the City's photograph of the house (`js/heritage-houses.js`) | 2,753 |
+| Kind of roof, dormers and gabled bays as the register names them (`js/heritage-roofs.js`), fitted to the federal survey | 3,172; 1,788 roofs changed, the others were right already or didn't agree with the survey |
+| Front towards the street of the address in OpenStreetMap | 38,219; 4,690 without an address towards the nearest street |
+| Surface and colour read off a street photo (`js/seen-houses.js`) | 1,096 houses |
+| Like the photographed house it is built against | 550 houses |
+| **Assumed:** like one of the photographed houses near it, drawn by lot | about 32,000 houses |
+| Looked up earlier (`js/known-walls.js`), where no photograph was described since | the rest of the 183 |
+| **Guessed** from kind, age, height and size | the others: mostly sheds, garages, shops and larger buildings no free photo shows |
+
+**How.** KartaView has street photos along most main streets, but often without the direction they look in. The tools compare the skyline in a photo with the federal survey, find how the phone sat in its holder on every ride, and draw the outline of a building into the photo, so that one sees whether it is the right one. Then the wall was described by eye, in the words of `js/look.js`. For 126 buildings around Albert, Bronson and LeBreton Flats two drone photographs from Wikimedia Commons did the same from above. No picture is in the ride.
+
+**What is assumed or uncertain:**
+
+- A photograph shows one or two sides of a building. The others are drawn like them, except for 8 buildings whose sides were seen to differ (` / ends …` in `js/look.js`).
+- Some towers were still being built when the federal survey was flown, or have no photograph anybody may look at by program. For these a builder's drawing was used (Relevé, Claridge Royale, Capital Hall, Soba, The Slater, Bowery, Gotham, James House, Hideaway, Stone Abbey, St. Charles Market, Yard Station, 364 Queen Elizabeth, EDGE at LeBreton, 192 Forward, Claridge Moon, SoHo Champagne II, Claridge Hintonburg, Maison Riverain, Parkdale Collective, Westboro Connection, Le W/E, Les Terrasses Francesca, Livmore Westboro, 180 Metcalfe, 126 York, 88 Beechwood, The Charlotte, The Spencer). The building may have been built a little differently.
+- Colours were judged by eye from photos in all kinds of light.
+- Of ordinary houses, the sizes of windows are still the ride's own, and so are porches outside the Heritage Register. Dormers are drawn where the register names them (694 buildings) and on every mansard roof. Their place and size, and those of gables over bays, are assumed.
+- 62 roofs stay as the survey has them, because the kind in the register is clearly farther from it.
+- The register's photographs of Sandy Hill are captures of Google Street View. They weren't used: those houses follow the register's written description where that names the colour of the brick, otherwise the houses near them.
+- 21 churches are still assumed to be plain red brick.
+- 29 heights of newer buildings are corrected after their storeys, and 140 are assumed by kind (`js/newer-buildings.js`). 290 small buildings were as high as the tree or tower beside them and are lower now, and 795 pitched roofs that reached the ground have eaves: how high those are is assumed.
+- 4 buildings that OpenStreetMap calls building sites stand in the ride, because photographs of 2025 and 2026 show them finished on the outside: both Odenak towers at LeBreton Flats, the Ādisōke library beside them and the parking garage at Dow's Lake. The towers' footprints and heights were read off the drone photograph (127 and 110 m, give or take a few). OpenStreetMap gives the two towers each other's number of storeys. The library isn't open yet, and the garage lacks its park on the roof. Other sites that are still being built were left out: Rowan Residences, Ryse, Renaissance Ottawa, Gladstone Village and the 23 storeys at Zibi.
+- Seven small houses on Empress Avenue North are one apartment building of four storeys now. The ride draws it on the houses' outlines, so it is less deep than the real one.
+- The short ends of the Aberdeen Pavilion, the small slits in the War Museum's fin and the profile of the Rogers Centre's glass weren't in any photograph or survey.
+- Most of KartaView's photos are of 2016 to 2019. What was built, painted or torn down since then only shows where a newer photograph was found.
+
+**Repaired on the way:** a house got its door and porch on its longest wall along any street, often the back or, on a corner, the wrong side. Now the address decides. The survey took the grass roof of the War Museum for ground, so the museum lay under a hill (`GRASS_ROOFS` in `tools/build-wide-ground.py`). Where a photograph shows another material on the lowest or highest storeys, piers and bands covered it up in 32 descriptions. In 130 buildings that rise from a podium or have deep eaves, the known number of storeys was squeezed into the low part.
 
 ## What changes in the way we work
 

@@ -10,10 +10,11 @@ If the code disagrees with a plan, trust the code, tell the user, and update the
 
 ## Current scope
 
-All ten steps of `ENGINE_PLAN.md` are built. On 25 December 2026 the user said the new ride looks good on their computer and works well on their Android phone, and decided to archive the first ride and to build only on the new one. The same night they asked for a larger map: everything inside a red line they drew, 52 km² (`js/ottawa-area.js`). Ask before starting anything new.
+All ten steps of `ENGINE_PLAN.md` are built. On 25 December 2026 the user said the new ride looks good on their computer and works well on their Android phone, and decided to archive the first ride and to build only on the new one. The same night they asked for a larger map: everything inside a red line they drew, 52 km² (`js/ottawa-area.js`). Later that day they asked for bike infrastructure as it really is, and for buildings after public photographs. Ask before starting anything new.
 
 Open:
 
+- **Bike network and buildings from photographs**: built and committed on 25 December 2026, but not published: the user hasn't looked at them yet. What is data, photograph or assumption is in `ENGINE_PLAN.md`, in the two sections of that date.
 - **Published** on 25 December 2026, with the user's OK: the new ride with the larger map is the start page for every device, https://etienne-lefebvre.github.io/pedal-ottawa-3d/, and the first ride is at `first/`. The same day the user renamed the project from Slop Ottawa to Pedal Ottawa 3D, in both languages. The archived ride, the folder on the user's computer and the key of the saved progress (`SAVED` in `src/lang.js`) keep the old name. The larger map hasn't been tried on a real phone yet.
 - **iPhone.** The first ride loses the display on a friend's iPhone 15 Pro. Nobody has tried the new one on an iPhone, a Mac or a weaker computer.
 - **Bank and Lisgar.** The user hasn't said whether the buildings there look right. `OTTAWA_PORT.md` lists which walls are still a guess.
@@ -40,6 +41,9 @@ python -m venv .venv && .venv/Scripts/python.exe -m pip install -r tools/require
 ## The new ride (`next/`)
 
 - `next/src/` holds only the files that differ from the engine. Never change the copy in the cache: copy a file into `next/src/` first. Their lines are very long: read them with `fold -s -w 240`.
+- **Walls after photographs:** `js/seen-walls.js` has one line per building: id, look, photograph, name. `js/look.js` explains the words. `js/heritage-houses.js` has the houses of the City's Heritage Register (`node tools/heritage-register.mjs <id>` shows an entry), `js/seen-houses.js` the surface of others. Roofs of the register's houses (`js/heritage-roofs.js`, `tools/register-roofs.mjs`) and fronts (`tools/fronts.mjs`) need the build from `gather.mjs` on. After changing walls only `node next/tools/split.mjs` is needed (15 s), then `tests/seen-walls.test.mjs`. Read `split`'s exit code: with an unknown word it stops and leaves the old data.
+- **Landmarks outside the centre:** `MORE_LANDMARKS` in `js/landmark-models.js`, for this ride only. A new one that replaces a plain building needs the build from `gather.mjs` on, and so do heights in `js/newer-buildings.js`, with `RISEN`: buildings that stand although OpenStreetMap still calls them building sites. `js/more-churches.js` needs no build.
+- **Bike lanes, railings, lamps, trees off the lists:** `tools/bike-facts.mjs`, `tools/roadside.py`, `tools/find-trees.mjs`. How they work is in `next/README.md`.
 - After changing `js/known-walls.js` or the map tools, run the build under "The map" in `next/README.md`. `tests/next-map.test.mjs` then checks the result, with all 183 researched buildings.
 - The city comes in blocks of 512 m. Streets, walls, signals and heights are known everywhere from the start (`map.z`); shapes exist only near the rider. Code that looks for a shape far away won't find it.
 - `js/ottawa-geodata.js` and `data/ottawa-terrain.bin` are the centre alone, for the first ride and for `OTTAWA_MAP=small`. The large map's own are in `tools/data/cache/wide/`, not in Git: only the built `next/data/` is.
@@ -84,5 +88,6 @@ python -m venv .venv && .venv/Scripts/python.exe -m pip install -r tools/require
 - Text is in English and French. New text needs both. French street names come from OpenStreetMap.
 - Keep `LICENSE` and `next/LICENSE-boris-bikes`, and credit Boris Bikes, Slop Geneva, Slop Zürich and Slop New York in the README.
 - Use free textures and data with a clear licence only, and credit them. Don't copy Toronto Explorer's code or images: no licence was found. Don't use Google Street View: its terms don't allow it.
+- Photographs on sites of sellers and builders may be looked at for facts, never copied into the project. Leave a site alone that refuses programs (403, robots.txt), and don't use captures of Google Street View found elsewhere, such as the Sandy Hill photographs in the City's Heritage Register (file names with PRE). Wikimedia: one question at a time, and wait when it says so.
 - Don't invent data. If something is missing or a download fails, tell the user.
 - You can't judge how the 3D looks from the code. Ask the user to check it.
