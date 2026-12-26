@@ -1,5 +1,6 @@
 // Everything that stands on the sidewalk: lamps, benches, bike racks, bins, bus stops, traffic lights and trees. Only what the map or the City's data has, where it has it.
 import * as THREE from 'three';
+import { season } from './season.js';
 import { U, hash } from './data.js';
 import { Greenery } from './green/index.js';
 import { Grid, lightState } from './streets.js';
@@ -34,6 +35,7 @@ const STREET = {
   repair_stand: [{ near: 26, far: 200, maxFar: 20 }, .16],
   water_tap: [{ near: 24, far: 180, maxFar: 40 }, .14],
   picnic_table: [{ near: 24, far: 220, maxFar: 120 }],
+  patio_set: [{ near: 26, far: 220, maxNear: 30, maxFar: 160 }],
   stop_pole: [{ near: 36, far: 260 }, .06],
   stop_shelter: [{ near: 40, far: 320 }],
 };
@@ -44,10 +46,14 @@ const lean = (id, L) => { const [a, bad = 0] = LEAN[id] || []; if (a) L.forEach(
 /** The lamps by their kind, as next/tools/roadside.py found it from what the map says: [model, how tall it is drawn, how high its light hangs, how far out, the usual height where nobody recorded it]. */
 const LAMP = { 0: ['lamp_tall', 7.7, HEAD[1], HEAD[0], 9], 1: ['lamp_post', 4.3, 3.94, 0, 4.3], 4: ['lamp_globe', 4, TOP, 0, 4], 5: ['lamp_globe_black', 4, TOP, 0, 4], 6: ['lamp_four', 3.65, FOUR, 0, 3.65], 7: ['lamp_five', 4.4, FOUR, 0, 4.4], 8: ['lamp_double', 7.7, HEAD[1], 0, 9] };
 
+const CANVAS = [0x8c2f2a, 0x24543f, 0x23395d, 0xd9cfb8, 0x2b2c2f, 0xb9752c, 0xc9c4b8];
+/** Patios are out from about the end of April to the middle of October: while a usual day has more than 9 °C */
+export const patioTime = () => season.cold > 9;
+
 export class Props {
   constructor(pack, scene, T, streets, world) {
     // the trees of the whole city are there from the start; everything else comes with its block (stand)
-    this.kinds = pack.head.kinds; this.words = pack.head.names; this.scene = scene; this.s = streets; this.w = world; this.last = null; this.K = Object.fromEntries(this.kinds.map(k => [k, []])); this.K.tree = unpackTrees(pack).map((o, i) => { const raw = ((o.x * 12.9898 + o.z * 78.233) % 6.283 + 6.283) % 6.283; return Object.assign(o, { y: KERB, raw, yaw: raw + Q, name: '', v: o.tall * 10, id: i, up: 0, state: {} }); });
+    this.patios = []; this.kinds = pack.head.kinds; this.words = pack.head.names; this.scene = scene; this.s = streets; this.w = world; this.last = null; this.K = Object.fromEntries(this.kinds.map(k => [k, []])); this.K.tree = unpackTrees(pack).map((o, i) => { const raw = ((o.x * 12.9898 + o.z * 78.233) % 6.283 + 6.283) % 6.283; return Object.assign(o, { y: KERB, raw, yaw: raw + Q, name: '', v: o.tall * 10, id: i, up: 0, state: {} }); });
     this.L = Object.fromEntries(Object.keys(STREET).map(k => [k, []])); this.each_ = {}; this.lampGrid = new Grid(48); this.sigGrid = new Grid(48); this.lit = new Grid(48); this.lit.n = 0; this.treeGrid = new Grid(48); for (const o of this.K.tree) { this.treeGrid.add(o, o.x, o.z, o.x, o.z); }
     // the lit lamps in the heads of the traffic lights: each knows which street it stands on and which way the traffic it stops is going
     const m = this.lights = new THREE.InstancedMesh(new THREE.SphereGeometry(LENS, 14, 8).scale(1, 1, .28), new THREE.MeshBasicMaterial({ toneMapped: false }), 2400); m.count = 0; m.frustumCulled = false; scene.add(m); this.walks = [0, 1].map(w => { const q = new THREE.InstancedMesh(new THREE.PlaneGeometry(.37, .37).rotateY(Math.PI), new THREE.MeshBasicMaterial({ map: walkman(w), toneMapped: false }), 160); q.count = 0; q.frustumCulled = false; scene.add(q); return q; });
@@ -70,6 +76,7 @@ export class Props {
       const [id, own, light, out, usual] = LAMP[kind], h = high || usual, k = h / own, a = own > 6 ? Math.min(1.25, k) : kind === 1 ? 1 : Math.max(1, k); L[id].push(o); if (own > 6 || k > 1) { o.scale = [a, k, a]; o.tall = light * k; } else { o.y = KERB + h - own; o.tall = light + h - own; } /* a globe stays round: a lower lamp stands deeper */ o.lx = o.x + Math.sin(o.yaw) * out * a; o.lz = o.z - Math.cos(o.yaw) * out * a; }
     for (const o of K.bench) if (rest() && (yield), S.surface(o.x, o.z, o.up) !== 0) { L.park_bench.push(o); for (const a of [-.55, 0, .55]) S.post(o.x + Math.cos(o.yaw) * a, o.z + Math.sin(o.yaw) * a, .28, o.up); }
     L.post_plain = K.bollard; L.bin_plain = K.bin; L.traffic_light = K.signal; L.repair_stand = K.fix; L.water_tap = K.tap; for (const o of K.table) if (clear(o, .9)) { L.picnic_table.push(o); for (const a of [-.55, 0, .55]) S.post(o.x + Math.cos(o.yaw) * a, o.z + Math.sin(o.yaw) * a, .7, o.up); }
+    for (const o of K.patio || []) { if (rest()) yield; if (!clear(o, .8)) continue; const i = Math.round(o.x / 14) * 31 + Math.round(o.z / 14); /* one colour for the tables of a patio */ o.color = CANVAS[Math.floor(hash(i, 61) * CANVAS.length)]; o.yaw += (hash(o.id, 62) - .5) * .5; const post = [o.x, o.z, .95]; S.on(o.up).posts.add(post, o.x - 1, o.z - 1, o.x + 1, o.z + 1); o.post = post; o.gone = !patioTime(); if (o.gone) post[2] = -9; L.patio_set.push(o); this.patios.push(o); }
     for (const o of K.busstop) { yield; const r = S.nearest(o.x, o.z, 30, 6); if (r) o.yaw = Math.atan2(r.x - o.x, -(r.z - o.z)); const roof = o.v && S.surface(o.x, o.z, o.up) !== 0 && clear(o, 1.9); (roof ? L.stop_shelter : L.stop_pole).push(o); if (roof) { const c = Math.cos(o.yaw), s = Math.sin(o.yaw), at = (a, b) => [o.x + c * a - s * b, o.z + s * a + c * b]; on(o.up, () => { S.wall(...at(-1.8, .75), ...at(1.8, .75)); for (const a of [-1.8, 1.8]) S.wall(...at(a, -.6), ...at(a, .75)); S.post(...at(2.35, -.25), .06); }); } }
     for (const o of K.rack) { if (rest()) yield; const hoop = o.v !== 1, bikes = hoop && hash(o.id, 44) < .3; (bikes ? L.bike_stand : hoop ? L.bike_hoop : L.bike_ring).push(o); if (hoop) for (const a of [-.36, 0, .36]) S.post(o.x - Math.sin(o.yaw) * a, o.z + Math.cos(o.yaw) * a, bikes ? .3 : .06, o.up); if (bikes) o.color = [0x23272c, 0x7d1b1e, 0x27466b, 0x2f5a46, 0xb9bcbc, 0x4d6c7c, 0x15161a, 0xd9d6cc][Math.floor(hash(o.id, 45) * 8)]; }
     return L;
@@ -80,6 +87,7 @@ export class Props {
     this.green = await new Greenery(this).build(say);
   }
   update(x, z, t, all) {
+    if (this.out !== patioTime()) { this.out = patioTime(); this.last = null; for (const o of this.patios) { o.gone = !this.out; o.post[2] = this.out ? .95 : -9; } }
     this.green?.update(x, z, t, all); const night = U.uNight.value, ph = lightState(0, t) + '' + lightState(1, t) + (t * 2 | 0) % 2, moved = !this.last || Math.hypot(this.last[0] - x, this.last[1] - z) > 7 || this.all !== all; if (moved || ph !== this.phase) { this.phase = ph; this.signals(x, z, t, all); }
     { const d = VIEW.d, l = Math.hypot(d.x, d.z); if (l > .2 && (d.x * VIEW.x + d.z * VIEW.z) / l < .94) { VIEW.x = d.x / l; VIEW.z = d.z / l; for (const f of this.w.fleets) if (f instanceof Still) f.dirty = true; } } // turned round: other things are in sight
     if (!moved) return; this.last = [x, z]; this.all = all;
