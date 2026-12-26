@@ -482,7 +482,7 @@ def main():
         (dwell if b['kind'] in DWELL and b['h'] < 16 and not b['shops'] else town if g.area > 70 else []).append(g)
     lots = [poly(l['ring']) for l in d['lots']]; walk = [poly(r[0], r[1:]) for r in d['sidewalks'] if len(r[0]) > 2]; grass, hard, loose, paths, trails = [], [], [], [], []     # trails: the paths of asphalt, or named ones nobody recorded the surface of
     for p in d['parks']:
-        g = poly(p['ring'], p['holes']); court = p['kind'] in ('pitch', 'recreation_ground') and (re.search('basketball|tennis|badminton|multi', p['sport']) or HARD.match(p['surface']))
+        g = poly(p['ring'], p['holes']); court = p['kind'] in ('pitch', 'recreation_ground') and (re.search('basketball|tennis|badminton|multi', p['sport']) or HARD.match(p['surface'])) and not re.search('turf|grass', p['surface'])
         (hard if p['kind'] == 'plaza' or court else loose if p['kind'] == 'playground' else grass).append(g)
     for z in d['zones']:
         if z['kind'] in ('construction', 'brownfield'): loose.append(poly(z['ring']))

@@ -17,6 +17,7 @@ import { buildTabaret } from './landmark-tabaret.js';
 import { buildSenate } from './landmark-senate.js';
 import { buildRogersCentre } from './landmark-rogers-centre.js';
 import { buildAberdeen } from './landmark-aberdeen.js';
+import { buildSouthStand } from './landmark-south-stand.js';
 import { buildMint } from './landmark-mint.js';
 import { buildObservatory } from './landmark-observatory.js';
 import { buildUsEmbassy } from './landmark-us-embassy.js';
@@ -55,6 +56,7 @@ export const MORE_LANDMARKS = [
   { build: buildSenate, buildings: ['w68588701'] },
   { build: buildRogersCentre, buildings: ['w264535169'] },
   { build: buildAberdeen, buildings: ['w68586146'] },
+  { build: buildSouthStand, buildings: ['w352063024'] },
   { build: buildUsEmbassy, buildings: ['w264388274'] },
   { build: buildDowsLake, buildings: ['w68660933'] },
   // (the gate alone: it stands before the plain building)

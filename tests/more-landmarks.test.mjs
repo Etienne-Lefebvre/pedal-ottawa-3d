@@ -15,6 +15,8 @@ const KNOWN = {
   'Rogers Centre': { top: 54, box: [92, -416, 209, -296] },
   // (the survey ends at the dome's lantern, 61 m: its thin point follows the photographs)
   'Aberdeen Pavilion': { top: 64.5, box: [732, 2296, 836, 2379] },
+  // (the outline goes 18 m farther west, where there is only a grassy slope with steps)
+  'TD Place south stand': { top: 55.5, box: [688, 2536, 836, 2647] },
   'Embassy of the United States': { top: 60, box: [-245, -822, -167, -711] },
   // (with its terraces, which OpenStreetMap doesn't have)
   "Dow's Lake Pavilion": { top: 34, box: [-1026, 2697, -974, 2767] },

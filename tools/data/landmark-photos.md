@@ -388,3 +388,12 @@ For the models and walls of the landmarks added on 25 December 2026. Outlines an
 - [US Embassy, Sussex Dr, Ottawa (491786) (9447538029)](https://commons.wikimedia.org/wiki/File:US_Embassy%2C_Sussex_Dr%2C_Ottawa_%28491786%29_%289447538029%29.jpg), Robert Linsdell from St. Andrews, Canada, CC BY 2.0
 - [US Embassy, Ottawa (30427449211)](https://commons.wikimedia.org/wiki/File:US_Embassy%2C_Ottawa_%2830427449211%29.jpg), remundo, CC BY-SA 2.0
 - [Embassy of the United States of America - Ottawa - Canada (54123847218)](https://commons.wikimedia.org/wiki/File:Embassy_of_the_United_States_of_America_-_Ottawa_-_Canada_%2854123847218%29.jpg), Tony Webster, CC BY 2.0
+
+### South stand of TD Place
+
+- [TD Place viewed from canal, Ottawa](https://commons.wikimedia.org/wiki/File:TD_Place_viewed_from_canal%2C_Ottawa.JPG), Pjposullivan, CC BY-SA 4.0
+- [TD Place Canal](https://commons.wikimedia.org/wiki/File:TD_Place_Canal.jpg), Itooksomepics, CC BY-SA 4.0
+- [TD Place 2022](https://commons.wikimedia.org/wiki/File:TD_Place_2022.jpg), Harleyd613, CC BY-SA 4.0
+- [TD Place South Stand, Ottawa](https://commons.wikimedia.org/wiki/File:TD_Place_South_Stand%2C_Ottawa.JPG), Pjposullivan, CC BY-SA 4.0
+- [TD Place south stand view, Ottawa](https://commons.wikimedia.org/wiki/File:TD_Place_south_stand_view%2C_Ottawa.JPG), Pjposullivan, CC BY-SA 4.0
+- [TDPlace](https://commons.wikimedia.org/wiki/File:TDPlace.jpg), Dowboy98, public domain
