@@ -25,7 +25,7 @@ timetable. The sun and the moon stand where they stand over Ottawa on that date 
 
 **Modelled by hand:** Parliament's three blocks with the Peace Tower and the Library, the National War Memorial, the Château Laurier, the
 National Arts Centre, City Hall, the Bytown Museum, the Ottawa Locks and a few more. Outside the centre: the National Gallery with Maman, the
-museums of History, Nature and War, the Supreme Court, the Senate, Tabaret Hall, the Rogers Centre, the US Embassy, the Aberdeen Pavilion,
+museums of History, Nature and War, the Supreme Court, the Senate, Tabaret Hall, the Rogers Centre, the US Embassy, the Aberdeen Pavilion, the south stand of TD Place,
 Dow's Lake Pavilion, the dome of the Dominion Observatory and the gate of the Mint. Their outlines and heights are data. Their windows, ornaments, statues
 and ironwork are simplified, and follow openly licensed photographs listed in
 [tools/data/landmark-photos.md](tools/data/landmark-photos.md). Centre Block is shown as it was before its restoration began in 2019.
@@ -35,8 +35,8 @@ and ironwork are simplified, and follow openly licensed photographs listed in
 [js/known-walls.js](js/known-walls.js). They come from [Capital Modern](https://capitalmodern.ca/), a few other sites and, for 126 buildings,
 mostly on Elgin, Bank and Lisgar, from photographs on Wikimedia Commons.
 
-**Described after a photograph:** the walls of 2,727 buildings all over the map, each with its photograph in [js/seen-walls.js](js/seen-walls.js):
-surface, colour, storeys, windows, balconies and ground floor. 1,172 of them come from street photos on [KartaView](https://kartaview.org), 575 from
+**Described after a photograph:** the walls of 2,737 buildings all over the map, each with its photograph in [js/seen-walls.js](js/seen-walls.js):
+surface, colour, storeys, windows, balconies and ground floor. 1,170 of them come from street photos on [KartaView](https://kartaview.org), 587 from
 Wikimedia Commons, 180 from Fotoshi ([list](tools/data/building-photos.md)), 104 from the City's Heritage Register and 696 from pages of landlords, sellers, builders, architects
 and newspapers and from public notices, of which some show a drawing, not a photo. 2,749 houses take their walls, porch and paint from the City of Ottawa's photograph of each in its
 Heritage Register ([js/heritage-houses.js](js/heritage-houses.js)), and 3,172 the kind of their roof, with dormers and bays

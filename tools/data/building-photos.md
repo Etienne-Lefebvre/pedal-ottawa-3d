@@ -1,7 +1,7 @@
 # Photographs behind the walls of single buildings
 
 `js/seen-walls.js` and `js/more-churches.js` describe the walls of single buildings after photographs. Every line there names its own. Most are street photos from
-[KartaView](https://kartaview.org) (CC BY-SA 4.0, by its contributors), some are pages of landlords, sellers, builders and architects. These are the 393 from Wikimedia Commons
+[KartaView](https://kartaview.org) (CC BY-SA 4.0, by its contributors), some are pages of landlords, sellers, builders and architects. These are the 407 from Wikimedia Commons
 and the 180 from [Fotoshi](https://fotoshi.com), with the building each was looked at for. None of the photographs is copied into the project.
 `node tools/photo-credits.mjs` writes this list.
 
@@ -62,6 +62,7 @@ and the 180 from [Fotoshi](https://fotoshi.com), with the building each was look
 - 24 Sussex Drive: [24 Sussex Drive (2935020771)](https://commons.wikimedia.org/wiki/File:24_Sussex_Drive_%282935020771%29.jpg), Reading Tom from Reading, UK, CC BY 2.0
 - 240 Catherine Street (photographed at night): [240 Catherine Street](https://commons.wikimedia.org/wiki/File:240_Catherine_Street.jpg), Jeangagnon, CC BY-SA 4.0
 - 243 to 249 Bank Street; Imperial Building, 251 Bank Street: [243-249 Bank St](https://commons.wikimedia.org/wiki/File:243-249_Bank_St.jpg), Jeangagnon, CC BY-SA 4.0
+- 243-245 rue Champlain: [243-245, rue Champlain](https://commons.wikimedia.org/wiki/File:243-245%2C_rue_Champlain.jpg), Jeangagnon, CC BY-SA 4.0
 - 245, rue Papineau: [245, rue Papineau - 01](https://commons.wikimedia.org/wiki/File:245%2C_rue_Papineau_-_01.jpg), Jeangagnon, CC BY-SA 4.0
 - 250 Albert Street: [250 Albert - 01](https://commons.wikimedia.org/wiki/File:250_Albert_-_01.jpg), Jeangagnon, CC BY-SA 4.0
 - 250 Lisgar Street; 252 Lisgar Street; 258 Lisgar Street: [250-252 Lisgar St, Ottawa](https://commons.wikimedia.org/wiki/File:250-252_Lisgar_St%2C_Ottawa.jpg), Jeangagnon, CC BY-SA 4.0
@@ -173,6 +174,7 @@ and the 180 from [Fotoshi](https://fotoshi.com), with the building each was look
 - 86 Stewart Street: [Ottawa, Ontario - 86 Stewart Street](https://commons.wikimedia.org/wiki/File:Ottawa%2C_Ontario_-_86_Stewart_Street.jpg), Cantons-de-l'Est, CC BY-SA 4.0
 - 89 Glebe Avenue: [Ottawa, Ontario - 89 Glebe Avenue](https://commons.wikimedia.org/wiki/File:Ottawa%2C_Ontario_-_89_Glebe_Avenue.jpg), Cantons-de-l'Est, CC BY-SA 4.0
 - 93 James Street: [93, rue James, Ottawa](https://commons.wikimedia.org/wiki/File:93%2C_rue_James%2C_Ottawa.jpg), Jeangagnon, CC BY-SA 4.0
+- 95 rue Victoria: [95, rue Victoria](https://commons.wikimedia.org/wiki/File:95%2C_rue_Victoria.jpg), Jeangagnon, CC BY-SA 4.0
 - 95 Wurtemburg Street: [Trade Representation of the Russian Federation in Canada - 95 Wurtemburg Street, Ottawa, Canada](https://commons.wikimedia.org/wiki/File:Trade_Representation_of_the_Russian_Federation_in_Canada_-_95_Wurtemburg_Street%2C_Ottawa%2C_Canada.jpg), Skeezix1000, CC BY-SA 3.0
 - 96 Southern Drive: [Ottawa, Ontario - 96 Southern Drive - 5](https://commons.wikimedia.org/wiki/File:Ottawa%2C_Ontario_-_96_Southern_Drive_-_5.jpg), Cantons-de-l'Est, CC BY-SA 4.0
 - 99 Metcalfe Street: [Ninety-Nine Metcalfe](https://commons.wikimedia.org/wiki/File:Ninety-Nine_Metcalfe.jpg), Jeangagnon, CC BY-SA 4.0
@@ -209,7 +211,9 @@ and the 180 from [Fotoshi](https://fotoshi.com), with the building each was look
 - Central 2, Bank Street: [360 McLeod Street - 01](https://commons.wikimedia.org/wiki/File:360_McLeod_Street_-_01.jpg), Jeangagnon, CC BY-SA 4.0
 - Central Chambers, Elgin Street: [40 rue Elgin](https://commons.wikimedia.org/wiki/File:40_rue_Elgin.jpg), Jeangagnon, CC BY-SA 4.0
 - Central Post Office, 59 Sparks Street: [Central Post Office (2934884365)](https://commons.wikimedia.org/wiki/File:Central_Post_Office_%282934884365%29.jpg), Reading Tom from Reading, UK, CC BY 2.0
+- Centre islamique de l'Outaouais, 4 rue Lois (drawn by js/more-churches.js); Centre Islamique de L'Outaouais: [Gatineau Mosque .IMG 4651](https://commons.wikimedia.org/wiki/File:Gatineau_Mosque_.IMG_4651.jpg), Toronto10, Public domain
 - Centretown United Church: [Centretown United Church - 01](https://commons.wikimedia.org/wiki/File:Centretown_United_Church_-_01.jpg), Jeangagnon, CC BY-SA 4.0
+- Château Monsarrat, 100 rue du Château: [Hull, Québec, Château Monsarrat - 0](https://commons.wikimedia.org/wiki/File:Hull%2C_Qu%C3%A9bec%2C_Ch%C3%A2teau_Monsarrat_-_0.JPG), Cantons-de-l'Est, CC BY-SA 3.0
 - Christ Church Cathedral: [Christ Church Anglican Cathedral Ottawa](https://commons.wikimedia.org/wiki/File:Christ_Church_Anglican_Cathedral_Ottawa.jpg), Jkelly, CC BY-SA 3.0
 - Church of the Annunciation of the Blessed Virgin Mary: [Annunciation of the Blessed Virgin Mary Church (17154477718)](https://commons.wikimedia.org/wiki/File:Annunciation_of_the_Blessed_Virgin_Mary_Church_%2817154477718%29.jpg), Ross Dunn, CC BY-SA 2.0
 - church w374382553: [254 Argyle - 01](https://commons.wikimedia.org/wiki/File:254_Argyle_-_01.jpg), Jeangagnon, CC BY-SA 4.0
@@ -218,6 +222,8 @@ and the 180 from [Fotoshi](https://fotoshi.com), with the building each was look
 - Claridge Icon: [Claridge Icon construction pit](https://commons.wikimedia.org/wiki/File:Claridge_Icon_construction_pit.jpg), User:P199, CC BY-SA 4.0
 - Claridge Onyx, 287 Lisgar Street; 281 Lisgar Street: [287 Lisgar St, Ottawa](https://commons.wikimedia.org/wiki/File:287_Lisgar_St%2C_Ottawa.jpg), Jeangagnon, CC BY-SA 4.0
 - Clarke House, 43 Gilmour Street: [Clarke House Ottawa, Ontario - 43 Gilmour Street](https://commons.wikimedia.org/wiki/File:Clarke_House_Ottawa%2C_Ontario_-_43_Gilmour_Street.jpg), Cantons-de-l'Est, CC BY-SA 4.0
+- Collège Saint-Joseph de Hull, 174 rue Notre-Dame-de-l’Île: [Gatineau,Québec - Collège Saint-Joseph de Hull](https://commons.wikimedia.org/wiki/File:Gatineau%2CQu%C3%A9bec_-_Coll%C3%A8ge_Saint-Joseph_de_Hull.jpg), Cantons-de-l'Est, CC BY-SA 4.0
+- Conservatoire de musique de Gatineau, 430 boulevard Alexandre-Taché: without its pointed gables: [Conservatoire de musique de Gatineau](https://commons.wikimedia.org/wiki/File:Conservatoire_de_musique_de_Gatineau.JPG), RaynaultM, CC BY-SA 3.0
 - Consular section of Ukraine, 331 Metcalfe Street: [Consular Section of the Embassy of Ukraine in Canada (Ottawa) 1](https://commons.wikimedia.org/wiki/File:Consular_Section_of_the_Embassy_of_Ukraine_in_Canada_%28Ottawa%29_1.jpg), Visem, CC BY-SA 4.0
 - D'Iorio Hall, University of Ottawa: [D Iorio Hall](https://commons.wikimedia.org/wiki/File:D_Iorio_Hall.jpg), Jeangagnon, CC BY-SA 4.0
 - Defensible lockmaster's house: [Defensible Lockmaster’s House](https://commons.wikimedia.org/wiki/File:Defensible_Lockmaster%E2%80%99s_House.jpg), Ndh3, CC BY-SA 3.0
@@ -260,7 +266,10 @@ and the 180 from [Fotoshi](https://fotoshi.com), with the building each was look
 - First Avenue Public School: [First Avenue PS](https://commons.wikimedia.org/wiki/File:First_Avenue_PS.JPG), The original uploader was SimonP at English Wikipedia ., CC BY-SA 3.0
 - Flora Hall Brewing, 37 Flora Street: [37 Flora Street](https://commons.wikimedia.org/wiki/File:37_Flora_Street.jpg), Jeangagnon, CC BY-SA 4.0
 - Foisey House, 188 St. Andrew Street: [Ottawa, Ontario - 188 St. Andrew Street - Foisey House](https://commons.wikimedia.org/wiki/File:Ottawa%2C_Ontario_-_188_St._Andrew_Street_-_Foisey_House.jpg), Cantons-de-l'Est, CC BY-SA 4.0
+- former Banque de Montréal, 40 promenade du Portage: [Banque de Montreal - 40 promenade du Portage](https://commons.wikimedia.org/wiki/File:Banque_de_Montreal_-_40_promenade_du_Portage.jpg), Jeangagnon, CC BY 4.0
 - Former Crichton Street School, 200 Crichton Street: [Crichton St School](https://commons.wikimedia.org/wiki/File:Crichton_St_School.JPG), SimonP at en.wikipedia, CC BY-SA 3.0
+- former Hôtel Chez-Henri, 179 promenade du Portage: its old front, and the newer building behind it: [Hôtel Chez-Henri Gatineau (1)](https://commons.wikimedia.org/wiki/File:H%C3%B4tel_Chez-Henri_Gatineau_%281%29.jpg), Oaktree b, CC BY-SA 4.0
+- Fourth Avenue Baptist Church: [Fourth Avenue Baptist Church – The Glebe](https://commons.wikimedia.org/wiki/File:Fourth_Avenue_Baptist_Church_%E2%80%93_The_Glebe.jpg), AdoTang, CC BY-SA 4.0
 - Fraser School House: [Fraser School House](https://commons.wikimedia.org/wiki/File:Fraser_School_House.JPG), Suwannee.payne, CC BY-SA 3.0
 - Geological Survey of Canada, the lower building between 601 and 615 Booth Street: [Geological Survey of Canada](https://commons.wikimedia.org/wiki/File:Geological_Survey_of_Canada.JPG), Ndh3, CC BY-SA 3.0
 - Giant Tiger, George Street: [Giant Tiger, 1961 original store](https://commons.wikimedia.org/wiki/File:Giant_Tiger%2C_1961_original_store.jpg), A Disappearing Act, CC BY-SA 4.0
@@ -302,10 +311,13 @@ and the 180 from [Fotoshi](https://fotoshi.com), with the building each was look
 - Loblaws: [Loblaws, Ottawa, Ontario (29440346423)](https://commons.wikimedia.org/wiki/File:Loblaws%2C_Ottawa%2C_Ontario_%2829440346423%29.jpg), Ken Lund from Reno, Nevada, USA, CC BY-SA 2.0
 - MacKay United Church: [MacKay United church Ottawa](https://commons.wikimedia.org/wiki/File:MacKay_United_church_Ottawa.jpg), Jkelly, CC BY-SA 3.0
 - Main greenhouses, Experimental Farm: [Main Greenhouse Range](https://commons.wikimedia.org/wiki/File:Main_Greenhouse_Range.JPG), Ndh3, CC BY-SA 3.0
+- Maison Basile-Carrière, 85 rue Victoria: [Maison Basile-Carriere - 01](https://commons.wikimedia.org/wiki/File:Maison_Basile-Carriere_-_01.jpg), Jeangagnon, CC BY-SA 4.0
 - Maison Charron: [Maison Charron - Arrière](https://commons.wikimedia.org/wiki/File:Maison_Charron_-_Arri%C3%A8re.JPG), LRacineM, CC BY-SA 3.0
 - Maison Gravelle-Leduc: [Maison Gravelle-Leduc (autre nom Maison Arrimage) 116 promenade du Portage (1)](https://commons.wikimedia.org/wiki/File:Maison_Gravelle-Leduc_%28autre_nom_Maison_Arrimage%29_116_promenade_du_Portage_%281%29.jpg), Oaktree b, CC BY-SA 4.0
 - Maison Odillon Archambault, 221-223 St. Andrew Street: [Ottawa, Ontario - 221-223 St. Andrew Street - Maison Odillon Archambault](https://commons.wikimedia.org/wiki/File:Ottawa%2C_Ontario_-_221-223_St._Andrew_Street_-_Maison_Odillon_Archambault.jpg), Cantons-de-l'Est, CC BY-SA 4.0
+- Maison Wright-Scott, 28 boulevard Alexandre-Taché: [Gatineau, Québec - maison Wright-Scott](https://commons.wikimedia.org/wiki/File:Gatineau%2C_Qu%C3%A9bec_-_maison_Wright-Scott.jpg), Cantons-de-l'Est, CC BY-SA 4.0
 - McPhail Memorial Baptist Church: [McPhail Memorial Baptist Church Ottawa](https://commons.wikimedia.org/wiki/File:McPhail_Memorial_Baptist_Church_Ottawa.jpg), en:User:SimonP, CC BY-SA 3.0
+- Monastère des Servantes de Jésus-Marie, 210 rue Laurier: [Monastere des Servantes de Jesus-Marie - 01](https://commons.wikimedia.org/wiki/File:Monastere_des_Servantes_de_Jesus-Marie_-_01.jpg), Jeangagnon, CC BY-SA 4.0
 - Montpetit Hall, University of Ottawa: [Montpetit Hall](https://commons.wikimedia.org/wiki/File:Montpetit_Hall.jpg), Jeangagnon, CC BY-SA 4.0
 - Mutchmor Public School, 185 Fifth Avenue: [Mutchmor School Ottawa](https://commons.wikimedia.org/wiki/File:Mutchmor_School_Ottawa.jpg), MB-one, CC BY-SA 3.0
 - National Defence, between the towers: [Major-General George R. Pearkes Building](https://commons.wikimedia.org/wiki/File:Major-General_George_R._Pearkes_Building.jpg), Jeangagnon, CC BY-SA 4.0
@@ -316,6 +328,7 @@ and the 180 from [Fotoshi](https://fotoshi.com), with the building each was look
 - Newport Restaurant, 322 Churchill Avenue North: [Newport Restaurant Ottawa](https://commons.wikimedia.org/wiki/File:Newport_Restaurant_Ottawa.jpg), P199, CC BY-SA 3.0
 - Notre-Dame-de-l'île: [Eglise de Notre-Dame-de-l Ile](https://commons.wikimedia.org/wiki/File:Eglise_de_Notre-Dame-de-l_Ile.jpg), Jeangagnon, CC BY-SA 4.0
 - Odenak, western tower; Odenak, eastern tower; Ādisōke, the central library: [Downtown Ottawa Aug 2026](https://commons.wikimedia.org/wiki/File:Downtown_Ottawa_Aug_2026.jpg), Harleyd613, CC BY 4.0
+- Ottawa Mosque, 251 Northwestern Avenue (drawn by js/more-churches.js); Ottawa Muslim Association: [Ottawa Mosque](https://commons.wikimedia.org/wiki/File:Ottawa_Mosque.jpg), Muhammad, CC BY 2.0
 - Ottawa Police Headquarters, 474 Elgin Street: [474 Elgin](https://commons.wikimedia.org/wiki/File:474_Elgin.jpg), Jeangagnon, CC BY-SA 4.0
 - Ottawa Public Library, 120 Metcalfe Street: [120 Metcalfe Street](https://commons.wikimedia.org/wiki/File:120_Metcalfe_Street.jpg), Jeangagnon, CC BY-SA 4.0
 - Ottawa Rowing Club: [Rowing oars on Ottawa rowing club. Andy Binda Boathouse (3431090325)](https://commons.wikimedia.org/wiki/File:Rowing_oars_on_Ottawa_rowing_club._Andy_Binda_Boathouse_%283431090325%29.jpg), Iouri Goussev, CC BY-SA 2.0
@@ -326,6 +339,7 @@ and the 180 from [Fotoshi](https://fotoshi.com), with the building each was look
 - Park Square, Elgin Street: [CFMS DSC 0014 (4981515498)](https://commons.wikimedia.org/wiki/File:CFMS_DSC_0014_%284981515498%29.jpg), Vince Alongi from Delta, B.C., Canada, CC BY 2.0
 - Parkdale Baptist Church: [Parkdale Baptist Church, Ottawa - 2025 - 1](https://commons.wikimedia.org/wiki/File:Parkdale_Baptist_Church%2C_Ottawa_-_2025_-_1.jpg), Amakuha, CC BY 4.0
 - Parma Ravioli: [Parma Ravioli (26268200960)](https://commons.wikimedia.org/wiki/File:Parma_Ravioli_%2826268200960%29.jpg), Ross Dunn, CC BY-SA 2.0
+- Peace Tower Church: [Erskine Presbyterian, Ottawa](https://commons.wikimedia.org/wiki/File:Erskine_Presbyterian%2C_Ottawa.JPG), The original uploader was SimonP at English Wikipedia ., CC BY-SA 3.0
 - Photo Equatorial Building: [Photo Equatorial Building](https://commons.wikimedia.org/wiki/File:Photo_Equatorial_Building.JPG), Ndh3, CC BY-SA 3.0
 - Place Bell, 160 Elgin Street: [Gloucester - Metcalfe](https://commons.wikimedia.org/wiki/File:Gloucester_-_Metcalfe.jpg), Jeangagnon, CC BY-SA 4.0
 - Powell House, 27 Clemow Avenue: [Powell House, 27 Clemow](https://commons.wikimedia.org/wiki/File:Powell_House%2C_27_Clemow.jpg), PRTYguestS, CC BY-SA 4.0
