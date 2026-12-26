@@ -2371,7 +2371,6 @@ w585009262 | brick:a85a40 house porch1 peak paint:8a7a68 roof:5c6068 heads:stone
 w584078124 | stone:9a8c80 house porch0 paint:7a3a30 dormer:g roof:6c6a68 heads:plain | c Ottawa, Ontario - 174-176 King Edward Avenue.jpg | 174-176 King Edward Avenue
 w619344278 | brick:a04836 house porch2 paint:d8d0b0 heads:arch | c Ottawa, Ontario - 204-210 St. Patrick Street - Résidence Brousseau.jpg | Résidence Brousseau, 204-210 St. Patrick Street
 w460115549 | siding:e0d8a8 house porch0 paint:e8e4d4 dormer:g roof:6c665e heads:plain | c 276 Bruyere St, Ottawa.jpg | 276 Bruyère Street
-w565107035 | stucco:e0e0da house porch1 paint:e8e8e4 heads:plain | c Ottawa, Ontario - 635 Richmond Road.jpg | 635 Richmond Road
 w479797960 | siding:dcd08c house porch0 paint:5a5448 dormer:s roof:7a706a heads:plain | c Ottawa, Ontario - 96 Southern Drive - 5.jpg | 96 Southern Drive
 w481825577 | brick:8e5040 house porch2 paint:e4dfca gable:e4dfca crossgable heads:plain | c Ottawa, Ontario - 52 Glebe Avenue.jpg | 52 Glebe Avenue
 w481825533 | brick:8a4234 house porch1 wide paint:8a8690 dormer:g roof:3a3e46 heads:stone | c Ottawa, Ontario - 50 Glebe Avenue.jpg | 50 Glebe Avenue
@@ -2720,5 +2719,17 @@ w481678180 | brick:b4603e house porch2 paint:e9e8e2 roof:7f8c85 heads:plain | c 
 w68709925 | buff:86694a L4 b3.6 w1.3x1.9 p1x2 fr:e8e8e4 trim:c9c2b2 cornice:5f7a68 | c Imaculata, Ottawa.jpg | Immaculata High School, 140 Main Street
 r12400217 | brick:5d3b2f L2 b4.6 w2.7x2.2 p3x2 fr:e6e4de trim:c9bd9a cornice:c9bd92 low1:brick-5d3b2f roof:7a3036 | c Mutchmor School Ottawa.jpg | Mutchmor Public School, 185 Fifth Avenue
 w68586234 | brick:a04c36 L3 b3.4 w2.1x2.6 p2x2 fr:e8e8e6 trim:d8d4c8 cornice:e6e4de low1:stone-b5b0a4 g2.6 same | c Crichton St School.JPG | Former Crichton Street School, 200 Crichton Street
+w110560917 | metal:2e2f31 L2 bands b2.6 w2.5x2.8 fr:232427 g4.6 glazed cap:26272a trim:26272a | c Ottawa train station 2013 2.jpg | Ottawa Train Station, 200 Tremblay Road: black steel and glass, without its roof trusses
+w68586385 | brick:70403a L3 b3 w1.3x1.8 p2x2 fr:e6e6e2 trim:c8bfae roof:5f6266 | c AshburyFront.JPG | Ashbury College, 362 Mariposa Avenue
+w68588545 | brick:6a564b L3 b3.2 w1.3x1.9 fr:3a3a3c trim:b7ab9c cornice:b7ab9c | c Université du Québec en Outaouais, Lucien-Brault.jpg | Université du Québec en Outaouais, Lucien-Brault: without the blue glass over its entrance
+r2169135 | buff:cdb98e L3 b3 w2.4x2.4 p3x3 fr:36484e trim:d9caa2 cornice:d9caa2 | c UQO1.jpg | Université du Québec en Outaouais, Alexandre-Taché: without its curved glass corners
+r4496956 | stone:cbbf9f L4 b3.6 w2.2x1.9 p2x2 fr:5a6670 trim:b5a98c cornice:b5a98c | c Université Saint-Paul.jpg | Saint Paul University, 223 Main Street
+w68586959 | brick:8c5a48 L2 b7 w4x1.4 p3x1 fr:dcdcd8 cornice:c9bfae mask:..x | c Ra center ottawa.jpg | RA Centre, 2451 Riverside Drive
+w68657640 | brick:9c6248 L2 bands b3 w2.7x1.8 p3x2 fr:e6e6e2 trim:cfc9bc cornice:b9a894 | c TP - Standards Bldg.jpg | Standards Building, 151 Tunney's Pasture Driveway
+w86332480 | panel:9c9b9b L3 b4.2 w2.2x2 fr:6f8585 glass:7fa5a2 cap:8f8b86 | c Laboratory Centre for Disease Control.jpg | Laboratory Centre for Disease Control, 100 Eglantine Driveway
+w215611160 | concrete:b7ac9e L9 grid b4.2 w3.4x2.3 d.8 p3x1 glass:6fa3a0 g4.8 columns / ne glass:5f9490 curtain b1.6 fr:b9bcc0 | c 105, rue de l Hotel-de-Ville.jpg | 105 rue de l'Hôtel-de-Ville
+w477371936 | buff:c2a878 L2 b2.6 w1.2x1.9 fr:5a2f3a trim:5f7d98 cornice:4f6a84 roof:6f8fa8 | c 163-165 promenade du Portage.jpg | 163-165 promenade du Portage
+w477371964 | brick:9c5a3c L3 b2.2 w1.1x2 arch fr:e6e6e2 cornice:3f5a50 glazed | c 169 - 175 promenade du Portage.jpg | 175 promenade du Portage
+w232951504 | buff:b08a66 L5 b2.2 w1.7x1.4 trim:d3ccbd slab:d3ccbd | c Geological Survey of Canada.JPG | Geological Survey of Canada, the lower building between 601 and 615 Booth Street
 `;
 export const SEEN = new Map(LINES.trim().split('\n').filter(Boolean).map((l) => { const [id, look, source, what = ''] = l.split('|').map((s) => s.trim()); return [id, { look, source, what }]; }));

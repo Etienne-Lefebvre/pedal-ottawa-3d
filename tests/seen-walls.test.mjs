@@ -7,7 +7,7 @@ test('every description can be read, and says which photo it comes from', () => 
 });
 test('every house names its photo, and none is described twice', () => {
   assert.ok(HOUSES.size > 1000); for (const [id, h] of HOUSES) { assert.match(id, /^[wr]\d+([-_]\d+)?$/); assert.ok(lookOf(h.look).house, id); assert.match(h.source, /^(k|r (60|262)_)\s?\d+$/); }
-  const text = fs.readFileSync(new URL('../js/seen-houses.js', import.meta.url), 'utf8'), ids = [...text.matchAll(/^([wr]\d+\S*) \S+ \d+$/gm)].map(m => m[1]); assert.equal(new Set(ids).size, ids.length); const her = HERITAGE.map(q => q[0]); assert.equal(new Set(her).size, her.length); assert.equal(HOUSES.size, new Set([...ids, ...her]).size);
+  const text = fs.readFileSync(new URL('../js/seen-houses.js', import.meta.url), 'utf8'), ids = [...text.matchAll(/^([wr]\d+\S*) \S+ \d+$/gm)].map(m => m[1]); assert.equal(new Set(ids).size, ids.length); const her = HERITAGE.map(q => q[0]); assert.equal(new Set(her).size, her.length); assert.equal(HOUSES.size, ids.length + her.length, 'a house of the register needs no line in seen-houses.js'); assert.deepEqual(ids.filter(i => SEEN.has(i)), [], 'described in seen-walls.js, so the line in seen-houses.js does nothing');
 });
 test('a house takes its wall from its photo, then from the house it is built against; buildings that were looked up keep theirs', () => {
   const id = [...HOUSES.keys()][0], box = x => [x, 0, x + 6, 9], ring = x => [x, 0, x + 6, 0, x + 6, 9, x, 9], b = (id, x, free = true) => ({ id, x: x + 3, z: 4, h: 8, area: 54, box: box(x), ring: ring(x), free, open: free }), out = houseWalls([b(id, 0), b('w1', 6), b('w2', 12, false), b('w3', 60)], () => .5);
