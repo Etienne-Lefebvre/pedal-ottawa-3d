@@ -19,6 +19,11 @@ test('the code of a house says what it is built of, its porch and its paint', ()
 });
 test('a wall knows which way it faces', () => { assert.ok(faces([0], 0, -1)); assert.ok(faces([90], 1, 0)); assert.ok(faces([180], 0, 1)); assert.ok(!faces([0, 90], -1, 0)); assert.ok(faces([45], .5, -.87)); });
 test('the ride knows the descriptions', () => {
-  const file = fs.readFileSync(new URL('../next/data/map.z', import.meta.url)), raw = zlib.gunzipSync(file), n = raw.readUInt32LE(4), head = JSON.parse(raw.subarray(8, 8 + n).toString('utf8')), looks = head.s.looks; assert.ok(Array.isArray(looks)); const words = new Set([...SEEN.values(), ...HOUSES.values()].map(s => s.look)); assert.equal(looks.length, new Set(looks).size); for (const l of looks) assert.ok(words.has(l), `next/data is older than js/seen-walls.js: run node next/tools/split.mjs (${l})`);
-  assert.ok(looks.length > words.size * .9, `only ${looks.length} of ${words.size} descriptions are on the map`);
+  const file = fs.readFileSync(new URL('../next/data/map.z', import.meta.url)), raw = zlib.gunzipSync(file), n = raw.readUInt32LE(4), head = JSON.parse(raw.subarray(8, 8 + n).toString('utf8')), looks = head.s.looks; assert.ok(Array.isArray(looks)); const words = new Set([...SEEN.values(), ...HOUSES.values()].map(s => s.look)); assert.equal(looks.length, new Set(looks).size); /* (next/tools/split.mjs adds what the Heritage Register says of storeys, dormers and bays) */ for (const l of looks) assert.ok(words.has(l) || words.has(l.replace(/( L\d)?( dormer:\w)?( crossgable)?$/, '')), `next/data is older than js/seen-walls.js: run node next/tools/split.mjs (${l})`);
+  const plain = new Set(looks.map(l => words.has(l) ? l : l.replace(/( L\d)?( dormer:\w)?( crossgable)?$/, ''))); assert.ok(plain.size > words.size * .9, `only ${plain.size} of ${words.size} descriptions are on the map`);
+});
+test('the sides of a building can have words of their own', () => {
+  const o = lookOf('glass:94a5a5 L32 grid bal:xx low2:stone-dedad0 / ends brick:a4896c b3.2 / ne.sw concrete:cccccc bands'), [[a, x], [b, y]] = o.sides;
+  assert.equal(o.surface, 'glass'); assert.equal(a, null); assert.equal(x.surface, 'brick'); assert.equal(x.levels, 32); assert.deepEqual(x.low, o.low); assert.equal(x.bal, undefined); assert.deepEqual(b, [45, 225]); assert.equal(y.kind, 'bands');
+  assert.throws(() => lookOf('glass:94a5a5 / up brick:a4896c')); assert.throws(() => lookOf('glass:94a5a5 / ends wobbly'));
 });

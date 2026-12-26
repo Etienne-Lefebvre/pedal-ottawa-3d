@@ -135,7 +135,6 @@ w167462717 | concrete:b7ada0 L27 grid b2.4 w1.9x1.6 d.3 | k 14684413 | Ottawa Ma
 w264181602 | metal:34322f L22 piers b1.5 w1.2x2.3 d.15 fr:1f1e1d | k 232323857 | Place de Ville, Tower B, 112 Kent Street
 w40836250 | glass:5f8490 L12 curtain b1.6 trim:3c5a5c | k 216764617 | Bank of Canada, 234 Wellington Street
 w40836253 | glass:4f7f76 L13 curtain b1.6 trim:dfe5e0 | k 25859312 | C. D. Howe Building, 240 Sparks Street
-w629334339 | concrete:a3988a L9 grid b3 w2.5x2 d.3 p2x1 | k 232323857 | 292 Albert Street
 w66923924 | concrete:9a8a7b L20 grid b1.9 w1.4x2 d.4 | k 202812553 | Jean Edmonds Tower, 300 Slater Street
 w167409812 | glass:8a9694 L16 curtain b1.7 trim:d8dcd8 | k 104995139 | 255 Albert Street
 w167409819 | panel:d5dad3 L14 bands b5 w5x1.7 p3x1 fr:3a403e | k 32969489 | 222 Queen Street
@@ -317,7 +316,7 @@ w255230685 | brick:a5452f L3 b3 w1.3x1.8 trim:d5cdb8 up3:siding-8a8f7c porch | c
 w131639560 | brick:7a3a30 L5 b3 w1.5x1.7 p3x2 trim:c9bda5 cornice:b5a892 | c The Duncannon.JPG | The Duncannon, Metcalfe Street
 w131639534 | buff:c9a878 L3 b3 w1.3x1.8 trim:e5e0cf roof:4a5f58 porch | c 182-184 Lisgar Street.JPG | 182-184 Lisgar Street
 w649306160 | buff:c9a878 L3 b3 w1.3x1.8 trim:e5e0cf roof:4a5f58 porch | c 182-184 Lisgar Street.JPG | 182-184 Lisgar Street
-w491014703 | stone:8a5a48 L2 b2.6 w1.2x2.2 arch trim:9a7a68 | c Dominion Observatory.JPG | Dominion Observatory
+w491014703 | stone:a98a6c L2 b2.8 w1.1x2.4 arch trim:8a6252 low1:stone-a58468 cornice:86604f roof:8a6a58 | c Dominion Observatory Ottawa 2022.jpg | Dominion Observatory
 w264237278 | concrete:b5a890 L14 grid b3 w2.2x1.9 d.3 | c Central Chambers (2935737240).jpg | The Chambers, Queen Street
 w481446483 | brick:8a5238 L4 b3 w2x1.6 slab:e5e5e0 fr:e5e5e0 | c Trade Representation of the Russian Federation in Canada - 95 Wurtemburg Street, Ottawa, Canada.jpg | 95 Wurtemburg Street
 w222841209 | stone:a5a39c L4 b2.6 w1.2x1.7 lintel roof:5a5c60 low1:siding-e5e5e2 | c Union Mission Ottawa.JPG | The Ottawa Mission, Waller Street
@@ -413,7 +412,7 @@ w131640999 | brick:9a4f3c L3 b3 w1.2x1.8 roof:5a4a48 | c 315-327 Somerset St W, 
 w131641000 | brick:b0563f L2 b3 w1.2x1.8 roof:5a4a48 porch | c 331 Somerset St W, Ottawa.jpg | 331 Somerset Street West
 w131641002 | brick:a5604c L3 b3 w1.2x1.8 roof:6a5048 porch | c 337 Somerset St W, Ottawa.jpg | 337 Somerset Street West
 w481786828 | brick:a3523f L2 b3 w1.2x1.8 arch roof:5a4a48 | c 326-332 Somerset St W, Ottawa.jpg | 326-332 Somerset Street West
-w131640997 | brick:b5705a L3 b3 w1.2x1.8 roof:6a5048 porch | c 343 Somerset St W, Ottawa.jpg | 343 Somerset Street West
+w131640997 | brick:b5633f house porch1 wide paint:2c2c2e gable:3f4c4a roof:6a5a50 heads:arch | c 343 Somerset St W, Ottawa.jpg | 343 Somerset Street West
 w481786795 | brick:a85a40 L2 b3 w1.3x1.9 arch roof:5a4a48 | c 337-343 Somerset St W, Ottawa.jpg | 340 Somerset Street West
 w481786835 | brick:a5503f L3 b2.8 w1.2x1.8 roof:4f4a4a | c 337-343 Somerset St W, Ottawa.jpg | 338-346 Somerset Street West
 w481786794 | brick:a5503f L3 b2.8 w1.2x1.8 roof:4f4a4a | c 340-346 Somerset St W, Ottawa.jpg | 338-346 Somerset Street West
@@ -523,7 +522,6 @@ w68710402 | brick:9a7c68 L13 b3.2 w2.2x1.7 p2x1 trim:ded5c2 fr:ded5c2 | k 544931
 w68710368 | buff:8a7a64 L20 b3.2 w2.2x1.7 p2x1 trim:cfc6b0 fr:cfc6b0 | k 16122882 | 170 Lees Avenue
 w68710339 | brick:6e625c L21 b3 w1.8x1.5 fr:d8d8d4 | k 12104374 | 180 Lees Avenue
 w68710150 | brick:64605e L21 b3 w2x1.5 fr:c9ccd0 | k 5111159 | 190 Lees Avenue
-w68710394 | concrete:d3d8dc L29 b3.2 w2.6x1.9 p2x1 glass:6f8aa5 | k 43859881 | 1480 Riverside Drive
 w264848272 | concrete:cfd1c8 L27 b3.4 w2.6x1.7 p2x2 bal:..x rail:panel | k 33691927 | 1510 Riverside Drive
 w171649004 | brick:b88048 L6 b3.6 w2x1.7 p2x1 fr:e8e8e4 bal:..x rail:bars low1:panel-8a8478 | k 200684787 | 18 Burnside Avenue
 w385058852 | panel:6e6a64 L5 b4 w2.2x1.9 inset trim:c0904e | k 229786281 | 55 Carruthers Avenue
@@ -1423,7 +1421,6 @@ w478830336 | stucco:a59078 L3 b4.4 w3x1.8 fr:2a2a2e cap:d6d2ca slab:d6d2ca | htt
 w479751938 | stucco:e4e2de L3 b3.8 w1.3x1.8 trim:9a8c78 low1:stone-9c8d78 roof:3a3838 | https://condos.ca/ottawa/345-bronson-345-bronson-ave | 345 Bronson, 345 bronson ave
 w257845742 | brick:b0463a L4 b4.2 w2.4x1.8 bal:.x. rail:panel slab:b9998a trim:c99a86 fr:e6e4e0 cornice:d3ccb9 | https://condos.ca/ottawa/45-argyle-avenue-45-argyle-ave | 45 Argyle Avenue, 45 argyle ave
 w584306506 | stone:c3bcb0 L4 b4.8 w2x2 bal:.x rail:glass fr:2e2c2c up4:panel-6b6660 | https://condos.ca/ottawa/lansdowne-8-116-holmwood-ave | Lansdowne, 8 116 holmwood ave
-w584481545 | stone:c3bcb0 L4 b4.8 w2x2 bal:.x rail:glass fr:2e2c2c up4:panel-6b6660 | https://condos.ca/ottawa/lansdowne-8-116-holmwood-ave | Lansdowne, 8 116 holmwood ave
 w481440063 | brick:8f4c3a L4 b4.6 w3.4x1.9 bal:x.x rail:bars slab:cfcac0 fr:eceae6 cornice:3a3230 low1:brick-8f4c3a | https://condos.ca/ottawa/10-tormey-street-10-tormey-st | 10 Tormey Street, 10 tormey st
 w292444897 | stone:c6ad84 L3 b4.4 w2.8x1.9 fr:22242a up3:glass-4a5a66 low1:stone-c9c2b6 cap:2c2c30 | https://condos.ca/ottawa/81-fourth-81-fourth-ave | 81 Fourth, 81 fourth ave
 w481677776 | brick:b4543c L2 b4.6 w2.4x2.3 fr:3a4654 low1:stone-c0b6a4 cap:4a525c cornice:565e68 | https://condos.ca/ottawa/27-33-first-avenue-27-33-first-ave | 27, 33 first avenue 27 33 first ave
@@ -1698,8 +1695,6 @@ w68588677 | brick:6a5146 L4 b3.6 w2.2x2.2 lintel trim:bfa98c fr:d8d8d4 cornice:b
 w130297183 | brick:9a6642 L4 b3.6 w2.6x2 lintel p3x2 trim:c9b795 cornice:c9b795 fr:d9d7cf | c Glebe Collegiate Institute.jpg | Glebe Collegiate Institute, 212 Glebe
 w1228470395 | panel:cdccc8 L27 grid b2.9 w1.9x2.1 d.2 glazed bal:x..x.. rail:glass in:55565a fr:2c2e32 low2:panel-d8d7d2 | https://allthingshome.ca/new-homes/developments/claridge-moon-downtown/ | Claridge Moon, 340 Queen (builder's drawing)
 w1334848837 | panel:4c5254 L23 b3.2 w2.4x2.2 bal:.xx. rail:glass slab:b9bcbc fr:2a2c30 glazed low4:panel-9a9890 | https://allthingshome.ca/new-homes/rental-developments/soho-champagne-ii-little-italy/ | SoHo Champagne II (builder's drawing)
-w1334848838 | panel:4c5254 L23 b3.2 w2.4x2.2 bal:.xx. rail:glass slab:b9bcbc fr:2a2c30 glazed low4:panel-9a9890 | https://allthingshome.ca/new-homes/rental-developments/soho-champagne-ii-little-italy/ | SoHo Champagne II (builder's drawing)
-w633050360 | glass:7f8ba4 L26 grid b3 w2.6x2.4 bal:xxx. rail:glass slab:d9dade fr:3a3e46 glazed trim:d9dade | https://allthingshome.ca/new-homes/rental-developments/the-dale-hintonburg-2/ | The Dale (builder's drawing)
 w1055115991 | glass:4a5866 L30 grid b3 w2.7x2.4 bal:xxxx rail:glass slab:d5d2ce fr:26282c glazed low4:brick-5a322a | https://allthingshome.ca/new-homes/articles/article/claridge-hintonburg-condo-launches/ | Claridge Hintonburg, 45 Breezehill (builder's drawing)
 w1248949426 | panel:e4e6e8 L22 b3 w2.4x2.2 bal:x.xx.x rail:glass slab:eceeee glass:6f8fc0 fr:4a5a78 glazed low2:panel-8a9098 | https://renx.ca/index.php/equiton-acquires-75-stake-in-3-tower-ottawa-development | Maison Riverain, 2 Montreal Road (builder's drawing)
 w1298616535 | glass:3c4c58 L31 grid b3 w2.7x2.5 bal:x.x. rail:glass slab:7a848a fr:1e2226 glazed cap:22262a | https://allthingshome.ca/new-homes/rental-developments/parkdale-collective-hintonburg/ | Parkdale Collective, 159 Parkdale (builder's drawing)
@@ -2118,7 +2113,6 @@ w1248962235 | panel:e6e3dc L2 b2.2 w1.6x2 fr:3a4248 | f X09t5EyuyK2HI1Gz5CDBZ5tP
 w231835267 | siding:6a2c2c L1 b3 w1.6x1.4 cornice:2a2a2a | f XO6teQ0TlqSyIM2FKmc1w6B2 | 991 Wellington Street West
 w128572067 | siding:c9b98e L1 plain roof:7c7468 | f WlL1KYX3rhIPYz32M7c9GFCv | park pavilion with a metal roof
 w1144573701 | brick:6a5546 L27 b2.7 w1.7x2 fr:3a3634 low6:brick-b58f5c trim:cfc0a0 | https://www.condodork.com/en/ottawa/180-metcalfe-st | 180 Metcalfe Street, after the architects' drawing
-w1298616534 | brick:938b7c L29 b3.2 w1.9x1.7 bal:xx. rail:glass slab:d5d5d3 fr:3a3c40 low2:stone-c4bcae | https://allthingshome.ca/new-homes/rental-developments/the-dale-hintonburg-2/ | The Dale, 99 Parkdale, after the builder's drawing
 w1335967351 | brick:45464b L17 b3.3 w1.8x1.8 bal:.xx. rail:bars slab:b9bcc0 fr:d5d8da low3:panel-dedfe0 | https://allthingshome.ca/?p=32417 | The Clemow, 275 Carling
 w1056537122 | brick:a5503f L9 b3.6 w2.4x2 fr:26272a bal:..x rail:bars | https://www.rew.ca/rentals/6290352/36-robinson-avenue-ottawa-on | Recital, 36 Robinson
 w975128320 | panel:cfcdc6 L6 b3.5 w1.5x1.5 fr:2a2a2c low2:brick-8b5a50 | https://glebeannex.ca/archives/3428 | John Howard Society, 289 Carling
@@ -2217,7 +2211,7 @@ w300674816 | brick:8f4a38 L3 b2.8 w1.8x1.8 glazed fr:e4e2dc in:6f736f cornice:5f
 w481439860 | brick:94553f L3 b2.9 w1.7x1.7 p2x1 fr:e8e6e0 trim:cfc6b4 cornice:cfc6b4 | r 60_16912 | Kert Apartments, 433 Besserer St
 w479751937 | brick:7a3f33 L3 b3.4 w1.7x1.6 p2x1 fr:dedbd4 trim:a89888 cornice:3c3634 | r 262_12790 | 334 Bronson Ave
 w366852330 | brick:7f4638 L1 b4 w3x2 glazed trim:cfc6b4 | r 60_16764 | 473 Bronson Ave
-w68588557 | stone:8f8e88 L7 b3.3 w2x1.8 p2x1 fr:e2e2de in:77777a s.9 cornice:9f9e98 | r 60_13055 | Saint-Vincent Hospital, 60 Cambridge St N
+w68588557 | stone:8f8e88 L7 b3.3 w2x1.8 p2x1 fr:e2e2de in:77777a s.9 cornice:9f9e98 / s.se.sw buff:c8a368 b3.3 w1.6x1.8 p2x1 fr:e8e8e4 | r 60_13055 | Saint-Vincent Hospital, 60 Cambridge St N
 w264545480 | brick:8d4a3c L1 b4.2 w3.4x1.5 p2x1 trim:b8b2a6 | r 60_12567 | 288 Catherine St
 w319808244 | brick:8c4838 L2 b3 w1.1x1.5 trim:d8d2c6 | r 60_16820 | 335 Catherine St
 w479521544 | brick:7d4238 L2 b4 w2.2x1.6 p2x1 fr:e8e6e0 trim:c9b48c cornice:2e2c2c | r 262_243 | 410 Chapel St
@@ -2278,5 +2272,304 @@ w478631553 | stucco:d9d2bc L3 b3 w1.8x1.4 p3x1 fr:55524c trim:d9d2bc cornice:cfc
 w213855963 | brick:9c4c36 L3 b3 w1.1x1.7 bal:.x. rail:bars rc:d8cfae bd1.4 balon:w up2:stucco-d3c9a6 fr:8d9092 trim:c9bfa0 cornice:5a463c | r 60_12889 | 71 Spadina Ave
 w236799449 | brick:a04f34 L2 b2.8 w1x1.7 arch low1:panel-dedcd4 glazed fr:3f5a4c trim:a04f34 cornice:4f6a50 | r 60_12874 | 978-992 Wellington St W
 w68586026 | buff:c9b994 L2 b3.2 w2.4x1.4 p3x1 fr:e2ded2 trim:d8cfb6 cornice:c9b994 | r 60_13042 | Mont-Saint-Joseph Convent, 50, rle Maple Ln
+w257861388 | siding:dcdcd6 L1 b3.4 w1.4x1.2 fr:e8e8e4 trim:3f6a4c roof:47664c | r 60_13106 | Elmdale Lawn Bowling Club, 1 MacFarlane Ave
+w312872769 | brick:9a7650 L3 b3.1 w1.9x1.5 fr:e6e4de trim:9a7650 cornice:4a4038 | r 262_12646 | 290 Mona Ave
+w312872770 | brick:9a7650 L3 b3.1 w1.9x1.5 fr:e6e4de trim:9a7650 cornice:4a4038 | r 262_12647 | 296 Mona Ave
+w68657707 | brick:84402f L7 b2.6 w1.1x1.7 fr:e2ded4 trim:cfc4ae low1:stone-c4b8a0 cornice:cfc4ae | r 60_12817 | Parkdale Clinic, 737 Parkdale Ave
+w478859075 | brick:a23c2e L2 b3.4 w1.2x1.7 glazed fr:e4e2dc trim:a23c2e cornice:4c5f52 | r 60_705 | 42 Seneca St
+w478859089 | brick:7c4035 L2 b3 w1.4x1.3 glazed fr:e6e4de trim:d6cfc0 cornice:dcd8ce | r 60_707 | 431 Sunnyside Ave
+w615419392 | brick:7c4035 L2 b3.4 w1.6x1.4 glazed fr:e6e4de trim:d6cfc0 cornice:e2ded4 | r 262_708 | 432 Sunnyside Ave
+w155028237 | brick:804a3a L3 b3.2 w1.7x1.7 fr:e6e4de trim:c9bfa8 cornice:3f6a58 | r 262_12202 | 1270 Wellington St W
+w312872766 | brick:9a7650 L3 b3.1 w1.9x1.5 fr:e6e4de trim:9a7650 cornice:4a4038 | r 262_12648 | 320 de Montréal Rd
+w264225735 | glass:5f7f88 L12 curtain b1.6 fr:3a4448 low2:metal-33291f g5 glazed | https://avisonyoung.ca/properties/81-metcalfe-street | Fuller Building, 81 Metcalfe Street
+w1058391002 | brick:45423f L10 b3.1 w2x2 fr:26282a g4.8 glazed up10:metal-b4b9bb | https://taggart.ca/?p=127 | 46 Flora Street, at Bank Street
+w264399924 | glass:2c4058 L14 curtain b1.5 fr:a05a3c g6.5 glazed | c Heritage Place, 155 Queen Street, Ottawa.jpg | Heritage Place, 155 Queen Street
+w481367050 | stucco:e3dab6 house porch2 wide paint:e3dab6 gable:e3dab6 roof:8a3f36 dormer:h crossgable heads:plain | c Armenia, Ottawa.JPG | Embassy of Armenia, 7 Delaware Avenue
+w474459035 | brick:964438 house porch1 wide paint:ecebe6 gable:964438 dormer:g crossgable heads:plain | c Benin, Ottawa.JPG | Embassy of Benin, 58 Glebe Avenue
+w474458024 | brick:97795a house porch1 wide paint:c8bba2 dormer:h crossgable heads:plain | c Cameroon, Ottawa.JPG | High Commission of Cameroon, 170 Clemow Avenue
+w239932387 | brick:a3382c house porch1 peak paint:efece4 gable:a3382c dormer:g crossgable heads:stone roof:3c3e46 | c Czech Republic, Ottawa.JPG | Embassy of the Czech Republic, 251 Cooper Street
+w474668056 | brick:8a4434 house up2:stucco-cfc6b6 porch1 paint:43302c dormer:h heads:plain | c Ivory Coast, Ottawa.JPG | Embassy of Côte d'Ivoire, 9 Marlborough Avenue
+w358905377 | stone:dcd8c9 L3 punch b3.5 w1.3x1.6 fr:4a5058 cornice:5c636c trim:5c636c | c German Embassy in Ottawa.jpg | Embassy of Germany, 1 Waverley Street
+w481825640 | stucco:e0ddd4 house porch1 wide paint:8a4230 heads:plain | c Ghana, Ottawa.jpg | High Commission of Ghana, 1 Clemow Avenue
+w481440028 | brick:7d4a3c house up2:stucco-dcd9d0 porch0 paint:2e2a2a gable:dcd9d0 crossgable heads:plain | c Ambassade de Guinée à Ottawa.jpg | Embassy of Guinea, 483 Wilbrod Street
+w319341080 | buff:8f7c66 L5 punch b4.6 w1.8x1.3 fr:3a3c40 g4.4 closed | c India, Ottawa.jpg | High Commission of India, 10 Springfield Road
+w131639205 | brick:a94e2e L4 punch b3.3 w1.5x1.5 fr:cfc6b8 cap:4a4640 | c Iran, Ottawa.jpg | Embassy of Iran, 245 Metcalfe Street
+w251191106 | concrete:a89f90 L2 piers b1.3 w.6x2.6 fr:3a3b3a g4.4 | c Iraq, Ottawa.jpg | Embassy of Iraq, 215 McLeod Street
+w474458699 | brick:8c3e30 house porch1 paint:e8e4dc dormer:h crossgable heads:stone roof:8e3f34 | c Lebanon, Ottawa.jpg | Embassy of Lebanon, 640 Lyon Street South
+w474667951 | stucco:c9aa62 house porch1 peak paint:33302c dormer:h crossgable heads:plain | c Pakistan, Ottawa.jpg | High Commission of Pakistan, 10 Range Road
+w474618312 | brick:a2483a house up2:stucco-cdc9be porch1 paint:6a4238 dormer:h crossgable heads:plain | c Senegal, Ottawa.JPG | Embassy of Senegal, 57 Marlborough Avenue
+w289199822 | brick:a5523c L3 punch b3.4 w1.2x1.9 p1x2 fr:2c2e30 trim:cdbf9c cornice:cdbf9c | c Trinidad, Ottawa.JPG | High Commission of Trinidad and Tobago, 200 First Avenue
+w481439855 | brick:a3503c house porch1 wide peak paint:e8e4dc dormer:h crossgable heads:stone | c Sudan, Ottawa.JPG | Embassy of Sudan, 354 Stewart Street
+w152674551 | stucco:dcd8cc house porch0 paint:2c2628 gable:dcd8cc crossgable roof:8c3c36 heads:plain | c Turkey, Ottawa.JPG | Turkish Embassy, 197 Wurtemburg Street
+w460215289 | stone:b3b0a6 house up2:brick-7a5340 porch0 paint:e8e6e0 heads:plain | c Kazakhstan-56 Hawthorn-Ottawa.JPG | 56 Hawthorne Avenue
+w482248219 | brick:93483a house heads:plain paint:e4e0d6 | c Afghan Embassy Ottawa.jpg | Embassy of Afghanistan, 240 Argyle Avenue
+w264546076 | brick:8f8f93 L3 punch b2.7 w1.3x1.7 low1:brick-8a4030 fr:6e4436 | c Embassy of Madagascar in Ottawa.jpg | Embassy of Madagascar, 3 Raymond Street
+w584077820 | stucco:d5ccb6 house porch1 wide paint:3c3230 gable:d5ccb6 dormer:g crossgable heads:plain | c Austrian embassy in Canada (January 2005).jpg | Embassy of Austria, 445 Wilbrod Street
+w264397804 | brick:84492f L11 punch b3 w1.7x1.4 d.2 fr:3a302a g4.4 glazed trim:d8d0be cornice:d8d0be up11:stone-d8d0be | https://chartwell.com/on/ottawa/lord-lansdowne | Chartwell Lord Lansdowne, 920 Bank Street
+w264692042 | brick:a5462e L10 punch b3.6 w2.5x1.7 p2x1 fr:e4e6e4 in:dcdedc roof:a8ccb8 cornice:e2e2dc low1:stone-dcd8cc | https://chartwell.com/on/ottawa/rockcliffe | Chartwell Rockcliffe, 100 Island Lodge Road
+w474458848 | brick:8b6a58 L2 b5 w3x2 g3.6 glazed fr:3a3634 | https://chartwell.com/on/ottawa/lord-lansdowne | 901 Bank Street
+w358282102 | panel:c6c8c8 L3 punch b3.5 w2.2x2 bal:.x rail:glass fr:2e2e30 up4:panel-6b6660 | https://chartwell.com/on/ottawa/lord-lansdowne | Holmwood Avenue, townhouses at Lansdowne
+w584306483 | panel:c6c8c8 L3 punch b3.5 w2.2x2 bal:.x rail:glass fr:2e2e30 up4:panel-6b6660 | https://chartwell.com/on/ottawa/lord-lansdowne | Holmwood Avenue, townhouses at Lansdowne
+w584306485 | panel:c6c8c8 L3 punch b3.5 w2.2x2 bal:.x rail:glass fr:2e2e30 up4:panel-6b6660 | https://chartwell.com/on/ottawa/lord-lansdowne | Holmwood Avenue, townhouses at Lansdowne
+w584306487 | panel:c6c8c8 L3 punch b3.5 w2.2x2 bal:.x rail:glass fr:2e2e30 up4:panel-6b6660 | https://chartwell.com/on/ottawa/lord-lansdowne | Holmwood Avenue, townhouses at Lansdowne
+w584306489 | panel:c6c8c8 L3 punch b3.5 w2.2x2 bal:.x rail:glass fr:2e2e30 up4:panel-6b6660 | https://chartwell.com/on/ottawa/lord-lansdowne | Holmwood Avenue, townhouses at Lansdowne
+w584306490 | panel:c6c8c8 L3 punch b3.5 w2.2x2 bal:.x rail:glass fr:2e2e30 up4:panel-6b6660 | https://chartwell.com/on/ottawa/lord-lansdowne | Holmwood Avenue, townhouses at Lansdowne
+w584306492 | panel:c6c8c8 L3 punch b3.5 w2.2x2 bal:.x rail:glass fr:2e2e30 up4:panel-6b6660 | https://chartwell.com/on/ottawa/lord-lansdowne | Holmwood Avenue, townhouses at Lansdowne
+w584306493 | panel:c6c8c8 L3 punch b3.5 w2.2x2 bal:.x rail:glass fr:2e2e30 up4:panel-6b6660 | https://chartwell.com/on/ottawa/lord-lansdowne | Holmwood Avenue, townhouses at Lansdowne
+w584306495 | panel:c6c8c8 L3 punch b3.5 w2.2x2 bal:.x rail:glass fr:2e2e30 up4:panel-6b6660 | https://chartwell.com/on/ottawa/lord-lansdowne | Holmwood Avenue, townhouses at Lansdowne
+w584306496 | panel:c6c8c8 L3 punch b3.5 w2.2x2 bal:.x rail:glass fr:2e2e30 up4:panel-6b6660 | https://chartwell.com/on/ottawa/lord-lansdowne | Holmwood Avenue, townhouses at Lansdowne
+w584306516 | panel:c6c8c8 L3 punch b3.5 w2.2x2 bal:.x rail:glass fr:2e2e30 up4:panel-6b6660 | https://chartwell.com/on/ottawa/lord-lansdowne | Holmwood Avenue, townhouses at Lansdowne
+w584481541 | panel:c6c8c8 L3 punch b3.5 w2.2x2 bal:.x rail:glass fr:2e2e30 up4:panel-6b6660 | https://chartwell.com/on/ottawa/lord-lansdowne | Holmwood Avenue, townhouses at Lansdowne
+w584481542 | panel:c6c8c8 L3 punch b3.5 w2.2x2 bal:.x rail:glass fr:2e2e30 up4:panel-6b6660 | https://chartwell.com/on/ottawa/lord-lansdowne | Holmwood Avenue, townhouses at Lansdowne
+w584481543 | panel:c6c8c8 L3 punch b3.5 w2.2x2 bal:.x rail:glass fr:2e2e30 up4:panel-6b6660 | https://chartwell.com/on/ottawa/lord-lansdowne | Holmwood Avenue, townhouses at Lansdowne
+w584481544 | panel:c6c8c8 L3 punch b3.5 w2.2x2 bal:.x rail:glass fr:2e2e30 up4:panel-6b6660 | https://chartwell.com/on/ottawa/lord-lansdowne | Holmwood Avenue, townhouses at Lansdowne
+w584481545 | panel:c6c8c8 L3 punch b3.5 w2.2x2 bal:.x rail:glass fr:2e2e30 up4:panel-6b6660 | https://chartwell.com/on/ottawa/lord-lansdowne | Holmwood Avenue, townhouses at Lansdowne
+w584481546 | panel:c6c8c8 L3 punch b3.5 w2.2x2 bal:.x rail:glass fr:2e2e30 up4:panel-6b6660 | https://chartwell.com/on/ottawa/lord-lansdowne | Holmwood Avenue, townhouses at Lansdowne
+w584481547 | panel:c6c8c8 L3 punch b3.5 w2.2x2 bal:.x rail:glass fr:2e2e30 up4:panel-6b6660 | https://chartwell.com/on/ottawa/lord-lansdowne | Holmwood Avenue, townhouses at Lansdowne
+w584481548 | panel:c6c8c8 L3 punch b3.5 w2.2x2 bal:.x rail:glass fr:2e2e30 up4:panel-6b6660 | https://chartwell.com/on/ottawa/lord-lansdowne | Holmwood Avenue, townhouses at Lansdowne
+w584481549 | panel:c6c8c8 L3 punch b3.5 w2.2x2 bal:.x rail:glass fr:2e2e30 up4:panel-6b6660 | https://chartwell.com/on/ottawa/lord-lansdowne | Holmwood Avenue, townhouses at Lansdowne
+w584481550 | panel:c6c8c8 L3 punch b3.5 w2.2x2 bal:.x rail:glass fr:2e2e30 up4:panel-6b6660 | https://chartwell.com/on/ottawa/lord-lansdowne | Holmwood Avenue, townhouses at Lansdowne
+w584481551 | panel:c6c8c8 L3 punch b3.5 w2.2x2 bal:.x rail:glass fr:2e2e30 up4:panel-6b6660 | https://chartwell.com/on/ottawa/lord-lansdowne | Holmwood Avenue, townhouses at Lansdowne
+w474667957 | stucco:e2e0da house porch1 peak paint:4a2c2c dormer:h crossgable gable:e2e0da heads:plain roof:5a5450 | c Togolese embassy to Canada (January 2005).jpg | Embassy of Togo, 12 Range Road
+w543217675 | brick:8a4c3c house paint:cfcac0 dormer:g crossgable heads:plain | c Consular Section of the Embassy of Ukraine in Canada (Ottawa) 1.jpg | Consular section of Ukraine, 331 Metcalfe Street
+w481046433 | stucco:d2c8b6 house porch1 peak paint:3e322c heads:plain | c 132 Stanley Avenue.jpg | Embassy of Mongolia, 132 Stanley Avenue
+w255324494 | brick:a03c30 house porch1 wide peak paint:e8e6e0 dormer:h crossgable heads:stone roof:2e3440 | c Bulgarian Embassy in Ottawa-1, 2021-11-14.jpg | Embassy of Bulgaria, 325 Stewart Street
+w474668041 | stucco:e0d8c4 house porch0 paint:b4c0cc gable:e0d8c4 roof:4c3c34 heads:plain | c Embassy of Mali in Canada.jpg | Embassy of Mali, 50 Goulburn Avenue
+w474618308 | stone:8e9288 house porch0 paint:3a3c3c roof:50504e heads:plain | c Embassy of Morocco in Canada.jpg | Embassy of Morocco, 38 Range Road
+w373623526 | brick:8a5a3c house porch1 paint:ece8e0 dormer:h heads:plain | c Tanzania High Commission in Canada.jpg | High Commission of Tanzania, 50 Range Road
+w373623527 | brick:52382f house porch1 peak paint:eceae4 dormer:h heads:stone | c Embassy of Burkina Faso.jpg | Embassy of Burkina Faso, 48 Range Road
+w131639208 | concrete:b9ada1 L4 bands b6 w5.4x1.5 fr:2c2e34 cap:5a4c4a | c High Commission of Nigeria in Canada 2018.jpg | High Commission of Nigeria, 295 Metcalfe Street
+w152680857 | buff:c8b68c house porch1 wide paint:cdbfa0 heads:plain | c Embassy of Poland in Ottawa (2023).jpg | Embassy of Poland, 443 Daly Avenue
+w152684434 | stone:b89a6e house porch1 peak paint:8a4038 dormer:h crossgable heads:stone roof:a5503e | c Algeria, Ottawa.JPG | Embassy of Algeria (Fleck-Paterson House), 500 Wilbrod Street
+w239929939 | buff:a99e80 L3 b2.7 w1.1x1.9 fr:e4e0d2 cornice:b0a68a roof:6c675e | c Panet House.JPG | Panet House, 189 Laurier Avenue East
+w474668023 | brick:6e3c32 house porch0 paint:3c2c28 gable:dcd6c8 crossgable heads:stone | c Gabon, Ottawa.jpg | Embassy of Gabon, 4 Range Road
+w481439901 | brick:8a3c2e L2 b3.4 w1.2x1.7 fr:ece8e2 cap:e0dcd4 | c Uganda, Ottawa.jpg | High Commission of Uganda, 231 Cobourg Street
+w482238227 | panel:b9b6aa L3 b4 w2.4x2.2 fr:2e3032 in:3a3c3c | c 293, rue Lyon, Ottawa.jpg | 293 Lyon Street
+w460841742 | siding:b8b2a6 house porch2 paint:e6e2d8 gable:cfcabe | c 93, rue James, Ottawa.jpg | 93 James Street
+w441865482 | siding:d9ba6a house porch1 wide paint:e8e8e4 gable:d9ba6a | c Ottawa, Ontario - 101 Bayswater Avenue.jpg | 101 Bayswater Avenue
+w478858716 | siding:e8d596 house porch1 wide paint:e8e6e0 gable:e8d596 | c Ottawa, Ontario - 149 Hopewell Avenue.jpg | 149 Hopewell Avenue
+w474458363 | stucco:e4e4e1 house porch0 paint:2a2c2e roof:9a4c3a heads:plain | c Ottawa, Ontario - 26 Clemow Avenue.jpg | 26 Clemow Avenue
+w481825584 | stone:9a968c house up2:stucco-cfcac0 porch0 paint:2c2e38 gable:cfcac0 crossgable roof:5c6068 heads:plain | c Ottawa, Ontario - 18 Clemow Avenue.jpg | 18 Clemow Avenue
+w474458159 | brick:6a5440 house porch1 wide paint:3a302a roof:7a4a3c heads:plain | c Ottawa, Ontario - 20 Clemow Avenue.jpg | 20 Clemow Avenue
+w481825684 | stucco:e4e4e2 house porch0 paint:3a3e40 dormer:h roof:39484c heads:plain | c Ottawa, Ontario - 29 Clemow Avenue.jpg | 29 Clemow Avenue
+w474458311 | brick:6c5642 house porch1 paint:ddd6c8 roof:6e3c3a heads:plain | c Ottawa, Ontario - 24 Clemow Avenue.jpg | 24 Clemow Avenue
+w481825561 | brick:7e382c house porch2 paint:b9ad98 dormer:h heads:stone | c Ottawa, Ontario - 202 Patterson Avenue.jpg | 202 Patterson Avenue
+w584500192 | brick:9a4030 house porch1 peak paint:b8b096 dormer:o crossgable gable:c9c0aa heads:stone | c Ottawa, Ontario - 212 Patterson Avenue.jpg | 212 Patterson Avenue
+w584500195 | brick:9a4434 house porch0 paint:d8ccb4 gable:d8ccb4 crossgable heads:plain | c Ottawa, Ontario - 220 and 222 Patterson Avenue.jpg | 220 and 222 Patterson Avenue
+w481825616 | brick:9a4434 house porch1 peak paint:d0ccc0 heads:plain | c Ottawa, Ontario - 224 and 226 Patterson Avenue.jpg | 224 and 226 Patterson Avenue
+w481825679 | brick:8e4032 house up2:siding-d8c4c2 porch1 peak paint:6a2c34 gable:d8c4c2 crossgable heads:plain | c Ottawa, Ontario - 216 Patterson Avenue.jpg | 216 Patterson Avenue
+w481825557 | buff:c2ac74 house porch0 paint:3a302c dormer:s roof:8a4a40 heads:plain | c Ottawa, Ontario - 11 Clemow Avenue.jpg | 11 Clemow Avenue
+w481825643 | stone:d2cfc4 house porch0 paint:e8e6e0 heads:stone | c Ottawa, Ontario - 15 Clemow Avenue.jpg | 15 Clemow Avenue
+w620210023 | brick:9a4a3a house porch1 wide peak paint:5a3a32 heads:stone | c Ottawa, Ontario - 15-19 Lorne Avenue.jpg | 15-19 Lorne Avenue
+w481366981 | buff:d9a93e house up2:buff-e4e2d8 porch1 wide paint:3f7a72 gable:e4e2d8 heads:plain | c Clarke House Ottawa, Ontario - 43 Gilmour Street.jpg | Clarke House, 43 Gilmour Street
+w585000648 | brick:94442f house porch1 wide paint:3c3230 roof:6c6e70 heads:stone | c Ottawa, Ontario - 29 Somerset Street West.jpg | 29 Somerset Street West
+w485206976 | brick:a2553c house porch0 crossgable paint:cfc8ba heads:stone | c Ottawa, Ontario - 112 Daly Avenue.jpg | 112 Daly Avenue
+w460374521 | brick:a35a42 house porch2 paint:e6e2d8 gable:e6e2d8 | c Ottawa, Ontario - 183 Wilbrod Street.jpg | 183 Wilbrod Street
+w460374522 | brick:b0654a house porch0 paint:5a5a58 gable:b0654a heads:arch | c Ottawa, Ontario - 193-195 Wilbrod Street.jpg | 193-195 Wilbrod Street
+w460374525 | brick:9c2c2e house porch1 wide paint:eceae6 gable:9c2c2e heads:arch | c Ottawa, Ontario - 205 Wilbrod Street.jpg | 205 Wilbrod Street
+w459471180 | brick:7c4434 house porch2 peak paint:5a3a32 dormer:h heads:stone roof:6a5248 | c Ottawa, Ontario - 209 Wilbrod Street.jpg | 209 Wilbrod Street
+w485206980 | brick:8a3c30 house porch2 paint:d0ccc4 gable:8e9a98 heads:stone | c Ottawa, Ontario - 114 Daly Avenue.jpg | 114 Daly Avenue
+w585009262 | brick:a85a40 house porch1 peak paint:8a7a68 roof:5c6068 heads:stone | c Ottawa, Ontario - 122 Daly Avenue.jpg | 122 Daly Avenue
+w584078124 | stone:9a8c80 house porch0 paint:7a3a30 dormer:g roof:6c6a68 heads:plain | c Ottawa, Ontario - 174-176 King Edward Avenue.jpg | 174-176 King Edward Avenue
+w619344278 | brick:a04836 house porch2 paint:d8d0b0 heads:arch | c Ottawa, Ontario - 204-210 St. Patrick Street - Résidence Brousseau.jpg | Résidence Brousseau, 204-210 St. Patrick Street
+w460115549 | siding:e0d8a8 house porch0 paint:e8e4d4 dormer:g roof:6c665e heads:plain | c 276 Bruyere St, Ottawa.jpg | 276 Bruyère Street
+w565107035 | stucco:e0e0da house porch1 paint:e8e8e4 heads:plain | c Ottawa, Ontario - 635 Richmond Road.jpg | 635 Richmond Road
+w479797960 | siding:dcd08c house porch0 paint:5a5448 dormer:s roof:7a706a heads:plain | c Ottawa, Ontario - 96 Southern Drive - 5.jpg | 96 Southern Drive
+w481825577 | brick:8e5040 house porch2 paint:e4dfca gable:e4dfca crossgable heads:plain | c Ottawa, Ontario - 52 Glebe Avenue.jpg | 52 Glebe Avenue
+w481825533 | brick:8a4234 house porch1 wide paint:8a8690 dormer:g roof:3a3e46 heads:stone | c Ottawa, Ontario - 50 Glebe Avenue.jpg | 50 Glebe Avenue
+w481825572 | brick:8a4436 house up2:stucco-dcd8cc porch1 peak paint:e8e6e0 gable:dcd8cc crossgable heads:plain | c Ottawa, Ontario - 54 Glebe Avenue.jpg | 54 Glebe Avenue
+w474458702 | brick:8a4638 house porch2 paint:dfe0dc dormer:g heads:stone | c Ottawa, Ontario - 66 Glebe Avenue.jpg | 66 Glebe Avenue
+w474458708 | brick:8e3a32 house porch0 paint:e4e2da gable:8e3a32 heads:plain | c Ottawa, Ontario - 68 Glebe Avenue.jpg | 68 Glebe Avenue
+w474458727 | brick:8a4438 house porch2 paint:e6e6e2 dormer:g heads:stone | c Ottawa, Ontario - 74 and 76 Glebe Avenue.jpg | 74 and 76 Glebe Avenue
+w474458768 | brick:8a4638 house porch2 wide paint:e6e4dc dormer:h heads:stone | c Ottawa, Ontario - 80 Glebe Avenue.jpg | 80 Glebe Avenue
+w228255918 | brick:8e4a3a b3 w1.1x1.7 bal:.x. rail:bars fr:e8e6e0 roof:7c4038 | c Ottawa, Ontario - 84 Glebe Avenue.jpg | 84 Glebe Avenue
+w481825570 | stucco:e4e4e2 house porch0 paint:4a3c34 roof:b0523a heads:plain | c Ottawa, Ontario - 85 Glebe Avenue - 5.jpg | 85 Glebe Avenue
+w474458797 | stucco:d2c6b6 house porch0 paint:e0dcd4 roof:b0523a heads:plain | c Ottawa, Ontario - 89 Glebe Avenue.jpg | 89 Glebe Avenue
+w481825630 | stone:a8a294 house porch0 paint:e0dcd2 roof:4a7a68 heads:stone | c Ottawa, Ontario - 515 O'Connor Street.jpg | Embassy of Tunisia, 515 O'Connor Street
+w481825681 | brick:6e4a3c house porch1 wide paint:3c3430 roof:6a625a heads:plain | c Ottawa, Ontario - 517 O'Connor Street.jpg | 517 O'Connor Street
+w481825580 | buff:9c7a48 house porch0 paint:3a3a36 dormer:s roof:5c5a58 heads:plain | c Ottawa, Ontario - 7 Clemow Avenue.jpg | High Commission of Malawi, 7 Clemow Avenue
+w481825621 | siding:d8dad8 L2 b4 w3.2x2.2 fr:2e3234 | c Ottawa, Ontario - 5 Clemow Avenue.jpg | 5 Clemow Avenue
+w482251209 | brick:7c3e34 house porch1 wide paint:6a3a34 gable:7c3e34 crossgable heads:stone | c Ottawa, Ontario - 190 Bronson Avenue.jpg | 190 Bronson Avenue
+w244441763 | brick:9a5040 house porch1 peak paint:b0a48c dormer:g roof:4c4240 heads:stone | c Ottawa, Ontario - 494 Albert Street.jpg | 494 Albert Street
+w482251201 | stone:8e8a84 house up2:stucco-d0c4a8 porch0 paint:d0c4a8 dormer:h roof:5a4c4a heads:plain | c Ottawa, Ontario - 504 Albert Street.jpg | 504 Albert Street
+w485107392 | brick:ae3a40 house porch0 paint:cfc4a8 dormer:g gable:ae3a40 crossgable heads:arch roof:7a6a62 | c Ottawa, Ontario - 77 Gloucester Street.jpg | 77 Gloucester Street
+w458004870 | brick:9c4a34 house porch1 paint:3f6a6c gable:3f6a6c crossgable heads:stone roof:4e565e | c Ottawa, Ontario - 301 Metcalfe Street.jpg | 301 Metcalfe Street
+w485206988 | siding:e4e4e2 house porch1 wide paint:e8e8e4 gable:e4e4e2 | c Ottawa, Ontario - 65 Stewart Street.jpg | 65 Stewart Street
+w459471168 | brick:9a4438 house porch2 paint:a89a84 dormer:g crossgable gable:9a4438 heads:stone roof:3c424a | c Ottawa, Ontario - 66 Stewart Street.jpg | 66 Stewart Street
+w630092776 | siding:cfd2d4 house porch0 paint:e6e6e4 gable:cfd2d4 crossgable dormer:s roof:34383e | c Ottawa, Ontario - 540 King Edward Avenue.jpg | 540 King Edward Avenue
+w321748371 | siding:d8d4d4 house porch0 paint:9a8a78 heads:plain | c Ottawa, Ontario - 499 Cumberland Street.jpg | 499 Cumberland Street
+w620515963 | stucco:c8c0a4 house porch0 paint:3a3430 dormer:h roof:6a5a50 heads:plain | c Ottawa, Ontario - 76-78 Stewart Street.jpg | 76-78 Stewart Street
+w459471172 | brick:8e4236 house porch0 paint:e4e2da heads:stone | c Ottawa, Ontario - 86 Stewart Street.jpg | 86 Stewart Street
+w459245054 | siding:e2e2e0 house porch1 wide paint:2c2e30 gable:e2e2e0 | c Ottawa, Ontario - 42 Bolton Street.jpg | 42 Bolton Street
+w458181618 | siding:3a3438 house porch1 wide paint:cfc4ae dormer:g heads:plain | c Ottawa, Ontario - 188 St. Andrew Street - Foisey House.jpg | Foisey House, 188 St. Andrew Street
+w1334848838 | metal:27292c L30 grid b3 w2.3x2.3 bal:x... rail:glass slab:5a5c60 glass:58707c fr:17181a glazed | c Soho Italia March 2024.jpg | Soho Italia, 500 Preston Street
+w258479296 | render:c2c0c4 L7 b3.4 w1.8x1.5 bal:.x rail:bars fr:e8e6e4 | c Soho Italia March 2024.jpg | Sidney Towers Co-op, 7 Sidney Street
+w633050360 | glass:94a5a5 L32 grid b3 w2.4x2.4 bal:xx.. rail:glass slab:dfe0dc fr:56666a low2:stone-dedad0 / ends brick:a4896c b3.2 w1.8x1.8 bal:...x rail:glass slab:dfe0dc fr:56666a up28:panel-dedad0 | c The Dale Tower 1 August 2024.jpg | The Dale, 121 Parkdale Avenue
+w1298616534 | glass:94a5a5 L29 grid b3 w2.4x2.4 bal:xx.. rail:glass slab:dfe0dc fr:56666a low2:stone-dedad0 / ends brick:a4896c b3.2 w1.8x1.8 bal:...x rail:glass slab:dfe0dc fr:56666a up25:panel-dedad0 | c The Dale Tower 2 August 2024.jpg | The Dale, 99 Parkdale Avenue
+w68609616 | brick:857c6e L26 b3 w1.7x1.6 bal:..x. rail:panel rc:a49a88 fr:e0dcd4 slab:a49a88 | c Island Park Towers.jpg | Island Park Towers, 200 Clearview Avenue
+w68609634 | brick:938a7a L24 b3 w1.7x1.6 bal:..x. rail:panel rc:b0a694 fr:e0dcd4 slab:b0a694 | c Island Park Towers.jpg | Island Park Towers, 195 Clearview Avenue
+w68609358 | brick:857c6e L13 b3 w1.9x1.6 bal:.x. rail:panel rc:a49a88 fr:e0dcd4 slab:a49a88 | c Island Park Towers.jpg | Island Park Towers, 185 Clearview Avenue
+w1426126716 | concrete:cdbfa9 L18 b3.4 w2.4x1.4 bal:xx.. rail:glass rc:7f9a96 slab:b4a68e fr:e6e4de ends:concrete-a3988a | c Highrise Apartment Building at Somerset and Bayswater Ave. - from a nearby laneway (51142744252).jpg | 71 Oak Street
+w993680644 | buff:cbb994 L15 b3.4 w2x2 bal:xx. rail:glass slab:d8d2c2 fr:3a3c3e glazed | c Aalto building.jpg | Aalto, Zibi
+w68710394 | concrete:c6bfab L29 bands b3 w2.8x1.9 fr:6a6a66 | c The Classics at Riviera.jpg | The Classics at Riviera, 1480 Riverside Drive
+w264848273 | concrete:a8977c L24 b3.2 w1.6x1.5 bal:.xx. rail:panel rc:b8a88c | c Castleview and Frobisher Place at night, Ottawa.jpg | Castleview, 1541 Riverside Drive
+w1011572421 | render:d9d7d0 L14 b3.4 w2.4x2.2 bal:.xx. rail:bars fr:3a3c3e low3:brick-6a3630 | https://allthingshome.ca/new-homes/tips/article/the-charlotte-condo-launches-along-the-edge-of-sandy-hill/ | The Charlotte, 560 Rideau Street (builder's drawing)
+w1204414068 | panel:4d5057 L8 b3.2 w2.4x2 g5.5 glazed fr:2a2c30 bal:..x. rail:bars rc:2e3034 cap:34363b / ends panel:5a5c62 b3.2 w2.2x2 fr:2a2c30 bal:x.x. rail:bars rc:2e3034 slab:a89a84 | https://allthingshome.ca/new-homes/rental-developments/ballantyne-at-greystone-village-old-ottawa-east | Ballantyne, 10 Oblats Avenue
+w1204414069 | panel:4a5163 L9 b3 w1.5x1.9 g4 glazed fr:2c2e32 bal:....xx rail:glass slab:ecebe8 cap:efeeec / ends brick:8f8678 b3 w1.8x1.9 fr:2c2e32 bal:x.. rail:glass slab:ecebe8 cap:efeeec | https://allthingshome.ca/new-homes/articles/article/eq-homes-launches-the-spencer-at-greystone-village/ | The Spencer, 170 Hazel Street (builder's drawing)
+w248018398 | glass:6d8b99 L8 curtain b1.6 g4.6 top1.6 trim:c4c9ca cap:d6d7d4 | https://obj.ca/lrt-totally-changing-ottawas-east-end-office-landscape-broker-says | 395 Terminal Avenue
+w200363762 | concrete:8d867c L3 bands b6 w6x1.7 d.5 columns | c Embassy of Cuba in Canada (April 2005).jpg | Embassy of Cuba, 388 Main Street
+w458599281 | siding:7e8a86 house porch1 peak paint:dcdad4 heads:plain | c Ottawa, Ontario - 221-223 St. Andrew Street - Maison Odillon Archambault.jpg | Maison Odillon Archambault, 221-223 St. Andrew Street
+w584078119 | siding:7e8a86 house porch1 peak paint:dcdad4 heads:plain | c Ottawa, Ontario - 221-223 St. Andrew Street - Maison Odillon Archambault.jpg | Maison Odillon Archambault, 221-223 St. Andrew Street
+w68710313 | brick:a04e3a L3 b3.4 w1.6x2.1 lintel trim:d8cfc0 low1:brick-a04e3a cornice:dcd8ce fr:e6e2da | c First Avenue PS.JPG | First Avenue Public School
+w68588532 | buff:b7a184 L4 b3.2 w.8x1.9 fr:2c2c2e | c 240 Catherine Street.jpg | 240 Catherine Street (photographed at night)
+w171701683 | stucco:cfc3ad house porch1 paint:4a3a34 crossgable dormer:g heads:plain | c 200 rue Metcalfe, Ottawa.jpg | 200 Metcalfe Street (photographed at night)
+w481786829 | brick:95543a house porch2 paint:3b3836 dormer:h heads:arch | c 334 MacLaren Street.jpg | 334 MacLaren Street (photographed at dusk)
+w481786808 | brick:95543a house porch2 paint:3b3836 dormer:h heads:arch | c 336 MacLaren Street.jpg | 336 MacLaren Street (photographed at dusk)
+w481786805 | brick:84493a house porch1 paint:3b3836 crossgable heads:stone | c 340-342 MacLaren Street.jpg | 340-342 MacLaren Street (photographed at dusk)
+w584999232 | brick:95543a house porch1 paint:4a4038 crossgable gable:5a4c3e dormer:g heads:stone | c 352 MacLaren Street.jpg | 352 MacLaren Street (photographed at dusk)
+w481786821 | brick:95543a house porch2 paint:55524e crossgable gable:5a4c3e heads:stone | c 356 MacLaren Street.jpg | 356 MacLaren Street (photographed at dusk)
+w460440201 | stucco:98958f L2 b3.4 w2.4x1.8 fr:1f1f20 cap:2a2a2c trim:3a3634 | c 37 Flora Street.jpg | Flora Hall Brewing, 37 Flora Street
+w481816951 | siding:dcd8cc house porch1 wide paint:e8e6de heads:plain | c 35 Somerset Street.jpg | 35 Somerset Street West (photographed at night)
+w264164463 | brick:9a5040 house porch2 wide paint:d8d4c8 heads:arch | c 81 Somerset Street West.jpg | 81 Somerset Street West (photographed at night)
+w482248228 | brick:a4502f house porch1 wide peak paint:e8e4dc heads:arch | c 473-477 Kent St, Ottawa.jpg | 473 Kent Street
+w482248247 | siding:66686b house porch1 wide paint:e4e2dc gable:5a5c5f heads:plain | c 473-477 Kent St, Ottawa.jpg | 475 Kent Street
+w482248187 | siding:66686b house porch1 wide paint:e4e2dc gable:5a5c5f heads:plain | c 473-477 Kent St, Ottawa.jpg | 477 Kent Street
+w460109607 | brick:b0503a L1 b3.4 w1.6x1.8 fr:3a3230 | c 365-377 Bank Street.jpg | 365 Bank Street
+w264392480 | panel:c8beb4 L15 bands b3 w3x1.7 top3 cap:efefec / s.sw glass:4d6f80 curtain b1.6 top1.2 cap:efefec | c DowntownGatineauAug2022.jpg | the office tower beside Terrasses de la Chaudière, Gatineau
+w264404032 | glass:5f8a8a L14 curtain b1.6 trim:dfe5e3 top1.4 cap:e6e8e6 | c DowntownGatineauAug2022.jpg | 30 Victoria, Gatineau
+w139560472 | panel:dfded8 L14 b3.2 w1.7x1.4 bal:.xx. rail:panel rc:303234 | c DowntownGatineauAug2022.jpg | 89 Rue Vaudreuil, Gatineau
+w670737037 | render:d4d8d4 L10 b3.2 w2.4x1.5 in:3f8270 bal:x.. rail:bars slab:c9cec9 | c Marina Hull Gatineau Skyline (41114203992).jpg | Best Western Plus, 131 Rue Laurier, Gatineau
+w40788794 | concrete:b3b0a8 L13 grid b1.9 w1.2x1.6 d.3 top3 | c Marina Hull Gatineau Skyline (41114203992).jpg | Édifice Crémazie, 70 Rue Crémazie, Gatineau
+w264851736 | glass:626d76 L6 curtain b1.8 top1.6 cap:7c8688 / ends stone:a48b7f plain cap:7c8688 | c Edward Drake Bldng front 1500 Riverside Ottawa.jpg | Edward Drake Building, 1500 Bronson Avenue
+w17677547 | concrete:b0aca3 L3 bands b6 w5x1.4 columns fr:3c4a68 | c Ottawa Stadium exterior baseball Raymond Chabot Grant Thornton Park.jpg | Ottawa Stadium, 300 Coventry Road
+w481367175 | brick:964a34 house porch1 paint:ece8e0 up3:stucco-eceae2 crossgable gable:eceae2 roof:55555a heads:plain | c Ottawa, Ontario - 6 McLoed Street.jpg | 6 McLeod Street
+w221090932 | stucco:a4392e L1 b4 w2.6x1.6 fr:dccb9c trim:dccb9c glazed | c Newport Restaurant Ottawa.jpg | Newport Restaurant, 322 Churchill Avenue North
+w482251203 | brick:9a6450 L2 b3 w1.4x1.4 fr:efeee8 | c Downtown Ottawa 2022.jpg | seen from the air, near Albert and Bronson
+w167820948 | buff:b08a64 L3 b3.2 w1.8x1.5 fr:efeee8 | c Downtown Ottawa 2022.jpg | seen from the air, near Slater and Bronson
+w167825373 | buff:a8744a L4 b2.6 w1.3x1.5 fr:efeee8 | c Downtown Ottawa 2022.jpg | seen from the air, near Laurier and Bronson
+w482251196 | brick:9a5238 L3 b3 w1.6x1.4 roof:6a4a3c | c Downtown Ottawa 2022.jpg | seen from the air, near Slater and Bronson
+w620516563 | brick:9a4a38 house porch1 roof:7a5a44 paint:d8cfc0 | c Downtown Ottawa 2022.jpg | seen from the air, Cambridge Street North
+w481793810 | render:cfc8ba L3 b4 w2.4x1.5 fr:4a4846 bal:x. rail:panel rc:c9c2b4 blank:e.se | c Downtown Ottawa 2022.jpg | seen from the air, Cambridge Street North
+w584817944 | brick:a04c36 house porch1 crossgable gable:e0ddd6 roof:6a4a40 | c Downtown Ottawa 2022.jpg | seen from the air, near Slater and Bronson
+w242714748 | render:e4e0d8 L10 b3 w1.6x1.5 / s.sw buff:a07c4e b2.4 w1.8x1.5 fr:e8e6e0 | c Downtown Ottawa 2022.jpg | Bronson Ridge
+w242714408 | brick:a55a3c house porch0 roof:82766a crossgable gable:ecebe6 paint:ecebe6 | c Downtown Ottawa 2022.jpg | row houses behind the Bronson Centre, seen from the air
+w549656139 | brick:a55a3c house porch0 roof:82766a crossgable gable:ecebe6 paint:ecebe6 | c Downtown Ottawa 2022.jpg | row houses behind the Bronson Centre, seen from the air
+w549656140 | brick:a55a3c house porch0 roof:82766a crossgable gable:ecebe6 paint:ecebe6 | c Downtown Ottawa 2022.jpg | row houses behind the Bronson Centre, seen from the air
+w549656141 | brick:a55a3c house porch0 roof:82766a crossgable gable:ecebe6 paint:ecebe6 | c Downtown Ottawa 2022.jpg | row houses behind the Bronson Centre, seen from the air
+w549656142 | brick:a55a3c house porch0 roof:82766a crossgable gable:ecebe6 paint:ecebe6 | c Downtown Ottawa 2022.jpg | row houses behind the Bronson Centre, seen from the air
+w549656143 | brick:a55a3c house porch0 roof:82766a crossgable gable:ecebe6 paint:ecebe6 | c Downtown Ottawa 2022.jpg | row houses behind the Bronson Centre, seen from the air
+w549656144 | brick:a55a3c house porch0 roof:82766a crossgable gable:ecebe6 paint:ecebe6 | c Downtown Ottawa 2022.jpg | row houses behind the Bronson Centre, seen from the air
+w549656145 | brick:a55a3c house porch0 roof:82766a crossgable gable:ecebe6 paint:ecebe6 | c Downtown Ottawa 2022.jpg | row houses behind the Bronson Centre, seen from the air
+w549656146 | brick:a55a3c house porch0 roof:82766a crossgable gable:ecebe6 paint:ecebe6 | c Downtown Ottawa 2022.jpg | row houses behind the Bronson Centre, seen from the air
+w549656147 | brick:a55a3c house porch0 roof:82766a crossgable gable:ecebe6 paint:ecebe6 | c Downtown Ottawa 2022.jpg | row houses behind the Bronson Centre, seen from the air
+w549656148 | brick:a55a3c house porch0 roof:82766a crossgable gable:ecebe6 paint:ecebe6 | c Downtown Ottawa 2022.jpg | row houses behind the Bronson Centre, seen from the air
+w549656149 | brick:a55a3c house porch0 roof:82766a crossgable gable:ecebe6 paint:ecebe6 | c Downtown Ottawa 2022.jpg | row houses behind the Bronson Centre, seen from the air
+w549656150 | brick:a55a3c house porch0 roof:82766a crossgable gable:ecebe6 paint:ecebe6 | c Downtown Ottawa 2022.jpg | row houses behind the Bronson Centre, seen from the air
+w549656151 | brick:a55a3c house porch0 roof:82766a crossgable gable:ecebe6 paint:ecebe6 | c Downtown Ottawa 2022.jpg | row houses behind the Bronson Centre, seen from the air
+w549656152 | brick:a55a3c house porch0 roof:82766a crossgable gable:ecebe6 paint:ecebe6 | c Downtown Ottawa 2022.jpg | row houses behind the Bronson Centre, seen from the air
+w549656153 | brick:a55a3c house porch0 roof:82766a crossgable gable:ecebe6 paint:ecebe6 | c Downtown Ottawa 2022.jpg | row houses behind the Bronson Centre, seen from the air
+w549656154 | brick:a55a3c house porch0 roof:82766a crossgable gable:ecebe6 paint:ecebe6 | c Downtown Ottawa 2022.jpg | row houses behind the Bronson Centre, seen from the air
+w549656155 | brick:a55a3c house porch0 roof:82766a crossgable gable:ecebe6 paint:ecebe6 | c Downtown Ottawa 2022.jpg | row houses behind the Bronson Centre, seen from the air
+w549656156 | brick:a55a3c house porch0 roof:82766a crossgable gable:ecebe6 paint:ecebe6 | c Downtown Ottawa 2022.jpg | row houses behind the Bronson Centre, seen from the air
+w549656157 | brick:a55a3c house porch0 roof:82766a crossgable gable:ecebe6 paint:ecebe6 | c Downtown Ottawa 2022.jpg | row houses behind the Bronson Centre, seen from the air
+w242714436 | brick:a55a3c house porch0 roof:82766a crossgable gable:ecebe6 paint:ecebe6 | c Downtown Ottawa 2022.jpg | row houses behind the Bronson Centre, seen from the air
+w242714439 | brick:a55a3c house porch0 roof:82766a crossgable gable:ecebe6 paint:ecebe6 | c Downtown Ottawa 2022.jpg | row houses behind the Bronson Centre, seen from the air
+w549656162 | brick:a55a3c house porch0 roof:82766a crossgable gable:ecebe6 paint:ecebe6 | c Downtown Ottawa 2022.jpg | row houses behind the Bronson Centre, seen from the air
+w549656161 | brick:a55a3c house porch0 roof:82766a crossgable gable:ecebe6 paint:ecebe6 | c Downtown Ottawa 2022.jpg | row houses behind the Bronson Centre, seen from the air
+w549656160 | brick:a55a3c house porch0 roof:82766a crossgable gable:ecebe6 paint:ecebe6 | c Downtown Ottawa 2022.jpg | row houses behind the Bronson Centre, seen from the air
+w549656159 | brick:a55a3c house porch0 roof:82766a crossgable gable:ecebe6 paint:ecebe6 | c Downtown Ottawa 2022.jpg | row houses behind the Bronson Centre, seen from the air
+w549656158 | brick:a55a3c house porch0 roof:82766a crossgable gable:ecebe6 paint:ecebe6 | c Downtown Ottawa 2022.jpg | row houses behind the Bronson Centre, seen from the air
+w549656163 | brick:a55a3c house porch0 roof:82766a crossgable gable:ecebe6 paint:ecebe6 | c Downtown Ottawa 2022.jpg | row houses behind the Bronson Centre, seen from the air
+w549656164 | brick:a55a3c house porch0 roof:82766a crossgable gable:ecebe6 paint:ecebe6 | c Downtown Ottawa 2022.jpg | row houses behind the Bronson Centre, seen from the air
+w549656165 | brick:a55a3c house porch0 roof:82766a crossgable gable:ecebe6 paint:ecebe6 | c Downtown Ottawa 2022.jpg | row houses behind the Bronson Centre, seen from the air
+w549656167 | brick:a55a3c house porch0 roof:82766a crossgable gable:ecebe6 paint:ecebe6 | c Downtown Ottawa 2022.jpg | row houses behind the Bronson Centre, seen from the air
+w549656168 | brick:a55a3c house porch0 roof:82766a crossgable gable:ecebe6 paint:ecebe6 | c Downtown Ottawa 2022.jpg | row houses behind the Bronson Centre, seen from the air
+w549656170 | brick:a55a3c house porch0 roof:82766a crossgable gable:ecebe6 paint:ecebe6 | c Downtown Ottawa 2022.jpg | row houses behind the Bronson Centre, seen from the air
+w549656171 | brick:a55a3c house porch0 roof:82766a crossgable gable:ecebe6 paint:ecebe6 | c Downtown Ottawa 2022.jpg | row houses behind the Bronson Centre, seen from the air
+w242714435 | brick:a55a3c house porch0 roof:82766a crossgable gable:ecebe6 paint:ecebe6 | c Downtown Ottawa 2022.jpg | row houses behind the Bronson Centre, seen from the air
+w549656173 | brick:a55a3c house porch0 roof:82766a crossgable gable:ecebe6 paint:ecebe6 | c Downtown Ottawa 2022.jpg | row houses behind the Bronson Centre, seen from the air
+w479751989 | siding:e6e8e8 house porch0 roof:8a97a0 paint:f0f0ee | c Downtown Ottawa 2022.jpg | seen from the air, behind the Bronson Centre
+w479752181 | brick:8a5a48 house porch0 roof:75574a dormer:g paint:ecebe6 | c Downtown Ottawa 2022.jpg | seen from the air, Bronson Avenue
+w445919262 | siding:dadbd8 house porch0 roof:6c7f6c | c Downtown Ottawa 2022.jpg | seen from the air, near Percy Street
+w245008874 | brick:7c4030 house porch0 roof:75544a | c Downtown Ottawa 2022.jpg | seen from the air, near Percy Street
+w245008875 | brick:7c4030 house porch0 roof:75544a | c Downtown Ottawa 2022.jpg | seen from the air, near Percy Street
+w479751956 | siding:a5392f house porch0 roof:6c7c7c | c Downtown Ottawa 2022.jpg | seen from the air, near Percy Street
+w482003448 | brick:b06a44 L2 b3 w1.4x1.5 cap:50687a fr:efeee8 | c Downtown Ottawa 2022.jpg | seen from the air, beside McNabb school
+w258419488 | brick:94503c house porch0 roof:7a6e64 crossgable gable:d8d5ce | c Downtown Ottawa 2022.jpg | seen from the air, near Gloucester and Percy
+w375186329 | siding:d6d8da house porch0 roof:75716c crossgable gable:d6d8da | c Downtown Ottawa 2022.jpg | seen from the air, near Gloucester and Percy
+w244374377 | brick:9a5f3e L2 plain | c Downtown Ottawa 2022.jpg | Lisgar transformer station
+w258418931 | brick:7d4a3a L3 b3 w1.8x1.4 cap:e8e8e4 | c Downtown Ottawa 2022.jpg | seen from the air, near Gloucester and Bay
+w132680051 | brick:8a4a38 house porch0 roof:7c685a | c Downtown Ottawa 2022.jpg | seen from the air, beside St Patrick's Basilica
+w132680052 | brick:8a4a38 house porch0 roof:7c685a | c Downtown Ottawa 2022.jpg | seen from the air, beside St Patrick's Basilica
+w132680054 | brick:8a4a38 house porch0 roof:7c685a | c Downtown Ottawa 2022.jpg | seen from the air, beside St Patrick's Basilica
+w132680055 | brick:8a4a38 house porch0 roof:7c685a | c Downtown Ottawa 2022.jpg | seen from the air, beside St Patrick's Basilica
+w258418992 | brick:8a4a38 house porch0 roof:7c685a | c Downtown Ottawa 2022.jpg | seen from the air, beside St Patrick's Basilica
+w266679516 | brick:8e4a38 L3 b3 w1.4x1.5 | c Downtown Ottawa 2022.jpg | Kent Place
+w1594175942 | metal:cc5838 L36 piers b2.9 w1.25x2.9 fr:23272a glass:2f3a40 up33:metal-a9bcc4 low4:concrete-b5b0a6 g5 glazed roof:8f9291 | c Downtown Ottawa Aug 2026.jpg | Odenak, western tower
+w1594175941 | metal:cc5838 L31 piers b2.9 w1.25x2.9 fr:23272a glass:2f3a40 up28:metal-a9bcc4 low4:concrete-b5b0a6 g5 glazed roof:8f9291 | c Downtown Ottawa Aug 2026.jpg | Odenak, eastern tower
+w1271833261 | stone:b8b0a2 L6 bands b3 w3x1.8 fr:3a3f42 glass:4b5a62 g6 glazed cornice:efece6 roof:edebe6 | c Downtown Ottawa Aug 2026.jpg | Ādisōke, the central library
+w628103241 | siding:b9ab92 L3 b3 w1.3x1.2 fr:efece4 low1:brick-93503e roof:7c5c4e | c Downtown Ottawa Aug 2026.jpg | row houses near Albert and Empress, seen from the air
+w628103237 | siding:b9ab92 L3 b3 w1.3x1.2 fr:efece4 low1:brick-93503e roof:7c5c4e | c Downtown Ottawa Aug 2026.jpg | row houses near Albert and Empress, seen from the air
+w628103240 | siding:b9ab92 L3 b3 w1.3x1.2 fr:efece4 low1:brick-93503e roof:7c5c4e | c Downtown Ottawa Aug 2026.jpg | row houses near Albert and Empress, seen from the air
+w628103238 | siding:b9ab92 L3 b3 w1.3x1.2 fr:efece4 low1:brick-93503e roof:7c5c4e | c Downtown Ottawa Aug 2026.jpg | row houses near Albert and Empress, seen from the air
+w250270684 | siding:b9ab92 L3 b3 w1.3x1.2 fr:efece4 low1:brick-93503e roof:7c5c4e | c Downtown Ottawa Aug 2026.jpg | row houses near Albert and Empress, seen from the air
+w628103239 | siding:b9ab92 L3 b3 w1.3x1.2 fr:efece4 low1:brick-93503e roof:7c5c4e | c Downtown Ottawa Aug 2026.jpg | row houses near Albert and Empress, seen from the air
+w628103246 | siding:b9ab92 L3 b3 w1.3x1.2 fr:efece4 low1:brick-93503e roof:7c5c4e | c Downtown Ottawa Aug 2026.jpg | row houses near Albert and Empress, seen from the air
+w628103247 | siding:b9ab92 L3 b3 w1.3x1.2 fr:efece4 low1:brick-93503e roof:7c5c4e | c Downtown Ottawa Aug 2026.jpg | row houses near Albert and Empress, seen from the air
+w628103248 | siding:b9ab92 L3 b3 w1.3x1.2 fr:efece4 low1:brick-93503e roof:7c5c4e | c Downtown Ottawa Aug 2026.jpg | row houses near Albert and Empress, seen from the air
+w250270683 | siding:b9ab92 L3 b3 w1.3x1.2 fr:efece4 low1:brick-93503e roof:7c5c4e | c Downtown Ottawa Aug 2026.jpg | row houses near Albert and Empress, seen from the air
+w481793697 | siding:b3a68e L3 b3.4 w1.3x1.2 fr:efece4 low1:brick-93503e roof:7c5c4e | c Downtown Ottawa Aug 2026.jpg | seen from the air, near Albert and Empress
+w481793690 | brick:a9573f house porch1 crossgable roof:7c5648 | c Downtown Ottawa Aug 2026.jpg | seen from the air, near Albert and Empress
+w620210012 | brick:a9573f house porch1 crossgable roof:7c5648 | c Downtown Ottawa Aug 2026.jpg | seen from the air, near Albert and Empress
+w481793733 | brick:a34c3a L2 b2.8 w1.1x1.7 fr:e8e4dc roof:c4c8ca | c Downtown Ottawa Aug 2026.jpg | seen from the air, near Albert and Empress
+w620210013 | brick:a34c3a L2 b2.8 w1.1x1.7 fr:e8e4dc roof:c4c8ca | c Downtown Ottawa Aug 2026.jpg | seen from the air, near Albert and Empress
+w481793735 | brick:a0564a house porch1 roof:8d9a90 | c Downtown Ottawa Aug 2026.jpg | seen from the air, near Albert and Empress
+w481793873 | siding:e2dcd8 house porch1 roof:7d5f56 | c Downtown Ottawa Aug 2026.jpg | seen from the air, near Albert and Empress
+w481793860 | siding:e2cb7c house porch1 roof:b9bfc4 | c Downtown Ottawa Aug 2026.jpg | seen from the air, near Albert and Empress
+w481793711 | brick:9c4b3a L2 b2.8 w1.1x1.6 fr:e8e4dc roof:6d7074 | c Downtown Ottawa Aug 2026.jpg | seen from the air, near Albert and Empress
+w620210045 | brick:9c4b3a L2 b2.8 w1.1x1.6 fr:e8e4dc roof:6d7074 | c Downtown Ottawa Aug 2026.jpg | seen from the air, near Albert and Empress
+w481793751 | siding:dcd9cf L2 b2.8 w1.1x1.5 fr:f0eee8 roof:8d8a84 | c Downtown Ottawa Aug 2026.jpg | seen from the air, near Albert and Empress
+w620210046 | siding:dcd9cf L2 b2.8 w1.1x1.5 fr:f0eee8 roof:8d8a84 | c Downtown Ottawa Aug 2026.jpg | seen from the air, near Albert and Empress
+w481793723 | brick:8a4f3a L2 b2.8 w1.1x1.6 fr:e8e4dc roof:cfd2d0 | c Downtown Ottawa Aug 2026.jpg | seen from the air, near Albert and Empress
+w481793721 | brick:8f5038 L2 b3 w1.2x1.5 fr:efece4 roof:6a5a52 | c Downtown Ottawa Aug 2026.jpg | seen from the air, near Albert and Empress
+w481793728 | brick:96503e house porch1 roof:6c6a69 | c Downtown Ottawa Aug 2026.jpg | seen from the air, near Albert and Empress
+w620210031 | brick:96503e house porch1 roof:6c6a69 | c Downtown Ottawa Aug 2026.jpg | seen from the air, near Albert and Empress
+w620210033 | render:b3a78f L3 b2.6 w1.2x1.5 fr:f0efea up3:siding-e6e4de roof:7a5a4e | c Downtown Ottawa Aug 2026.jpg | seen from the air, near Albert and Empress
+w481793871 | render:b3a78f L3 b2.6 w1.2x1.5 fr:f0efea up3:siding-e6e4de roof:7a5a4e | c Downtown Ottawa Aug 2026.jpg | seen from the air, near Albert and Empress
+w481793838 | siding:c2bbab L3 b3 w1.1x1.5 fr:efece4 roof:9a9a98 | c Downtown Ottawa Aug 2026.jpg | seen from the air, near Albert and Empress
+w481793835 | siding:eceae4 house porch0 roof:6e6c6a | c Downtown Ottawa Aug 2026.jpg | seen from the air, near Albert and Empress
+w620210015 | brick:9a5a48 house porch0 roof:86604f | c Downtown Ottawa Aug 2026.jpg | seen from the air, near Albert and Empress
+w481793858 | brick:9a5a48 house porch0 roof:86604f | c Downtown Ottawa Aug 2026.jpg | seen from the air, near Albert and Empress
+w481793877 | buff:b08a6c house porch0 roof:86604f | c Downtown Ottawa Aug 2026.jpg | seen from the air, near Albert and Empress
+w481793861 | brick:8e4a3a house porch1 crossgable roof:6a4a42 | c Downtown Ottawa Aug 2026.jpg | seen from the air, near Albert and Empress
+w481793687 | siding:ecebe6 L2 b2.8 w1.2x1.4 roof:8a8985 | c Downtown Ottawa Aug 2026.jpg | seen from the air, near Albert and Empress
+w481793826 | siding:eeeeea L2 b2.8 w1.2x1.4 roof:c9cbc8 | c Downtown Ottawa Aug 2026.jpg | seen from the air, near Albert and Empress
+w704920012 | brick:9c5040 L2 b2.7 w1.1x1.7 fr:e8e4dc roof:7f5c4e | c Downtown Ottawa Aug 2026.jpg | row on Empress Avenue North, seen from the air
+w481793839 | brick:9c5040 L2 b2.7 w1.1x1.7 fr:e8e4dc roof:7f5c4e | c Downtown Ottawa Aug 2026.jpg | row on Empress Avenue North, seen from the air
+w704920013 | brick:9c5040 L2 b2.7 w1.1x1.7 fr:e8e4dc roof:7f5c4e | c Downtown Ottawa Aug 2026.jpg | row on Empress Avenue North, seen from the air
+w620210028 | brick:9c5040 L2 b2.7 w1.1x1.7 fr:e8e4dc roof:7f5c4e | c Downtown Ottawa Aug 2026.jpg | row on Empress Avenue North, seen from the air
+w620210027 | brick:9c5040 L2 b2.7 w1.1x1.7 fr:e8e4dc roof:7f5c4e | c Downtown Ottawa Aug 2026.jpg | row on Empress Avenue North, seen from the air
+w620210026 | brick:9c5040 L2 b2.7 w1.1x1.7 fr:e8e4dc roof:b9bdbe | c Downtown Ottawa Aug 2026.jpg | row on Empress Avenue North, seen from the air
+w620210025 | brick:9c5040 L2 b2.7 w1.1x1.7 fr:e8e4dc roof:b9bdbe | c Downtown Ottawa Aug 2026.jpg | row on Empress Avenue North, seen from the air
+w481793734 | brick:96503e L2 b2.7 w1.1x1.7 fr:e8e4dc roof:7c7a78 | c Downtown Ottawa Aug 2026.jpg | seen from the air, near Albert and Empress
+w620210029 | brick:8f5642 L2 b2.7 w1.1x1.7 fr:e8e4dc roof:5f5f62 | c Downtown Ottawa Aug 2026.jpg | seen from the air, near Albert and Empress
+w620210030 | brick:a04a3c L2 b2.7 w1.1x1.7 fr:e8e4dc roof:5b5d61 | c Downtown Ottawa Aug 2026.jpg | seen from the air, near Albert and Empress
+w481793850 | brick:9a5040 L2 b2.7 w1.1x1.7 fr:e8e4dc roof:7d594d | c Downtown Ottawa Aug 2026.jpg | seen from the air, near Albert and Empress
+w620210024 | brick:9a5040 L2 b2.7 w1.1x1.7 fr:e8e4dc roof:6b5a56 | c Downtown Ottawa Aug 2026.jpg | seen from the air, near Albert and Empress
+w481793708 | brick:a04e3e L2 b2.7 w1.1x1.7 fr:e8e4dc roof:7d5a4f | c Downtown Ottawa Aug 2026.jpg | seen from the air, near Albert and Empress
+w250270690 | brick:94503f L2 b2.8 w1.1x1.7 fr:d8d2c8 cornice:5a4a44 roof:6f6d6a | c Downtown Ottawa Aug 2026.jpg | Albert Street, seen from the air
+w620210022 | brick:94503f L2 b2.8 w1.1x1.7 fr:d8d2c8 cornice:5a4a44 roof:6f6d6a | c Downtown Ottawa Aug 2026.jpg | Albert Street, seen from the air
+w620210021 | brick:94503f L2 b2.8 w1.1x1.7 fr:d8d2c8 cornice:5a4a44 roof:6f6d6a | c Downtown Ottawa Aug 2026.jpg | Albert Street, seen from the air
+w481793686 | brick:96503f house porch0 roof:7c4f42 | c Downtown Ottawa Aug 2026.jpg | seen from the air, near Albert and Empress
+w481793837 | brick:8e4a3c house porch1 crossgable gable:b8b5ae roof:5d6064 | c Downtown Ottawa Aug 2026.jpg | seen from the air, near Albert and Empress
+w481793865 | brick:8c4a3a house porch1 crossgable roof:7a5a50 | c Downtown Ottawa Aug 2026.jpg | beside the hospital, seen from the air
+w620210011 | brick:8a4636 L4 b3.4 w2.3x2.3 fr:17191b glass:3a444a up4:metal-26282b roof:9a9c9e | c Downtown Ottawa Aug 2026.jpg | apartments that replaced a row of houses on Empress Avenue North
+w620210010 | brick:8a4636 L4 b3.4 w2.3x2.3 fr:17191b glass:3a444a up4:metal-26282b roof:9a9c9e | c Downtown Ottawa Aug 2026.jpg | apartments that replaced a row of houses on Empress Avenue North
+w620210009 | brick:8a4636 L4 b3.4 w2.3x2.3 fr:17191b glass:3a444a up4:metal-26282b roof:9a9c9e | c Downtown Ottawa Aug 2026.jpg | apartments that replaced a row of houses on Empress Avenue North
+w481793806 | brick:8a4636 L4 b3.4 w2.3x2.3 fr:17191b glass:3a444a up4:metal-26282b roof:9a9c9e | c Downtown Ottawa Aug 2026.jpg | apartments that replaced a row of houses on Empress Avenue North
+w620210008 | brick:8a4636 L4 b3.4 w2.3x2.3 fr:17191b glass:3a444a up4:metal-26282b roof:9a9c9e | c Downtown Ottawa Aug 2026.jpg | apartments that replaced a row of houses on Empress Avenue North
+w481793780 | brick:8a4636 L4 b3.4 w2.3x2.3 fr:17191b glass:3a444a up4:metal-26282b roof:9a9c9e | c Downtown Ottawa Aug 2026.jpg | apartments that replaced a row of houses on Empress Avenue North
+w620210016 | brick:8a4636 L4 b3.4 w2.3x2.3 fr:17191b glass:3a444a up4:metal-26282b roof:9a9c9e | c Downtown Ottawa Aug 2026.jpg | apartments that replaced a row of houses on Empress Avenue North
+r19545068 | concrete:b9b4aa L4 bands b5.4 w5x1.9 d.6 glass:26282a fr:8f8d88 same | f sopJyZeWhFBtnzIRGuxLxdJ0 | Parking garage of the new Civic hospital, Dows Lake
 `;
 export const SEEN = new Map(LINES.trim().split('\n').filter(Boolean).map((l) => { const [id, look, source, what = ''] = l.split('|').map((s) => s.trim()); return [id, { look, source, what }]; }));
