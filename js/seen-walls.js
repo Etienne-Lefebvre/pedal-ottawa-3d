@@ -7,10 +7,10 @@ const LINES = `
 w230598618 | concrete:aca08e L16 grid b3.1 w2.3x2.15 s.9 p2x1 top6.2 skip6.5 g8.3 columns blank13 in:98826a | c Pearkes_Building_main_tower_Rideau_Canal.jpg | National Defence, north tower
 w264550310 | concrete:aca08e L16 grid b3.1 w2.3x2.15 s.9 p2x1 top6.2 skip6.5 g8.3 columns blank13 in:98826a | c Pearkes_Building.jpg | National Defence, south tower
 w230598616 | concrete:aca08e L11 grid b3.1 w2.3x2.15 s.9 p2x1 top1.2 skip2.7 g8.3 columns blank5 in:98826a | c Major-General_George_R._Pearkes_Building.jpg | National Defence, between the towers
-w31813293 | stucco:cdc8be L10 punch b3.9 w2.6x1.5 bal:xx. rail:panel rc:7b838a slab:8f8e8a blank17 | k 33004104 | Wentworth Plaza, 257 Lisgar
+w31813293 | stucco:cdc8be L10 punch b3.9 w2.6x1.5 bal:xx. rail:panel rc:7b838a slab:8f8e8a blank:ne.sw | k 33004104 | Wentworth Plaza, 257 Lisgar
 w255396939 | brick:7c5a4e L5 b3.4 w1.7x1.4 bal:xx. rail:panel rc:8c2c2c blank14 ends:stucco-d6cba8 | k 19135284 | Shepherds of Good Hope, 208 St. Andrew
 w231248419 | buff:b59d74 L6 b3.6 w2x1.4 bal:x rail:bars rc:2a2a2a blank12 | k 19134865 | Youville Court, 180 Bruyère
-w68588372 | buff:8a7052 L12 b3.5 w1.7x1.7 bal:x rail:panel rc:94826a blank15 in:c9b68e | k 16122339 | 110 Boteler
+w68588372 | buff:8a7052 L12 b3.5 w1.7x1.7 bal:x rail:panel rc:94826a blank:nw.se in:c9b68e | k 16122339 | 110 Boteler
 w68588618 | buff:857355 L13 b3.5 w2.2x1.5 bal:x rail:panel rc:a69c88 slab:b3a994 blank15 | k 40352567 | 100 Boteler
 w645789784 | stone:8f8d86 L5 b3.6 w1.3x1.8 lintel closed | k 216763943 | the old E. B. Eddy building at Place du Portage
 w68588595 | stone:cabfa5 L4 bands b8 w8x2 d.5 columns | k 216763847 | Canadian Museum of History
@@ -39,9 +39,9 @@ w229833075 | concrete:9b8a78 L11 piers b1.6 w1.3x1.9 in:3d4a4c fr:2e3436 d.25 bl
 w458183988 | brick:7c4234 L8 b3.6 w1.1x1.5 bal:..x rail:bars rc:55504a top1.6 cap:b9b5aa | k 56346845 | 110 Nelson Street
 w628364482 | brick:8d4a38 L10 b3.3 w1x1.5 bal:..xxx rail:glass rc:5f7488 slab:b0a99c columns blank:se | k 14407127 | The Astro, 154 Nelson Street
 w152493249 | buff:c2a77c L8 b3.8 w1.8x1.5 trim:d9cfb5 bal:x... rail:bars rc:3a3f3a | k 147172215 | Friel Residence, 240 Friel Street
-w319810523 | buff:8f8069 L13 b3.6 w1.6x1.4 bal:xx. rail:panel rc:a39680 blank14 | k 9434393 | Friel Towers, 200 Friel Street
+w319810523 | buff:8f8069 L13 b3.6 w1.6x1.4 bal:xx. rail:panel rc:a39680 blank:ne.sw | k 9434393 | Friel Towers, 200 Friel Street
 w167825042 | buff:938b80 L7 b3.6 w1.8x1.5 blank:ne up7:siding-6f7274 | k 4238150 | 325 Besserer Street
-w264415451 | buff:8f8069 L13 b3.6 w1.6x1.4 bal:xx. rail:panel rc:a39680 blank14 | k 56346863 | Friel Towers, 201 Friel Street
+w264415451 | buff:8f8069 L13 b3.6 w1.6x1.4 bal:xx. rail:panel rc:a39680 blank:ne.sw | k 56346863 | Friel Towers, 201 Friel Street
 w152493239 | buff:b79468 L7 b8 w2.6x2.6 p2x2 mask:.x.. fr:23282a | k 14407089 | Bell Canada, 393 Rideau Street
 w165789182 | brick:8a4a38 L5 b3.6 w1.3x1.6 p2x1 lintel | k 53197805 | The Belgarde, 385 Besserer Street
 w689341905 | brick:6f3a33 L5 b2.7 w1.4x1.5 p2x1 fr:e6e6e2 | k 4236102 | Beverley, 265 Daly Avenue
@@ -1364,9 +1364,9 @@ w68709962 | concrete:cdbfa2 L24 piers b3.4 w1.9x1.5 d.4 bal:...x rail:panel rc:c
 w264170760 | glass:6c7478 L22 curtain b2.6 w2.3x2.5 trim:2c2e30 fr:2c2e30 glazed | https://condos.ca/ottawa/the-slater-199-slater-st | The Slater, 199 slater st
 w671842707 | panel:c8c6c0 L20 grid b3 w2.4x2.3 glazed trim:3a3c3e bal:....x rail:glass | https://condos.ca/ottawa/the-rideau-1035-bank-st | The Rideau, 1035 bank st
 w264223322 | glass:7c8688 L18 curtain b1.6 trim:55595c bal:xx. rail:glass slab:b8b8b4 glazed | https://condos.ca/ottawa/the-bowery-condos-lofts-255-bay-st | Bowery, 255 bay st
-w68665176 | concrete:a59a8c L18 b3.6 w2.6x1.5 bal:x rail:panel rc:8a5f50 blank14 | https://condos.ca/ottawa/chateau-vanier-condos-158-158b-mcarthur-ave | Chateau Vanier Condos, 158 158b mcarthur ave
-w68665431 | concrete:a59a8c L18 b3.6 w2.6x1.5 bal:x rail:panel rc:8a5f50 blank14 | https://condos.ca/ottawa/chateau-vanier-condos-158-158b-mcarthur-ave | Chateau Vanier Condos, 158 158b mcarthur ave
-w68665473 | concrete:a59a8c L18 b3.6 w2.6x1.5 bal:x rail:panel rc:8a5f50 blank14 | https://condos.ca/ottawa/chateau-vanier-condos-158-158b-mcarthur-ave | Chateau Vanier Condos, 158 158b mcarthur ave
+w68665176 | concrete:a59a8c L18 b3.6 w2.6x1.5 bal:x rail:panel rc:8a5f50 blank:e.w | https://condos.ca/ottawa/chateau-vanier-condos-158-158b-mcarthur-ave | Chateau Vanier Condos, 158 158b mcarthur ave
+w68665431 | concrete:a59a8c L18 b3.6 w2.6x1.5 bal:x rail:panel rc:8a5f50 blank:e.w | https://condos.ca/ottawa/chateau-vanier-condos-158-158b-mcarthur-ave | Chateau Vanier Condos, 158 158b mcarthur ave
+w68665473 | concrete:a59a8c L18 b3.6 w2.6x1.5 bal:x rail:panel rc:8a5f50 blank:e.w | https://condos.ca/ottawa/chateau-vanier-condos-158-158b-mcarthur-ave | Chateau Vanier Condos, 158 158b mcarthur ave
 w264181604 | panel:3c3a3e L17 b3.4 w2.4x2 bal:.x rail:panel rc:d4d4d2 glazed | https://condos.ca/ottawa/gotham-224-lyon-st-n-324-338-gloucester-st | Gotham, 224 lyon st n 324 338 gloucester st
 w167816703 | panel:b9bec2 L15 b3.2 w1.6x1.8 glazed | https://condos.ca/ottawa/york-plaza-134-york-st-150-york-st | York Plaza, 134 york st 150 york st
 w258070395 | buff:b08a64 L12 b3.4 w1.8x2.1 bal:.x. rail:glass cornice:8b847c low1:stone-c3b59c | https://condos.ca/ottawa/hom-urban-condos-100-116-champagne-ave-s-143-hickory-st | Hom Urban Condos, 100 116 champagne ave s 143 hickory st
@@ -1375,15 +1375,15 @@ w258069673 | brick:b0503a L9 b3.4 w1.6x2 bal:..x. rail:bars trim:d6cdbb low1:sto
 w255301156 | buff:c48f4c L11 b3.6 w2x1.5 bal:...x rail:glass low1:stone-9a8a76 | https://condos.ca/ottawa/373-laurier-avenue-condos-373-laurier-ave-e | 373 Laurier Avenue Condos, 373 laurier ave e
 w305408732 | concrete:c8bca8 L9 b3.4 w2.3x2.2 bal:.xx. rail:glass low1:stone-c6bba6 glass:8aa3a0 | https://condos.ca/ottawa/q-west-88-108-richmond-rd | 98, 88 108 richmond rd
 w305408831 | concrete:c8bca8 L9 b3.4 w2.3x2.2 bal:.xx. rail:glass low1:stone-c6bba6 glass:8aa3a0 | https://condos.ca/ottawa/q-west-88-108-richmond-rd | Q West, 88 108 richmond rd
-w595866021 | concrete:a89e92 L11 bands b4 w3x1.4 bal:..x rail:panel rc:b0a89c blank16 | https://condos.ca/ottawa/chateau-cartier-60-mcleod-st | Chateau Cartier, 60 mcleod st
+w595866021 | concrete:a89e92 L11 bands b4 w3x1.4 bal:..x rail:panel rc:b0a89c blank:ne.sw | https://condos.ca/ottawa/chateau-cartier-60-mcleod-st | Chateau Cartier, 60 mcleod st
 w264198637 | brick:7a4334 L8 grid b3.6 w2.9x2.4 d.5 glazed bal:.x.x rail:bars up6:brick-3a3a3e fr:2c2c2e | https://condos.ca/ottawa/hideaway-340-mcleod-st | Central 3 - Hideaway, 340 mcleod st
-w257697470 | concrete:c6b9a8 L10 bands b4 w3.2x1.4 bal:xxx. rail:panel rc:c9beb0 blank14 low1:buff-a88f70 | https://condos.ca/ottawa/somerset-place-141-somerset-st-w | Somerset Place, 141 somerset st w
+w257697470 | concrete:c6b9a8 L10 bands b4 w3.2x1.4 bal:xxx. rail:panel rc:c9beb0 blank:ne.sw low1:buff-a88f70 | https://condos.ca/ottawa/somerset-place-141-somerset-st-w | Somerset Place, 141 somerset st w
 w258069674 | brick:b8553a L9 b3.4 w1.6x2 bal:..x. rail:bars trim:d6cdbb low1:stone-d2ccc0 up8:panel-c9c8c4 cornice:cfcac0 | https://condos.ca/ottawa/the-radcliffe-327-breezehill-ave-s | Radcliffe, 327 breezehill ave s
 w237604484 | stucco:c9b48c L8 b3.8 w1.6x1.8 fr:2c3444 low1:stone-cfc6b4 cornice:4a443c | https://condos.ca/ottawa/parkdale-lofts-45-spencer-st-320-parkdale-ave | Parkdale Lofts, 45 spencer st 320 parkdale ave
 w237604485 | stucco:c9b48c L3 b4 w2.2x2 fr:2c3444 low1:stone-cfc6b4 cornice:4a443c | https://condos.ca/ottawa/parkdale-lofts-45-spencer-st-320-parkdale-ave | Parkdale Lofts, 45 spencer st 320 parkdale ave
 w255234692 | brick:b9b8b6 L9 b3.6 w1.7x1.5 bal:.xx. rail:glass cap:e4e4e2 low1:stone-8c867e | https://condos.ca/ottawa/nelson-place-apartments-305-nelson-st | Nelson Place Apartments, 305 nelson st
 w264198639 | brick:8f4038 L7 b3.6 w2.8x2.2 p3x1 lintel trim:c9bfa9 up5:glass-6c7c80 low1:brick-8f4038 glazed | https://condos.ca/ottawa/100-isabella-condos-100-isabella-st | 100 Isabella Condos, 100 isabella st
-w264547188 | brick:9a5f4e L7 b4 w1.4x1.4 bal:.x.. rail:bars columns blank12 | https://condos.ca/ottawa/191-parkdale-avenue-191-parkdale-ave | 191 Parkdale Avenue, 191 parkdale ave
+w264547188 | brick:9a5f4e L7 b4 w1.4x1.4 bal:.x.. rail:bars columns blank3 | https://condos.ca/ottawa/191-parkdale-avenue-191-parkdale-ave | 191 Parkdale Avenue, 191 parkdale ave
 w58592632 | brick:9a5a42 L5 b3.6 w1.3x1.9 arch trim:7a5a4c up5:metal-6a5a54 roof:6a5a54 | https://condos.ca/ottawa/springfield-mews-125-135-springfield-rd-100-rideau-terrace-39-putman-ave | Springfield Mews, 125 135 springfield rd 100 rideau terrace 39 putman ave
 w618131473 | brick:9a5a42 L5 b3.6 w1.3x1.9 arch trim:7a5a4c up5:metal-6a5a54 roof:6a5a54 | https://condos.ca/ottawa/springfield-mews-125-135-springfield-rd-100-rideau-terrace-39-putman-ave | Springfield Mews, 125 135 springfield rd 100 rideau terrace 39 putman ave
 w1519671044 | stone:a79a84 L6 b3.6 w2x2 up4:glass-5a5e60 slab:b0aba2 rail:glass roof:4c4a48 | https://condos.ca/ottawa/stone-abbey-11-galt-st | Stone Abbey, 11 galt st
@@ -1391,9 +1391,9 @@ w458182092 | brick:ad5236 L6 b3.4 w1.6x1.4 bal:..x. rail:bars | https://condos.c
 w460432542 | brick:8a6e54 L4 bands b4 w3x1.4 trim:a08c70 low1:concrete-a89a80 | https://condos.ca/ottawa/the-highlands-505-525-st-laurent-blvd | The Highlands, 505 525 st laurent blvd
 w460434713 | brick:8a6e54 L4 bands b4 w3x1.4 trim:a08c70 low1:concrete-a89a80 | https://condos.ca/ottawa/the-highlands-505-525-st-laurent-blvd | The Highlands, 505 525 st laurent blvd
 w264220227 | brick:a04a3a L5 b3.8 w2x1.5 bal:..x rail:bars cap:d8d4cc low1:brick-8a3c30 | https://condos.ca/ottawa/446-gilmour-street-442-gilmour-st-446-gilmour-st | 446 Gilmour Street, 442 gilmour st 446 gilmour st
-w167484748 | brick:7a4c3e L6 b3.8 w1.6x1.4 slab:c9c0b0 blank12 cap:c9c0b0 | https://condos.ca/ottawa/canal-one-eleven-111-echo-dr | Canal One Eleven, 111 echo dr
-w167484753 | brick:7a4c3e L6 b3.8 w1.6x1.4 slab:c9c0b0 blank12 cap:c9c0b0 | https://condos.ca/ottawa/canal-one-eleven-111-echo-dr | Canal One Eleven, 111 echo dr
-w1526483902 | brick:7a4c3e L6 b3.8 w1.6x1.4 slab:c9c0b0 blank12 cap:c9c0b0 | https://condos.ca/ottawa/canal-one-eleven-111-echo-dr | Canal One Eleven, 111 echo dr
+w167484748 | brick:7a4c3e L6 b3.8 w1.6x1.4 slab:c9c0b0 blank:n.s cap:c9c0b0 | https://condos.ca/ottawa/canal-one-eleven-111-echo-dr | Canal One Eleven, 111 echo dr
+w167484753 | brick:7a4c3e L6 b3.8 w1.6x1.4 slab:c9c0b0 blank:n.s cap:c9c0b0 | https://condos.ca/ottawa/canal-one-eleven-111-echo-dr | Canal One Eleven, 111 echo dr
+w1526483902 | brick:7a4c3e L6 b3.8 w1.6x1.4 slab:c9c0b0 blank:n.s cap:c9c0b0 | https://condos.ca/ottawa/canal-one-eleven-111-echo-dr | Canal One Eleven, 111 echo dr
 w319341216 | brick:7c5444 L6 b3.2 w1.6x2.4 fr:2c2a28 glazed | https://condos.ca/ottawa/st-charles-market-135-barrette-st | Église Saint-Charles, 135 barrette st
 w68657405 | brick:4c3630 L4 b4.6 w3.4x2 p3x2 trim:b9b3a8 cornice:c2bcb0 bal:...x rail:bars | https://condos.ca/ottawa/yard-station-12-stirling-ave | Yard Station, 12 stirling ave
 w262941553 | brick:a04c36 L5 b3.8 w1.9x1.8 bal:..x rail:bars low2:stone-d4cfc4 up5:metal-3c3a3a trim:d4cfc4 roof:3c3a3a fr:2a2a2a | https://condos.ca/ottawa/stonework-lofts-323-winona-ave | Stonework Lofts, 323 winona ave
@@ -1945,7 +1945,7 @@ w1254363872 | panel:c9cbcc L25 bands b3.2 w2.6x1.9 bal:xx rail:glass slab:d9dadb
 w1161110547 | glass:7d9093 L25 bands b3 w2.8x2 bal:xxx rail:glass rc:9fb5b5 slab:c9cccd fr:8f9699 g4.5 | f zyBRTkEx3cxcD9uMGL1OCsMg | Viù II, 199 Laurier (Gatineau)
 w251106475 | glass:7d9093 L20 bands b3 w2.8x2 bal:xxx rail:glass rc:9fb5b5 slab:c9cccd fr:8f9699 g4.5 | f 0j6vNXQnhWLFtzhAGR7a5BZA | Viù, 185 Laurier (Gatineau)
 w237613098 | brick:a98f72 L17 b3.3 w2x1.5 bal:xx. rail:glass rc:86a39c blank14 ends:concrete-b59a84 | f GSDT46cxOE0s31n3LlMV2QgG | Suites of Somerset, 52 Bayswater
-w68657378 | concrete:d8cdb8 L15 bands b3 w2.6x1.6 fr:8a8a86 blank14 ends:brick-a5572f | f GT7K1s6DVHSaoMJdHPLHMzdx | Interns' Residence, 751 Parkdale
+w68657378 | concrete:d8cdb8 L15 bands b3 w2.6x1.6 fr:8a8a86 blank:n.s ends:brick-a5572f | f GT7K1s6DVHSaoMJdHPLHMzdx | Interns' Residence, 751 Parkdale
 w738031030 | stone:e2d5c0 L12 punch b3.6 w2.2x2 fr:4a4a4c | f oTL3UdMomvHr7NSWB6lvqWBB | 1451 Wellington Street West
 w154350198 | stone:cfc4ae L10 b3.6 w2.6x2 p2x2 fr:2a2a2c | f Un8D5WAVHY5zjFkuTcFrd1EO | 1166 Wellington Street West (its street floors)
 w229874195 | concrete:a39c90 L12 b3.3 w1.6x1.4 bal:x.. rail:bars rc:4f5a5c fr:e6e6e6 | f cTH9vcSn5Hw1yKwkzKa9GHW2 | 1041 Wellington Street West
