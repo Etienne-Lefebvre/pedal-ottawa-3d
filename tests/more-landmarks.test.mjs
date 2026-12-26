@@ -22,6 +22,11 @@ const KNOWN = {
   // (with its terraces, which OpenStreetMap doesn't have)
   "Dow's Lake Pavilion": { top: 34, box: [-1026, 2697, -974, 2767] },
   'Royal Canadian Mint': { top: 38 },
+  'Ottawa Station': { top: 34.5, box: [3163.4, 482.2, 3304.4, 590] },
+  // (to the top of the flagpole; the ridge lies at 45)
+  'Rideau Hall': { top: 54.6 },
+  // (the ridge of its middle roof; the survey takes one height a metre)
+  'Chinatown Royal Arch': { top: 47.5 },
   'Dominion Observatory': { top: 64 },
   // (these two hardly show in a survey with one height a metre: the ground there and their published heights, 9.27 and 30.5 m)
   'Maman': { top: 33 },

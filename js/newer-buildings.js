@@ -102,6 +102,11 @@ export const RISEN = {
   // (its lower levels are open to cars: https://www.ottawahospital.on.ca/en/patients-and-visitors/parking)
   r19545068: { storeys: 4, h: 13, kind: 'parking', what: 'the parking garage of the new Civic hospital at Dows Lake', source: 'f sopJyZeWhFBtnzIRGuxLxdJ0' }
 };
+/** Roofs the fit made too steep: the part that lies over the point `at` gets these faces, read off the federal height survey again */
+export const PITCHED = {
+  // (Rideau Hall's front block: eaves at 14.7 m, ridge at 19.8 m, as its pediment. The fit had taken the flagpole for the ridge)
+  w68586153: [{ at: [578, -2600], p: [[14.69, 0.104, -0.334], [24.92, -0.104, 0.334]] }]
+};
 /** The same as buildings of the city data. at: turns a longitude and latitude into [x, z]; osm: OpenStreetMap's things; known: the ids the city has already */
 export function risenBuildings(osm, at, known) {
   const idOf = (e) => e.type[0] + e.id, flat = (g) => g.slice(0, -1).flatMap((p) => at(p.lon, p.lat).map((v) => Math.round(v * 10) / 10)), rings = (e, role) => e.type === 'way' ? (role === 'outer' && e.geometry?.length > 3 ? [flat(e.geometry)] : []) : (e.members || []).filter((m) => m.role === role && m.geometry?.length > 3).map((m) => flat(m.geometry));

@@ -402,3 +402,78 @@ For the models and walls of the landmarks added on 25 December 2026. Outlines an
 - [TD Place Arena](https://commons.wikimedia.org/wiki/File:TD_Place_Arena.png), Itooksomepics, CC BY-SA 4.0
 - [TD Place, Northside](https://commons.wikimedia.org/wiki/File:TD_Place%2C_Northside.png), Itooksomepics, CC BY-SA 4.0
 - [TD Place – Lansdowne](https://commons.wikimedia.org/wiki/File:TD_Place_%E2%80%93_Lansdowne.jpg), AdoTang, CC BY-SA 4.0
+
+### Ottawa Station
+
+- [Ottawa Train Station](https://commons.wikimedia.org/wiki/File:Ottawa_Train_Station.JPG), SimonP at English Wikipedia, CC BY-SA 3.0
+- [Gare d'Ottawa - Ottawa Train Station (17405300501)](https://commons.wikimedia.org/wiki/File:Gare_d%27Ottawa_-_Ottawa_Train_Station_(17405300501).jpg), Tony Webster from Minneapolis, Minnesota, United States, CC BY 2.0
+- [Depot, Qttawa, Ont. on July 4, 1971 (24573701805)](https://commons.wikimedia.org/wiki/File:Depot%2C_Qttawa%2C_Ont._on_July_4%2C_1971_(24573701805).jpg), railfan 44, public domain
+- [Ottawa station name](https://commons.wikimedia.org/wiki/File:Ottawa_station_name.jpg), Jason Paris, CC BY 2.0
+- [20250215 01 VIA Canada depot, Ottawa, Ontario (54522201946)](https://commons.wikimedia.org/wiki/File:20250215_01_VIA_Canada_depot%2C_Ottawa%2C_Ontario_(54522201946).jpg), David Wilson from Oak Park, Illinois, USA, CC BY 2.0
+- [Ottawa train station 2013 1](https://commons.wikimedia.org/wiki/File:Ottawa_train_station_2013_1.jpg), JustSomePics, CC BY-SA 3.0
+- [20161001 15 Ottawa, Ontario train station (38590003854)](https://commons.wikimedia.org/wiki/File:20161001_15_Ottawa%2C_Ontario_train_station_(38590003854).jpg), David Wilson from Oak Park, Illinois, USA, CC BY 2.0
+
+### Rideau Hall
+
+- [10 Rideau Hall P1350151](https://commons.wikimedia.org/wiki/File:10_Rideau_Hall_P1350151.jpg), Paul Tavares, CC BY-SA 3.0
+- [Ottawa - Rideau Hall](https://commons.wikimedia.org/wiki/File:Ottawa_-_Rideau_Hall.JPG), Concierge.2C, CC BY-SA 3.0
+- [DSC01912 - Rideau Hal (30933109088)](https://commons.wikimedia.org/wiki/File:DSC01912_-_Rideau_Hal_(30933109088).jpg), Dennis G. Jarvis, CC BY-SA 2.0
+- [DSC01909 - Rideau Hall (43894054275)](https://commons.wikimedia.org/wiki/File:DSC01909_-_Rideau_Hall_(43894054275).jpg), Dennis Jarvis from Halifax, Canada, CC BY-SA 2.0
+- [Rideau Hall in 2026](https://commons.wikimedia.org/wiki/File:Rideau_Hall_in_2026.jpg), Hayden Soloviev, CC BY 4.0
+
+### Fire hydrants
+
+- [Fire hydrant and truck Ottawa](https://commons.wikimedia.org/wiki/File:Fire_hydrant_and_truck_Ottawa.JPG), RealGrouchy, public domain
+- [Ottawa Fire Hydrant with Marker](https://commons.wikimedia.org/wiki/File:Ottawa_Fire_Hydrant_with_Marker.JPG), Themightyquill, CC BY-SA 3.0
+- [City stamps Fire hydrant (337090046)](https://commons.wikimedia.org/wiki/File:City_stamps_Fire_hydrant_(337090046).jpg), Vince Alongi from Delta, B.C., Canada, CC BY 2.0
+
+### Chinatown Royal Arch
+
+- [Ottawa Chinatown Gate](https://commons.wikimedia.org/wiki/File:Ottawa_Chinatown_Gate.jpg), Harleyd613, CC BY-SA 4.0
+- [Arch in Chinatown, Ottawa](https://commons.wikimedia.org/wiki/File:Arch_in_Chinatown%2C_Ottawa.JPG), Deanneboicey, CC BY-SA 3.0
+- [Somerset Street, Ottawa 20130910 153132](https://commons.wikimedia.org/wiki/File:Somerset_Street%2C_Ottawa_20130910_153132.jpg), Matti Blume, CC BY-SA 4.0
+- [Chinatown Arch Gateway, Ottawa (39094582630)](https://commons.wikimedia.org/wiki/File:Chinatown_Arch_Gateway%2C_Ottawa_(39094582630).jpg), Michel Rathwell from Cornwall, Canada, CC BY 2.0
+- [Chinatown Arch Gateway, Ottawa (27033676788)](https://commons.wikimedia.org/wiki/File:Chinatown_Arch_Gateway%2C_Ottawa_(27033676788).jpg), Michel Rathwell from Cornwall, Canada, CC BY 2.0
+- [Chinatown Gate (15720883251)](https://commons.wikimedia.org/wiki/File:Chinatown_Gate_(15720883251).jpg), Mike from Vancouver, Canada, CC BY-SA 2.0
+
+### Trains of the O-Train
+
+- [OC Transpo Romanshorn 3](https://commons.wikimedia.org/wiki/File:OC_Transpo_Romanshorn_3.jpg), Sevku, CC BY-SA 4.0
+- [Stadler FLIRT train C10 OC Transpo 6459](https://commons.wikimedia.org/wiki/File:Stadler_FLIRT_train_C10_OC_Transpo_6459.jpg), Ahunt, CC0
+- [Carleton station overhead view](https://commons.wikimedia.org/wiki/File:Carleton_station_overhead_view.jpg), Ottawatransitguy, CC BY-SA 4.0
+- [Dow's lake station](https://commons.wikimedia.org/wiki/File:Dow%27s_lake_station.jpg), elysia, CC BY 4.0
+- [Confederation Line viaduct](https://commons.wikimedia.org/wiki/File:Confederation_Line_viaduct.jpg), Lynxano, CC BY 4.0
+- [Stadler FLIRT on the Trillium Line 6947](https://commons.wikimedia.org/wiki/File:Stadler_FLIRT_on_the_Trillium_Line_6947.jpg), Ahunt, CC0
+- [Bayview Line 2 Platform 2](https://commons.wikimedia.org/wiki/File:Bayview_Line_2_Platform_2.jpg), 이동아, CC BY 4.0
+- [Corso Italia Station 1009](https://commons.wikimedia.org/wiki/File:Corso_Italia_Station_1009.jpg), Ahunt, CC0
+- [Pimisi - 27](https://commons.wikimedia.org/wiki/File:Pimisi_-_27.jpg), Jeangagnon, CC BY-SA 4.0
+- [OC Transpo O Train LRV 1107](https://commons.wikimedia.org/wiki/File:OC_Transpo_O_Train_LRV_1107.jpg), *Youngjin, CC BY-SA 3.0
+- [Tunney - 11](https://commons.wikimedia.org/wiki/File:Tunney_-_11.jpg), Jeangagnon, CC BY-SA 4.0
+- [Hurdman - 11](https://commons.wikimedia.org/wiki/File:Hurdman_-_11.jpg), Jeangagnon, CC BY-SA 4.0
+
+### Stations of the O-Train
+
+- [Corso Italia station](https://commons.wikimedia.org/wiki/File:Corso_Italia_station.jpg), Ottawatransitguy, CC BY-SA 4.0
+- [Bayview new](https://commons.wikimedia.org/wiki/File:Bayview_new.jpg), Ottawatransitguy, CC BY-SA 4.0
+- [Bayview Station 7840](https://commons.wikimedia.org/wiki/File:Bayview_Station_7840.jpg), Ahunt, CC0
+- [O-Train Tremblay Station, July 24 2025 (08)](https://commons.wikimedia.org/wiki/File:O-Train_Tremblay_Station%2C_July_24_2025_(08).jpg), Dillan Payne, CC BY-SA 4.0
+- [Pimisi Station 2314](https://commons.wikimedia.org/wiki/File:Pimisi_Station_2314.jpg), Ahunt, CC0
+- [Tunney's Pasture Station 2386](https://commons.wikimedia.org/wiki/File:Tunney%27s_Pasture_Station_2386.jpg), Ahunt, CC0
+- [Lees Station 3652](https://commons.wikimedia.org/wiki/File:Lees_Station_3652.jpg), Ahunt, CC0
+- [Pimisi - 01](https://commons.wikimedia.org/wiki/File:Pimisi_-_01.jpg), Jeangagnon, CC BY-SA 4.0
+- [UOttawa - 01](https://commons.wikimedia.org/wiki/File:UOttawa_-_01.jpg), Jeangagnon, CC BY-SA 4.0
+- [Hurdman station looking northwest](https://commons.wikimedia.org/wiki/File:Hurdman_station_looking_northwest.jpg), Earl Andrew, CC BY-SA 4.0
+- [TunneysPasture](https://commons.wikimedia.org/wiki/File:TunneysPasture.jpg), Earl Andrew, CC BY-SA 4.0
+- [Hurdman - 01](https://commons.wikimedia.org/wiki/File:Hurdman_-_01.jpg), Jeangagnon, CC BY-SA 4.0
+- [Q6516415 Lees Station 01](https://commons.wikimedia.org/wiki/File:Q6516415_Lees_Station_01.jpg), *Youngjin, CC BY-SA 3.0
+- [Q5028679 uOttawa Station 02](https://commons.wikimedia.org/wiki/File:Q5028679_uOttawa_Station_02.jpg), *Youngjin, CC BY-SA 3.0
+- [Q7832872 Tremblay Station 01](https://commons.wikimedia.org/wiki/File:Q7832872_Tremblay_Station_01.jpg), *Youngjin, CC BY-SA 3.0
+- [Bayview Station Upper Entrance (May 2020)](https://commons.wikimedia.org/wiki/File:Bayview_Station_Upper_Entrance_(May_2020).jpg), LABcrabs, CC BY-SA 4.0
+
+### The Centennial Flame
+
+- [Ottawa Flamme du centenaire](https://commons.wikimedia.org/wiki/File:Ottawa_Flamme_du_centenaire.JPG), Pierre André, CC BY-SA 4.0
+- [Flamme du centenaire - 02](https://commons.wikimedia.org/wiki/File:Flamme_du_centenaire_-_02.jpg), Jeangagnon, CC BY-SA 4.0
+- [Centennial Flame on the Parliament Hill 2016](https://commons.wikimedia.org/wiki/File:Centennial_Flame_on_the_Parliament_Hill_2016.jpg), Samuel Mudrík, CC BY-SA 4.0
+- [Eternal flame, Ottawa (20130902-DSC04283)](https://commons.wikimedia.org/wiki/File:Eternal_flame,_Ottawa_(20130902-DSC04283).jpg), Matti Blume, CC BY-SA 4.0
+- [Ontario Shield of Arms Centennial Flame](https://commons.wikimedia.org/wiki/File:Ontario_Shield_of_Arms_Centennial_Flame.jpg), EgorovaSvetlana, CC BY-SA 4.0

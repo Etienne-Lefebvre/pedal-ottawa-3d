@@ -323,7 +323,7 @@ w222841209 | stone:a5a39c L4 b2.6 w1.2x1.7 lintel roof:5a5c60 low1:siding-e5e5e2
 w139581491 | render:d5cfc2 L1 b3 w1x1.3 fr:3f8a70 roof:6a655c | c Maison Charron - Arrière.JPG | Maison Charron
 w491014702 | stone:8a5a48 L1 b2.5 w.8x1.2 | c Photo Equatorial Building.JPG | Photo Equatorial Building
 w491014701 | stone:8a5a48 L1 b2.5 w.8x1.2 | c South Azimuth Building.JPG | South Azimuth Building
-w68586153 | stone:a59a90 L3 b2.8 w1.2x1.8 lintel trim:b9b0a5 | c Rideau Hall (2935004923).jpg | Rideau Hall
+w68586153 | stone:a9a7a0 L2 b2.7 w1.2x3.9 s1.7 g6.6 same arch cornice:4a3a30 trim:b6b3ab | c Rideau Hall (2935004923).jpg | Rideau Hall
 w485437733 | brick:a06a5c L2 b3 w1.1x1.7 lintel trim:a89c90 | c 350-352 Cumberland.jpg | 350-352 Cumberland Street
 w619344286 | brick:a06a5c L2 b3 w1.1x1.7 lintel trim:a89c90 | c 350-352 Cumberland.jpg | 350-352 Cumberland Street
 w230493477 | stone:8f8a7e L1 b3 w1x1.4 fr:f0f0ee roof:6a5a4c | c Fraser School House.JPG | Fraser School House
@@ -2741,5 +2741,16 @@ w477371969 | brick:a34436 L4 b3.8 w1.8x1.4 fr:e6e6e2 trim:7e3038 roof:56585b | c
 w477886877 | siding:e4e6e6 L2 b2.8 w1x1.5 fr:ecece8 roof:9a9d9e porch | c 243-245, rue Champlain.jpg | 243-245 rue Champlain
 w79880277 | brick:7d4a40 L2 b4 w2.4x2.4 arch fr:3a3c3e trim:cfc4b0 roof:7f9f94 | c Ottawa Mosque.jpg | Ottawa Mosque, 251 Northwestern Avenue (drawn by js/more-churches.js)
 w237124266 | concrete:a9a596 L9 b3.8 w3x1.4 fr:d6d6d0 bal:x rail:panel rc:aaa598 slab:b4b0a4 bd1.8 balon:sw.ne | k 55946306 | apartments at 116 Empress Avenue, with the Chinese Christian Church in the building
+w637672996 | glass:9fb2b8 L2 curtain b1.5 trim:a4adb0 cap:c3c7c9 roof:b9bdc0 | c Hurdman - 01.jpg | Hurdman station
+r21864577 | glass:9fb2b8 L2 curtain b1.5 trim:a4adb0 cap:c3c7c9 roof:b9bdc0 | c Tunney's Pasture Station 2386.jpg | Tunney's Pasture station
+w668491621 | glass:9fb2b8 L1 curtain b1.5 trim:a4adb0 cap:c3c7c9 roof:b9bdc0 | c Bayview Station 7840.jpg | Bayview station, the hall of Line 1
+w668491623 | glass:9fb2b8 L1 curtain b1.5 trim:a4adb0 cap:c3c7c9 roof:b9bdc0 | c Bayview new.jpg | Bayview station, the platforms of Line 2
+w1267718231 | glass:9fb2b8 L1 curtain b1.5 trim:a4adb0 cap:c3c7c9 roof:b9bdc0 | c Bayview new.jpg | Bayview station, the newer platform
+w668486968 | panel:a9aaab L3 b8 w1.3x3.4 p1x3 fr:4c5154 low1:stone-aaa69d cap:c3c6c8 roof:b4b8bb | c Pimisi - 01.jpg | Pimisi station
+w9933590 | panel:a9aaab L3 b8 w1.3x3.4 p1x3 fr:4c5154 low1:stone-aaa69d cap:c3c6c8 roof:b4b8bb | c Pimisi Station 2314.jpg | Pimisi station, the entrance on Booth Street
+w415389923 | glass:9fb2b8 L1 curtain b1.5 trim:a4adb0 cap:c3c7c9 roof:b9bdc0 | c UOttawa - 01.jpg | uOttawa station
+w407674267 | glass:9fb2b8 L1 curtain b1.5 trim:a4adb0 cap:c3c7c9 roof:b9bdc0 | c Lees Station 3652.jpg | Lees station
+w407674239 | glass:9fb2b8 L1 curtain b1.5 trim:a4adb0 cap:c3c7c9 roof:b9bdc0 | c Q7832872 Tremblay Station 01.jpg | Tremblay station
+w1267721874 | glass:9fb2b8 L1 curtain b1.5 trim:a4adb0 cap:c3c7c9 roof:b9bdc0 | c Corso Italia station.jpg | Corso Italia station
 `;
 export const SEEN = new Map(LINES.trim().split('\n').filter(Boolean).map((l) => { const [id, look, source, what = ''] = l.split('|').map((s) => s.trim()); return [id, { look, source, what }]; }));

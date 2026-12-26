@@ -21,6 +21,9 @@ import { buildSouthStand } from './landmark-south-stand.js';
 import { buildNorthStand } from './landmark-north-stand.js';
 import { buildMint } from './landmark-mint.js';
 import { buildObservatory } from './landmark-observatory.js';
+import { buildChinatownArch } from './landmark-chinatown.js';
+import { buildRideauHall } from './landmark-rideau-hall.js';
+import { buildStation } from './landmark-station.js';
 import { buildUsEmbassy } from './landmark-us-embassy.js';
 import { buildDowsLake } from './landmark-dows-lake.js';
 
@@ -60,9 +63,14 @@ export const MORE_LANDMARKS = [
   { build: buildSouthStand, buildings: ['w352063024'] },
   { build: buildNorthStand, buildings: ['w163034507'] },
   { build: buildUsEmbassy, buildings: ['w264388274'] },
+  { build: buildStation, buildings: ['w110560917'] },
   { build: buildDowsLake, buildings: ['w68660933'] },
   // (the gate alone: it stands before the plain building)
   { build: buildMint, buildings: [] },
+  // (the front with its porch: it stands before the plain building)
+  { build: buildRideauHall, buildings: [] },
+  // (across Somerset Street: a new thing of its own)
+  { build: buildChinatownArch, buildings: [] },
   // (drum, dome and stair tower: they stand on the plain building, whose parts are in js/newer-buildings.js)
   { build: buildObservatory, buildings: [] }
 ];
