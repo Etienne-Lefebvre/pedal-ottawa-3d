@@ -2140,7 +2140,7 @@ w131639563 | buff:d8d5cc L5 piers b4 w1.7x2.4 fr:4a5560 glass:6d8291 columns cor
 w789366444 | concrete:c3bcac L2 bands b3.2 glass:4b4a44 fr:3a3833 columns | https://www.capitalmodern.ca/modern-places/jock-turcot-university-centre | Concrete bands on columns, the Jock Turcot University Centre
 w68665260 | brick:94553f L4 b3.4 w1.5x1.6 fr:c8c8c4 cornice:cfc3ab | https://www.capitalmodern.ca/modern-places/leblanc-residence | Red brick, the Leblanc residence
 w264398854 | brick:8a4632 L18 b3.1 w2.2x1.5 fr:d5d2ca blank9 cornice:5b4437 | https://www.capitalmodern.ca/modern-places/marchand-residence | Red brick slabs with a window strip between them, the Marchand residence
-w264236214 | concrete:b0a596 L10 grid b2.7 w2x2.4 d.4 glass:3f4649 top1 cornice:7c4b40 g5 glazed blank:e | https://www.capitalmodern.ca/modern-places/montreal-trust-building | A grid of concrete with dark windows, the Montreal Trust Building, 100 Sparks Street
+w264236214 | concrete:b0a596 L10 grid b2.7 w2x2.4 d.4 glass:3f4649 top1 cornice:7c4b40 g5 glazed blank:sw ends:brick-6e5449 | https://www.capitalmodern.ca/modern-places/montreal-trust-building | A grid of concrete with dark windows, the Montreal Trust Building, 100 Sparks Street
 w264223326 | panel:dcd8cd L3 bands b3 glass:4a4f52 columns | https://www.capitalmodern.ca/modern-places/the-carlisle | White bands over a colonnade, the foot of The Carlisle, 221 Lyon Street
 w308499604 | stone:b8ab93 L2 b6 w1.6x3.2 s1.4 fr:4b4f52 blank6 | https://www.capitalmodern.ca/modern-places/the-royal-canadian-legion-kent-st | Rough stone, the Royal Canadian Legion, 330 Kent Street
 w153234461 | buff:d3bd7f L5 b4.2 w3.4x2 fr:4d6476 cornice:c7b074 g4.6 glazed low1:stone-d8d6cf | https://www.capitalmodern.ca/modern-places/wesley-building | Yellow brick with large windows round the corner, the Wesley Building, 120 Holland Avenue
@@ -2192,21 +2192,91 @@ w142846054 | buff:d6d4ce L3 b2.6 w1x1.7 cornice:2e3033 trim:2e3033 bal:.xx. rail
 w132680053 | buff:c3b08a L3 b2.9 w1.3x1.6 p2x2 trim:d8cdb4 cap:8a7d66 | r 60_17053 | 290 Gloucester St
 w482238181 | brick:7a3a30 L3 b2.4 w1x1.7 bal:.x. rail:bars rc:3a3c3e bd1.4 balon:se cornice:2e2c2c | r 60_16493 | 255 Nepean St
 w308499605 | brick:8a4c38 L3 b3 w1.2x1.6 bal:xx rail:bars rc:d9cba0 bd1.8 balon:s up3:buff-a58a66 cornice:5a4a38 | r 60_17221 | 447 Somerset St W
-w264549125 | buff:a8835c L3 b3.4 w1.6x1.5 p3x1 trim:8a4a38 cap:8a4a38 | r 60_7487 | 200 Laurier Ave E
 w584818054 | brick:94493a L2 b2.6 w1x1.9 arch cornice:3a3f3c | r 60_17102 | 270 Lyon St N
 w319808704 | brick:9a4434 L2 b3.4 w1.7x1.3 p3x2 cap:6a3a30 | r 60_17243 | 326 Lyon St N
 w481266877 | brick:9a4c38 L3 b2.6 w1x1.6 bal:xxx rail:bars rc:e6e3d8 bd2 balon:se cornice:d9d3c4 | r 60_16650 | 77 Florence St
-w479521683 | brick:95483c L3 b2.3 w1x1.6 bal:.x. rail:bars rc:ddd5c4 bd1.6 balon:w cornice:3a2c2a | r 60_7558 | 393 Nelson St
-w255223528 | brick:8f4a3a L3 b2.7 w1.1x1.6 trim:d8cfb8 cornice:4a5a48 | r 60_7729 | 2 Sweetland Ave
-w460394285 | stucco:cfc6b4 L3 b3 w1x1.7 up3:siding-5a5f64 | r 60_7698 | 259 B Wilbrod St
-w481435560 | brick:97463c L3 b2.8 w1.1x1.7 bal:xxx rail:bars rc:eceae4 bd2.2 balon:n up3:siding-3a3c40 cornice:e6e3da | r 60_7699 | Miskin, 278 Wilbrod St
 w244441762 | brick:6f3f30 L3 b2.8 w1.2x1.7 arch bal:x.x rail:bars rc:d9d2c2 bd1.4 balon:nw cap:3a2a24 | r 60_12698 | 470 Albert St
 w313341421 | buff:c49a62 L2 bands b3.6 w3x1.9 p3x1 g3.8 trim:d8c39a cap:e0d8c4 | r 60_16973 | 205 Catherine St
-w321748274 | brick:8f4a3c L3 b2.4 w1x1.6 bal:xxx rail:bars rc:e4e2da bd2.2 balon:ne cornice:3a403c trim:c9c2b2 | r 60_7435 | The Tiraymore, 362 Friel St
 w628364478 | buff:d6c49c L2 b2.4 w.95x1.6 trim:6a3f34 cornice:6a3f34 | r 60_412 | 285 King Edward Ave
 w479751961 | brick:7c4434 L3 b2.8 w1.7x1.5 p3x2 trim:c8b89c cap:9a8a74 | r 60_17172 | 575 MacLaren St
 w481266938 | brick:7a4a3a L3 b2.4 w1.2x1.6 trim:c4b69c cornice:4a3a32 | r 60_16669 | 441 McLeod St
-w479521495 | brick:703a32 L3 b2.5 w1x1.6 trim:c9bfae cap:c9bfae | r 60_7584 | 184 Osgoode St
-w466690339 | brick:9c5040 L3 b2.9 w1.6x1.4 p2x1 trim:d8d0c0 cornice:4a4a48 | r 60_7633 | 200 Stewart St
+w319809960 | brick:83353a L3 b2.4 w1.2x1.7 trim:d8d6d0 cornice:7a2f30 | r 262_262 | 253 York St
+w458188092 | brick:6f3f38 L2 b3 w1.2x1.8 trim:9a8f86 cornice:3f6a5a | r 262_419 | 300 Clarence St
+w479043840 | brick:a04f36 L2 b2.6 w1.1x1.6 cornice:cfc6b4 trim:8d4632 | r 60_16776 | 185 Flora St
+w585752211 | brick:6c332c L2 b2.6 w1.1x1.4 glazed trim:3f7a68 cornice:3f7a68 | r 60_556 | 94 Hawthorne Ave
+w628364464 | brick:84392f L3 b2.6 w1.1x1.9 arch glazed cornice:6a302a | r 60_386 | 193 King Edward Ave
+w460215287 | stucco:d8ccaa L1 b3.5 w2.4x2 roof:c98a80 low1:stucco-d8ccaa | r 60_14579 | 60 Main St
+w379359545 | brick:7c4236 L2 b3 w1.2x1.5 glazed trim:6a7a84 cornice:8d9a8a | r 60_509 | 62-64 Main St
+w460215288 | brick:7c4236 L2 b3 w1.2x1.5 glazed trim:6a7a84 cornice:8d9a8a | r 60_509 | 62-64 Main St
+w388177485 | brick:8a4036 L3 b2.4 w1.1x1.6 bal:.x. rail:bars rc:e8e6e0 bd1.7 balon:ne cornice:7a3a32 | r 262_468 | 46 Nelson St
+w482253455 | brick:6d3a31 L3 b3 w1.4x1.7 lintel cornice:d6d0c2 trim:cfc8b8 | r 60_465 | 418 Rideau St
+w479043882 | brick:9a4a42 L3 b3 w1x1.6 trim:d8cfc4 cornice:cfc8bc | r 60_16821 | 236 Arlington Ave
+w237123746 | brick:8a4433 L2 b3.2 w1.2x2 trim:cfc6b4 cornice:cfc6b4 | r 262_19073 | Fire Hall No. 7, 58 Arthur St
+w392830872 | brick:8f4634 L2 b2.6 w1.5x1.8 glazed fr:e8e6e0 trim:cfc6b4 cornice:3f4a46 | r 60_12737 | 581-587 Bank St
+w300674816 | brick:8f4a38 L3 b2.8 w1.8x1.8 glazed fr:e4e2dc in:6f736f cornice:5f625f | r 60_12735 | 588-590 Bank St
+w481439860 | brick:94553f L3 b2.9 w1.7x1.7 p2x1 fr:e8e6e0 trim:cfc6b4 cornice:cfc6b4 | r 60_16912 | Kert Apartments, 433 Besserer St
+w479751937 | brick:7a3f33 L3 b3.4 w1.7x1.6 p2x1 fr:dedbd4 trim:a89888 cornice:3c3634 | r 262_12790 | 334 Bronson Ave
+w366852330 | brick:7f4638 L1 b4 w3x2 glazed trim:cfc6b4 | r 60_16764 | 473 Bronson Ave
+w68588557 | stone:8f8e88 L7 b3.3 w2x1.8 p2x1 fr:e2e2de in:77777a s.9 cornice:9f9e98 | r 60_13055 | Saint-Vincent Hospital, 60 Cambridge St N
+w264545480 | brick:8d4a3c L1 b4.2 w3.4x1.5 p2x1 trim:b8b2a6 | r 60_12567 | 288 Catherine St
+w319808244 | brick:8c4838 L2 b3 w1.1x1.5 trim:d8d2c6 | r 60_16820 | 335 Catherine St
+w479521544 | brick:7d4238 L2 b4 w2.2x1.6 p2x1 fr:e8e6e0 trim:c9b48c cornice:2e2c2c | r 262_243 | 410 Chapel St
+w481439915 | brick:8f4038 L3 b2.8 w1.4x1.7 bal:x.. rail:bars rc:2c2c2e bd1.5 balon:ne trim:a89c90 cornice:e4e0d8 | r 262_383 | Esther, 122 Cobourg St
+w481439927 | brick:8f4038 L3 b2.8 w1.4x1.7 bal:x.. rail:bars rc:2c2c2e bd1.5 balon:ne trim:a89c90 cornice:e4e0d8 | r 262_384 | 124 Cobourg St
+w481439962 | brick:8a4636 L3 b3 w1.5x1.7 bal:.x. rail:bars rc:d8d2c4 bd1.4 balon:ne trim:d0c2a4 cornice:cfc2a6 | r 60_374 | Park View, 126 Cobourg St
+w68710253 | brick:8f4230 L3 b4.4 w3.6x2.1 p4x3 fr:2f3234 trim:c9bda6 cornice:c9bda6 | r 60_507 | 20 Graham Ave
+w68710109 | brick:8f4230 L3 b4.4 w3.6x2.1 p4x3 fr:3a4a5a trim:c9bda6 cornice:c9bda6 | r 262_506 | 88 Main St
+w68588573 | stone:9a9484 L1 b5 w1.1x1.7 arch cornice:dcdcb8 | r 60_12578 | Hydro Ottawa Generating Station No. 4, 149 Middle St
+w456275329 | brick:94452f L3 b3.6 w1.8x1.6 p2x1 fr:e8e6e0 trim:d6ccb4 cornice:3a3634 | r 262_13070 | 11 Primrose Ave E
+w107452021 | granite:4f5454 L1 b4 w3x2 glass:4f6f6a fr:33564e | r 60_13202 | 700 Somerset St W
+w107452025 | brick:9a4a34 L2 b3.6 w2x2.2 glazed fr:2f5a48 cornice:2f5a48 trim:2f5a48 | r 60_12796 | 711 Somerset St W
+w460115544 | brick:8f4438 L2 b3.4 w1.6x1.9 bal:x. rail:panel rc:eceae4 bd1.6 balon:se trim:d8cfbc cornice:8a8d90 | r 262_402 | 259 St. Andrew St
+w460115539 | brick:8f452f L3 b3 w1x1.7 trim:d8cfbc cornice:c9b8a0 | r 262_19124 | 279 St. Andrew St
+w392830950 | stone:857762 L3 b3.2 w1.2x1.6 trim:a89a80 cornice:a89a80 | r 60_12954 | 222 Strathcona Ave
+w481439930 | brick:8a4438 L3 b2.8 w1.3x1.7 bal:.x. rail:bars rc:d8d0bc bd1.4 balon:n trim:d8cdb4 cornice:dcd4c0 | r 60_326 | The McCullough, 8 Tormey St
+w68710420 | brick:9a4a34 L4 b3 w1.2x1.6 trim:d8d4c8 up4:brick-9a4a34 cornice:d8dad8 low1:stone-a39a88 | r 262_17755 | Sisters of the Sacred Heart of Jesus Convent, 15 des Oblats Ave
+w481793872 | brick:7f4030 L3 b3.4 w1.2x1.6 trim:cfc2a6 cornice:3c342e | r 262_12824 | 265 Booth St
+w302727453 | brick:844436 L3 b3 w1.2x1.6 trim:cfc6b4 cornice:4a5a54 | r 262_12584 | Dukes of Cambridge, 327 Cambridge St N
+w584077673 | brick:4a68a4 L2 b2.4 w1x1.8 arch house porch1 paint:e8e6e0 heads:arch cornice:4a68a4 | r 60_398 | 252 and 254 St. Andrew St
+w264415448 | concrete:cbc6bc L20 b3.4 w1.4x1.5 bal:x..x rail:panel rc:b3a48d bd1.6 fr:4a4a48 | https://property.ca/ottawa/400-stewart-street-ottawa | Rio Vista, 400 Stewart Street
+w1248960857 | brick:9b5138 L9 b2.9 w1.9x2 bal:x.. rail:glass rc:2c2d30 inset g5 glazed fr:2c2d30 up7:panel-d8d6d0 | https://obj.ca/minto-proposes-nine-storey-mixed-use-building-in-vanier-north | 88 Beechwood Avenue, after the developer's drawing
+w68710071 | panel:a9b6c2 L9 b2.5 w.9x1.6 p1x1 g4.6 glazed fr:e4e8ea in:5d6a78 cornice:5b9a76 | https://www.uottawa.ca/campus-life/housing/45-mann | 45 Mann Avenue, University of Ottawa
+w361986653 | brick:8c3a30 L2 b3 w1.1x1.7 arch glazed fr:4a2a26 cornice:7e3a32 | r 60_13030 | 792 1/2 Somerset St W
+w584484128 | brick:964636 L2 b3.6 w2.2x1.8 p3x1 glazed fr:3a3e3c trim:7e3a30 cornice:3a3e3c | r 60_12720 | 774-780 Bank St
+w584484124 | brick:8a5f3e L2 b3.2 w1.6x1.8 lintel glazed fr:2f5a4c trim:cfc4ae cornice:3a3634 | r 60_12545 | 779 Bank St
+w584484707 | brick:8c4030 L2 b3.2 w1x1.8 arch glazed fr:4a3a34 cornice:55382f | r 60_12322 | 791-795 Bank St
+w197584249 | brick:7a4032 L2 b3.2 w2x1.9 p3x1 glazed fr:3a3432 cornice:33302f | r 60_12336 | 809-817 Bank St
+w584484211 | buff:c2b8a8 L2 b3.8 w2.6x1.9 p3x1 glazed fr:e8e4da trim:d8cfc0 cornice:e0d8c8 | r 60_12334 | 840-844 Bank St
+w300676288 | brick:8c6a44 L3 b3.6 w2x1.7 p2x1 glazed fr:e4e0d4 trim:d2c8b0 cornice:d2c8b0 | r 60_12315 | Newland Block, 846-850 Bank St
+w367654386 | brick:95492f L3 b2.8 w1.2x2 arch fr:e6e2da trim:b8a890 | r 60_12206 | 427 Booth St
+w481446462 | brick:7c4436 L3 b3.4 w2x1.6 p4x1 bal:x.x rail:bars rc:3a3230 bd1.2 balon:n fr:33292a trim:a8988a | r 262_331 | Eileen Apartments, 468 Clarence St E
+w264546084 | brick:8a4c38 L3 b3.6 w3x2.2 p3x2 bands fr:c8d0d2 trim:cfc6b4 cornice:cfc6b4 | r 60_12827 | 44 Eccles St
+w292444561 | brick:a07c5a L3 b3.2 w1.9x1.6 p2x1 bal:x.x rail:bars rc:4a2e26 bd1 balon:se fr:4a3a30 trim:cfc2a6 cornice:d8ccb4 | r 60_12700 | Grenville Apartments, 149 Fifth Ave
+w68661109 | brick:7e3f36 L2 b4.4 w2.2x1.8 p3x1 fr:e6e4dc trim:cfc4ae cornice:3f5a4c | r 60_12522 | Logan-Vencta Hall, 174 First Ave
+w474458041 | brick:7e3f36 L2 b4.4 w2.2x1.8 p3x1 fr:e6e4dc trim:cfc4ae cornice:3f5a4c | r 60_12522 | Logan-Vencta Hall, 174 First Ave
+w292444894 | brick:93503c L3 b3.2 w1.2x1.8 bal:.x. rail:bars rc:e8e6e0 bd1.8 balon:sw fr:e8e6e0 trim:d4cab8 cornice:e4e0d6 | r 60_12431 | 30 Fourth Ave
+w474457827 | brick:90553f L2 b3.4 w2x1.8 p2x2 fr:3a3634 trim:a89a86 cornice:2f4f44 | r 60_12364 | 115-117 Holmwood Ave
+w584481560 | brick:90553f L2 b3.4 w2x1.8 p2x2 fr:3a3634 trim:a89a86 cornice:2f4f44 | r 60_12364 | 115-117 Holmwood Ave
+w598637403 | brick:7c4032 L2 b4.4 w3x1.6 p4x1 glazed fr:d8b85a trim:7c4032 cornice:9a3a34 | r 60_12575 | 204 Lebreton St N
+w481446433 | brick:7d5f47 L3 b3 w2.4x1.4 p4x1 fr:8a2f2c trim:8c6e54 | r 60_458 | 99 Lower Charlotte St
+w250695395 | brick:7c392f L3 b3 w1.1x1.8 fr:e2ded4 trim:cfc6b4 cornice:3a4a42 | r 60_13069 | 38 Monk St
+w479797698 | brick:8f4838 L4 b2.9 w1.7x1.8 p2x1 bal:.x.. rail:bars rc:e4e2da bd1.2 fr:e4e4e0 trim:cfc6b4 cornice:3a3432 | r 60_12435 | The Prince Rupert, 585 O'Connor St
+w479797704 | brick:97543e L3 b3 w1.3x1.6 bal:..x.. rail:bars rc:e6e2d8 bd1.4 balon:sw fr:e4e0d6 trim:cfc2a6 cornice:35302e | r 60_12742 | 591 O'Connor St
+w474458545 | brick:8f5038 L4 b3.2 w1.7x1.7 p2x1 fr:e6e4de trim:cfc0a4 cornice:3f5a4c | r 60_13281 | 33 Regent St
+w272265896 | brick:6f3a2e L2 b3 w1.1x1.7 arch glazed fr:e2e0da trim:9a9284 cornice:2e2a2a | r 60_12152 | 802-806 Somerset St W
+w617440686 | brick:7a3a30 L2 b3.2 w1.2x1.8 arch glazed fr:e0dcd4 trim:b8ac9a cornice:2e2a2a | r 60_12159 | 820-824 Somerset St W
+w481260094 | brick:7a3a30 L2 b3.2 w1.2x1.8 arch glazed fr:e0dcd4 trim:b8ac9a cornice:2e2a2a | r 60_12159 | 820-824 Somerset St W
+w617440685 | brick:7a3a30 L2 b3.2 w1.2x1.8 arch glazed fr:e0dcd4 trim:b8ac9a cornice:2e2a2a | r 60_12159 | 820-824 Somerset St W
+w620209981 | brick:a85c3a L2 b3 w1.1x1.7 arch glazed fr:4a4642 trim:a89c8a cornice:33302f | r 60_13035 | 836 Somerset St W
+w481791767 | brick:84473a L3 b3 w1.2x1.6 bal:.x. rail:bars rc:d8d2c8 bd1.6 balon:se fr:e4e2dc trim:cbb898 cornice:5a4438 | r 60_12590 | 887 Somerset St W
+w68853776 | stone:b09a72 L1 b4 w1.6x3 arch fr:3f3a36 cornice:a08c68 | r 60_328 | National Research Council Laboratories Hydro Station, 100 Sussex Dr
+w481446457 | brick:93492f L3 b3.4 w1.4x1.8 p2x2 fr:e8e6e0 trim:d8d0c0 cornice:e4e0d8 | r 262_456 | 96 Wurtemburg St
+w475309113 | brick:96713f L3 b3.6 w1.2x1.7 fr:e8e6de trim:ddd6c2 low1:brick-96713f cornice:c9c0aa | r 60_13110 | Fifth Avenue Apartments, 344 Fifth Ave
+w475309119 | brick:96713f L3 b3.6 w1.2x1.7 fr:e8e6de trim:ddd6c2 cornice:d8d2c0 | r 60_13116 | Lakeview Apartments, 346 Fifth Ave
+w618836659 | stucco:d9d2bc L3 b3 w1.8x1.4 p3x1 fr:55524c trim:d9d2bc cornice:cfc8b4 | r 262_12298 | 234 Rideau Terr
+w478631553 | stucco:d9d2bc L3 b3 w1.8x1.4 p3x1 fr:55524c trim:d9d2bc cornice:cfc8b4 | r 262_11995 | 236 Rideau Terr
+w213855963 | brick:9c4c36 L3 b3 w1.1x1.7 bal:.x. rail:bars rc:d8cfae bd1.4 balon:w up2:stucco-d3c9a6 fr:8d9092 trim:c9bfa0 cornice:5a463c | r 60_12889 | 71 Spadina Ave
+w236799449 | brick:a04f34 L2 b2.8 w1x1.7 arch low1:panel-dedcd4 glazed fr:3f5a4c trim:a04f34 cornice:4f6a50 | r 60_12874 | 978-992 Wellington St W
+w68586026 | buff:c9b994 L2 b3.2 w2.4x1.4 p3x1 fr:e2ded2 trim:d8cfb6 cornice:c9b994 | r 60_13042 | Mont-Saint-Joseph Convent, 50, rle Maple Ln
 `;
 export const SEEN = new Map(LINES.trim().split('\n').filter(Boolean).map((l) => { const [id, look, source, what = ''] = l.split('|').map((s) => s.trim()); return [id, { look, source, what }]; }));
