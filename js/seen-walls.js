@@ -116,7 +116,7 @@ w264236215 | concrete:d6d5d0 L8 piers b6 w4.8x2.9 p3x1 d.5 fr:2a2d30 top3 | k 33
 w264238499 | glass:5f8f88 L18 curtain b1.6 trim:b9c4bf | k 56044180 | World Exchange Plaza, 45 O'Connor Street
 w131639106 | concrete:a5a59c L5 grid b5 w3.6x3.4 d.9 p2x1 | k 25903275 | 118 Sparks Street
 w167464018 | stone:b8b3a2 L4 b3.4 w1.6x2.6 p2x3 cornice:b0ab9a | k 25903157 | 100 Wellington Street
-w264388289 | buff:b08d62 L5 b2.2 w1.1x2.2 arch cornice:6a4f3e | k 25903179 | 35 O'Connor Street
+w264388289 | buff:b7955c L3 b2.2 w1.1x2.4 arch cornice:7a3430 g5 glazed roof:8a3f3c | c 152 Sparks St, Ottawa.jpg | 35 O'Connor Street
 w264885393 | brick:6f6762 L12 b3.6 w2x1.6 blank:ne | k 216764563 | 151 Sparks Street
 w31813357 | glass:3c4a58 L15 curtain b1.6 trim:c9ccce | k 156236485 | Sun Life Financial Centre, 50 O'Connor Street
 w68588514 | stone:9c9380 L8 b2.6 w1.4x1.8 p2x2 trim:b5ae9c | k 143913573 | Confederation Building, 229 Wellington Street
@@ -2169,7 +2169,6 @@ w68609342 | brick:6f4b3e L2 b3.6 w1.6x2.4 fr:e4e6e2 cornice:e9eae6 slab:e9eae6 |
 w10320309 | concrete:b9b3a8 L4 b1.5 w1.35x2.8 p1x3 fr:cfd0cc trim:cfd0cc low1:stone-a59f94 | https://www.capitalmodern.ca/modern-places/national-printing-bureau | A wall of tall glazing in pale metal over a stone base, the National Printing Bureau
 w258269796 | panel:d8d1c1 L2 piers b2.6 w1.8x1.6 fr:6a5a4c glass:7fa6bd ends:brick-7c5040 cornice:5d5046 g4 glazed low1:brick-7c5040 | https://www.capitalmodern.ca/modern-places/prescott-realty-building | Pale panels between brick ends, the Prescott Realty Building, 427 Preston Street
 w264390047 | brick:7d5a50 L3 b5 w3x1.8 g5 glazed | https://www.capitalmodern.ca/modern-places/inn-of-the-provinces | Brown brick, the foot of the Inn of the Provinces, 361 Queen Street
-w264692941 | panel:b0b7bb L14 bands b4.5 w4.5x2.3 p3x1 glass:6a8796 fr:8f979c low2:granite-9a9a98 g5 glazed | https://obj.ca/feds-to-acquire-queen-street-office-tower/ | Glass bands over a stone colonnade, 131 Queen Street
 w131639101 | stone:b9b09f L10 b3 w2.3x2 p2x1 fr:3c3f41 cornice:8a8377 low2:granite-565250 g5 glazed | c Blackburn Building - 01.jpg | Pale stone with arches on the top storeys, the Blackburn Building, 85 Sparks Street
 w1213165315 | panel:d5cfc4 L26 b3 w1.7x1.8 bal:.xx. rail:bars fr:3a3a3a low6:panel-b08a5a g5 glazed | https://renx.ca/gwlra-ready-to-take-its-fourth-livmore-in-ottawa-to-market | A pale tower on a bronze foot, Livmore Westboro, 300 McRae Avenue, after the owner's drawing
 w1519953783 | panel:d6d7d5 L24 grid b3 w1.9x2 d.2 fr:26282b low2:siding-8a4232 g5 glazed | https://obj.ca/developer-mixes-hotel-apartment-units-in-24-storey-tower-proposed-for-rideau-street | A white grid over a red-brown foot, the AC Hotel, 201 Rideau Street, after the developer's drawing
@@ -2683,5 +2682,43 @@ w264527835 | panel:d9dbdb L3 b5.4 w4.2x2.2 p4x1 fr:7fa3b8 g5.2 glazed | c Metcal
 w584817994 | brick:96402f L3 b3.4 w1.4x2.4 p1x2 fr:cfcac0 trim:8c5a48 cornice:6f8078 g4.6 glazed | c Somerset House - 01.jpg | Somerset House, 352 Somerset Street West
 w258419363 | brick:a04e38 L3 b3 w1.2x1.8 arch fr:3c3834 trim:8a4232 cornice:a83a34 low1:panel-b8322e glazed | c Staples - 403 Bank Street.jpg | 403 Bank Street
 w249206854 | buff:ae8756 L3 b3 w1.4x2.2 p2x2 fr:3a2c2a trim:c9a874 cornice:5e302c g4.8 glazed | c Sunburst Building - 01.jpg | Sunburst Building, 125 Bank Street
+w55448969 | stone:c9ae82 L9 b3.6 w2.8x2 p2x1 fr:3a3d42 trim:bfa57c low1:stone-9c9da0 glazed cornice:bfa57c | c -4058 - 165 Sparks Street Booth Building (3).jpg | Booth Building, 165 Sparks Street
+w264882552 | brick:c0834f L3 b2.8 w1.5x2.6 arch fr:3f7f80 trim:7a2f33 cornice:7a2f33 g4.6 glazed | c Ottawa Dover Building.jpg | Dover Building, 185 Sparks Street
+w264882553 | brick:ad5a38 L3 b2.05 w1.25x2.2 arch fr:2f2a28 trim:8a4a34 cornice:3a2624 g4.6 glazed | c Ottawa Brouse Building.jpg | Brouse Building, 181 Sparks Street
+w264882554 | buff:c79c60 L3 b2.65 w1.7x2.2 fr:2b2b2c trim:b98d58 cornice:1f5650 g4.6 glazed | c Ottawa Slater Building.jpg | Slater Building, 177 Sparks Street
+w167464007 | stone:cdc7ba L4 piers b4.4 w2x2.1 d.7 fr:4d5a5c cornice:c5beb0 same | c Canadian Bank of Commerce Building, Ottawa.jpg | Canadian Bank of Commerce, 119 Sparks Street: its columns are ribs here
+w167464013 | stone:cfc8ba L3 b5 w2x3 d.5 fr:2c2e30 trim:c4bcac cornice:c4bcac same | c OT AWA, Sparks - 01.jpg | Bank of Nova Scotia, 125 Sparks Street
+w167464011 | stone:cdbf9e L3 b2.5 w1.4x2.2 arch fr:47787a cornice:27524a low1:granite-2c4540 glazed | c Ottawa Bate Building.jpg | 115 Sparks Street
+w167464009 | buff:c0a772 L6 b3.3 w2.3x2 fr:2d3135 trim:8f8a7c cornice:272b30 low2:stone-b3afa4 g4.6 glazed | c Ottawa Bate Building.jpg | Bates Building, 109-111 Sparks Street
+w167464015 | buff:8f7a60 L8 piers b2.8 w1.7x1.9 in:5f7079 fr:4d5a60 cornice:8a7458 low1:stone-c9a58a g5.4 glazed | c -7391 - 107 Sparks Street Birks Building (1).jpg | Birks Building, 107 Sparks Street
+w264885395 | stone:b5a27a L3 b2.7 w1.3x2.2 arch fr:4a2f26 trim:c0ae88 cornice:d6d3cc low1:stone-c8bda2 g4.8 glazed roof:868b90 | c -4640 - 93 Sparks Street Canada's Four Corners Building (1).jpg | Canada's Four Corners Building, 93 Sparks Street
+w264885396 | brick:93432f L4 b2.5 w1.2x2.2 arch fr:3a2a26 trim:a85a42 cornice:a04c38 | c -4640 - 93 Sparks Street Canada's Four Corners Building (1).jpg | Red brick behind the Four Corners Building, 90 Wellington Street
+w264882551 | brick:9c5049 L3 b1.75 w1.05x2.4 arch fr:4b7270 trim:c2ac8a cornice:2a3a3a low1:stone-6f7a76 g4.8 glazed | c 156 Sparks - 01.jpg | 156 Sparks Street
+w264789616 | buff:b8794a L3 b3.2 w2.4x1.8 p2x1 fr:6d5f55 trim:a86a40 cornice:8f5c3c low1:stone-d5cfc2 glazed | c CBC - Sparks.jpg | CBC's front on Sparks Street
+w264789617 | brick:9f5338 L4 b2.9 w1.2x2 arch fr:4f8a90 cornice:3c5a50 low1:stucco-d9b878 glazed | c CBC - Sparks.jpg | Red brick beside the gymnasium, Sparks Street
+w264882555 | brick:b5784a L4 b2.4 w1.3x1.9 cornice:7a3f2c glazed | c 152 Sparks St, Ottawa.jpg | 148 Sparks Street
+w264885394 | stone:b7a070 L3 b3.3 w1.5x2.3 fr:33363a trim:a8915f cornice:a8915f g5.4 same | c Union Bank Building Sep 29, 2018.jpg | Union Bank, 128 Wellington Street
+w264692941 | panel:b0b7bb L14 bands b4.5 w4.5x2.3 p3x1 glass:6a8796 fr:8f979c low2:granite-9a9a98 g5 glazed / nw panel:b0b7bb punch b3.7 w2.2x2 fr:4a5f60 low4:stone-cfc8bc | https://obj.ca/feds-to-acquire-queen-street-office-tower/ | Glass bands over a stone colonnade on Queen Street, stone fronts on Sparks
+w222906204 | brick:5b473e L5 b3 w1.9x1.6 p3x1 fr:e2ded2 trim:b9ae9a cornice:b9ae9a | c Windsor Arms Apartments, Ottawa, Ontario - Primary elevation (north).jpg | Windsor Arms, 150 Argyle Avenue
+w264198641 | brick:8d4a39 L9 piers b3.5 w1.8x1.5 in:b3b1ab fr:d9d9d6 low1:concrete-a8a297 up9:concrete-d8d4c8 | https://villagiaintheglebe.com | Villagia in the Glebe, 480 Metcalfe Street
+w1594177564 | buff:c3ae8e L12 b2.9 w1.5x2 fr:32363b bal:x..... rail:glass low3:stone-b6a68f | https://artefactonargyle.com | Artefact, 100 Argyle Avenue
+w585752208 | brick:7a4b3a L6 grid b3.8 w2.9x2.2 fr:29292b up6:panel-cfcdc8 low1:concrete-cfccc6 / ends panel:4a4644 b4 w1.4x1.6 | https://condos.ca/ottawa/18-hawthorne-avenue-ottawa | The Mia, 18 Hawthorne Avenue
+w481825671 | stone:b6ae9b house porch0 peak gable:7c4c38 paint:5b3c2b roof:5a4c42 | c Powell House, 27 Clemow.jpg | Powell House, 27 Clemow Avenue
+w485206989 | stucco:706961 house porch0 paint:ecebe6 roof:5f8a6c dormer:g heads:plain | c Ottawa, Ontario - 75 Daly avenue - 1.jpg | 75 Daly Avenue
+w458600455 | stone:9a948a house porch0 paint:2f5246 dormer:g roof:6c6a68 heads:plain | c 174-176 King Edward Ave, Ottawa.jpg | 176 King Edward Avenue
+w460841747 | brick:b1583a house porch0 paint:e6e2da roof:55606a heads:arch | c Hollywood-Parade-1.jpg | Hollywood Parade, 103 James Street
+w460841748 | brick:b1583a house porch0 paint:e6e2da roof:55606a heads:arch | c Hollywood-Parade-1.jpg | Hollywood Parade, 105 James Street
+w460841749 | brick:b1583a house porch0 paint:e6e2da roof:55606a heads:arch | c Hollywood-Parade-1.jpg | Hollywood Parade, 107 James Street
+w460841750 | brick:b1583a house porch0 paint:e6e2da roof:55606a heads:arch | c Hollywood-Parade-1.jpg | Hollywood Parade, 109 James Street
+w460841751 | brick:b1583a house porch0 paint:e6e2da roof:55606a heads:arch | c Hollywood-Parade-1.jpg | Hollywood Parade, 111 James Street
+w460841752 | brick:b1583a house porch0 paint:e6e2da roof:55606a heads:arch | c Hollywood-Parade-1.jpg | Hollywood Parade, 113 James Street
+w584485075 | brick:b4603e house porch2 paint:e9e8e2 roof:7f8c85 heads:plain | c Queale Terrace - image 1.jpg | Queale Terrace, 304 Queen Elizabeth Driveway
+w584485074 | brick:b4603e house porch2 paint:e9e8e2 roof:7f8c85 heads:plain | c Queale Terrace - image 1.jpg | Queale Terrace, 306 Queen Elizabeth Driveway
+w584485073 | brick:b4603e house porch2 paint:e9e8e2 roof:7f8c85 heads:plain | c Queale Terrace - image 1.jpg | Queale Terrace, 308 Queen Elizabeth Driveway
+w584485072 | brick:b4603e house porch2 paint:e9e8e2 roof:7f8c85 heads:plain | c Queale Terrace - image 1.jpg | Queale Terrace, 310 Queen Elizabeth Driveway
+w481678180 | brick:b4603e house porch2 paint:e9e8e2 roof:7f8c85 heads:plain | c Queale Terrace - image 1.jpg | Queale Terrace, 312 Queen Elizabeth Driveway
+w68709925 | buff:86694a L4 b3.6 w1.3x1.9 p1x2 fr:e8e8e4 trim:c9c2b2 cornice:5f7a68 | c Imaculata, Ottawa.jpg | Immaculata High School, 140 Main Street
+r12400217 | brick:5d3b2f L2 b4.6 w2.7x2.2 p3x2 fr:e6e4de trim:c9bd9a cornice:c9bd92 low1:brick-5d3b2f roof:7a3036 | c Mutchmor School Ottawa.jpg | Mutchmor Public School, 185 Fifth Avenue
+w68586234 | brick:a04c36 L3 b3.4 w2.1x2.6 p2x2 fr:e8e8e6 trim:d8d4c8 cornice:e6e4de low1:stone-b5b0a4 g2.6 same | c Crichton St School.JPG | Former Crichton Street School, 200 Crichton Street
 `;
 export const SEEN = new Map(LINES.trim().split('\n').filter(Boolean).map((l) => { const [id, look, source, what = ''] = l.split('|').map((s) => s.trim()); return [id, { look, source, what }]; }));
