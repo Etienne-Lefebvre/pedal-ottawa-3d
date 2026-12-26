@@ -25,7 +25,7 @@ timetable. The sun and the moon stand where they stand over Ottawa on that date 
 
 **Modelled by hand:** Parliament's three blocks with the Peace Tower and the Library, the National War Memorial, the Château Laurier, the
 National Arts Centre, City Hall, the Bytown Museum, the Ottawa Locks and a few more. Outside the centre: the National Gallery with Maman, the
-museums of History, Nature and War, the Supreme Court, the Senate, Tabaret Hall, the Rogers Centre, the US Embassy, the Aberdeen Pavilion, the south stand of TD Place,
+museums of History, Nature and War, the Supreme Court, the Senate, Tabaret Hall, the Rogers Centre, the US Embassy, the Aberdeen Pavilion, the two stands of TD Place,
 Dow's Lake Pavilion, the dome of the Dominion Observatory and the gate of the Mint. Their outlines and heights are data. Their windows, ornaments, statues
 and ironwork are simplified, and follow openly licensed photographs listed in
 [tools/data/landmark-photos.md](tools/data/landmark-photos.md). Centre Block is shown as it was before its restoration began in 2019.

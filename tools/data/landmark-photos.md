@@ -389,7 +389,7 @@ For the models and walls of the landmarks added on 25 December 2026. Outlines an
 - [US Embassy, Ottawa (30427449211)](https://commons.wikimedia.org/wiki/File:US_Embassy%2C_Ottawa_%2830427449211%29.jpg), remundo, CC BY-SA 2.0
 - [Embassy of the United States of America - Ottawa - Canada (54123847218)](https://commons.wikimedia.org/wiki/File:Embassy_of_the_United_States_of_America_-_Ottawa_-_Canada_%2854123847218%29.jpg), Tony Webster, CC BY 2.0
 
-### South stand of TD Place
+### The two stands of TD Place
 
 - [TD Place viewed from canal, Ottawa](https://commons.wikimedia.org/wiki/File:TD_Place_viewed_from_canal%2C_Ottawa.JPG), Pjposullivan, CC BY-SA 4.0
 - [TD Place Canal](https://commons.wikimedia.org/wiki/File:TD_Place_Canal.jpg), Itooksomepics, CC BY-SA 4.0
@@ -397,3 +397,8 @@ For the models and walls of the landmarks added on 25 December 2026. Outlines an
 - [TD Place South Stand, Ottawa](https://commons.wikimedia.org/wiki/File:TD_Place_South_Stand%2C_Ottawa.JPG), Pjposullivan, CC BY-SA 4.0
 - [TD Place south stand view, Ottawa](https://commons.wikimedia.org/wiki/File:TD_Place_south_stand_view%2C_Ottawa.JPG), Pjposullivan, CC BY-SA 4.0
 - [TDPlace](https://commons.wikimedia.org/wiki/File:TDPlace.jpg), Dowboy98, public domain
+- [TD Place North Stand, Ottawa](https://commons.wikimedia.org/wiki/File:TD_Place_North_Stand%2C_Ottawa.JPG), Pjposullivan, CC BY-SA 4.0
+- [Frank Clair Stadium north stand, Ottawa](https://commons.wikimedia.org/wiki/File:Frank_Clair_Stadium_north_stand%2C_Ottawa.JPG), Pjposullivan, CC BY-SA 4.0
+- [TD Place Arena](https://commons.wikimedia.org/wiki/File:TD_Place_Arena.png), Itooksomepics, CC BY-SA 4.0
+- [TD Place, Northside](https://commons.wikimedia.org/wiki/File:TD_Place%2C_Northside.png), Itooksomepics, CC BY-SA 4.0
+- [TD Place – Lansdowne](https://commons.wikimedia.org/wiki/File:TD_Place_%E2%80%93_Lansdowne.jpg), AdoTang, CC BY-SA 4.0
