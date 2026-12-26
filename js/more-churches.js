@@ -67,9 +67,9 @@ export const MORE_CHURCHES = {
   w68661139: plain(wall('stone', 'bcb7ab', 'cbc6ba'), POINTED, '6a6f73', 'c St Matthews Ottawa.jpg', { buttress: true, towers: [{ at: [200, 1829], turn: -.5167, u: [-3.6, 3], v: [-3, 3.4], top: 21.8, pinnacles: false }] }),
   // Blessed Sacrament, Fourth Avenue: the tower narrows towards the top
   w68661184: plain(wall('stone', 'b4a993', 'c7bda8'), POINTED, '625d55', 'c Blessed Sacrament Roman Catholic church Ottawa.jpg', { buttress: true, towers: [{ at: [-38, 2347], turn: -.5193, u: [-1.8, 5.9], v: [-1.9, 6.2], top: 25, crown: false }, { at: [-38, 2347], turn: -.5193, u: [-1.2, 4.9], v: [-1, 5.4], from: 25, top: 29.6, pinnacles: false }] }),
-  // Centretown United, Bank at Argyle, and its hall
+  // Centretown United, Bank at Argyle; the chapel at 254 Argyle
   w68588608: plain(wall('rubble', '8b8178', 'a59b90'), POINTED, '53585b', 'c Centretown United Church - 01.jpg', { buttress: true, towers: [{ at: [45, 1180], turn: -.3768, u: [-2, 4.8], v: [-1.6, 4.2], top: 19, pinnacles: false }] }),
-  w374382553: plain(wall('rubble', '8b8178', 'a59b90'), POINTED, '53585b', 'c Centretown United Church - 03.jpg'),
+  w374382553: plain(wall('brick', '6b3d34', 'e8e5de'), POINTED, '55504c', 'c 254 Argyle - 01.jpg'),
   // St. Peter's Lutheran, Sparks Street
   w68588692: plain(wall('rubble', 'ab9b77', 'bdb091'), POINTED, '5b5e60', 'c St Peter\'s Lutheran church Ottawa.jpg', { towers: [{ at: [-1121, 287], turn: -.5264, u: [-1.8, 4.1], v: [-2.8, 3.4], top: 15.5, pinnacles: false }] }),
   // Parkdale United and its hall
