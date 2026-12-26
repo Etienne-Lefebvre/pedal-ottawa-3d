@@ -96,6 +96,11 @@ export class People {
   /** A house that stands on the pavement: the first who bumps into it notes the place, and from then on people cross the road before they get there, or turn back if the other side is no better. */
   blocked(e, s, sd, dir) { const L = this.blocks.get(e * 2 + (sd > 0 ? 1 : 0)); if (L) for (const b of L) { const a = (b - s) * dir; if (a > -1.2 && a < 3) return true; } return false; }
   aside(p) { const w = this.blocked(p.e, p.s, -p.sd, p.dir) ? 0 : this.room(p.e, p.s, -p.sd); p.jam = 0; if (w) { p.sd = -p.sd; p.off = this.lane(w, p.dir * p.sd); p.room = w; p.hop = 1; p.no = 9; } else { p.dir = -p.dir; p.s += p.dir * 3; } }
+  /** The tables of a patio stand along the wall: whoever comes towards one moves over to the kerb in time. */
+  round(p, dt) {
+    const S = this.s; let o = null; for (const q of S.posts.near(p.x, p.z, 4.5)) { if (!(q[2] > .9)) continue; o ||= S.at(p.e, p.s); const f = ((q[0] - p.x) * o.dx + (q[1] - p.z) * o.dz) * p.dir; if (f < -1 || f > 4.5) continue;
+      const at = ((q[0] - o.x) * -o.dz + (q[1] - o.z) * o.dx) * p.sd - S.w[p.e] / 2; if (Math.abs(at - p.off) < 1.35) p.off += clamp(Math.max(.45, at - 1.35) - p.off, -1.4 * dt, 1.4 * dt); }
+  }
   /** Is anything about to drive over this spot? */
   danger(x, z, r = 15) { for (const v of this.cars || []) { const dx = x - v.x, dz = z - v.z; if (v.v > .5 && dx * dx + dz * dz < r * r && dx * Math.sin(v.yaw) - dz * Math.cos(v.yaw) > -2) return true; } const B = this.B0; if (B && this.bv > 1) { const dx = x - B.x, dz = z - B.z, f = dx * this.bf[0] + dz * this.bf[1]; if (f > -1 && f < 4 + this.bv * 1.6 && Math.abs(dx * -this.bf[1] + dz * this.bf[0]) < 3) return true; } return false; }
   /** Moves one person on. Speed is what the feet do, so nobody slides. */
@@ -108,6 +113,7 @@ export class People {
     else { // follow the pavement: a carrot a step and a half ahead
       if (p.lead) { p.lead = null; const q = S.nearest(p.x, p.z, 30, 6); if (!q) { p.gone = 1; return; } p.e = q.e; p.s = q.s; p.sd = (p.x - q.x) * -q.dz + (p.z - q.z) * q.dx > 0 ? 1 : -1; p.dir = Math.sin(p.yaw) * q.dx - Math.cos(p.yaw) * q.dz > 0 ? 1 : -1; p.off = clamp(q.d - S.w[q.e] / 2, .6, 4); }
       if (!p.hop && this.blocks.size && this.blocked(p.e, p.s, p.sd, p.dir)) this.aside(p);
+      if (d < 60 && !p.hop) this.round(p, dt);
       for (let i = 0; i < 4; i++) { const o = S.at(p.e, p.s), h = S.w[p.e] / 2 + p.off; tx = o.x - o.dz * h * p.sd; tz = o.z + o.dx * h * p.sd; const g = Math.hypot(tx - p.x, tz - p.z), al = ((tx - p.x) * o.dx + (tz - p.z) * o.dz) * p.dir; if (g > 1.5 && (p.hop || al > .9)) break; p.s += p.dir * (g > 1.5 ? 1.1 - Math.max(al, -2) : 1.7 - g); /* always some way ahead along the street: a point straight to the side can lie behind a wall */ if (p.s < 0 || p.s > S.len[p.e]) { this.turn(p); break; } }
       if (p.hop) { const g = Math.hypot(tx - p.x, tz - p.z), m = Math.min(1, 2.2 / (g || 1)); if (g < 1.7) p.hop = 0; else if (S.surface(p.x + (tx - p.x) * m, p.z + (tz - p.z) * m) === 0 && S.surface(p.x, p.z) > 0) { if ((p.hold = (p.hold || 0) + dt) < 9 && this.danger(p.x + (tx - p.x) / g * 3, p.z + (tz - p.z) / g * 3, 13)) { want = 0; face = Math.atan2(tx - p.x, p.z - tz); } } else p.hold = 0; }
       p.no = Math.max(0, (p.no || 0) - dt); if (!p.no && !p.hop && want) { p.no = .8; const cr = this.crossing(p), W = cr && (cr.wait || 0) + (p.team?.length || 1) <= 5 && this.kerbside(cr, p); if (W) { p.mode = 'cross'; p.at = cr; p.over = 0; p.hold = 0; p.a = W.a; p.b = W.b; p.no = 9; } else if (cr) { p.no = 9; } else if (this.rnd() < .012 && d < 60 && !p.C.tags?.includes('run')) { const o = S.at(p.e, p.s), y = Math.atan2(-o.dz * p.sd, -o.dx * p.sd), q = { x: p.x + Math.sin(y) * 1.1, z: p.z - Math.cos(y) * 1.1 }; if (S.resolve(q, .55)) { p.mode = 'stand'; p.home = [q.x, q.z, y]; p.until = this.clock + 5 + this.rnd() * 9; p.stare = y; } } }
