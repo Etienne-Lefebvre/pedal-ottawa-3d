@@ -11,6 +11,8 @@ import { SEEN } from '../js/seen-walls.js';
 import { lookOf } from '../js/look.js';
 import { mainHeight } from '../js/building-shapes.js';
 import { corrected } from '../js/newer-buildings.js';
+import { clearHeight } from '../tools/clear-heights.mjs';
+import { readSurvey } from '../tools/survey-heights.mjs';
 import { read } from '../next/tools/ldn.mjs';
 
 const DATA = new URL('../next/data/', import.meta.url), open = (name) => read(fs.readFileSync(new URL(name, DATA)));
@@ -81,10 +83,12 @@ test('every building that was looked up arrives with its walls, storeys and roof
 
 test('buildings are as high as the survey says', compared, () => {
   let off = 0, seen = 0;
+  const { at } = readSurvey(); // a small house under a tree is as high as its own roof, not as the tree (tools/clear-heights.mjs)
   for (const b of CITY_DATA.buildings) {
     if (!(b.ring?.length >= 6)) continue;
     const r = b.ring, area = Math.abs(r.reduce((s, v, i) => i % 2 ? s : s + v * r[(i + 3) % r.length] - r[(i + 2) % r.length] * r[i + 1], 0)) / 2, better = corrected(b.id, r, b.kind, area, b.heightSource);
-    const m = find(b), want = better ? better.h : b.parts ? mainHeight(b.parts) : b.h || (b.levels || 6) * 3.4;
+    const own = !better && b.heightSource === 'hrdem' ? clearHeight({ ...b, area }, at) : null;
+    const m = find(b), want = better ? better.h : own !== null ? own : b.parts ? mainHeight(b.parts) : b.h || (b.levels || 6) * 3.4;
     if (m === undefined) { off++; continue; }
     seen++;
     let top = 0;
