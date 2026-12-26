@@ -10,13 +10,13 @@ const OLD = new Set(['soho', 'covent', 'fitzrovia', 'marylebone', 'borough', 'wa
 
 /** Called once by finish(), with the same answer each time, so that the wall, its mouldings and its far version agree. */
 export function aged(L, f) {
-  const p = f.plot; if (!p || p.seed === undefined) return L; const r = k => hash(p.seed, 900 + k), told = p.color !== undefined, brick = L.wall === 'stock' || L.wall === 'red', low = f.H < 17 && f.W < 16; L.dirt = clamp((L.dirt ?? .5) * (.5 + .95 * r(1)), .04, 1);
-  if (brick) { const red = L.wall === 'red'; if (!told && low && OLD.has(p.district) && r(2) < (red ? .05 : .1)) { L.bare = L.color; L.wall = 'painted'; L.color = PAINTED[Math.floor(r(3) * PAINTED.length)]; L.dirt *= .8; L.trim = mix(L.trim ?? L.color, L.color, .5); } else L.color = tone(mix(dull(L.color, red ? .5 : .42), (red ? RED : STOCK)[Math.floor(r(4) * 5)], .5 * r(5)), (told ? .94 : .86) + (told ? .12 : .3) * r(6)); }
-  else if (L.wall === 'stucco') L.color = tone(mix(L.color, [0xd9d3c4, 0xcfd0cb, 0xe9e5da, 0xd8c9ab][Math.floor(r(4) * 4)], .4 * r(5)), .9 + .12 * r(6));
-  else if (L.wall === 'stone' || L.wall === 'smooth') L.color = tone(mix(L.color, r(4) < .5 ? 0xb7ab93 : 0xb9b9b4, .35 * r(5)), .9 + .14 * r(6));
+  const p = f.plot; if (!p || p.seed === undefined) return L; const r = k => hash(p.seed, 900 + k), told = p.color !== undefined, stray = p.known ? .15 : p.look ? .4 : 1 /* how far it may stray from its own colour: hardly, where that was read off a photograph */, brick = L.wall === 'stock' || L.wall === 'red', low = f.H < 17 && f.W < 16; L.dirt = clamp((L.dirt ?? .5) * (.5 + .95 * r(1)), .04, 1);
+  if (brick) { const red = L.wall === 'red'; if (!told && low && OLD.has(p.district) && r(2) < (red ? .05 : .1)) { L.bare = L.color; L.wall = 'painted'; L.color = PAINTED[Math.floor(r(3) * PAINTED.length)]; L.dirt *= .8; L.trim = mix(L.trim ?? L.color, L.color, .5); } else L.color = tone(mix(dull(L.color, red ? .5 : .42), (red ? RED : STOCK)[Math.floor(r(4) * 5)], .5 * r(5) * stray), (told ? .94 : .86) + (told ? .12 : .3) * r(6)); }
+  else if (L.wall === 'stucco') L.color = tone(mix(L.color, [0xd9d3c4, 0xcfd0cb, 0xe9e5da, 0xd8c9ab][Math.floor(r(4) * 4)], .4 * r(5) * stray), .9 + .12 * r(6));
+  else if (L.wall === 'stone' || L.wall === 'smooth') L.color = tone(mix(L.color, r(4) < .5 ? 0xb7ab93 : 0xb9b9b4, .35 * r(5) * stray), .9 + .14 * r(6));
   if (L.wall === 'red' && !told) { const buff = c => { const a = c >> 16, b = c & 255; return a && (a - b) / a > .26 ? mix(c, [0xb59d88, 0xa98d78, 0xbba995][Math.floor(r(13) * 3)], .55) : c; }; L.trim = buff(L.trim ?? 0xc9c2b2); for (const q of L.floors) if (q.color !== undefined && q.wall === 'smooth') q.color = buff(q.color); } // terracotta that has stood in smoke for a century is buff or dusty pink, not orange
   if (L.trim !== undefined) L.trim = tone(dull(L.trim, .3), .9 + .12 * r(7)); if (L.frame !== undefined) L.frame = (L.frame >> 8 & 255) > 150 ? mix(L.frame, r(8) < .3 ? 0xcfc8b4 : 0xf0efe9, .5 * r(9)) : L.frame;
-  for (const q of L.floors) if (q.color !== undefined && q.wall === 'stucco') { q.color = tone(mix(q.color, r(10) < .25 ? [0x3a4145, 0x6f7a7a, 0xb8bdb6, 0xc9bb9c][Math.floor(r(11) * 4)] : q.color, .75), .92 + .1 * r(12)); } return L;
+  for (const q of L.floors) if (q.color !== undefined && q.wall === 'stucco') { q.color = tone(mix(q.color, stray === 1 && r(10) < .25 ? [0x3a4145, 0x6f7a7a, 0xb8bdb6, 0xc9bb9c][Math.floor(r(11) * 4)] : q.color, .75), .92 + .1 * r(12)); } return L;
 }
 
 /** The first names on the sheet that belong to an estate agent, for the boards. */
