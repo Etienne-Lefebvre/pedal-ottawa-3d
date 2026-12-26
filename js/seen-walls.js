@@ -270,7 +270,7 @@ w162804680 | concrete:a8a698 L11 b4 w2.4x1.8 blank:sw.ne bal:x rail:panel | k 29
 w31813340 | buff:b5876a L14 b3.4 w1.9x1.7 bal:x.x rail:bars slab:e5dcc8 | k 147170679 | 429 Somerset Street West
 w167468371 | brick:8a5a48 L4 piers b2 w.8x2.4 d.3 | k 143913395 | 441 MacLaren Street
 w31813288 | brick:6f655c L18 b3 w1.6x1.5 bal:x..x rail:panel rc:b5ada0 | k 53156824 | 395 Somerset Street West
-w264220226 | stone:a59a92 L6 bands b8 w7x1.6 p7x1 | k 166740547 | 359 Kent Street
+w264220226 | stone:b8aa91 L6 bands b8 w7x1.6 p7x1 / sw brick:8f5e4a bands b8 w7x1.6 p7x1 | https://taggart.ca/offices-for-lease/ | 359 Kent Street
 w31813292 | brick:a86f50 L9 b2.7 w1x1.5 p2x1 | k 56044235 | 400 Cooper Street
 w167410343 | brick:8f4f42 L6 b3.6 w1.6x1.8 bal:.xx rail:bars glazed | k 15203657 | 415 Gilmour Street
 w258419107 | concrete:b5aea2 L8 b5 w3.6x1.7 p3x1 | k 52004410 | 21 James Street
@@ -938,7 +938,6 @@ w68586181 | panel:7d8286 L1 b5 w4.4x3.4 cornice:b5b8ba | k 48357689 | Metro, 50 
 w300976572 | brick:7a3a34 L2 bands b5 w5x1.7 d.1 | k 16935517 | commercial
 w319340907 | brick:7a3c30 L3 b3.2 w1.4x1.8 roof:5a9a88 | k 16935407 | 2 Beechwood Avenue
 w458608125 | brick:8a4c30 L3 b4 w1.2x1.3 | k 16109893 | 297 Crichton Street
-w1204686454 | stucco:8a8c84 L2 b4 w1.4x1.3 | k 101634015 | apartments
 w68588399 | buff:8f8060 L3 bands b5 w5x1.6 d.1 | k 12103881 | 255 Rue Saint-Rédempteur
 w477886702 | stucco:8f9468 L2 b3.6 w1.1x1.8 trim:e0dccb roof:8a7464 | k 294238547 | 185 Rue Laval
 w116045978 | siding:d0d8d2 L2 b5 w1.2x1.1 | k 12103932 | 172 Rue Dollard-Des Ormeaux
@@ -2571,5 +2570,118 @@ w620210008 | brick:8a4636 L4 b3.4 w2.3x2.3 fr:17191b glass:3a444a up4:metal-2628
 w481793780 | brick:8a4636 L4 b3.4 w2.3x2.3 fr:17191b glass:3a444a up4:metal-26282b roof:9a9c9e | c Downtown Ottawa Aug 2026.jpg | apartments that replaced a row of houses on Empress Avenue North
 w620210016 | brick:8a4636 L4 b3.4 w2.3x2.3 fr:17191b glass:3a444a up4:metal-26282b roof:9a9c9e | c Downtown Ottawa Aug 2026.jpg | apartments that replaced a row of houses on Empress Avenue North
 r19545068 | concrete:b9b4aa L4 bands b5.4 w5x1.9 d.6 glass:26282a fr:8f8d88 same | f sopJyZeWhFBtnzIRGuxLxdJ0 | Parking garage of the new Civic hospital, Dows Lake
+w68665274 | buff:8a6c50 L21 b3.2 w1.7x1.6 bal:xx. rail:bars rc:9c5348 slab:b5a68c fr:ded9cc / ends siding:d6d0c2 b5 w1.3x1.4 fr:ded9cc | https://www.cbc.ca/news/canada/ottawa/donald-street-fire-1.4942309 | 251 Donald Street
+w264549128 | concrete:e2e0d9 L7 piers b4.6 w3.6x1.6 p2x1 in:a59d91 fr:ecebe6 bal:..x rail:panel rc:85827a slab:d5d2ca | https://www.ctvnews.ca/ottawa/article/firefighters-extinguish-fire-on-sandy-hill-balcony/ | Sandy Hill Manor, 225 Wilbrod Street
+w1204686454 | metal:d3d6d9 L15 b3 w1.9x1.8 fr:e8eaec bal:xx.. rail:glass rc:d8dcdf g4.6 low2:brick-a04a34 / s.sw brick:a04a34 b3 w1.3x1.8 fr:dfe2e4 bal:...x rail:glass rc:d8dcdf | f 6suZ91BXCxNn2xgW8cmvZSL1 | Éléonore, 225 rue Laurier
+w1431502841 | panel:dcdcd8 L13 b3.2 w1.9x2 fr:3a3c40 bal:x.. rail:glass rc:c5cacd slab:b8b8b5 low2:panel-2f343c up13:panel-4a4038 | f 6suZ91BXCxNn2xgW8cmvZSL1 | Le Champlain, behind the Éléonore on the same photograph
+w1204686455 | panel:bdb4a5 L12 grid b3.4 w2.6x2 d.4 fr:3a3632 bal:x.. rail:glass g4.5 glazed | https://gatineau.ca/upload/avis_publics/2021921125526_-372869132_16_-_401__rue_champlain.pdf | Loggia sur le Parc, 401 rue Champlain, after the drawing in the City of Gatineau's notice
+w1581345349 | buff:e6e2d8 L6 b3.2 w1.5x1.9 fr:6a6a68 g4.4 glazed low1:panel-8a5a40 / ends glass:8fa09c L6 b1.6 fr:8a5a40 | https://www.gatineau.ca/upload/avis_publics/20241029135146_1329229801_259_et_279__boulevard_alexandre-tach%C3%A9.pdf | Student residence of the Université du Québec, after the drawing in the City of Gatineau's notice
+w1271829097 | panel:dcdedc L25 grid b3.6 w2.9x2.3 d.3 fr:2e3336 bal:.x. rail:glass inset | https://ottawa.ctvnews.ca/leasing-now-open-for-zibi-rental-building-in-ottawa-1.6683034 | Voda, Zibi's tower on Chaudière Island
+w1271829098 | metal:8c3a40 L5 b3.2 w1.3x3.3 s.2 fr:2a2628 g4.6 glazed cap:2a2628 | https://teeplearch.com/?p=5433 | Zibi Block 207, dark red metal over a glass foot
+w1126535585 | buff:6e6862 L11 b3 w1.8x1.8 fr:2c2c2e bal:.x.x rail:glass g4.4 glazed | https://renx.ca/index.php/zibi-continues-to-grow-two-more-res-towers-to-lease-up | Aalto II, Zibi, after the builder's drawing
+w637642711 | panel:44484c L6 b3 w1x2.2 fr:d8dadc bal:..xx rail:glass g4.8 glazed cap:c4552e | https://allthingshome.ca/about/article/zibi-launches-on-the-gatineau-side/ | O, Zibi, after the builder's drawing
+w853574817 | brick:96523c L6 b3.4 w2.4x1.8 p2x1 fr:33363a bal:..x inset rail:bars g4.8 glazed low1:stone-b9ab98 up6:panel-4a4e54 | https://regionalgroup.com/?p=4411 | Milieu, 6 Oblats Avenue
+w1089949779 | panel:42464c L10 b2.6 w1.5x2.3 fr:26282c low3:brick-8c4a3a g4.6 glazed cap:e4e4e0 | https://ebcinc.com/?p=5745 | 545 Rideau Street, after the builder's drawing
+w1056537121 | siding:8f4b3a L5 piers b4.6 w2.3x1.7 p2x1 in:8d847c fr:2a2a2c low1:stone-d0cabf | https://property.ca/ottawa/29-robinson-avenue-ottawa | Recital, 19 Robinson Avenue, after the builder's drawing
+w1056536866 | siding:8f4b3a L5 piers b4.6 w2.3x1.7 p2x1 in:8d847c fr:2a2a2c low1:stone-d0cabf | https://property.ca/ottawa/29-robinson-avenue-ottawa | Recital, 29 Robinson Avenue, after the builder's drawing
+w1585721303 | siding:8f4b3a L5 piers b4.6 w2.3x1.7 p2x1 in:8d847c fr:2a2a2c low1:stone-d0cabf | https://property.ca/ottawa/29-robinson-avenue-ottawa | Recital, 134 Robinson Avenue, after the builder's drawing
+w1298616591 | panel:403c3b L1 plain cap:6a6a68 roof:66704a | f nnJCPm9jBS5LgLi5FQuLXCAS | Tunney's Pasture Energy Centre: dark slopes under a garden
+w1282487454 | metal:54483f L1 plain roof:8c8e8a | https://www.stantec.com/en/news-media/2026/ottawa-district-energy-modernization-celebrates-ribbon-cutting.html | Cliff Energy Centre: a curtain of dark metal under a terrace
+w591281537 | buff:c7a956 L2 b3 w2.6x1.9 p1x2 in:7391ab fr:e6e6e2 | f Sm5byDkzUnK5lWFPzF3xG0ax | École Louise-Arbour, 175 Beech Street
+w237109086 | stucco:75604e house porch1 wide paint:3a3630 gable:75604e | f 2qUTCL7KVWuW0dop15YzDxzE | Golden Ox, 422 Preston Street
+w380490934 | brick:9a969f L2 b3 w1x1.7 cornice:98a5ae fr:d8dce0 | f WN8PEnba0FaCYyFUY8m90gCc | 69 Holland Avenue
+w380490910 | siding:b7c6d0 L2 b2.6 w1x1.9 fr:e4e8ea cornice:c8d4db | f WN8PEnba0FaCYyFUY8m90gCc | 71 Holland Avenue
+w380490942 | brick:7c3c38 L3 b3.6 w2.3x1.2 fr:e6e6e2 | f WN8PEnba0FaCYyFUY8m90gCc | 75 Holland Avenue
+w1263351308 | buff:e4e3df L11 b2.6 w1.3x2.2 in:26282e fr:1e2024 bal:...x rail:bars rc:55585c | https://gatineau.ca/upload/avis_publics/20201221194520_1591382136_11_-_304-310__boulevard_saint-joseph.pdf | Bloome, 308 boulevard Saint-Joseph, after the drawing in the City of Gatineau notice
+w1519226082 | stone:cdc6bc L14 b3.2 w2.1x2 fr:2a2c30 bal:..x. rail:glass bd1.6 low1:stone-b9b0a4 / n.s panel:33363c b3 w2.4x2.2 bal:.x. rail:glass | https://www.districtrealty.com/residential-leasing/the-lennox-90-champagne-ave/ | The Lennox, 90 Champagne Avenue South, after the owner's drawing
+w1338938023 | stone:d2cabb L1 plain blank:n.e.s.w roof:7d8f5f | https://www.constructioncanada.net/?p=72877 | Gatineau Energy Centre, mostly below ground, after the drawing
+w264397147 | concrete:b7b0a2 L12 b4 w3x2.1 bal:x rail:bars rc:3c3a38 slab:cfcabc bd1.6 fr:2c2a28 low2:stone-cdc3ae g5 | https://paramountapts.com/location/the-carson/ | The Carson, 141 Cooper Street
+w68587095 | render:e6dfca L12 b4.2 w3.4x2 bal:x rail:panel rc:e9ebf0 slab:bdb8ae bd1.6 fr:3a3a3c low1:brick-3c3c44 g4 glazed | https://paramountapts.com/location/rideau-park-apartments/ | Rideau Park Towers, 1801 Frobisher Lane
+w167468118 | concrete:bdb8ac L20 bands b5.2 w4.6x1.5 p4x1 bal:xx.. rail:panel rc:c6c2b8 fr:2e2a28 bd1.4 | https://paramountapts.com/location/centretown-place/ | Centretown Place, 400 Slater Street
+w321903566 | brick:96492f L3 b4 w2.6x1.4 p3x1 trim:d8d4c8 cornice:e6e6e2 fr:e8e8e4 same | https://paramountapts.com/location/acadia-apartments/ | Acadia Apartments, 374 Lafontaine Avenue
+w458000567 | stucco:c4b7a0 L2 house porch1 paint:3f4456 fr:3f5668 gable:c4b7a0 | https://taggart.ca/offices-for-lease/ | 444 MacLaren Street
+w131639111 | buff:cfa869 L8 piers b3 w1.8x1.9 in:403e3c fr:4a4c50 cornice:b38e54 low1:stone-cdc8bc g4.6 glazed | https://www.capitalmodern.ca/modern-places/savoy-hotel | ARC The Hotel, 140 Slater Street, once the Savoy
+w59377356 | concrete:b9ad97 L14 grid b2.9 w1.6x1.8 d.5 fr:2c2a28 g5 glazed | https://www.capitalmodern.ca/modern-places/219-laurier-ave-west | 219 Laurier Avenue West
+w258419395 | concrete:d6ccb6 L5 grid b3 w1.6x1.6 d.4 fr:2e2e30 g4.6 columns | https://www.capitalmodern.ca/modern-places/kent-medical | Kent Medical Building, 381 Kent Street
+w40836248 | stone:cfc4ad L6 b3.2 w1.6x2.5 p2x2 fr:5e4844 trim:ddd4c0 cornice:d9d0bb | https://www.capitalmodern.ca/modern-places/wellington-building-addition | Wellington Building, 180 Wellington Street
+w167816507 | concrete:c0b5a3 L4 grid b3.3 w2x2.7 d.5 fr:34343a g5.4 columns | https://www.capitalmodern.ca/modern-places/podium-building | Podium Building, 300 Sparks Street
+w68710212 | concrete:c6b99d L7 bands b6 w5.4x1.1 p4x1 s1.3 fr:2e2a28 | https://www.capitalmodern.ca/modern-places/colonel-by-hall | Colonel By Hall, University of Ottawa
+w55411723 | render:e4e4e1 L7 piers b5.4 w4.8x1.8 p4x1 in:62656c fr:e0e0dd g4.4 | https://www.capitalmodern.ca/modern-places/116-lisgar | 116 Lisgar Street
+w257836314 | brick:8c4c30 L13 b4 w2.4x1.8 bal:x rail:panel rc:dad7cc slab:d0ccc0 fr:4a3c34 / ends brick:8c4c30 b7 w.9x1.2 | https://www.capitalmodern.ca/modern-places/the-elphin | The Elphin, 370 Metcalfe Street
+w264388282 | stone:aaa291 L3 piers b3.2 w2.2x2.6 p2x2 in:8e9088 fr:33393a cornice:b0a897 g5 glazed | c 109 Bank - Albert - 04.jpg | 109 Bank Street, once Ottawa Hydro
+w264535157 | brick:bdb9b0 L4 b2.4 w1.1x1.9 p1x2 arch fr:3c3a38 trim:d6d3ca cornice:c9c6bd glazed | c 109-117 Bank St, Ottawa.jpg | 111 to 117 Bank Street
+w584817954 | brick:a3543a L3 b2.3 w1x1.8 arch fr:33302e cornice:3e302a glazed | c 131-157 Bank Street.jpg | 133 to 157 Bank Street
+w584817955 | brick:a3543a L3 b2.3 w1x1.8 arch fr:33302e cornice:3e302a glazed | c 131-157 Bank Street.jpg | 133 to 157 Bank Street
+w249207941 | brick:a8563a L3 b2.5 w1.1x1.9 arch fr:33302e cornice:8f8a82 glazed | c 131-157 Bank Street.jpg | 133 to 157 Bank Street
+w584817956 | brick:b0603e L3 b2.3 w1x1.8 lintel fr:e4e2dc cornice:3e302a glazed | c 131-157 Bank Street.jpg | 133 to 157 Bank Street
+w584817957 | brick:b0603e L3 b2.3 w1x1.8 lintel fr:e4e2dc cornice:3e302a glazed | c 131-157 Bank Street.jpg | 133 to 157 Bank Street
+w584817958 | brick:a85a3c L3 b2.3 w1x1.8 lintel fr:33302e cornice:3e302a glazed | c 131-157 Bank Street.jpg | 133 to 157 Bank Street
+w584817959 | brick:a85a3c L3 b2.3 w1x1.8 lintel fr:33302e cornice:3e302a glazed | c 131-157 Bank Street.jpg | 133 to 157 Bank Street
+w265138075 | brick:8c4a38 L3 b2.3 w1x1.8 lintel fr:33302e cornice:3e302a glazed | c 131-157 Bank Street.jpg | 133 to 157 Bank Street
+w249207712 | brick:a64c36 L3 b3.6 w1.1x1.8 arch fr:6f7478 trim:9c4a34 cornice:a04a34 low1:panel-4a3a34 glazed | c 132 Bank - Slater.jpg | 132 Bank Street
+w264789614 | render:cfcfca L4 b6.6 w5.4x2.2 p4x2 fr:4a4c4e trim:c4c4be glazed | c 200 Sparks St, Ottawa - 03.jpg | 200 Sparks Street
+w264389422 | render:cfcdc8 L2 b2.2 w1.8x1.5 fr:44464a glazed | c 203-209 Bank Street.jpg | 203 Bank Street
+w244374662 | brick:6a4438 L3 b3 w1x1.8 lintel fr:dcdcd8 trim:8a6a5c cornice:4a322a glazed | c 211 Bank Street.jpg | 211 Bank Street
+w617651266 | brick:8a4736 L2 b3.8 w1.1x1.9 fr:dcdcd8 cornice:3a2e2a glazed | c 219 Bank St.jpg | 213 Bank Street
+w131908854 | brick:ae6440 L3 b3.6 w2.4x2.4 p3x2 arch fr:4c5054 trim:c4bfb2 cornice:c9c4b8 glazed | c 219 Bank St.jpg | 217 Bank Street
+w765258650 | render:dcdbd6 L3 b2 w.9x2 fr:3a3a3c cornice:2e2e30 glazed | c 219 Bank St.jpg | 219 to 227 Bank Street
+w131908846 | render:dcdbd6 L3 b2 w.9x2 fr:3a3a3c cornice:2e2e30 glazed | c 219 Bank St.jpg | 219 to 227 Bank Street
+w264388285 | stone:b8af9c L5 b3.2 w1.5x1.6 p3x1 fr:e0ded6 trim:55565a cornice:b4ab98 g4.6 glazed | c 220 Sparks St, Ottawa.jpg | 220 Sparks Street, at Bank Street
+w131908191 | brick:9c4c36 L3 b3.2 w1.3x2 fr:46545a trim:8a4232 cornice:33282a glazed | c 243-249 Bank St.jpg | 243 to 249 Bank Street
+w131908188 | panel:72737c L7 bands b4.4 w3.8x1.4 p5x1 fr:e2e2e2 g4.4 glazed blank:nw.se | c 243-249 Bank St.jpg | Imperial Building, 251 Bank Street
+w131639574 | concrete:d0cbc0 L11 b5 w3.8x2 bal:x rail:panel rc:4c5259 slab:d2cec4 bd1.6 fr:3a3a3c / ends concrete:d0cbc0 plain | c 250-252 Lisgar St, Ottawa.jpg | 258 Lisgar Street
+w131639131 | brick:6c7379 L4 bands b5 w4.4x1.5 p4x1 fr:d4d4d4 glazed | c 271-277 Bank St.jpg | 271 Bank Street
+w310452098 | brick:a5583a L2 house porch1 gable:a5583a heads:arch paint:7a4a34 | c 287 Lisgar St, Ottawa.jpg | 281 Lisgar Street
+w131639135 | brick:8c4a34 L1 piers b4 w1.9x3.8 p2x3 s1.4 in:a8946f trim:c0a87e cornice:c0a87e fr:4a463e same | c 294 Bank Street.jpg | 294 Bank Street, once the Bank of Montreal
+w585000496 | buff:a87f55 L2 b2.6 w1.5x2.2 fr:cfd6dc trim:8a3b33 cornice:7e322c g4.6 glazed | c 301-305 Bank Street.jpg | 301 to 305 Bank Street
+w131639134 | brick:8a4c38 L2 b2.6 w1.5x2 fr:2c2c2e trim:b89a6a cornice:b89a6a g4.6 glazed | c 301-305 Bank Street.jpg | 307 Bank Street
+w460109608 | render:9ea1a3 L2 b6 w5x1.4 p3x1 fr:2c3238 low1:panel-26313c glazed | c 323 Bank Street - 02.jpg | 323 Bank Street, north part
+w305170192 | brick:a8653e L2 b11 w4.6x2.8 p3x2 s1.6 arch fr:8f6236 trim:d0a080 cornice:d3aa90 g4.5 glazed | c 323 Bank Street - 04.jpg | Barrymore's, 323 Bank Street
+w305170066 | buff:b39a6c L2 b2.6 w1.2x2 fr:35616a cornice:4a4038 low1:stone-cfccc4 glazed / se stucco:e3d3ac b3.4 w1.2x1.9 fr:3a7f8c | c 359-363 Bank Street.jpg | 359 to 363 Bank Street
+w458001162 | brick:b04a30 L2 b4.6 w2.2x2.2 p2x2 arch fr:2c2a28 cornice:5c3028 low1:panel-2e2e32 glazed | c 365-375 Bank Street.jpg | 365 to 375 Bank Street
+w460109610 | panel:b4bcc0 L2 bands b6 w5x1.5 p3x1 fr:3a3c40 glazed | c 391 Bank Street - 03.jpg | 391 Bank Street
+w460109611 | brick:7e4034 L1 cornice:2e2e30 glazed | c 395 Bank Street.jpg | 395 Bank Street
+w460440205 | brick:a8553a L2 b3.4 w1.2x1.6 arch fr:e4e0d8 cornice:33302e low1:panel-33363c glazed | c 425 Bank Street.jpg | 425 Bank Street
+w313342274 | stucco:c8875c L3 b3 w1.1x1.9 fr:dcdce2 roof:4a342c low1:panel-2c2c32 glazed | c 430 Bank St, Ottawa.jpg | 434 Bank Street
+w375748979 | brick:5e302b L3 b5 w2.4x2.2 p3x2 arch fr:e4e4e0 trim:6a3a32 cornice:7a6a5c glazed | c 430 Bank St, Ottawa.jpg | 432 Bank Street
+w621042829 | brick:b8362c L4 b2.3 w1.3x1.8 fr:cfdfe8 trim:d8867a cornice:2c2426 glazed | c 430 Bank St, Ottawa.jpg | 428 Bank Street
+w460440206 | metal:b3a98c L1 cornice:a89e82 glazed | c 455 Bank Street - 01.jpg | 451 Bank Street
+w460440207 | panel:d2d2d0 L2 b5.2 w4.6x2 p4x1 fr:5a5c60 glazed | c 455 Bank Street - 01.jpg | 455 Bank Street
+w257710222 | buff:7a5f3c L4 b4.6 w1.6x2 p2x2 fr:ecece8 trim:c8c0b0 lintel same | c CFMS DSC 0005 (4980925251).jpg | The Wallace, Elgin Street
+w257836095 | brick:a5553c L3 b3.4 w1.4x2.1 fr:e6e4dc trim:b9b2a4 lintel bal:...x rail:bars rc:d8cdb4 slab:d8cdb4 same | c CFMS DSC 0006 (4980922995).jpg | Queen Mary Apartments, Elgin Street
+w257710776 | brick:8f4a3c L3 b3 w1.3x1.8 fr:e8e8e6 trim:c4a894 cornice:c8c4ba same | c CFMS DSC 0066 (4981428198).jpg | The Waverley, Elgin Street
+w257710775 | brick:6c3c38 L2 b4 w1.4x2.2 p2x2 fr:eaeae6 trim:2c6a48 cornice:cdb08c glazed | c CFMS DSC 0066 (4981428198).jpg | 336 Elgin Street
+w31813278 | concrete:dedcd6 L12 b4 w2.8x2 bal:x rail:panel rc:e4e2dc slab:e0ded6 fr:4c4c4c | c CFMS DSC 0059 (4981441014).jpg | The Business Inn, 180 MacLaren Street
+w257711073 | brick:96523e L3 b2.8 w1.2x2 fr:e4e4e0 trim:bdae9a lintel same | c CFMS DSC 0068 (4981421154).jpg | 351 to 361 Elgin Street
+w257711134 | stone:a9a7a2 L1 piers b3.6 w1.8x3.8 p2x3 s1.2 in:8f8d88 cornice:b0aea8 same | c CFMS DSC 0070 (4980811763).jpg | 366 Elgin Street, once a bank
+w257711172 | brick:5f4336 L2 b3.6 w1.7x1.7 fr:dcdcd8 glazed | c CFMS DSC 0071 (4981416858).jpg | 340 Elgin Street
+w257711178 | brick:5c3d33 L2 b3 w1.7x1.6 p2x1 fr:2e2a28 glazed | c CFMS DSC 0071 (4981416858).jpg | 342 to 346 Elgin Street
+w257835795 | buff:8a7452 L4 b3.4 w1.4x1.9 p2x2 fr:e8e8ea trim:cfc8b8 cornice:d8d2c4 lintel same | c CFMS DSC 0048 (4981465350).jpg | Annedale Court, Elgin Street
+w257845745 | buff:5f4a38 L4 b3.6 w1.6x2 fr:e8e8e4 trim:bdb4a2 lintel low1:stone-b4ac9e same | c CFMS DSC 0014 (4981515498).jpg | Park Square, Elgin Street
+w257836096 | brick:8a4238 L3 b3.2 w1.3x2 fr:d8d2c4 trim:a89e90 lintel same | c CFMS DSC 0041 (4981474332).jpg | beside Queen Mary Apartments, Elgin Street
+w257697575 | brick:52403a L1 cap:cfd0cc glazed | c CFMS DSC 0082 (4980792953).jpg | the bank at Elgin and Somerset
+w257845746 | brick:74463a L3 b3 w1.1x1.7 fr:e8e8e4 porch2 paint:8d97a6 roof:4a4b4f same | c Elgin - Argyle.jpg | 437 to 443 Elgin Street
+w543217643 | brick:74463a L3 b3 w1.1x1.7 fr:e8e8e4 porch2 paint:8d97a6 roof:4a4b4f same | c Elgin - Argyle.jpg | 437 to 443 Elgin Street
+w543217644 | brick:74463a L3 b3 w1.1x1.7 fr:e8e8e4 porch2 paint:8d97a6 roof:4a4b4f same | c Elgin - Argyle.jpg | 437 to 443 Elgin Street
+w543217645 | brick:74463a L3 b3 w1.1x1.7 fr:e8e8e4 porch2 paint:8d97a6 roof:4a4b4f same | c Elgin - Argyle.jpg | 437 to 443 Elgin Street
+w257845744 | brick:a85c3e L3 b3.4 w1.2x1.7 fr:e4e0d8 trim:b09a84 roof:2c2c2e same | c Elgin - Argyle.jpg | the row at Elgin and Argyle
+w543217638 | brick:a85c3e L3 b3.4 w1.2x1.7 fr:e4e0d8 trim:b09a84 roof:2c2c2e porch2 paint:c8b498 same | c Elgin - Argyle.jpg | the row at Elgin and Argyle
+w543217639 | brick:a85c3e L3 b3.4 w1.2x1.7 fr:e4e0d8 trim:b09a84 roof:2c2c2e porch2 paint:c8b498 same | c Elgin - Argyle.jpg | the row at Elgin and Argyle
+w543217640 | brick:a85c3e L3 b3.4 w1.2x1.7 fr:e4e0d8 trim:b09a84 roof:2c2c2e porch2 paint:c8b498 same | c Elgin - Argyle.jpg | the row at Elgin and Argyle
+w543217641 | brick:a85c3e L3 b3.4 w1.2x1.7 fr:e4e0d8 trim:b09a84 roof:2c2c2e porch2 paint:c8b498 same | c Elgin - Argyle.jpg | the row at Elgin and Argyle
+w257845927 | brick:8a3f36 L3 b3.6 w2.2x1.9 p3x1 fr:eceae4 trim:b8a48c bal:.x.. rail:bars rc:8a5048 same | c Elgin Street, Ottawa 20130907 112749.jpg | Holbrook, Elgin Street
+w131639532 | brick:8f4434 L2 plain cornice:5d7f86 g4.6 glazed | c Elgin Street, Ottawa 20130907 112944.jpg | The Elgin, once a cinema, 216 Elgin Street
+w131639531 | brick:8f4434 L2 plain cornice:5d7f86 g4.6 glazed | c Elgin Street, Ottawa 20130907 112944.jpg | The Elgin, once a cinema, 216 Elgin Street
+w617647298 | brick:9a5a40 L2 b3 w1x1.7 fr:3a3a3a trim:a8664c low1:render-c9c0ae | c Food truck Lisgar Bank - 01.jpg | Lisgar Street, behind Bank Street
+w249207943 | buff:b3935e L3 b5.4 w4.8x2.4 p4x1 fr:4a443c trim:d0b98c cornice:a58852 g5 glazed | c Jack Layton Building - 03.jpg | Jack Layton Building, 161 Bank Street
+w264198624 | render:d9d8d4 L2 b5.6 w5x3 p4x2 fr:6a6e70 g5 glazed | c L esplanade Laurier - podium.jpg | L'Esplanade Laurier, the lower part on Bank Street
+w87372258 | stone:b9b6ae L3 b7 w3x1 p3x1 s2 fr:4c463c trim:c4c4c2 same | c Lisgar Collegiate Institute South's Building.jpg | Lisgar Collegiate, South's Building
+w68588412 | stone:8b8373 L4 b4 w2x2.4 p2x2 arch fr:3a3a3a trim:a89e88 roof:b5b3ac same | c Lisgar Collegiate Institute east wing Ottawa.jpg | Lisgar Collegiate Institute
+w239931353 | brick:8a4038 L3 house porch1 gable:93a7b8 paint:e8ece8 heads:arch roof:3c4048 | c Magee House.jpg | HMCS Bytown officers' mess, 78 Lisgar Street
+w167815887 | panel:c9d0d0 b3.2 w2.6x2.2 bal:x.. rail:glass slab:dfe4e4 fr:7c8688 | c Metcalfe - Lisgar.jpg | Tribeca, 91 Nepean Street
+w264527835 | panel:d9dbdb L3 b5.4 w4.2x2.2 p4x1 fr:7fa3b8 g5.2 glazed | c Metcalfe - Lisgar.jpg | Lofts at Tribeca, 197 Lisgar Street
+w584817994 | brick:96402f L3 b3.4 w1.4x2.4 p1x2 fr:cfcac0 trim:8c5a48 cornice:6f8078 g4.6 glazed | c Somerset House - 01.jpg | Somerset House, 352 Somerset Street West
+w258419363 | brick:a04e38 L3 b3 w1.2x1.8 arch fr:3c3834 trim:8a4232 cornice:a83a34 low1:panel-b8322e glazed | c Staples - 403 Bank Street.jpg | 403 Bank Street
+w249206854 | buff:ae8756 L3 b3 w1.4x2.2 p2x2 fr:3a2c2a trim:c9a874 cornice:5e302c g4.8 glazed | c Sunburst Building - 01.jpg | Sunburst Building, 125 Bank Street
 `;
 export const SEEN = new Map(LINES.trim().split('\n').filter(Boolean).map((l) => { const [id, look, source, what = ''] = l.split('|').map((s) => s.trim()); return [id, { look, source, what }]; }));
