@@ -337,11 +337,11 @@ The user drew a red line on a map of Ottawa and asked for everything inside it. 
 | Where a wall comes from | Buildings |
 |---|---|
 | A model of its own, after photographs, outside the centre (`MORE_LANDMARKS`) | 13 and two sculptures. Of the Mint only the gate, of the Dominion Observatory only the dome, the stair tower and the door |
-| Described after a photograph: storeys, windows, balconies, ground floor, colours (`js/seen-walls.js`) | 2,716: 1,172 from KartaView, 564 from Wikimedia Commons, 180 from Fotoshi, 104 from the City's Heritage Register, 696 from pages of landlords, sellers, builders, architects and newspapers and from public notices of the City of Gatineau |
-| Walls, porch, paint and gable read off the City's photograph of the house (`js/heritage-houses.js`) | 2,753 |
+| Described after a photograph: storeys, windows, balconies, ground floor, colours (`js/seen-walls.js`) | 2,727: 1,172 from KartaView, 575 from Wikimedia Commons, 180 from Fotoshi, 104 from the City's Heritage Register, 696 from pages of landlords, sellers, builders, architects and newspapers and from public notices of the City of Gatineau |
+| Walls, porch, paint and gable read off the City's photograph of the house (`js/heritage-houses.js`) | 2,749 |
 | Kind of roof, dormers and gabled bays as the register names them (`js/heritage-roofs.js`), fitted to the federal survey | 3,172; 1,788 roofs changed, the others were right already or didn't agree with the survey |
 | Front towards the street of the address in OpenStreetMap | 38,219; 4,690 without an address towards the nearest street |
-| Surface and colour read off a street photo (`js/seen-houses.js`) | 1,096 houses |
+| Surface and colour read off a street photo (`js/seen-houses.js`) | 1,053 houses |
 | Like the photographed house it is built against | 550 houses |
 | **Assumed:** like one of the photographed houses near it, drawn by lot | about 32,000 houses |
 | Looked up earlier (`js/known-walls.js`), where no photograph was described since | 11 of the 183 |

@@ -35,12 +35,12 @@ and ironwork are simplified, and follow openly licensed photographs listed in
 [js/known-walls.js](js/known-walls.js). They come from [Capital Modern](https://capitalmodern.ca/), a few other sites and, for 126 buildings,
 mostly on Elgin, Bank and Lisgar, from photographs on Wikimedia Commons.
 
-**Described after a photograph:** the walls of 2,716 buildings all over the map, each with its photograph in [js/seen-walls.js](js/seen-walls.js):
-surface, colour, storeys, windows, balconies and ground floor. 1,172 of them come from street photos on [KartaView](https://kartaview.org), 564 from
+**Described after a photograph:** the walls of 2,727 buildings all over the map, each with its photograph in [js/seen-walls.js](js/seen-walls.js):
+surface, colour, storeys, windows, balconies and ground floor. 1,172 of them come from street photos on [KartaView](https://kartaview.org), 575 from
 Wikimedia Commons, 180 from Fotoshi ([list](tools/data/building-photos.md)), 104 from the City's Heritage Register and 696 from pages of landlords, sellers, builders, architects
-and newspapers and from public notices, of which some show a drawing, not a photo. 2,753 houses take their walls, porch and paint from the City of Ottawa's photograph of each in its
+and newspapers and from public notices, of which some show a drawing, not a photo. 2,749 houses take their walls, porch and paint from the City of Ottawa's photograph of each in its
 Heritage Register ([js/heritage-houses.js](js/heritage-houses.js)), and 3,172 the kind of their roof, with dormers and bays
-([js/heritage-roofs.js](js/heritage-roofs.js)). For another 1,096 houses only the surface and its colour were read off a
+([js/heritage-roofs.js](js/heritage-roofs.js)). For another 1,053 houses only the surface and its colour were read off a
 street photo ([js/seen-houses.js](js/seen-houses.js)).
 
 **Missing:** the City of Ottawa's lists end at the river. In Gatineau no sidewalk was measured, the kind of a tree isn't known, and no STO buses drive.

@@ -1,13 +1,14 @@
 # Photographs behind the walls of single buildings
 
 `js/seen-walls.js` and `js/more-churches.js` describe the walls of single buildings after photographs. Every line there names its own. Most are street photos from
-[KartaView](https://kartaview.org) (CC BY-SA 4.0, by its contributors), some are pages of landlords, sellers, builders and architects. These are the 382 from Wikimedia Commons
+[KartaView](https://kartaview.org) (CC BY-SA 4.0, by its contributors), some are pages of landlords, sellers, builders and architects. These are the 393 from Wikimedia Commons
 and the 180 from [Fotoshi](https://fotoshi.com), with the building each was looked at for. None of the photographs is copied into the project.
 `node tools/photo-credits.mjs` writes this list.
 
 ## Wikimedia Commons
 
 - 101 Bayswater Avenue: [Ottawa, Ontario - 101 Bayswater Avenue](https://commons.wikimedia.org/wiki/File:Ottawa%2C_Ontario_-_101_Bayswater_Avenue.jpg), Cantons-de-l'Est, CC BY-SA 4.0
+- 105 rue de l'Hôtel-de-Ville: [105, rue de l Hotel-de-Ville](https://commons.wikimedia.org/wiki/File:105%2C_rue_de_l_Hotel-de-Ville.jpg), Jeangagnon, CC BY-SA 4.0
 - 109 Bank Street, once Ottawa Hydro: [109 Bank - Albert - 04](https://commons.wikimedia.org/wiki/File:109_Bank_-_Albert_-_04.jpg), Jeangagnon, CC BY-SA 4.0
 - 11 Clemow Avenue: [Ottawa, Ontario - 11 Clemow Avenue](https://commons.wikimedia.org/wiki/File:Ottawa%2C_Ontario_-_11_Clemow_Avenue.jpg), Cantons-de-l'Est, CC BY-SA 4.0
 - 110 Clarence Street: [110 Clarence Street](https://commons.wikimedia.org/wiki/File:110_Clarence_Street.jpg), Jeangagnon, CC BY-SA 4.0
@@ -24,8 +25,10 @@ and the 180 from [Fotoshi](https://fotoshi.com), with the building each was look
 - 15-19 Lorne Avenue: [Ottawa, Ontario - 15-19 Lorne Avenue](https://commons.wikimedia.org/wiki/File:Ottawa%2C_Ontario_-_15-19_Lorne_Avenue.jpg), Cantons-de-l'Est, CC BY-SA 4.0
 - 156 Sparks Street: [156 Sparks - 01](https://commons.wikimedia.org/wiki/File:156_Sparks_-_01.jpg), Jeangagnon, CC BY-SA 4.0
 - 163-165 Bolton Street: [163-165 Bolton Street (2934929165)](https://commons.wikimedia.org/wiki/File:163-165_Bolton_Street_%282934929165%29.jpg), Reading Tom from Reading, UK, CC BY 2.0
+- 163-165 promenade du Portage: [163-165 promenade du Portage](https://commons.wikimedia.org/wiki/File:163-165_promenade_du_Portage.jpg), Jeangagnon, CC BY-SA 4.0
 - 172 O'Connor Street: [172 OConnor St, Ottawa - 03](https://commons.wikimedia.org/wiki/File:172_OConnor_St%2C_Ottawa_-_03.jpg), Jeangagnon, CC BY-SA 4.0
 - 174-176 King Edward Avenue: [Ottawa, Ontario - 174-176 King Edward Avenue](https://commons.wikimedia.org/wiki/File:Ottawa%2C_Ontario_-_174-176_King_Edward_Avenue.jpg), Cantons-de-l'Est, CC BY-SA 4.0
+- 175 promenade du Portage: [169 - 175 promenade du Portage](https://commons.wikimedia.org/wiki/File:169_-_175_promenade_du_Portage.jpg), Jeangagnon, CC BY-SA 4.0
 - 175, rue Champlain: [175, rue Champlain](https://commons.wikimedia.org/wiki/File:175%2C_rue_Champlain.jpg), Jeangagnon, CC BY-SA 4.0
 - 176 King Edward Avenue: [174-176 King Edward Ave, Ottawa](https://commons.wikimedia.org/wiki/File:174-176_King_Edward_Ave%2C_Ottawa.jpg), Earl Andrew, CC BY-SA 4.0
 - 18 Clemow Avenue: [Ottawa, Ontario - 18 Clemow Avenue](https://commons.wikimedia.org/wiki/File:Ottawa%2C_Ontario_-_18_Clemow_Avenue.jpg), Cantons-de-l'Est, CC BY-SA 4.0
@@ -151,7 +154,6 @@ and the 180 from [Fotoshi](https://fotoshi.com), with the building each was look
 - 562 Booth Street: [562 Booth Street, Ottawa (20140919-IMG 9872-HDR)](https://commons.wikimedia.org/wiki/File:562_Booth_Street%2C_Ottawa_%2820140919-IMG_9872-HDR%29.jpg), Matti Blume, CC BY-SA 4.0
 - 6 McLeod Street: [Ottawa, Ontario - 6 McLoed Street](https://commons.wikimedia.org/wiki/File:Ottawa%2C_Ontario_-_6_McLoed_Street.jpg), Cantons-de-l'Est, CC BY-SA 4.0
 - 625 Somerset Street West: [Dried Shrimp Noodle Roll - Jadeland Restaurant, Ottawa (6453179717)](https://commons.wikimedia.org/wiki/File:Dried_Shrimp_Noodle_Roll_-_Jadeland_Restaurant%2C_Ottawa_%286453179717%29.jpg), John Thompson from Iqaluit, CC BY-SA 2.0
-- 635 Richmond Road: [Ottawa, Ontario - 635 Richmond Road](https://commons.wikimedia.org/wiki/File:Ottawa%2C_Ontario_-_635_Richmond_Road.jpg), Cantons-de-l'Est, CC BY-SA 4.0
 - 641 Somerset Street West: [Ju Xiang Yuan Restaurant - 641 Somerset st. W, Ottawa (6453820737)](https://commons.wikimedia.org/wiki/File:Ju_Xiang_Yuan_Restaurant_-_641_Somerset_st._W%2C_Ottawa_%286453820737%29.jpg), John Thompson from Iqaluit, CC BY-SA 2.0
 - 65 Stewart Street: [Ottawa, Ontario - 65 Stewart Street](https://commons.wikimedia.org/wiki/File:Ottawa%2C_Ontario_-_65_Stewart_Street.jpg), Cantons-de-l'Est, CC BY-SA 4.0
 - 66 Glebe Avenue: [Ottawa, Ontario - 66 Glebe Avenue](https://commons.wikimedia.org/wiki/File:Ottawa%2C_Ontario_-_66_Glebe_Avenue.jpg), Cantons-de-l'Est, CC BY-SA 4.0
@@ -178,6 +180,7 @@ and the 180 from [Fotoshi](https://fotoshi.com), with the building each was look
 - Aberdeen Pavilion: [Aberdeen Pavilion - image 2](https://commons.wikimedia.org/wiki/File:Aberdeen_Pavilion_-_image_2.jpg), Cbuske46, CC BY-SA 4.0
 - Annedale Court, Elgin Street: [CFMS DSC 0048 (4981465350)](https://commons.wikimedia.org/wiki/File:CFMS_DSC_0048_%284981465350%29.jpg), Vince Alongi from Delta, B.C., Canada, CC BY 2.0
 - Army Officers' Mess, 149 Somerset Street West: [149 Somerset Street West - 01](https://commons.wikimedia.org/wiki/File:149_Somerset_Street_West_-_01.jpg), Jeangagnon, CC BY-SA 4.0
+- Ashbury College, 362 Mariposa Avenue: [AshburyFront](https://commons.wikimedia.org/wiki/File:AshburyFront.JPG), Ottawa80 at en.wikipedia, Public domain
 - Bank of Nova Scotia, 125 Sparks Street: [OT AWA, Sparks - 01](https://commons.wikimedia.org/wiki/File:OT_AWA%2C_Sparks_-_01.jpg), Jeangagnon, CC BY-SA 4.0
 - Bank Street Chambers: [Bank Street Chambers](https://commons.wikimedia.org/wiki/File:Bank_Street_Chambers.jpg), Jeangagnon, CC BY-SA 4.0
 - Barrymore's, 323 Bank Street: [323 Bank Street - 04](https://commons.wikimedia.org/wiki/File:323_Bank_Street_-_04.jpg), Jeangagnon, CC BY-SA 4.0
@@ -259,6 +262,7 @@ and the 180 from [Fotoshi](https://fotoshi.com), with the building each was look
 - Foisey House, 188 St. Andrew Street: [Ottawa, Ontario - 188 St. Andrew Street - Foisey House](https://commons.wikimedia.org/wiki/File:Ottawa%2C_Ontario_-_188_St._Andrew_Street_-_Foisey_House.jpg), Cantons-de-l'Est, CC BY-SA 4.0
 - Former Crichton Street School, 200 Crichton Street: [Crichton St School](https://commons.wikimedia.org/wiki/File:Crichton_St_School.JPG), SimonP at en.wikipedia, CC BY-SA 3.0
 - Fraser School House: [Fraser School House](https://commons.wikimedia.org/wiki/File:Fraser_School_House.JPG), Suwannee.payne, CC BY-SA 3.0
+- Geological Survey of Canada, the lower building between 601 and 615 Booth Street: [Geological Survey of Canada](https://commons.wikimedia.org/wiki/File:Geological_Survey_of_Canada.JPG), Ndh3, CC BY-SA 3.0
 - Giant Tiger, George Street: [Giant Tiger, 1961 original store](https://commons.wikimedia.org/wiki/File:Giant_Tiger%2C_1961_original_store.jpg), A Disappearing Act, CC BY-SA 4.0
 - Glebe Collegiate Institute, 212 Glebe: [Glebe Collegiate Institute](https://commons.wikimedia.org/wiki/File:Glebe_Collegiate_Institute.jpg), User:Peregrine981, CC BY 2.0
 - Glebe Community Centre: [Entrance to the Glebe Community Centre (15798279433)](https://commons.wikimedia.org/wiki/File:Entrance_to_the_Glebe_Community_Centre_%2815798279433%29.jpg), Ross Dunn, CC BY-SA 2.0
@@ -289,6 +293,7 @@ and the 180 from [Fotoshi](https://fotoshi.com), with the building each was look
 - John R. Booth Residence, 252 Metcalfe Street: [252 Metcalfe Street (2935730338)](https://commons.wikimedia.org/wiki/File:252_Metcalfe_Street_%282935730338%29.jpg), Reading Tom from Reading, UK, CC BY 2.0
 - Justice Building, 294 Wellington Street: [Justice Building, 294 Wellington Street, Ottawa](https://commons.wikimedia.org/wiki/File:Justice_Building%2C_294_Wellington_Street%2C_Ottawa.jpg), shankar s. from Dubai, united arab emirates, CC BY 2.0
 - L'Esplanade Laurier, the lower part on Bank Street: [L esplanade Laurier - podium](https://commons.wikimedia.org/wiki/File:L_esplanade_Laurier_-_podium.jpg), Jeangagnon, CC BY-SA 4.0
+- Laboratory Centre for Disease Control, 100 Eglantine Driveway: [Laboratory Centre for Disease Control](https://commons.wikimedia.org/wiki/File:Laboratory_Centre_for_Disease_Control.jpg), User:Demetri1968, CC BY-SA 3.0
 - Laurier House: [Laurier House, Ottawa](https://commons.wikimedia.org/wiki/File:Laurier_House%2C_Ottawa.JPG), Suwannee.payne, CC BY-SA 3.0
 - Lester B. Pearson Building, 125 Sussex Drive: [125 Sussex Drive - 01](https://commons.wikimedia.org/wiki/File:125_Sussex_Drive_-_01.jpg), Jeangagnon, CC BY-SA 4.0
 - Lisgar Collegiate Institute: [Lisgar Collegiate Institute east wing Ottawa](https://commons.wikimedia.org/wiki/File:Lisgar_Collegiate_Institute_east_wing_Ottawa.jpg), Matti Blume, CC BY-SA 4.0
@@ -315,6 +320,7 @@ and the 180 from [Fotoshi](https://fotoshi.com), with the building each was look
 - Ottawa Public Library, 120 Metcalfe Street: [120 Metcalfe Street](https://commons.wikimedia.org/wiki/File:120_Metcalfe_Street.jpg), Jeangagnon, CC BY-SA 4.0
 - Ottawa Rowing Club: [Rowing oars on Ottawa rowing club. Andy Binda Boathouse (3431090325)](https://commons.wikimedia.org/wiki/File:Rowing_oars_on_Ottawa_rowing_club._Andy_Binda_Boathouse_%283431090325%29.jpg), Iouri Goussev, CC BY-SA 2.0
 - Ottawa Stadium, 300 Coventry Road: [Ottawa Stadium exterior baseball Raymond Chabot Grant Thornton Park](https://commons.wikimedia.org/wiki/File:Ottawa_Stadium_exterior_baseball_Raymond_Chabot_Grant_Thornton_Park.jpg), Quintin Soloviev, CC BY 4.0
+- Ottawa Train Station, 200 Tremblay Road: black steel and glass, without its roof trusses: [Ottawa train station 2013 2](https://commons.wikimedia.org/wiki/File:Ottawa_train_station_2013_2.jpg), JustSomePics, CC BY-SA 3.0
 - Pale stone with arches on the top storeys, the Blackburn Building, 85 Sparks Street: [Blackburn Building - 01](https://commons.wikimedia.org/wiki/File:Blackburn_Building_-_01.jpg), Jeangagnon, CC BY-SA 4.0
 - Panet House, 189 Laurier Avenue East: [Panet House](https://commons.wikimedia.org/wiki/File:Panet_House.JPG), Peregrine981, CC BY-SA 3.0
 - Park Square, Elgin Street: [CFMS DSC 0014 (4981515498)](https://commons.wikimedia.org/wiki/File:CFMS_DSC_0014_%284981515498%29.jpg), Vince Alongi from Delta, B.C., Canada, CC BY 2.0
@@ -326,10 +332,12 @@ and the 180 from [Fotoshi](https://fotoshi.com), with the building each was look
 - Protection of the Holy Virgin Memorial Church: [Protection of the Holy Virgin Memorial Church](https://commons.wikimedia.org/wiki/File:Protection_of_the_Holy_Virgin_Memorial_Church.jpg), Jkelly, CC BY-SA 3.0
 - Queale Terrace, 304 Queen Elizabeth Driveway; Queale Terrace, 306 Queen Elizabeth Driveway; Queale Terrace, 308 Queen Elizabeth Driveway: [Queale Terrace - image 1](https://commons.wikimedia.org/wiki/File:Queale_Terrace_-_image_1.jpg), Cbuske46, CC BY-SA 4.0
 - Queen Mary Apartments, Elgin Street: [CFMS DSC 0006 (4980922995)](https://commons.wikimedia.org/wiki/File:CFMS_DSC_0006_%284980922995%29.jpg), Vince Alongi from Delta, B.C., Canada, CC BY 2.0
+- RA Centre, 2451 Riverside Drive: [Ra center ottawa](https://commons.wikimedia.org/wiki/File:Ra_center_ottawa.jpg), Andy Johnston ( talk ), Public domain
 - reResidences, 101 Queen: [101 Queen Street](https://commons.wikimedia.org/wiki/File:101_Queen_Street.jpg), Jeangagnon, CC BY-SA 4.0
 - Résidence Brousseau, 204-210 St. Patrick Street: [Ottawa, Ontario - 204-210 St. Patrick Street - Résidence Brousseau](https://commons.wikimedia.org/wiki/File:Ottawa%2C_Ontario_-_204-210_St._Patrick_Street_-_R%C3%A9sidence_Brousseau.jpg), Cantons-de-l'Est, CC BY-SA 4.0
 - Rideau Hall: [Rideau Hall (2935004923)](https://commons.wikimedia.org/wiki/File:Rideau_Hall_%282935004923%29.jpg), Reading Tom from Reading, UK, CC BY 2.0
 - rue Champlain, the tall apartments: [251 - 259, rue Champlain](https://commons.wikimedia.org/wiki/File:251_-_259%2C_rue_Champlain.jpg), Jeangagnon, CC BY-SA 4.0
+- Saint Paul University, 223 Main Street: [Université Saint-Paul](https://commons.wikimedia.org/wiki/File:Universit%C3%A9_Saint-Paul.jpg), CommunicationsUSP, CC BY-SA 4.0
 - seen from the air, near Albert and Bronson; seen from the air, near Slater and Bronson; seen from the air, near Laurier and Bronson: [Downtown Ottawa 2022](https://commons.wikimedia.org/wiki/File:Downtown_Ottawa_2022.jpg), Harleyd613, CC BY-SA 4.0
 - Sir John A. Macdonald Building, 144 Wellington Street: [Sir John A. Macdonald Building, Ottawa, Ontario (30069220635)](https://commons.wikimedia.org/wiki/File:Sir_John_A._Macdonald_Building%2C_Ottawa%2C_Ontario_%2830069220635%29.jpg), Ken Lund from Reno, Nevada, USA, CC BY-SA 2.0
 - Slater Building, 177 Sparks Street: [Ottawa Slater Building](https://commons.wikimedia.org/wiki/File:Ottawa_Slater_Building.jpg), Denis Deschenes, CC BY-SA 3.0
@@ -356,6 +364,7 @@ and the 180 from [Fotoshi](https://fotoshi.com), with the building each was look
 - St. Matthew's: [St Matthews Ottawa](https://commons.wikimedia.org/wiki/File:St_Matthews_Ottawa.jpg), en:User:SimonP, CC BY-SA 3.0
 - St. Peter's Evangelical Lutheran Church: [St Peter's Lutheran church Ottawa](https://commons.wikimedia.org/wiki/File:St_Peter's_Lutheran_church_Ottawa.jpg), en:User:SimonP, CC BY-SA 3.0
 - St. Stephen's Presbyterian Church: [St Stephen's Presbyterian Ottawa](https://commons.wikimedia.org/wiki/File:St_Stephen's_Presbyterian_Ottawa.JPG), SimonP at English Wikipedia, CC BY-SA 3.0
+- Standards Building, 151 Tunney's Pasture Driveway: [TP - Standards Bldg](https://commons.wikimedia.org/wiki/File:TP_-_Standards_Bldg.jpg), P199, CC BY-SA 4.0
 - Stone house on Patricia Avenue: [Beautiful beach stone house on Patricia Ave. (40153275110)](https://commons.wikimedia.org/wiki/File:Beautiful_beach_stone_house_on_Patricia_Ave._%2840153275110%29.jpg), Ross Dunn, CC BY-SA 2.0
 - Sts. Peter and Paul Melkite Catholic Church: [St Peter and Paul Melkite church Ottawa](https://commons.wikimedia.org/wiki/File:St_Peter_and_Paul_Melkite_church_Ottawa.jpg), Jkelly, CC BY-SA 3.0
 - Sunburst Building, 125 Bank Street: [Sunburst Building - 01](https://commons.wikimedia.org/wiki/File:Sunburst_Building_-_01.jpg), Jeangagnon, CC BY-SA 4.0
@@ -383,6 +392,8 @@ and the 180 from [Fotoshi](https://fotoshi.com), with the building each was look
 - Tribeca, 91 Nepean Street; Lofts at Tribeca, 197 Lisgar Street: [Metcalfe - Lisgar](https://commons.wikimedia.org/wiki/File:Metcalfe_-_Lisgar.jpg), Jeangagnon, CC BY-SA 4.0
 - Turkish Embassy, 197 Wurtemburg Street: [Turkey, Ottawa](https://commons.wikimedia.org/wiki/File:Turkey%2C_Ottawa.JPG), SimonP at en.wikipedia, CC BY-SA 3.0
 - Union Bank, 128 Wellington Street: [Union Bank Building Sep 29, 2018](https://commons.wikimedia.org/wiki/File:Union_Bank_Building_Sep_29%2C_2018.jpg), JBarryE, CC BY-SA 4.0
+- Université du Québec en Outaouais, Alexandre-Taché: without its curved glass corners: [UQO1](https://commons.wikimedia.org/wiki/File:UQO1.jpg), SimonP at English Wikipedia, CC BY-SA 3.0
+- Université du Québec en Outaouais, Lucien-Brault: without the blue glass over its entrance: [Université du Québec en Outaouais, Lucien-Brault](https://commons.wikimedia.org/wiki/File:Universit%C3%A9_du_Qu%C3%A9bec_en_Outaouais%2C_Lucien-Brault.jpg), Denis Yuen, CC BY-SA 2.5
 - University of Ottawa Heart Institute: [Ottawa Heart Institute](https://commons.wikimedia.org/wiki/File:Ottawa_Heart_Institute.JPG), SimonP at en.wikipedia, CC BY-SA 3.0
 - Vanier Hall, University of Ottawa: [Vanier Hall](https://commons.wikimedia.org/wiki/File:Vanier_Hall.jpg), Jeangagnon, CC BY-SA 4.0
 - Wabano Centre: [Wabano Centre - Ottawa](https://commons.wikimedia.org/wiki/File:Wabano_Centre_-_Ottawa.jpg), Naevius Varius, CC BY-SA 4.0
