@@ -7,7 +7,7 @@
 //   punch            windows in a plain wall (when nothing is said) · grid: deep frames round every window · bands: windows in long rows · piers: upright ribs from bottom to top · curtain: a glass wall · plain: no windows
 //   b3.1             metres from one window to the next · w2.4x1.6 a window's width and height · s.9 its sill above the floor · p2x1 panes across and up · d.3 how deep it lies
 //   arch, lintel     round or flat stone heads over the windows
-//   fr:hex           window frames · in:hex what fills the wall under a window, between piers · trim:hex sills, bands and cornices · glass:hex the tint of a glass wall
+//   fr:hex           window frames · in:hex what fills the wall between two storeys' windows, as wide as they are, or between piers · trim:hex sills, bands and cornices · glass:hex the tint of a glass wall
 //   top5             metres without windows under the roof · skip4 the same above the ground floor · cornice:hex, cap:hex a moulding or a thin edge at the roof · slab:hex floor slabs that show as lines
 //   g6               height of the ground floor · columns, glazed, same, closed: what it is like · low1:stone-c0b8a8 another surface up to that storey · up3:siding-dddddd another one from that storey on
 //   bal:.xx.         balconies: which windows have one, repeated along the wall · rail:bars, panel or glass · rc:hex its colour · bd1.5 how far they stand out · inset: they lie in the wall
