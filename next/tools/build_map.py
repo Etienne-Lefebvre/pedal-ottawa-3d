@@ -248,6 +248,7 @@ def make_piers(k, water, ways, RANK):
     if k['plaza'] or k.get('closed'): return []
     c = np.asarray(p.exterior.coords); s, t = (c - a) @ u, (c - a) @ v; s0, s1 = s.min(), s.max()
     if s1 - s0 < 30: return []
+    if k['name'] in STANDS: return [(x, z, math.atan2(u[1], u[0]), LineString([np.array([x, z]) + v * (t.min() - 2 - (np.array([x, z]) - a) @ v), np.array([x, z]) + v * (t.max() + 2 - (np.array([x, z]) - a) @ v)]).intersection(p).length / 2 - .5) for x, z in STANDS[k['name']]]
     if 'tree' not in PIER: PIER['ways'] = [w for w in ways if w['on'] and not w['up']]; PIER['tree'] = STRtree([w['line'] for w in PIER['ways']])
     busy = unary_union([w['line'].buffer(w['w'] / 2 + 1.4, cap_style=2) for w in (PIER['ways'][i] for i in sorted(PIER['tree'].query(p, 'intersects')))]); out, last = [], s0
     # none stands in the canal or a creek that one span can cross: it would leave no room to skate
@@ -527,10 +528,12 @@ def covers(d):
     homes = [g for b in d['buildings'] for p in b['parts'] if p['y'] < 2.4 for g in [poly(p['r'], p['h'])] if not g.is_empty]; ht = STRtree(homes)
     lids = [p for g in lids for hit in [[homes[i].buffer(.7, join_style=2) for i in ht.query(g, 'intersects')]] for p in polys(g.difference(unary_union(hit)) if hit else g)]
     log('paths below streets:', len(zones), 'places,', len(lids), 'tunnels with the ground over them,', n, 'pieces of streets and sidewalks made a bridge,', sagging, 'where the survey falls too early; tunnels open to the sky:', ' '.join(opened)); return lids
+# Pretoria Bridge: the corner between the bridge and the turning lane beside it, where the sidewalk runs, belongs to the deck. Its two pillars stand near the banks, so that skaters pass between them
+CORNERS = [[(713.9, 1063.2), (722.9, 1066.8), (721.2, 1070.4), (716.6, 1067.4)]]; STANDS = {'Hawthorne Avenue': [(747.9, 1065.4), (769.2, 1054.3)]}
 def make_decks(ways, AREA, lids=()):
     """Every bridge is one deck: the carriageways and the sidewalks beside them, joined to one shape. Its heights come from next/tools/ground.mjs, level from side to side."""
     span = [w for w in ways if w['bridge'] and w['ys'] and w['line'] is not None and w['id'] not in NOT_DECKS and not w.get('wall')]
-    shape = unary_union([w['line'].buffer(w['w'] / 2 + .35, cap_style=2, join_style=2) for w in span] + [Point(p).buffer(w['w'] / 2) for w in span for p in w['p'][1:-1]] + list(lids)); shape = shape.buffer(1.7, join_style=2).buffer(-1.7, join_style=2)
+    shape = unary_union([w['line'].buffer(w['w'] / 2 + .35, cap_style=2, join_style=2) for w in span] + [Point(p).buffer(w['w'] / 2) for w in span for p in w['p'][1:-1]] + list(lids) + [Polygon(q) for q in CORNERS if WIDE]); shape = shape.buffer(1.7, join_style=2).buffer(-1.7, join_style=2)
     out = []; middle = STRtree([w['line'].interpolate(.5, normalized=True) for w in span])
     for p in sorted(polys(shape), key=lambda p: -p.area):
         mine = [span[i] for i in sorted(middle.query(p.buffer(.1), 'contains'))]
