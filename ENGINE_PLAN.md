@@ -337,7 +337,7 @@ The user drew a red line on a map of Ottawa and asked for everything inside it. 
 | Where a wall comes from | Buildings |
 |---|---|
 | A model of its own, after photographs, outside the centre (`MORE_LANDMARKS`) | 13 and two sculptures. Of the Mint only the gate, of the Dominion Observatory only the dome, the stair tower and the door |
-| Described after a photograph: storeys, windows, balconies, ground floor, colours (`js/seen-walls.js`) | 2,679: 1,173 from KartaView, 529 from Wikimedia Commons, 180 from Fotoshi, 104 from the City's Heritage Register, 693 from pages of landlords, sellers, builders, architects and newspapers and from public notices of the City of Gatineau |
+| Described after a photograph: storeys, windows, balconies, ground floor, colours (`js/seen-walls.js`) | 2,716: 1,172 from KartaView, 564 from Wikimedia Commons, 180 from Fotoshi, 104 from the City's Heritage Register, 696 from pages of landlords, sellers, builders, architects and newspapers and from public notices of the City of Gatineau |
 | Walls, porch, paint and gable read off the City's photograph of the house (`js/heritage-houses.js`) | 2,753 |
 | Kind of roof, dormers and gabled bays as the register names them (`js/heritage-roofs.js`), fitted to the federal survey | 3,172; 1,788 roofs changed, the others were right already or didn't agree with the survey |
 | Front towards the street of the address in OpenStreetMap | 38,219; 4,690 without an address towards the nearest street |
@@ -351,10 +351,11 @@ The user drew a red line on a map of Ottawa and asked for everything inside it. 
 
 **What is assumed or uncertain:**
 
-- A photograph shows one or two sides of a building. The others are drawn like them, except for 8 buildings whose sides were seen to differ (` / ends …` in `js/look.js`).
+- A photograph shows one or two sides of a building. The others are drawn like them, except for 18 buildings whose sides were seen to differ (` / ends …` in `js/look.js`).
 - Some towers were still being built when the federal survey was flown, or have no photograph anybody may look at by program. For these a builder's drawing was used (Relevé, Claridge Royale, Capital Hall, Soba, The Slater, Bowery, Gotham, James House, Hideaway, Stone Abbey, St. Charles Market, Yard Station, 364 Queen Elizabeth, EDGE at LeBreton, 192 Forward, Claridge Moon, SoHo Champagne II, Claridge Hintonburg, Maison Riverain, Parkdale Collective, Westboro Connection, Le W/E, Les Terrasses Francesca, Livmore Westboro, 180 Metcalfe, 126 York, 88 Beechwood, The Charlotte, The Spencer, The Lennox, 545 Rideau, three buildings on Robinson Avenue, Aalto II and O at Zibi, and in Gatineau Loggia sur le Parc, Bloome, the UQO residence and the energy centre). The building may have been built a little differently.
 - Colours were judged by eye from photos in all kinds of light.
 - Of ordinary houses, the sizes of windows are still the ride's own, and so are porches outside the Heritage Register. Dormers are drawn where the register names them (694 buildings) and on every mansard roof. Their place and size, and those of gables over bays, are assumed.
+- The steep roofs of 35 O'Connor Street and of the Four Corners Building on Sparks Street aren't in the register. They follow photographs, and their height and slope were judged by eye.
 - 62 roofs stay as the survey has them, because the kind in the register is clearly farther from it.
 - The register's photographs of Sandy Hill are captures of Google Street View. They weren't used: those houses follow the register's written description where that names the colour of the brick, otherwise the houses near them.
 - 21 churches are still assumed to be plain red brick.
