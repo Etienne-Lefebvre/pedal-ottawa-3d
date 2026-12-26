@@ -15,6 +15,9 @@ import { clearHeight } from '../tools/clear-heights.mjs';
 import { readSurvey } from '../tools/survey-heights.mjs';
 import { read } from '../next/tools/ldn.mjs';
 
+import path from 'node:path';
+import { CACHE } from '../tools/sources.mjs';
+
 const DATA = new URL('../next/data/', import.meta.url), open = (name) => read(fs.readFileSync(new URL(name, DATA)));
 const MAP = open('map.z'), blocks = MAP.head.blocks.map(([x, z, size]) => ({ x, z, size, name: `b/${x}_${z}.z` }));
 for (const b of blocks) b.pack = open(b.name);
@@ -82,20 +85,23 @@ test('every building that was looked up arrives with its walls, storeys and roof
 });
 
 test('buildings are as high as the survey says', compared, () => {
-  let off = 0, seen = 0;
+  let off = 0, seen = 0, open = 0;
+  // Shelters, platform roofs and the roofs over gas pumps stand on posts and are no buildings (`roofs`, next/tools/gather.mjs)
+  const source = path.join(CACHE, 'wide', 'ottawa.json'), roofs = new Set(fs.existsSync(source) ? JSON.parse(fs.readFileSync(source, 'utf8')).roofs.map((r) => String(r.id).replace(/^w/, '')) : []);
   const { at } = readSurvey(); // a small house under a tree is as high as its own roof, not as the tree (tools/clear-heights.mjs)
   for (const b of CITY_DATA.buildings) {
     if (!(b.ring?.length >= 6)) continue;
     const r = b.ring, area = Math.abs(r.reduce((s, v, i) => i % 2 ? s : s + v * r[(i + 3) % r.length] - r[(i + 2) % r.length] * r[i + 1], 0)) / 2, better = corrected(b.id, r, b.kind, area, b.heightSource);
     const own = !better && b.heightSource === 'hrdem' ? clearHeight({ ...b, area }, at) : null;
     const m = find(b), want = better ? better.h : own !== null ? own : b.parts ? mainHeight(b.parts) : b.h || (b.levels || 6) * 3.4;
-    if (m === undefined) { off++; continue; }
+    if (m === undefined) { if (roofs.has(b.id.replace(/^w/, ''))) open++; else off++; continue; }
     seen++;
     let top = 0;
     for (const p of partsOf.get(m) ?? []) top = Math.max(top, height[p]);
     if (top < want - .6) off++;
   }
   assert.ok(seen > 40000, `${seen} buildings found`);
+  assert.ok(open < 60, `${open} buildings have become roofs`);
   assert.ok(off < 15, `${off} buildings are lower or missing`);
 });
 const partsOf = new Map();
