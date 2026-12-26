@@ -11,8 +11,9 @@
 //   top5             metres without windows under the roof · skip4 the same above the ground floor · cornice:hex, cap:hex a moulding or a thin edge at the roof · slab:hex floor slabs that show as lines
 //   g6               height of the ground floor · columns, glazed, same, closed: what it is like · low1:stone-c0b8a8 another surface up to that storey · up3:siding-dddddd another one from that storey on
 //   bal:.xx.         balconies: which windows have one, repeated along the wall · rail:bars, panel or glass · rc:hex its colour · bd1.5 how far they stand out · inset: they lie in the wall
-//   mask:xx.         windows that are left out, repeated along the wall · blank9: walls narrower than this have no windows · blank:ne.sw nor have those that face these ways · ends:stucco-d8cfae their surface, where it is another one
+//   mask:xx.         windows that are left out, repeated along the wall · blank9: walls narrower than this have no windows · blank:ne.sw nor have those that face these ways · ends:stucco-d8cfae their surface, where it is another one; when nothing says which walls have no windows, it is the surface of the two sides of the building, with their windows
 //   balon:ne.sw      balconies only on the walls that face these ways: n ne e se s sw w nw
+//   / ne.sw brick:… b3 …    the walls that face these ways are different: their own surface, windows and balconies. / ends …   the same for the two sides, seen from the street. Storeys, ground floor and roof edge stay those of the building
 //   porch0, porch1, porch2   for houses: none, one storey, two storeys · wide: as wide as the house · peak: it has a small gable of its own · gable:hex   the wall under a pitched roof is boards of this colour · dormer:g, h, s, b or o   dormers in the front roof: gabled, hipped, shed, gambrel, another kind · crossgable: a gable of its own over part of the front · heads:arch, stone or plain   what lies over the windows of a house · paint:hex   its porch and window frames · porch, noporch · roof:hex the colour of the roof · house: only the surface and its colour are known, the rest is drawn like any other house (js/seen-houses.js)
 export const SURFACES = { brick: 1, buff: 0, stucco: 2, stone: 3, glass: 7, concrete: 5, render: 6, metal: 7, panel: 8, granite: 9, siding: 12 };
 /** The materials of the map (next/tools/build_map.py): what rooms and roofs go with a wall */
@@ -26,8 +27,10 @@ const WAYS = ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw'], ways = (s, t) => s.sp
 /** Does a wall whose outside looks along (nx, nz) face one of these ways? */
 export const faces = (list, nx, nz) => { const a = Math.atan2(nx, -nz) * 180 / Math.PI; return list.some(b => Math.abs(((a - b + 540) % 360 + 360) % 360 - 180) < 36); };
 
+const SHARED = ['levels', 'groundH', 'ground', 'skip', 'top', 'low', 'cornice', 'cap', 'roof'];
 /** The words of one building as an object; throws at a word it doesn't know */
 export function lookOf(text) {
+  const [first, ...others] = text.split(' / '); if (others.length) { const o = lookOf(first); o.sides = others.map(t => { const k = t.indexOf(' '), a = lookOf(t.slice(k + 1)); for (const w of SHARED) if (a[w] === undefined && o[w] !== undefined) a[w] = o[w]; return [t.slice(0, k) === 'ends' ? null : ways(t.slice(0, k), text), a]; }); return o; }
   const words = text.trim().split(/\s+/), [surface, colour] = words.shift().split(':'), o = { surface, colour: deep(surface, hex(colour ?? '', text)), kind: surface === 'glass' ? 'curtain' : 'punch' }; if (!(surface in SURFACES)) throw new Error(`not a surface: ${surface} in "${text}"`);
   for (const w of words) { let m;
     if (KINDS.has(w)) o.kind = w; else if (GROUND.has(w)) o.ground = w; else if (FLAGS.has(w)) o[w] = true;
