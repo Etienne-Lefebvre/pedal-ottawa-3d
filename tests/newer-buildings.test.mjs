@@ -10,3 +10,6 @@ test('a tower on its base: the pieces stand on each other and stay inside the ou
 test('heights nobody knows follow what the map calls the building; measured ones stay', () => {
   assert.equal(corrected('w1', [0, 0, 9, 0, 9, 9], 'detached', 150, 'hrdem'), null); assert.equal(corrected('w1', [0, 0, 9, 0, 9, 9], 'detached', 150, 'default').h, 7.5); assert.equal(assumedHeight('garage', 20), 3); assert.equal(assumedHeight('train_station', 400), 5.5); assert.equal(assumedHeight('apartments', 1000), 14);
 });
+test('a new tower drawn on the map with its parts keeps them', () => {
+  assert.equal(corrected('w1', [0, 0, 30, 0, 30, 30], 'apartments', 900, 'default', true), null); assert.equal(corrected('w1', [0, 0, 30, 0, 30, 30], 'apartments', 900, 'default').h, 14);
+});

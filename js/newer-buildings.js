@@ -35,9 +35,9 @@ export function assumedHeight(kind, area) {
   return area < 40 ? 3 : area < 70 ? 4.5 : 7.5;
 }
 const flat = r => Array.from({ length: r.length / 2 }, (_, i) => [r[i * 2], r[i * 2 + 1]]), metres = s => Math.round((s * 3.1 + 1.5) * 10) / 10;
-/** What the ride should draw for a building of the map: { h, levels, parts } where the map's own height is wrong or missing, else null. ring: its outline [x, z, …] */
-export function corrected(id, ring, kind, area, heightSource) {
-  const n = NEWER[id]; if (!n) return heightSource === 'default' ? { h: assumedHeight(kind, area), levels: 0, parts: null } : null;
+/** What the ride should draw for a building of the map: { h, levels, parts } where the map's own height is wrong or missing, else null. ring: its outline [x, z, …]; shaped: has it parts with heights of their own on the map? */
+export function corrected(id, ring, kind, area, heightSource, shaped = false) {
+  const n = NEWER[id]; if (!n) return heightSource === 'default' && !shaped ? { h: assumedHeight(kind, area), levels: 0, parts: null } : null;
   const h = n.h ?? metres(n.storeys), up = s => s === n.storeys ? h : metres(s); let parts = null;
   if (n.steps) { /* four corners: along 0 follows the first side, 1 the second */ const p = flat(ring), [a, b, c, d] = n.along ? [p[1], p[2], p[3], p[0]] : [p[0], p[1], p[2], p[3]], W = Math.hypot(d[0] - a[0], d[1] - a[1]), at = (u, v) => { const q = i => (a[i] + (b[i] - a[i]) * u) * (1 - v) + (d[i] + (c[i] - d[i]) * u) * v; return [q(0), q(1)]; };
     parts = n.steps.map(([s, from, to, side], i) => { const e = side / W; return { r: [at(from, e), at(to, e), at(to, 1 - e), at(from, 1 - e)].flat().map(v => Math.round(v * 100) / 100), y: i ? up(n.steps[i - 1][0]) : 0, p: [[up(s), 0, 0]] }; }); }
