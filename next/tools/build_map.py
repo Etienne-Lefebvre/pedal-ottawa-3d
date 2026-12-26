@@ -652,9 +652,17 @@ def main():
     around_ = way + [(l, edges[i][5] / 20) for i, l in enumerate(dl) if edges[i][3] <= 7]; arounds = STRtree([l for l, _ in around_])
     def line_at(q):
         i = arounds.query_nearest(q, max_distance=40); return min((around_[k] for k in i), key=lambda e: e[0].distance(q) - e[1]) if len(i) else None
+    lakes = STRtree([g for g, _ in stretches])
+    def lake(q):
+        on = [(stretches[i][0].intersection(q).area, i) for i in lakes.query(q, 'intersects')]
+        if not on: return 0, 0
+        v = stretches[max(on)[1]][1]; return sum(a for a, _ in on), float(v(q.centroid.x, q.centroid.y) if callable(v) else v)
+    def height_at(q, r):        # the highest thing of the survey within r metres
+        if tall is None: return None
+        i, k, r = int(q.x - x0), int(q.y - z0), int(math.ceil(r)); v = tall[max(0, k - r):k + r + 1, max(0, i - r):i + r + 1]; return float(v.max()) / 100 if v.size and v.max() > 600 else None
     def street_at(x, z):
         r = road_at(x, z, 5, 99); return None if r is None or edges[r[0]][3] >= 8 and edges[r[0]][5] < 25 else (r[1], r[2], r[3], edges[r[0]][5] / 10)
-    small, lost, moved = fields.things(d.get('details', []), AREA, line_at, street_at, STRtree(bld), pumps); d['play'] += small; loose += [poly(p) for k, p, _, _ in small if k == 'flowers']; log('small things', dict(Counter(k for k, _, _, _ in small)), 'left out', lost, 'moved off a path or street', moved)
+    small, lost, moved = fields.things(d.get('details', []), AREA, line_at, street_at, STRtree(bld), pumps, lake, height_at, [p for k, p, _, _ in d['play'] if k not in ('roof', 'posts', 'playground')]); d['play'] += small; loose += [poly(p) for k, p, _, _ in small if k == 'flowers']; log('small things', dict(Counter(k for k, _, _, _ in small)), 'left out', lost, 'moved off a path or street', moved)
     bare = STRtree(dirt); loose += dirt; d.setdefault('barriers', []).extend({'k': 'mesh', 'h': h, 'said': 1, 'p': list(l.coords)} for h, l in nets); log('fields', dict(Counter(k for k, _, _, _ in d['play'])), told)
     hard.append(Polygon([off_wall(*q) for q in ((-7, 3), (78, 2), (78, 16), (-7, 16))]))       # the terrace under the lane beside the National Arts Centre is paved up to the canal (photo)
     for w in d['ways']:

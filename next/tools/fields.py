@@ -7,7 +7,7 @@ from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
 
 KINDS = ['', 'tennis', 'pickleball', 'basketball', 'halfcourt', 'soccer', 'football', 'baseball', 'volleyball', 'playground', 'roof', 'badminton', 'posts',
-    'hydrant', 'flagpole', 'postbox', 'mailboxes', 'board', 'liftgate', 'charger', 'pool', 'splash', 'flowers', 'fountain', 'bleachers', 'figure', 'bust', 'cross', 'slab', 'boulder', 'hump']; K = {k: i for i, k in enumerate(KINDS)}
+    'hydrant', 'flagpole', 'postbox', 'mailboxes', 'board', 'liftgate', 'charger', 'pool', 'splash', 'flowers', 'fountain', 'bleachers', 'figure', 'bust', 'cross', 'slab', 'boulder', 'hump', 'dock', 'boat', 'floodlight', 'mast', 'chimney']; K = {k: i for i, k in enumerate(KINDS)}
 SAND = re.compile('sand|gravel|dirt|earth|ground')
 
 def box_of(g):
@@ -91,13 +91,23 @@ def fields(parks, roofs, area, above, taken, houses, shelters):
 
 
 RINGS = {'pool', 'flowers', 'splash', 'bleachers'}
-def things(details, area, line_at, street_at, houses, fuel):
+def things(details, area, line_at, street_at, houses, fuel, lake, tall, fields_at):
     """The small things of the streets and parks (gather.mjs, `details`) as lines for the ride. A thing that is one point becomes [x, z, x, z]: where it stands, and one metre towards the nearest street or path. line_at(point): that
-    street or path as (line, half its width); street_at(x, z): (its direction, the middle of the street there, its width) for a hump. Things in the middle of a path step to its edge, those inside a building are left out."""
-    out, lost, moved = [], 0, 0
+    street or path as (line, half its width); street_at(x, z): (its direction, the middle of the street there, its width) for a hump. Things in the middle of a path step to its edge, those inside a building are left out.
+    lake(shape): how much of a dock lies on water, and the level of that water; fields_at: the sports fields, which floodlights turn to; tall(point, r): how high the survey has something there. A dock that is a line has its width, a mast without a measured height is left out."""
+    out, lost, moved, docks = [], 0, 0, []; courts = [np.mean(p, 0) for p in fields_at]
     for k, pts, a, b in details:
-        q = Point(pts[0]) if len(pts) == 1 else Polygon(pts)
+        q = Point(pts[0]) if len(pts) == 1 else LineString(pts).buffer(a / 2, cap_style=2, join_style=2) if k == 'dock' and a else Polygon(pts)
         if not q.is_valid or not area.contains(q): lost += 1; continue
+        if k == 'dock':
+            on, level = lake(q)
+            if q.geom_type != 'Polygon' or on < .4 * q.area: lost += 1; continue
+            q = shapely.geometry.polygon.orient(q.simplify(.08)); out.append((k, list(q.exterior.coords)[:-1], level + 100, 0)); docks.append((q, level + 100, b)); continue       # + 100: the ride reads whole numbers from 0 on
+        if k in ('mast', 'chimney', 'floodlight'):
+            r = max(.5, math.sqrt(q.area / math.pi)); c = q.centroid; h = tall(c, r + 1.5) or (15 if k == 'floodlight' else None)
+            if h is None or k != 'mast' and any(houses.geometries[i].contains(c) for i in houses.query(c, 'intersects')): lost += 1; continue
+            d = min(((m - np.array([c.x, c.y])) for m in courts), key=lambda v: np.hypot(*v), default=np.array([1., 0.])) if k == 'floodlight' else np.array([1., 0.]); d = d / (np.hypot(*d) or 1)
+            out.append((k, [(c.x, c.y), (c.x + d[0], c.y + d[1])], min(h, 150), int(r * 100))); continue
         if q.geom_type == 'Polygon':
             if q.area < 2 or sum(houses.geometries[i].intersection(q).area for i in houses.query(q, 'intersects')) > .15 * q.area: lost += 1; continue
             out.append((k, list(shapely.geometry.polygon.orient(q.simplify(.08)).exterior.coords)[:-1], a, b)); continue
@@ -113,4 +123,18 @@ def things(details, area, line_at, street_at, houses, fuel):
             if d < half + .45 and k not in ('fountain', 'figure', 'bust', 'cross', 'slab'): q = Point(f.x - ux * (half + .6), f.y - uz * (half + .6)); moved += 1
         if any(houses.geometries[i].contains(q) for i in houses.query(q, 'intersects')) or any(g.buffer(1).contains(q) for g in fuel): lost += 1; continue
         out.append((k, [(q.x, q.y), (q.x + ux, q.y + uz)], a, b))
+    # boats, with their stern away from the dock: wherever there is water enough, and a third of the places empty
+    all_, taken = unary_union([q for q, _, _ in docks]).buffer(.15), []
+    for q, level, b in docks:
+        if not b: continue
+        c = np.asarray(q.exterior.coords); long, wide, every = (5.6, 2.1, 3.1) if b == 1 else (4.8, .9, 1.5)
+        for a, e in zip(c, c[1:]):
+            L = math.dist(a, e)
+            if L < 6: continue
+            u = (e - a) / L; v = np.array([u[1], -u[0]])       # the outline runs so that the water lies on this side
+            if q.contains(Point((a + e) / 2 + v * .05)): v = -v
+            for i in range(int(L // every)):
+                m = a + u * every * (i + .5); bow, stern = m + v * .35, m + v * (.35 + long); boat = LineString([bow, stern]).buffer(wide / 2, cap_style=2); n = int(abs(m[0] * 7.3 + m[1] * 3.1) * 10) % 97
+                if n < 34 or boat.intersects(all_) or lake(boat)[0] < .995 * boat.area or any(boat.intersects(t) for t in taken): continue
+                taken.append(boat.buffer(.25)); out.append(('boat', [tuple(stern), tuple(bow)], level, (b - 1) * 8 + n % 5))
     return out, lost, moved

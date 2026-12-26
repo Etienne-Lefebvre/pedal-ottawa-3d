@@ -8,7 +8,7 @@ import { Shape } from '../deck-shapes.js';
 import { WHITE } from './paint.js';
 import { pipe, veil } from './fences.js';
 export const KINDS = ['', 'tennis', 'pickleball', 'basketball', 'halfcourt', 'soccer', 'football', 'baseball', 'volleyball', 'playground', 'roof', 'badminton', 'posts',
-  'hydrant', 'flagpole', 'postbox', 'mailboxes', 'board', 'liftgate', 'charger', 'pool', 'splash', 'flowers', 'fountain', 'bleachers', 'figure', 'bust', 'cross', 'slab', 'boulder', 'hump']; // KINDS in next/tools/fields.py
+  'hydrant', 'flagpole', 'postbox', 'mailboxes', 'board', 'liftgate', 'charger', 'pool', 'splash', 'flowers', 'fountain', 'bleachers', 'figure', 'bust', 'cross', 'slab', 'boulder', 'hump', 'dock', 'boat', 'floodlight', 'mast', 'chimney']; // KINDS in next/tools/fields.py
 const LIME = [158, 158, 150], TAU = Math.PI * 2;
 
 /** A court's own axes: at(u, v) is u metres along from its middle and v across. */
