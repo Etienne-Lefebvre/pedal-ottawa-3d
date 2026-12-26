@@ -1,7 +1,12 @@
-// Can the bike paths be ridden from end to end? node next/check-paths.mjs [n: only every nth path]  A robot rides every bike path and pathway of the map, and every footway that passes over or under a bridge,
-// and reports where it gets stuck, what jolts it, and where a path is steep. The paths come from tools/data/cache/next/ottawa.json (next/tools/gather.mjs), because the ride itself only knows streets.
+// Can the bike paths be ridden from end to end? node next/check-paths.mjs  Opens the whole city once, copies what is solid in it, and rides every path in both directions without drawing (next/tools/path-rider.mjs).
+// node next/check-paths.mjs slow [n: only every nth path]  A robot on the ride's own bike does the same in the browser, one way only: slow, and it can't steer round things, but nothing in it is simplified.
+// Both report where a path gets stuck, what jolts it, and where it is steep. The paths come from tools/data/cache/<wide|next>/ottawa.json (next/tools/gather.mjs), because the ride itself only knows streets.
 import { open } from './open.mjs';
-const g = await open({ size: [640, 360], whole: true }), every = +process.argv[2] || 1, town = process.env.OTTAWA_MAP === 'small' ? 'next' : 'wide', R = await g.page.evaluate(async ([every, town]) => {
+if (process.argv[2] !== 'slow') {
+  const g = await open({ size: [640, 360], whole: true }), solids = await g.page.evaluate(() => ({ all: true, levels: LDN.streets.levels.map(V => { const n = v => Math.round(v * 1e3) / 1e3, posts = new Set(); for (const a of V.posts.m.values()) for (const q of a) posts.add(q); return { walls: Array.from({ length: V.ns }, (_, i) => [V.sw[i * 4], V.sw[i * 4 + 1], V.sw[i * 4 + 2], V.sw[i * 4 + 3]].map(n)), posts: [...posts].map(q => q.slice(0, 3).map(n)) }; }) }));
+  console.log(g.errors.length, 'errors', [...new Set(g.errors)].slice(0, 3)); await g.close(); const { ridePaths, report } = await import('./tools/path-rider.mjs'); report(await ridePaths({ solids })); process.exit(0);
+}
+const g = await open({ size: [640, 360], whole: true }), every = +process.argv[3] || 1, town = process.env.OTTAWA_MAP === 'small' ? 'next' : 'wide', R = await g.page.evaluate(async ([every, town]) => {
   const { land } = await import('/src/land.js'), { deckAt, rise } = await import('/src/deck.js'), S = LDN.streets, B = LDN.bike, [X0, Z0, X1, Z1] = LDN.ground.bounds, D = await (await fetch(`/ours/tools/data/cache/${town}/ottawa.json`)).json(), out = []; LDN.ride(); LDN.hold(true); LDN.A.traffic(0);
   const inside = ([x, z]) => LDN.inside(x, z); let metres = 0, dry = 0, nth = 0;
   const joints = new Set(D.ways.filter(w => w.bridge).flatMap(w => [w.n[0], w.n.at(-1)]));

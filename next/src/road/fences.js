@@ -19,12 +19,12 @@ export function posts(p, step) {
   const n = p.length / 2; for (let k = 1; k < n - 1; k++) { const ax = p[k * 2] - p[k * 2 - 2], az = p[k * 2 + 1] - p[k * 2 - 1], bx = p[k * 2 + 2] - p[k * 2], bz = p[k * 2 + 3] - p[k * 2 + 1], l = Math.hypot(ax, az) * Math.hypot(bx, bz) || 1; if ((ax * bx + az * bz) / l < .94) { put(from, k); from = k; } } put(from, n - 1); return out;
 }
 /** A round pipe from a to b. */
-function pipe(s, a, b, r, n = SIDES) {
+export function pipe(s, a, b, r, n = SIDES) {
   const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], L = Math.hypot(dx, dy, dz); if (L < 1e-3) return; const h = Math.hypot(dx, dz) || 1, ux = -dz / h, uz = dx / h, vx = -dx * dy / h / L, vy = h / L, vz = -dz * dy / h / L, o = s.p.length / 3;
   for (let i = 0; i < n; i++) { const t = i / n * 6.2832, c = Math.cos(t), k = Math.sin(t), X = ux * c + vx * k, Y = vy * k, Z = uz * c + vz * k; for (const [q, u] of [[a, 0], [b, L]]) { s.p.push(q[0] + X * r, q[1] + Y * r, q[2] + Z * r); s.n.push(X, Y, Z); s.u.push(u, i / n * r * 6); } } for (let i = 0; i < n; i++) { const p = o + i * 2, q = o + (i + 1) % n * 2; s.i.push(p, p + 1, q, q, p + 1, q + 1); }
 }
 /** A wall between two points of the ground: a and b are [x, z, foot, top]. */
-function slab(s, a, b, w, u = 0) {
+export function slab(s, a, b, w, u = 0) {
   const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1, nx = -dz / l, nz = dx / l, h = w / 2, at = (q, k, y) => [q[0] + nx * k * h, y, q[1] + nz * k * h]; for (const k of [-1, 1]) s.quad(at(a, k, a[2]), at(b, k, b[2]), at(b, k, b[3]), at(a, k, a[3]), [nx * k, 0, nz * k], u); s.quad(at(a, -1, a[3]), at(b, -1, b[3]), at(b, 1, b[3]), at(a, 1, a[3]), [0, 1, 0], u);
   for (const [q, k] of [[a, -1], [b, 1]]) s.quad(at(q, -1, q[2]), at(q, 1, q[2]), at(q, 1, q[3]), at(q, -1, q[3]), [dx / l * k, 0, dz / l * k], 1);
 }
@@ -34,7 +34,7 @@ function stone(s, x, z, dx, dz, y, w, H) {
   for (let k = 0; k < 4; k++) { const q = (k + 1) % 4, a = (A[k][0] + A[q][0]) / 2 - x, b = (A[k][2] + A[q][2]) / 2 - z, l = Math.hypot(a, b); s.quad(A[k], A[q], B[q], B[k], [a / l, 0, b / l], .7); s.quad(B[k], B[q], C[q], C[k], [a / l * .7, .7, b / l * .7], .7); } s.quad(...C, [0, 1, 0], .7);
 }
 /** Wire mesh or iron bars on a flat sheet: uv is metres along and up. What is thinner than a pixel becomes a veil, so that it doesn't flicker far off. */
-function veil(bars) {
+export function veil(bars) {
   const m = new THREE.MeshStandardMaterial({ color: bars ? 0x1d2022 : 0x8d9396, roughness: .5, metalness: bars ? .2 : .5, side: THREE.DoubleSide, transparent: true, depthWrite: false }); m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vC;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvC = uv;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vC; float thin(float x, float every, float w) { float d = abs(fract(x / every) - .5) * every, f = fwidth(x), b = max(w, f); return smoothstep(b * .5 + f * .6, b * .5 - f * .6, d) * w / b; }').replace('#include <color_fragment>', `#include <color_fragment>
       ${bars ? 'diffuseColor.a *= thin(vC.x, .125, .018);' : 'float g1 = thin(vC.x + vC.y, .078, .0062), g2 = thin(vC.x - vC.y, .078, .0062); diffuseColor.a *= 1. - (1. - g1) * (1. - g2);'} if (diffuseColor.a < .01) discard;`); }; m.customProgramCacheKey = () => 'veil' + !!bars; return m;

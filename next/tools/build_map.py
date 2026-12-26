@@ -13,14 +13,14 @@ from shapely.geometry import LineString, MultiLineString, MultiPoint, Point, Pol
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
 import mapbox_earcut as earcut
-import parking, roadside      # next/tools/parking.py, roadside.py
+import fields, parking, roadside      # next/tools/fields.py, parking.py, roadside.py
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')); CACHE = os.environ.get('OTTAWA_CACHE') or os.path.join(ROOT, 'tools/data/cache'); WIDE = os.environ.get('OTTAWA_MAP') != 'small'
 SRC = os.path.join(CACHE, 'wide/ottawa.json' if WIDE else 'next/ottawa.json'); OUT = os.path.join(CACHE, 'wide/built' if WIDE else 'next/built'); TERRAIN = os.path.join(CACHE, 'wide/terrain.bin') if WIDE else os.path.join(ROOT, 'data/ottawa-terrain.bin')
 PAST = 250      # the city goes on this far past the outline of the whole map, metres (MARGIN in tools/sources.mjs is a little more)
 TILE, T0 = 256.0, time.time(); sys.stdout.reconfigure(encoding='utf-8', errors='replace')      # (names such as Kichi Zībī)
 def log(*a): print('%5.1fs' % (time.time() - T0), *a, flush=True)
-RANK = {k: i for i, k in enumerate(['motorway', 'primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street', 'service', 'pedestrian', 'cycleway', 'footway', 'path'])}
+RANK = {k: i for i, k in enumerate(['motorway', 'primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street', 'service', 'pedestrian', 'cycleway', 'footway', 'path'])}; DRIVES = {k for k, r in RANK.items() if r <= 7}
 PLANTED = {'w103438401'}   # the War Museum: grass grows on its roof, which rises out of the ground (warmuseum.ca, fact sheet "1 Vimy Place")
 DWELL = {'house', 'detached', 'semidetached_house', 'terrace', 'residential', 'residence', 'apartments', 'bungalow', 'duplex'}
 HARD = re.compile(r'^(paving_stones|concrete|asphalt|sett|paved|acrylic|tartan)')
@@ -70,6 +70,9 @@ def bike_sides(w):
         along = (right or w['one']) == (not c.islower()); out.append(0 if c not in 'LlS' or (c != 'S' and out[right] < 8) else (1 if along else 2) + (2 if c == 'S' else 0))
     return out
 GUARD = {'': 0, 'curb': 1, 'track': 2}      # what separates a lane in the street from the traffic: not known, a barrier on the street, or its own level beside it (the City's cycling network)
+def played(s, d):
+    """sports fields, playgrounds and open roofs: next/tools/fields.py"""
+    s.polylines('court', [np.asarray(p, np.float32) for _, p, _, _ in d['play']]); s.add('courtat', [v for k, _, w, m in d['play'] for v in (fields.K[k], int(round(w * 10)), m)], np.uint16)
 def cycling(s, d):
     """the bike paths and protected lanes, the curbs between those lanes and the traffic, and where bikes cross a street"""
     T = [w for w in d['ways'] if w['kind'] == 'cycleway' and w['on'] and w['line'].length > 4]; s.polylines('track', [np.asarray(w['p'], np.float32) for w in T]); s.add('trackat', [v for w in T for v in (int(round(w['w'] * 10)), w['one'], w['centre'], w['inStreet'], 1 if w['up'] else 0, GUARD[w['guard']], w['plow'])], np.uint8)
@@ -80,7 +83,7 @@ def cycling(s, d):
     def flight(l):      # stairs are mapped to the middle of the pathway they lead to: the first step is at its edge
         cut = [along[i]['line'].buffer(along[i]['w'] / 2 + .15, quad_segs=2) for i in atree.query(l.buffer(3))]; rest = max(lines(l.difference(unary_union(cut))), key=lambda q: q.length, default=l) if cut else l; return rest if rest.length > .5 * l.length and rest.length > .8 else l
     s.polylines('stair', [np.asarray(flight(w['line']).coords, np.float32) for w in F]); s.add('stairat', [v for w in F for v in (int(round(max(1.2, w['w']) * 10)), min(255, w['steps']), w['rail'])], np.uint8)
-    K = [k for k in d['rails'] if not k['tunnel']]; s.polylines('railway', [np.asarray(k['p'], np.float32) for k in K]); log('highway %d pieces, stairs %d (%d with their steps counted, %d with a handrail), rails %.0f m' % (len(M), len(F), sum(w['steps'] > 0 for w in F), sum(w['rail'] for w in F), sum(LineString(k['p']).length for k in K)))
+    K = [k for k in d['rails'] if not k['tunnel'] and not k['bridge']]; s.polylines('railway', [np.asarray(k['p'], np.float32) for k in K]); log('highway %d pieces, stairs %d (%d with their steps counted, %d with a handrail), rails %.0f m' % (len(M), len(F), sum(w['steps'] > 0 for w in F), sum(w['rail'] for w in F), sum(LineString(k['p']).length for k in K)))
     curbs, up = [], []       # up: 1 on a bridge, plus twice what separates the lane
     for w in T:
         for a, b, side in w['sep']:
@@ -121,7 +124,8 @@ def tile(job):
     else:       # the ground beside a bridge, the ground below it (bare earth, no lawn), and the bridge itself
         out = cut({k: g.intersection(b).difference(deck) for k, g in layers.items()}); earth = clean(grass.union(gravel).union(pave.difference(U('paths').union(walk).union(square)))); low = dict(road=road, pave=clean(pave.difference(earth)), grass=Polygon(), gravel=earth, path=trail)
         low = {k: clean(g.intersection(deck)) for k, g in low.items()}; under = cut(low); street = clean(U('aloft').intersection(deck)); street = clean(buf(buf(street, .3, quad_segs=2), -.3, quad_segs=2).intersection(deck)); path = clean(U('asphalt').intersection(deck).difference(street))
-        over = cut(dict(road=street, pave=clean(deck.difference(street).difference(path)), grass=Polygon(), gravel=Polygon(), path=path)); rim = deck.boundary.buffer(.2)
+        lawn = clean(buf(buf(clean(U('lids').intersection(deck).difference(street.buffer(.3)).difference(path).difference(U('lidwalk')).difference(town)), -.25, join_style=2), .25, join_style=2))      # over a tunnel the lawn goes on
+        over = cut(dict(road=street, pave=clean(deck.difference(street).difference(path).difference(lawn if lawn.is_empty else buf(lawn, -.1, join_style=2))), grass=lawn, gravel=Polygon(), path=path)); rim = deck.boundary.buffer(.2)
         over = over, [np.asarray(l.coords, np.float32) for l in lines(street.boundary.difference(rim)) if l.length > .4] if not street.is_empty else []
     line = LineString() if road.is_empty else road.boundary.intersection(b); line = line if water.is_empty else line.difference(water.boundary.buffer(.3)); line = line.difference(G['edge'].boundary.buffer(.2))
     if under: under = under, [np.asarray(l.coords, np.float32) for l in lines(line.intersection(deck)) if l.length > .4]; line = line.difference(deck)
@@ -217,6 +221,13 @@ def steep(limit=.36, least=60):
 
 # short bridges the terrain shows as solid ground, and nothing to ride on below them
 AT_GRADE = {'w402845970', 'w638313810', 'w681186040'}
+# footways that bicycles use although they lead through a building: Pimisi station, and the footbridge building over Rue de l'Hôtel-de-Ville in Gatineau
+THROUGH = {'w725237389', 'w792771405', 'w815761556'}
+def longer(l, d):
+    """The line with d metres more at each end, straight on."""
+    p = list(l.coords); out = []
+    for (x, z), (a, b) in ((p[0], p[1]), (p[-1], p[-2])): n = math.hypot(x - a, z - b) or 1; out.append((x + (x - a) / n * d, z + (z - b) / n * d))
+    return LineString([out[0], *p[1:-1], out[1]])
 # walkways across the lock gates (they come with the gates) and passages between buildings
 NOT_DECKS = AT_GRADE | {'w656873511', 'w741090572', 'w741090573', 'w741090574', 'w741090575', 'w741090576', 'w741090577', 'w458620320', 'w337986843', 'w89174127', 'w1543904990'}
 def deck_heights(w, seg):
@@ -225,6 +236,10 @@ def deck_heights(w, seg):
     for k in range(n + 1):
         q = l.interpolate(l.length * k / n); t = min(1, max(0, w['line'].project(q) / L)) * (len(ys) - 1); a = min(len(ys) - 1, int(t)); out += [l.length * k / n, ys[a] + (ys[min(len(ys) - 1, a + 1)] - ys[a]) * (t - a)]
     return out
+def open_beside(l, below):
+    """A tunnel that is longer than the bridge over it: is it open to the sky beside the bridge? Then the survey shows no hill over it there."""
+    a, b = (ground_at(*l.coords[k]) for k in (0, -1)); L = l.length; out = [q for k in range(int(L) + 1) for q in [l.interpolate(k)] if not below.contains(q)]
+    return max((ground_at(q.x, q.y) - a - (b - a) * l.project(q) / L for q in out), default=9) < .8
 PIER = {}
 def make_piers(k, water, ways, RANK):
     """Where a deck stands on the ground: nobody recorded that, so it is a guess that keeps every street, path and, where it can, the water free. [x, z, angle of the bridge, half the width]"""
@@ -252,9 +267,9 @@ def make_piers(k, water, ways, RANK):
         last = best[1]
     return out
 # bridges that OpenStreetMap ends too early: [the bridge, the street after it, metres]. Colonel By Drive passes under the last metres of the first one
-LONGER = [('w76424504', 'w514434475', 9)] + ([('w76730376', 'w1182202912', 13), ('w680262319', 'w680262320', 10), ('w680262523', 'w680262321', 10), ('w1182202914', 'w1182202918', 13), ('w1182202915', 'w1182202919', 13), ('w76443947', 'w76445665', 14), ('w76445161', 'w76443800', 14)] if WIDE else [])   # Bank Street over Colonel By Drive, Nicholas Street over Greenfield Avenue
+LONGER = [('w76424504', 'w514434475', 9)] + ([('w76730376', 'w1182202912', 13), ('w680262319', 'w680262320', 10), ('w680262523', 'w680262321', 10), ('w1182202914', 'w1182202918', 13), ('w1182202915', 'w1182202919', 13), ('w76443947', 'w76445665', 14), ('w76445161', 'w76443800', 14), ('w76422130', 'w76423892', 22), ('w76422130', 'w76424046', 20), ('w76423955', 'w103438397', 22), ('w76423955', 'w76422511', 20)] if WIDE else [])   # Bank Street over Colonel By Drive, Nicholas Street over Greenfield Avenue
 # where next/check-bridges.mjs found a jolt because a bridge ends right beside a street, a path or water below it
-BESIDE = [(-1604, -871), (361, 4341), (1833, 2433), (-1584, -732), (-1617, -725), (-244, 2956), (2148, 2004), (-275, 3041), (-1882, 1486), (-1574, -863), (1883, 403), (786, 1038), (2179, 1924), (-1614, 736), (-2024, -137), (1188, -1860), (-1976, 1504), (-2822, -1288), (1155, 279), (856, 1457), (845, 1443), (373, 4333), (-262, 2962), (-5050, 1338), (1838, 3149), (1833, 3161)]
+BESIDE = [(3291, 319), (-2004, 1532), (-1604, -871), (361, 4341), (1833, 2433), (-1584, -732), (-1617, -725), (-244, 2956), (2148, 2004), (-275, 3041), (-1882, 1486), (-1574, -863), (1883, 403), (786, 1038), (2179, 1924), (-1614, 736), (-2024, -137), (1188, -1860), (-1976, 1504), (-2822, -1288), (1155, 279), (856, 1457), (845, 1443), (373, 4333), (-262, 2962), (-5050, 1338), (1838, 3149), (1833, 3161)]
 def early(ways):
     """A bridge that ends right beside something lower. On the ride's grid of 4 m the ground cannot fall that fast, so such a bridge starts some metres earlier: [the bridge, the way after it, metres]"""
     by = defaultdict(list); out = []
@@ -263,7 +278,7 @@ def early(ways):
             for i in set(w['n']): by[i].append(w)
     below = [w for w in ways if len(w['p']) > 1 and not w['bridge'] and w['kind'] != 'steps' and w['gate'] < 0 and not w['inStreet'] and not re.search('sidewalk|crossing', w['walk'] or '')]; ls = [LineString(w['p']) for w in below]; tree = STRtree(ls); done = {(a, b) for a, b, _ in LONGER}
     for a in ways:
-        if not a['bridge'] or a['kind'] in ('steps', 'motorway') or a['tunnel'] or a['id'] in AT_GRADE or len(a['p']) < 2 or not a['ys']: continue
+        if not a['bridge'] or a['kind'] in ('steps', 'motorway') or a['tunnel'] or a['id'] in AT_GRADE or a['id'] in AS_IT_IS or len(a['p']) < 2 or not a['ys']: continue
         for end in (0, -1):
             n, P, Q = a['n'][end], a['p'][end], a['p'][1 if end == 0 else -2]
             if min(math.dist(P, q) for q in BESIDE) > 24: continue
@@ -292,7 +307,7 @@ def early(ways):
     wide = [(a, b, min(f, max(o[2] for o in out if math.dist(o[3], P) < 16 and o[4][0] * u[0] + o[4][1] * u[1] > .9))) for a, b, m, P, u, f in out]
     return [q for q in wide if q[2] >= 2]
 def lengthen(ways):
-    by = {w['id']: w for w in ways}; more = early(ways) if WIDE else []; log('bridges that start a little earlier', len(more))
+    by = {w['id']: w for w in ways}; more = early(ways) if WIDE else []; more = [q for q in more if q[:2] not in {r[:2] for r in RAISED}] + [r for r in RAISED if r[:2] not in {q[:2] for q in LONGER}] + ([('w85093130', 'w88431294', 4)] if WIDE else []); log('bridges that start a little earlier', len(more))
     for a, b, m in LONGER + more:
         a, b = by[a], by[b]; auto = m if (a['id'], b['id'], m) in more else 0
         # a runs towards b, and b away from it, whichever way they are drawn
@@ -320,23 +335,59 @@ def lengthen(ways):
 
 # Two footbridges that end high above the ground, where OpenStreetMap has ramps but not that they are ramps. Heights every few metres, evenly spaced along each way, from the federal 1 m survey (its surface, railings taken off).
 # A ramp that turns back beside itself is too narrow for the ride's grid of 4 m: only its upper half is one here, and comes down to the ground where the real one turns.
-HIGH = {'w609026626': [1.7, 2.4, 3.1, 3.8, 4.2, 4.4, 4.5, 4.5, 4.4, 4.3, 4.1, 4.0, 3.9, 3.8], 'w372418156': [1.9, 2.1, 2.2, 2.1, 1.8, 1.3], 'w372418154': [-2.6, -1.8, -1.1, -.5, .3, 1.3]}      # Flora, Max Keeping and its southern ramp
+HIGH = {'w609026626': [1.7, 2.4, 3.1, 3.8, 4.2, 4.4, 4.5, 4.5, 4.4, 4.3, 4.1, 4.0, 3.9, 3.8], 'w372418156': [1.9, 2.1, 2.2, 2.1, 1.8, 1.3], 'w372418154': [-2.6, -1.8, -1.1, -.5, .3, 1.3],      # Flora, Max Keeping and its southern ramp
+        # the boardwalk of the Voyageurs Pathway opened in 2024, after the survey, which shows the cliff and the trees there; the two walkways of Bayview station lie on its upper floor at both ends, where stairs lead up to them
+        'w39660296': [-23.3, -21.9], 'w747008267': [-3.9, -3.5], 'w747008266': [-4.3, -3.9]}
+HIGH |= {'w76422130': [-8.2, -7.6], 'w76423955': [-7.2, -8.1]}      # Kichi Zībī Parkway over the path near Tunney's Pasture: the survey, without bridges, follows the bank down on both sides, so these are the heights of the parkway before it falls
+AS_IT_IS = {'w39660296'}      # this one starts where it is mapped: a little earlier it would touch the sidewalk of the bridge above it
 TURN = {'w699658664': (None, 3.8), 'w292267994': (1.9, None)}       # Flora's ramp, Max Keeping's northern one: the height at the end that meets the bridge
 # steps beside those ramps: the ride draws steps on the ground, and these climb to the bridge
 NO_STEPS = {'w699658665', 'w372418158'}
 # Bridges over Brewery Creek below a bridge of the motorway, and a path below Pooley's Bridge. The ride has two levels, not three, so these lie on the ground
 LOW = {'w738043074', 'w12373708', 'w39451263', 'w763259024', 'w792937320', 'w39451267', 'w1443116716'}
-# Chaudière Bridge between two of its spans: a structure too (OpenStreetMap only says layer 1), but the survey shows the ground 6 m below it. It lies level with its neighbours. The closed lane that leaves it halfway is left out
-BETWEEN = {'w22908206', 'w1271820570', 'w1271820572', 'w1272607530'}; NO_STEPS |= {'w107644901'}
+# Chaudière Bridge between two of its spans, and the bike path of Portage Bridge above the channel at Victoria Island: a structure too (OpenStreetMap only says layer 1), but the survey shows the ground 6 m below it. It lies level with its neighbours. The closed lane that leaves it halfway is left out
+BETWEEN = {'w1443605502', 'w712429707', 'w22908206', 'w1271820570', 'w1271820572', 'w1272607530'}; NO_STEPS |= {'w107644901'}
+RAISED = []      # bridges that start earlier because their end was raised: [the bridge, the way after it, metres]
+def straight_on(a, end, on):
+    """Which of the ways at the end of a goes on most nearly straight: (the way, 0 or -1 for the end it is met at)"""
+    u = np.subtract(a['p'][end], a['p'][1 if end == 0 else -2]); best = None
+    for w, k in on:
+        v = np.subtract(w['p'][1 if k == 0 else -2], w['p'][k]); c = float(u @ v / ((np.hypot(*u) * np.hypot(*v)) or 1))
+        if c > .3 and (best is None or c > best[0]): best = (c, w, k)
+    return best and best[1:]
+def raise_ends(ways):
+    """A bridge ends on a bank, and a survey without bridges falls there a metre or two too early: then its end was measured too low. The street or path that goes on from it says better how high it lies, a few metres further on."""
+    by = defaultdict(list); told = []; RAISED.clear()
+    for w in ways:
+        if len(w['p']) > 1 and not w['tunnel'] and w['kind'] != 'steps' and not w['area']:
+            for k in (0, -1): by[w['n'][k]].append((w, k))
+    for a in ways:
+        if not a['bridge'] or a['kind'] == 'steps' or len(a['ys']) < 2 or len(a['p']) < 2 or a['id'] in HIGH or a['id'] in LOW: continue
+        for end in (0, -1):
+            on = [(w, k) for w, k in by[a['n'][end]] if w is not a]; out = []
+            if any(w['bridge'] for w, _ in on): continue
+            for w, k in on:
+                l = LineString(w['p'][::-1] if k else w['p']); g = [ground_at(*l.interpolate(m).coords[0]) for m in range(5, 11) if m <= l.length]
+                if g: out.append(float(np.median(g)) - .3)
+            if not out or min(out) < a['ys'][end] + .5 or min(out) > a['ys'][end] + 6: continue
+            y = min(out); told.append('%s %.1f' % (a['id'], y - a['ys'][end])); go = straight_on(a, end, on)
+            if go and len(go[0]['p']) > 1:      # and it starts where that street or path is as high as the bridge
+                l = LineString(go[0]['p'][::-1] if go[1] else go[0]['p']); m = next((m for m in range(1, 13) if m < l.length - 2 and ground_at(*l.interpolate(m).coords[0]) > y - .4), None)
+                if m and m > 2: RAISED.append((a['id'], go[0]['id'], m + 1))
+            L = LineString(a['p']).length; n = len(a['ys']) - 1; a['ys'][end] = y
+            a['ys'] = [v if n == 1 else max(v, y - .1 * L * (n - i if end else i) / n) for i, v in enumerate(a['ys'])]
+    log('ends of bridges the survey has too low:', len(told), ', '.join(told))
 def footbridges(ways):
     by = {w['id']: w for w in ways}; heads = {n: y for w in ways if w['bridge'] and w['ys'] and len(w['p']) > 1 for n, y in ((w['n'][0], w['ys'][0]), (w['n'][-1], w['ys'][-1]))}
-    for i in BETWEEN & by.keys(): w = by[i]; w['bridge'] = 1; w['layer'] = 1; w['ys'] = [heads[w['n'][0]], heads[w['n'][-1]]]
+    for i in BETWEEN & by.keys(): w = by[i]; w['bridge'] = 1; w['layer'] = 1; w['ys'] = [heads[w['n'][k]] if w['n'][k] in heads else ground_at(*w['p'][k]) for k in (0, -1)]
     for i, ys in HIGH.items(): w = by[i]; w['bridge'] = 1; w['ys'] = list(ys)
     for i, (first, last) in TURN.items():
         w = by[i]; far = w['p'][0] if first is not None else w['p'][-1]; k = max(range(len(w['p'])), key=lambda k: math.dist(w['p'][k], far)); rest = dict(w, id=i + '+', p=w['p'][k:], n=w['n'][k:]); w['p'] = w['p'][:k + 1]; w['n'] = w['n'][:k + 1]; ways.append(rest)
         up = w if first is not None else rest; low = ground_at(*(up['p'][-1] if first is not None else up['p'][0])); up['bridge'] = 1; up['ys'] = [first, low] if first is not None else [low, last]
     for i in LOW: by[i]['bridge'] = 0; by[i]['ys'] = []; by[i]['layer'] = 0
     ways[:] = [w for w in ways if w['id'] not in NO_STEPS]
+    w = by['w39660296']; l = LineString(w['p']); s = 7; k = next(k for k, p in enumerate(w['p']) if l.project(Point(p)) > s + .5); q = list(l.interpolate(s).coords[0])      # the boardwalk starts 7 m on: at its mapped end it would share a square of the ride's grid with the bridge high above
+    ways.append(dict(w, id=w['id'] + '+', p=w['p'][:k] + [q], n=w['n'][:k] + ['start of the boardwalk'], bridge=0, layer=0, ys=[])); w['p'] = [q] + w['p'][k:]; w['n'] = ['start of the boardwalk'] + w['n'][k:]
 def ground_at(x, z, grid=[]):
     """The height of the survey's 4 m grid"""
     if not grid: raw = open(TERRAIN, 'rb').read(); cols, rows = (int(v) for v in np.frombuffer(raw, '<u2', 2, 4)); grid[:] = [np.frombuffer(raw, '<i2', cols * rows, 24).reshape(rows, cols), *np.frombuffer(raw, '<f4', 4, 8)]
@@ -368,10 +419,116 @@ def wall_ways(ways):
     for w in mine:
         l = LineString(w['p']); n = max(1, math.ceil(l.length / 2)); w['bridge'] = w['wall'] = 1; w['ys'] = [float(np.interp(on_wall(l.interpolate(k / n, normalized=True).coords[0])[0], *zip(*WALL['lane']))) for k in range(n + 1)]
 BANK_LAWN = Polygon([off_wall(*q) for q in ((-26, 1), (-12.7, 1), (-12.7, 4.3), (-7, 4.3), (-7, 6.4), (-26, 6.4))])       # where the wall ends, a lawn comes down to the terrace (photo)
-def make_decks(ways, AREA):
+# ---- what a path runs below
+CARRIED = {'w727299176': (104, 999), 'w712429706': (0, 999)}      # the sidewalks of Portage Bridge: OpenStreetMap has the street on a bridge there, not them. [from, to], metres along them
+GOES_DOWN = {'w39613004'}      # leads down from a bridge at once, whatever the survey shows beside it
+ROOM = 12.6      # on the ride's grid of 4 m the ground needs this many metres beside the middle of a path to come up to the street again
+def covers(d):
+    """Where a path for bicycles runs below a street, that street is a bridge for as far as the path needs room, whatever OpenStreetMap calls it. The Ottawa River Pathway below Wellington Street has no bridge there at all, and others only a short one. The survey
+    decides: a tunnel counts where the ground over it is higher than the path at both its ends. Gives back the ground over the tunnels, as shapes; a tunnel without anything over it becomes a plain path (w['open'])."""
+    ways = d['ways']; L_ = [w for w in ways if len(w['p']) > 1 and LineString(w['p']).length > .2]; ln = [LineString(w['p']) for w in L_]; tree = STRtree(ln); spans = [i for i, w in enumerate(L_) if w['bridge'] and w['ys'] and w['kind'] != 'steps']; stree = STRtree([ln[i] for i in spans])
+    heads = {n: y for i in spans for n, y in ((L_[i]['n'][0], L_[i]['ys'][0]), (L_[i]['n'][-1], L_[i]['ys'][-1]))}; zones, lids, opened = [], [], []
+    after = defaultdict(list)      # the ways that go on from a bridge: OpenStreetMap often ends one right beside the path that passes below
+    for j, w in enumerate(L_):
+        if w['bridge'] or w['tunnel'] or w['kind'] == 'steps' or w['area']: continue
+        for k in (0, -1):
+            if w['n'][k] in heads: after[j].append((k, heads[w['n'][k]]))
+    def crossings(i, beyond=False):      # the bridges a way crosses without meeting them in a point of the map: [metres along it, the height of the deck]. beyond: and the first 9 m after their ends
+        w, l, out = L_[i], ln[i], []
+        for j in tree.query(l, 'intersects') if beyond else []:
+            o = L_[j]
+            if j == i or j not in after or set(o['n']) & set(w['n']): continue
+            for q in getattr(l.intersection(ln[j]), 'geoms', [l.intersection(ln[j])]):
+                if q.geom_type == 'Point': s = ln[j].project(q); out += [(l.project(q), y) for k, y in after[j] if (ln[j].length - s if k else s) < 9]
+        for j in (spans[k] for k in stree.query(l, 'intersects')):
+            o = L_[j]
+            if j == i or set(o['n']) & set(w['n']): continue
+            for q in getattr(l.intersection(ln[j]), 'geoms', [l.intersection(ln[j])]):
+                if q.geom_type == 'Point': t = ln[j].project(q) / ln[j].length * (len(o['ys']) - 1); a = min(len(o['ys']) - 2, int(t)); out.append((l.project(q), o['ys'][a] + (o['ys'][a + 1] - o['ys'][a]) * (t - a)))
+        return out
+    at = lambda l, s: (lambda q: ground_at(q.x, q.y))(l.interpolate(s)); by = defaultdict(list)
+    for i, w in enumerate(L_):
+        for k in {0, len(w['n']) - 1}: by[w['n'][k]].append((i, k))
+    def mouth(i, end):      # how low the path lies before the mouth of a tunnel: the survey's squares of 4 m begin to climb before it
+        w = L_[i]; return min([at(ln[i], abs((ln[i].length if end else 0) - k)) for k in (0, 1)] + [at(ln[j], abs((ln[j].length if k else 0) - m)) for j, k in by[w['n'][-1 if end else 0]] if j != i and L_[j]['kind'] in ('cycleway', 'path', 'footway') and not L_[j]['tunnel'] and L_[j]['kind'] != 'steps' for m in (3, 6, 9) if m < ln[j].length])
+    for i, w in enumerate(L_):
+        if w['kind'] not in ('cycleway', 'path', 'footway') or w['bridge'] or w['gate'] >= 0 or w['inStreet'] or w['area']: continue
+        l = ln[i]; L = l.length
+        if w['tunnel']:
+            if w['kind'] == 'footway' or w['layer'] > -1 or L < 8 or 'Level' in w['name']: continue
+            rise = lambda a, b: [(s, at(l, s) - a - (b - a) * s / L) for s in np.arange(0, L + .1, 1)]; a, b = mouth(i, 0), mouth(i, 1); hump = rise(a, b); most = max(h for _, h in hump); s = [s for s, h in hump if h > max(1.8, most * .55)] or [0]
+            if most < 2 or s[-1] - s[0] < 3 or max(h for _, h in rise(*(np.mean([at(l, abs(e - k)) for k in (0, 1)]) for e in (0, L)))) < .9:
+                if w['kind'] == 'cycleway' and not any(L_[j]['kind'] in DRIVES and not L_[j]['bridge'] for j in tree.query(l, 'crosses')): w['open'] = 1; opened.append(w['id'])
+                continue
+            part = shapely.ops.substring(l, s[0], s[-1]); w['covered'] = 1; lid = part.buffer(ROOM, cap_style=2); lids.append(lid); zones.append((i, lid, lambda q, l=l, L=L, a=a, b=b: a + (b - a) * l.project(q) / L + 1.8, True))
+            zones.append((i, part.buffer(9, cap_style=1), None, False))      # what goes on from a bridge just beyond its mouth
+            zones.append((i, part.buffer(ROOM, cap_style=1), lambda q, l=l, L=L, a=a, b=b: a + (b - a) * l.project(q) / L + 1.8, 'mouth'))      # and what passes close by the mouth, above it
+        else:
+            for s, y in crossings(i, True):
+                low = [min((at(l, s + k * e) for k in range(6, 27, 2) if 0 <= s + k * e <= L), default=None) for e in (-1, 1)]; low = [v for v in low if v is not None]
+                if not low or max(low) > y - 2: continue
+                zones.append((i, shapely.ops.substring(l, max(0, s - 18), min(L, s + 18)).buffer(ROOM, cap_style=2), lambda q, y=y: y - 1.5, False))
+    want = defaultdict(list); sagging = 0; mouths = {n for w in L_ if w['tunnel'] for n in (w['n'][0], w['n'][-1])}
+    # a path that goes on from a bridge: the survey, which leaves bridges out, often falls before the bridge does. Up to where it comes back to the height of the deck, within 16 m, the path belongs to the bridge
+    for j, ends in after.items():
+        w, l = L_[j], ln[j]
+        if w['kind'] not in ('cycleway', 'path', 'footway') or w['gate'] >= 0 or w['id'] in GOES_DOWN: continue
+        for k, y in ends:
+            g = [at(l, l.length - m if k else m) for m in range(int(min(16, l.length)) + 1)]; back = next((m for m in range(1, len(g)) if g[m] > y - .5), None)
+            if back and min(g[:back]) < y - 1: want[j].append((l.length - back - 1, l.length) if k else (0, back + 1)); sagging += 1
+    for turn, (i, zone, floor, whole) in ((t, z) for t in range(3) for z in zones):      # (three times: a short way between a bridge and the next one hands the bridge on)
+        for j in tree.query(zone, 'intersects'):
+            w = L_[j]
+            if j == i or w['bridge'] or w['tunnel'] or w['id'] in GOES_DOWN or w['gate'] >= 0 or w['kind'] == 'steps' or w['area'] or crossings(j): continue
+            if whole == 'mouth' and mouths & set(w['n']): continue      # (what comes out of the tunnel itself lies as low as it does)
+            soft = not whole and w['kind'] not in DRIVES and w['walk'] != 'sidewalk' and not w['inStreet']
+            l = ln[j]; step = l.length / max(1, round(l.length / .5)); inside = [k for k in range(round(l.length / step) + 1) if zone.contains(l.interpolate(k * step))]
+            for run in np.split(inside, np.where(np.diff(inside) > 1)[0] + 1) if inside else []:
+                a, b = run[0] * step, run[-1] * step; m = l.interpolate((a + b) / 2)
+                if (a, b) in want[j]: continue
+                all_ = a < .6 and b > l.length - .6; least = 1 if all_ else 2.5 if w['kind'] in DRIVES else 3.5
+                led = (a < 1 and w['n'][0] in heads) or (b > l.length - 1 and w['n'][-1] in heads)      # it goes on from a bridge: then it lies as high, even where the survey's squares already show the slope beside it
+                if soft or floor is None:      # a path that goes on from the bridge belongs to it as long as it doesn't lead down the slope beside it
+                    if not led or b - a < 3 or w['kind'] == 'steps' or ground_at(*l.interpolate(b if a < 1 and w['n'][0] in heads else a).coords[0]) < heads[w['n'][0 if a < 1 and w['n'][0] in heads else -1]] - .1 * (b - a) - .9: continue
+                    want[j].append((a, b)); continue
+                if b - a > least and led or b - a > max(least, 1 if all_ else 3.5) and max(ground_at(m.x, m.y), ground_at(*l.interpolate(a).coords[0]), ground_at(*l.interpolate(b).coords[0])) > floor(m):
+                    want[j].append((a, b))
+                    if all_ and led and l.length < 14:
+                        for p, q in ((0, -1), (-1, 0)):
+                            if w['n'][p] in heads and w['n'][q] not in heads: heads[w['n'][q]] = min(heads[w['n'][p]] + .08 * l.length, max(heads[w['n'][p]] - .08 * l.length, ground_at(*w['p'][q])))
+    for j, w in enumerate(L_):
+        if w['id'] in CARRIED: a, b = CARRIED[w['id']]; want[j].append((a, min(b, ln[j].length)))
+    n = 0
+    for j, runs in want.items():
+        if not runs: continue
+        w, l = L_[j], ln[j]; L = l.length; runs.sort(); joined = []
+        for a, b in runs:
+            a, b = (0 if a < 4 else a), (L if L - b < 4 else b)
+            if joined and a - joined[-1][1] < 4: joined[-1][1] = max(b, joined[-1][1])
+            else: joined.append([a, b])
+        marks = sorted({0, L, *(v for r in joined for v in r)}); s = [0]
+        for p, q in zip(w['p'], w['p'][1:]): s.append(s[-1] + math.dist(p, q))
+        pieces = []
+        for k, (a, b) in enumerate(zip(marks, marks[1:])):
+            end = lambda v: next(((p, m) for p, m, t in zip(w['p'], w['n'], s) if abs(t - v) < 1e-6), None) or (list(l.interpolate(v).coords[0]), 'cover of %s at %.1f' % (w['id'], v))
+            mid = [(p, m) for p, m, t in zip(w['p'], w['n'], s) if a + 1e-6 < t < b - 1e-6]; row = [end(a), *mid, end(b)]
+            v = dict(w, p=[list(p) for p, _ in row], n=[m for _, m in row], sep=[q for q in ([max(0, t0 - a), min(b - a, t1 - a), side] for t0, t1, side in w['sep']) if q[1] - q[0] > 1])
+            if any(a0 - .1 <= a and b <= b0 + .1 for a0, b0 in joined):
+                y0, y1 = (heads[m] if m in heads else max([ground_at(*p)] + [v for t in (4, 7, 10) if 0 <= e + k * t <= L for v in [at(l, e + k * t)] if v < ground_at(*p) + 1.2]) for (p, m), e, k in ((row[0], a, -1), (row[-1], b, 1))); fall = .1 * (b - a)
+                if row[0][1] in heads: y1 = min(max(y1, y0 - fall), y0 + fall)      # (beside a bridge the survey starts to sag before the bridge does)
+                elif row[-1][1] in heads: y0 = min(max(y0, y1 - fall), y1 + fall)
+                c = max(1, math.ceil((b - a) / 2)); v.update(bridge=1, layer=max(1, w['layer']), ys=[max(ground_at(*l.interpolate(a + (b - a) * t / c).coords[0]) if 0 < t < c else -99, y0 + (y1 - y0) * t / c - (.25 if 0 < t < c else 0)) for t in range(c + 1)]); n += 1
+            pieces.append(v)
+        for k, v in enumerate(pieces[1:]): v['id'] = w['id'] + '~%d' % (k + 1); ways.append(v)
+        w.update(pieces[0])
+    # no lid runs into a house
+    homes = [g for b in d['buildings'] for p in b['parts'] if p['y'] < 2.4 for g in [poly(p['r'], p['h'])] if not g.is_empty]; ht = STRtree(homes)
+    lids = [p for g in lids for hit in [[homes[i].buffer(.7, join_style=2) for i in ht.query(g, 'intersects')]] for p in polys(g.difference(unary_union(hit)) if hit else g)]
+    log('paths below streets:', len(zones), 'places,', len(lids), 'tunnels with the ground over them,', n, 'pieces of streets and sidewalks made a bridge,', sagging, 'where the survey falls too early; tunnels open to the sky:', ' '.join(opened)); return lids
+def make_decks(ways, AREA, lids=()):
     """Every bridge is one deck: the carriageways and the sidewalks beside them, joined to one shape. Its heights come from next/tools/ground.mjs, level from side to side."""
     span = [w for w in ways if w['bridge'] and w['ys'] and w['line'] is not None and w['id'] not in NOT_DECKS and not w.get('wall')]
-    shape = unary_union([w['line'].buffer(w['w'] / 2 + .35, cap_style=2, join_style=2) for w in span] + [Point(p).buffer(w['w'] / 2) for w in span for p in w['p'][1:-1]]); shape = shape.buffer(1.7, join_style=2).buffer(-1.7, join_style=2)
+    shape = unary_union([w['line'].buffer(w['w'] / 2 + .35, cap_style=2, join_style=2) for w in span] + [Point(p).buffer(w['w'] / 2) for w in span for p in w['p'][1:-1]] + list(lids)); shape = shape.buffer(1.7, join_style=2).buffer(-1.7, join_style=2)
     out = []; middle = STRtree([w['line'].interpolate(.5, normalized=True) for w in span])
     for p in sorted(polys(shape), key=lambda p: -p.area):
         mine = [span[i] for i in sorted(middle.query(p.buffer(.1), 'contains'))]
@@ -397,15 +554,15 @@ def main():
         if s not in nameix: nameix[s] = len(names) + 1; names.append(s)
         return nameix[s]
     global ZERO; ZERO = d['zero']
-    if WIDE: footbridges(d['ways'])
-    lengthen(d['ways']); reach_banks(d['ways']); wall_ways(d['ways'])
+    if WIDE: raise_ends(d['ways']); footbridges(d['ways'])
+    lengthen(d['ways']); reach_banks(d['ways']); wall_ways(d['ways']); lids = covers(d) if WIDE else []; lidded = unary_union(lids) if lids else Polygon()
     for w in d['ways']:
         w['line'] = LineString(w['p']) if len(w['p']) > 1 else None; w['up'] = 0
-    decks = make_decks(d['ways'], AREA); below = d['below'] = unary_union([k['poly'] for k in decks]); shapely.prepare(below); near_deck = STRtree([k['poly'] for k in decks])
+    decks = make_decks(d['ways'], AREA, lids); below = d['below'] = unary_union([k['poly'] for k in decks]); shapely.prepare(below); near_deck = STRtree([k['poly'] for k in decks])
     for w in d['ways']:
         # under a bridge a path that is mapped as a tunnel is simply a path
-        under = w['tunnel'] and w['line'] is not None and w['kind'] != 'steps' and w['layer'] == -1 and 'Level' not in w['name'] and w['line'].intersection(below).length > .6 * w['line'].length
-        w['on'] = w['line'] is not None and w['gate'] < 0 and (not w['tunnel'] or bool(under)) and (not w['bridge'] or w['up'] > 0 or w['id'] in AT_GRADE)
+        under = w['tunnel'] and w['line'] is not None and w['kind'] != 'steps' and w['layer'] == -1 and 'Level' not in w['name'] and ((share := w['line'].intersection(below).length / max(.1, w['line'].length)) > .6 or share > .15 and w['kind'] in ('cycleway', 'path') and open_beside(w['line'], below))
+        w['on'] = w['line'] is not None and w['gate'] < 0 and (not w['tunnel'] or bool(under) or bool(w.get('covered') or w.get('open'))) and (not w['bridge'] or w['up'] > 0 or w['id'] in AT_GRADE)
     log('bridges', ', '.join('%s %.0f m2' % (k['name'], k['poly'].area) for k in decks))
     # ---- water: stretches with a level each
     stretches = levels(d, AREA) if WIDE else []; chambers = [(poly(c['ring']), c['level']) for c in d['chambers']]
@@ -418,7 +575,7 @@ def main():
             if q.area > 1: stretches.append((q, level))
     water = unary_union([g for g, _ in stretches]); log('water', len(stretches), 'stretches, %.0f m2' % water.area)
     # ---- roads
-    DRIVE = {k for k, r in RANK.items() if r <= 7}; roads, passages, graph, aloft = [], [], [], []
+    DRIVE = DRIVES; roads, passages, graph, aloft = [], [], [], []
     # most widths of small private streets are a guess (nobody surveyed them): none is wider than the room between its buildings
     near_ = STRtree([g for b in d['buildings'] for p in b['parts'] if p['y'] < 2.4 for g in [poly(p['r'], p['h'])] if not g.is_empty]); tight = 0
     for w in d['ways']:
@@ -471,27 +628,42 @@ def main():
         for p in polys(local.buffer(r).buffer(-r).difference(local.buffer(.02))):
             if .2 < p.area < 34 and p.centroid.distance(Point(x, z)) < R * .8: (high if below.contains(p.centroid) else corners).append(p)
     # ---- the ground between the streets
-    bld = []; dwell, town, planted = [], [], []
+    bld = []; dwell, town, planted = [], [], []; raised = []      # raised: what stands above the ground by the map, as the halls of a station do: paths go on below it
     for b in d['buildings']:
         for p in b['parts']:
             g = poly(p['r'], p['h'])
             if g.is_empty or p['y'] >= 2.4: continue
             bld.append(g)
+            if b.get('lv', 0) > 0: raised.append((g, b['lv']))
         g = poly(b['parts'][0]['r']) if len(b['parts']) == 1 else unary_union([poly(p['r']) for p in b['parts']])
         if b['id'] in PLANTED: planted.append(g)
         (dwell if b['kind'] in DWELL and b['h'] < 16 and not b['shops'] else town if g.area > 70 else []).append(g)
-    lots = [poly(l['ring']) for l in d['lots']]; walk = [poly(r[0], r[1:]) for r in d['sidewalks'] if len(r[0]) > 2]; grass, hard, loose, paths, trails = [], [], [], [], []     # trails: the paths of asphalt, or named ones nobody recorded the surface of
+    lots = [poly(l['ring']) for l in d['lots']]; walk = [poly(r[0], r[1:]) for r in d['sidewalks'] if len(r[0]) > 2]; grass, hard, loose, paths, trails, courts = [], [], [], [], [], []     # trails: the paths of asphalt, or named ones nobody recorded the surface of
     for p in d['parks']:
         g = poly(p['ring'], p['holes']); court = p['kind'] in ('pitch', 'recreation_ground') and (re.search('basketball|tennis|badminton|multi', p['sport']) or HARD.match(p['surface'])) and not re.search('turf|grass', p['surface'])
-        (hard if p['kind'] == 'plaza' or court else loose if p['kind'] == 'playground' else grass).append(g)
+        (courts if court else hard if p['kind'] == 'plaza' else loose if p['kind'] == 'playground' or fields.sandy(p) else grass).append(g)
     for z in d['zones']:
         if z['kind'] in ('construction', 'brownfield'): loose.append(poly(z['ring']))
+    x0, z0, x1, z1 = d['bounds']; W_, H_ = int(x1 - x0), int(z1 - z0); tall = np.memmap(os.path.join(CACHE, 'wide/above.i16'), '<i2', 'r', shape=(H_, W_)) if d.get('roofs') else None
+    def over(g):        # how high a roof is over the ground, from the survey: the middle of what was measured on it, and None where nothing was
+        a, b, c, e = g.bounds; i, k = int(a - x0), int(b - z0); v = np.asarray(tall[max(0, k):int(e - z0) + 1, max(0, i):int(c - x0) + 1]); zz, xx = np.mgrid[max(0, k):max(0, k) + v.shape[0], max(0, i):max(0, i) + v.shape[1]]; q = v[(v > 200) & (v < 1600) & shapely.contains_xy(g, xx + x0 + .5, zz + z0 + .5)]; return float(np.median(q)) / 100 if len(q) >= max(3, .25 * g.area) else None
+    way = [(w['line'], w['w'] / 2) for w in d['ways'] if w['on'] and not w['up'] and w['kind'] != 'steps']; wayt = STRtree([l for l, _ in way]); d['play'], dirt, nets, told = fields.fields(d['parks'], d.get('roofs', []), AREA, over, lambda q: any(way[i][0].distance(q) < way[i][1] + .5 for i in wayt.query(q.buffer(12))), STRtree(bld), [q[:2] for q in d['things']['stop'] if q[3]])
+    pumps = [poly(r['ring']) for r in d.get('roofs', []) if r['use'] == 'fuel']; lots += [q for g in pumps for q in polys(g.buffer(7, join_style=2)) if AREA.contains(q)]      # nobody mapped the asphalt round gas pumps: as far as a car needs to get to them
+    around_ = way + [(l, edges[i][5] / 20) for i, l in enumerate(dl) if edges[i][3] <= 7]; arounds = STRtree([l for l, _ in around_])
+    def line_at(q):
+        i = arounds.query_nearest(q, max_distance=40); return min((around_[k] for k in i), key=lambda e: e[0].distance(q) - e[1]) if len(i) else None
+    def street_at(x, z):
+        r = road_at(x, z, 5, 99); return None if r is None or edges[r[0]][3] >= 8 and edges[r[0]][5] < 25 else (r[1], r[2], r[3], edges[r[0]][5] / 10)
+    small, lost, moved = fields.things(d.get('details', []), AREA, line_at, street_at, STRtree(bld), pumps); d['play'] += small; loose += [poly(p) for k, p, _, _ in small if k == 'flowers']; log('small things', dict(Counter(k for k, _, _, _ in small)), 'left out', lost, 'moved off a path or street', moved)
+    bare = STRtree(dirt); loose += dirt; d.setdefault('barriers', []).extend({'k': 'mesh', 'h': h, 'said': 1, 'p': list(l.coords)} for h, l in nets); log('fields', dict(Counter(k for k, _, _, _ in d['play'])), told)
     hard.append(Polygon([off_wall(*q) for q in ((-7, 3), (78, 2), (78, 16), (-7, 16))]))       # the terrace under the lane beside the National Arts Centre is paved up to the canal (photo)
     for w in d['ways']:
         if RANK.get(w['kind'], 11) < 8 or not w['on'] or w['inStreet'] or w['up'] or w['line'].length < .3: continue
         half = max(.7, w['w'] / 2); black = w['surface'] == 'asphalt' or not w['surface'] and w['name'] and w['kind'] != 'steps'
+        if not w['surface'] and any(dirt[i].intersection(w['line']).length > 4 for i in bare.query(w['line'], 'intersects')): w = dict(w, surface='dirt'); black = False       # a shortcut worn across a baseball diamond is not paved
         if black and not LOOSE.match(w['surface']): trails.append((w['line'], half)); continue
         (loose if LOOSE.match(w['surface']) else paths).append(w['line'].buffer(half, cap_style=1, quad_segs=2))
+    lidwalk = [q for g in walk if not lidded.is_empty and g.intersects(lidded) for q in polys(g.intersection(lidded)) if q.area > .5] + [w['line'].buffer(w['w'] / 2, cap_style=2) for w in d['ways'] if w['up'] and w['line'].intersects(lidded) and RANK.get(w['kind'], 11) >= 8 and w['surface'] != 'asphalt']
     walk = [q for g in walk for q in (polys(g.difference(below.buffer(1))) if g.intersects(below) else [g]) if q.area > .5]; walk = [q for g in walk for q in (polys(g.difference(BANK_LAWN)) if g.intersects(BANK_LAWN) else [g]) if q.area > .5]
     # the City's outlines run on over the edge of a slope (Nepean Point, the river's cliffs): what is steeper than about 35 degrees is paved only where a path is mapped
     sheer = unary_union(steep(.7, 12)).difference(unary_union([w['line'].buffer(max(.7, w['w'] / 2) + .4, quad_segs=2) for w in d['ways'] if w['on'] and not w['up']] + roads)); shapely.prepare(sheer)
@@ -502,7 +674,7 @@ def main():
         for q in polys(g.difference(sheer)): (scraps if q.area < min(40, .6 * g.area) else out).append(q)
         return out
     walk = [q for g in walk for q in level(g)]; log('scraps of sidewalk between steep places left out: %d, %d m2' % (len(scraps), sum(q.area for q in scraps))); hard = [q for g in hard for q in (polys(g.difference(sheer)) if sheer.intersects(g) else [g]) if q.area > .5]
-    walk, tar = split_walks(walk, trails); log('pathways in the City\'s outlines', round(sum(g.area for g in tar)), 'm2')
+    walk, tar = split_walks(walk, trails); log('pathways in the City\'s outlines', round(sum(g.area for g in tar)), 'm2'); tar += [q for g in courts for q in (polys(g.difference(sheer)) if sheer.intersects(g) else [g]) if q.area > .5]       # a hard court is asphalt, not slabs
     towny = unary_union([g.buffer(11, quad_segs=2) for g in town]).difference(unary_union([g.buffer(4.5, quad_segs=2) for g in dwell] + planted)); log('roads', len(roads), 'corners', len(corners), 'lots', len(lots), 'sidewalks', len(walk), 'paths', len(paths))
     # ---- crosswalks, where they are mapped; signals and stop signs at the ends of streets
     kinds = {'lines': 0, 'ladder': 1, 'zebra': 2}; hit = defaultdict(list); found = []
@@ -560,7 +732,7 @@ def main():
         L = dl[i].length; s = dl[i].project(Point(x, z)); lights = (ctl[i][0] == 1 and s < 30) or (ctl[i][1] == 1 and L - s < 30) or any(math.hypot(gxy[n][0] - x, gxy[n][1] - z) < 24 for n in lit); cross.append((x, z, y, w, 2 if lights else 1)); style.append((st, turn))
     log('crosswalks', len(cross), 'with lights', sum(c[4] == 2 for c in cross), '| junctions with lights', len(lit), '| stop lines', len(bars), 'of them at signs', sum(b[6] == 2 for b in bars))
     # ---- things that stand on the ground: only what is mapped
-    KIND = ['tree', 'lamp', 'phone', 'post', 'bollard', 'busstop', 'bench', 'tube', 'signal', 'dock', 'bin', 'belisha', 'cabinet', 'rack', 'fix', 'tap', 'table']; K = {k: i for i, k in enumerate(KIND)}; pts, more = [], []; ways = [w for w in d['ways'] if w['on'] and RANK.get(w['kind'], 11) >= 8]; wtree = STRtree([w['line'] for w in ways])
+    KIND = ['tree', 'lamp', 'phone', 'post', 'bollard', 'busstop', 'bench', 'tube', 'signal', 'dock', 'bin', 'belisha', 'cabinet', 'rack', 'fix', 'tap', 'table', 'patio']; K = {k: i for i, k in enumerate(KIND)}; pts, more = [], []; ways = [w for w in d['ways'] if w['on'] and RANK.get(w['kind'], 11) >= 8]; wtree = STRtree([w['line'] for w in ways])
     hl = [w for w in d['ways'] if w['on']]; high_or_low = STRtree([w['line'] for w in hl]); aloft_pts = []
     def facing(x, z, r=25, walkers=False):
         q = Point(x, z); a = road_at(x, z, r, 7); best = (a[2], a[3], a[4] - edges[a[0]][5] / 20) if a else None
@@ -582,7 +754,7 @@ def main():
     d['trees'] += [[*off_wall(s, 8), 5 + .3 * (s % 4), 3.4, 5, 15] for s in WALL['planters']]        # small trees in the planters under the lane, as a photo shows them; their species isn't known
     # a surveyed tree and a mapped path can both be a metre or two off: a tree on the asphalt of a path steps to its edge, unless another path, a street or a building is in the way
     trodden = [w for w in ways if re.fullmatch('cycleway|path|footway', w['kind']) and not w['inStreet'] and not w['up'] and w['walk'] not in ('sidewalk', 'crossing') and w['line'].length > 3]; ptree = STRtree([w['line'] for w in trodden]); stepped = 0
-    paved = tar + [w['line'].buffer(max(.7, w['w'] / 2), quad_segs=2) for w in trodden]; pvtree, rdtree, bdtree = STRtree(paved), STRtree(roads + lots), STRtree(bld)
+    paved = tar + [w['line'].buffer(max(.7, w['w'] / 2), quad_segs=2) for w in trodden] + [w['line'].buffer(.8, quad_segs=2) for w in ways if w['kind'] == 'cycleway' and w['inStreet'] and not w['up']]; pvtree, rdtree, bdtree = STRtree(paved), STRtree(roads + lots), STRtree(bld)
     for t in d['trees']:
         q = Point(t[0], t[1]); near_q = q.buffer(5); hit = [paved[i] for i in pvtree.query(near_q) if paved[i].intersects(near_q)]
         if not any(g.distance(q) < .1 for g in hit): continue
@@ -591,6 +763,9 @@ def main():
             spots = [p for k in range(24) for p in [Point(t[0] + r * math.cos(k * math.pi / 12), t[1] + r * math.sin(k * math.pi / 12))] if ground.distance(p) >= .3 and not any(g.distance(p) < .3 for g in blocked)]
             if spots: p = max(spots, key=lambda p: round(ground.distance(p), 3)); t[0], t[1] = p.x, p.y; stepped += 1; break
     log('trees moved to the edge of a path', stepped)
+    # nor does a tree stand on a court: its own outline is a tree's crown in the survey, or a trunk a few metres off
+    field = [LineString(p).buffer(w / 2 + .6, cap_style=2) for k, p, w, _ in d['play'] if k in ('tennis', 'pickleball', 'badminton', 'volleyball', 'basketball', 'halfcourt', 'soccer', 'football')] + [poly(p).buffer(.5) for k, p, _, _ in d['play'] if k in ('pool', 'splash', 'bleachers', 'fountain') and len(p) > 2] + [g.buffer(1.2) for g in pumps]; fdtree = STRtree(field); was = len(d['trees'])
+    d['trees'] = [t for t in d['trees'] if not any(field[i].contains(Point(t[0], t[1])) for i in fdtree.query(Point(t[0], t[1]), 'intersects'))]; log('trees on a field left out', was - len(d['trees']))
     for t in d['trees']: add('tree', t[0], t[1], (t[0] * 12.9898 + t[1] * 78.233) % 6.283, None, int(t[2] * 10), (t[3], t[4], t[5]))
     # Where cars cross the lanes of Laurier Avenue West and O'Connor Street the lane is painted green (photos of 2011 to 2017, tools/data/landmark-photos.md). Nobody mapped the colour anywhere else
     painted = {nm('Laurier Avenue West'), nm("O'Connor Street")}
@@ -611,8 +786,24 @@ def main():
     for x, z in T['bin']: add('bin', x, z, facing(x, z))
     for k in ('fix', 'tap', 'table'):       # for people on bikes: repair stations, drinking water, picnic tables
         for x, z in T[k]: add(k, x, z, facing(x, z, 25, True))
+    tables = [0, 0]      # a patio keeps off the street, the paths and whatever stands there already
+    for x, z, yaw in T.get('patio', []):
+        q = Point(x, z); there = q.buffer(3); tables[0] += 1
+        if any((roads + lots)[i].distance(q) < 1.1 for i in rdtree.query(there)) or any(bld[i].distance(q) < .8 for i in bdtree.query(there)) or any(w['line'].distance(q) < w['w'] / 2 + .9 for w in (trodden[i] for i in ptree.query(there)) if w['kind'] != 'footway') or water.distance(q) < 1.5: continue
+        add('patio', x, z, yaw); tables[1] += 1
+    log('patio tables', tables[1], 'of', tables[0], 'have room')
     for x, z in T['bollard']: add('bollard', x, z, facing(x, z))
-    for x, z, name, shelter, ref in T['stop']: add('busstop', x, z, facing(x, z), name, shelter)
+    aside = 0
+    glass = [poly(r['ring']) for r in d.get('roofs', []) if r['use'] == 'glass']
+    for x, z, name, shelter, ref in T['stop']: # a stop that the map has in the middle of a path stands beside it, on the side of the street if there is room
+        q = Point(x, z); shelter = shelter if all(g.distance(q) > 12 for g in glass) else 0      # (its shelter is mapped with its real outline)
+        on = [trodden[i] for i in ptree.query(q.buffer(3)) if trodden[i]['kind'] != 'footway' and trodden[i]['line'].distance(q) < trodden[i]['w'] / 2 + (1 if shelter else .3)]
+        if on:
+            w = min(on, key=lambda w: w['line'].distance(q)); s = w['line'].project(q); a, b = w['line'].interpolate(max(0, s - 1)), w['line'].interpolate(min(w['line'].length, s + 1)); c = w['line'].interpolate(s); l = math.hypot(b.x - a.x, b.y - a.y) or 1; off = w['w'] / 2 + (1.5 if shelter else .5)
+            spots = [p for k in (1, -1) for p in [Point(c.x - (b.y - a.y) / l * off * k, c.y + (b.x - a.x) / l * off * k)] if not any((roads + lots)[i].distance(p) < .9 for i in rdtree.query(p.buffer(1))) and not any(bld[i].distance(p) < 1 for i in bdtree.query(p.buffer(1.2))) and not any(v is not w and v['line'].distance(p) < v['w'] / 2 + .4 for v in (trodden[i] for i in ptree.query(p.buffer(3))))]
+            if spots: p = min(spots, key=lambda p: min([(roads + lots)[i].distance(p) for i in rdtree.query(p.buffer(30))] or [99])); x, z = p.x, p.y; aside += 1
+        add('busstop', x, z, facing(x, z), name, shelter)
+    log('bus stops moved off a path', aside)
     for x, z, ax, az, yaw in d['poles']: add('signal', x, z, math.atan2(-math.cos(yaw), -math.sin(yaw)), None, round(-ax * math.cos(yaw) + az * math.sin(yaw), 2))     # v: how far its arm reaches to the left of the traffic it stops
     for x, z, cap, form, roof in T['rack']:
         if form in ('wall_loops', 'handlebar_holder', 'shed'): n = max(1, min(6, cap // 2)); v = 2
@@ -655,7 +846,7 @@ def main():
         for i in btree.query(l):
             for q in lines(l.intersection(bld[i])):
                 if q.length > .3 and e[3] <= 6 and not e[6]: passages.append(l.intersection(q.buffer(2.6)).buffer(e[5] / 20, cap_style=2, join_style=2))
-    share = dict(decks=T_([k['poly'] for k in decks]), aloft=T_(aloft + high), asphalt=T_([w['line'].buffer(w['w'] / 2, cap_style=2) for k in decks for w in k['ways'] if RANK.get(w['kind'], 11) > 7 and w['surface'] == 'asphalt']), bld=T_(bld), water=T_(big(water)), roads=T_(roads), corners=T_(corners), lots=T_(lots), walk=T_(walk), passages=T_(passages), grass=T_(grass), hard=T_(hard), loose=T_(loose), paths=T_(paths), tar=T_(tar), steep=T_(steep()), town=T_(big(towny)))
+    share = dict(decks=T_([k['poly'] for k in decks]), aloft=T_(aloft + high), asphalt=T_([w['line'].buffer(w['w'] / 2, cap_style=2) for k in decks for w in k['ways'] if RANK.get(w['kind'], 11) > 7 and w['surface'] == 'asphalt']), bld=T_(bld), water=T_(big(water)), roads=T_(roads), corners=T_(corners), lots=T_(lots), walk=T_(walk), passages=T_(passages), grass=T_(grass), hard=T_(hard), loose=T_(loose), paths=T_(paths), tar=T_(tar), steep=T_(steep()), town=T_(big(towny)), lids=T_(lids), lidwalk=T_(lidwalk))
     jobs = [(tx, tz) for tx in range(math.floor(X0 / TILE), math.ceil(X1 / TILE)) for tz in range(math.floor(Z0 / TILE), math.ceil(Z1 / TILE)) if AREA.intersects(box(tx * TILE, tz * TILE, (tx + 1) * TILE, (tz + 1) * TILE))]; log('tiles', len(jobs))
     def work():      # every tile gets only what is near it: the whole map eight times over would not fit into the memory
         for job in jobs: b = around(*job); yield job, dict({k: [gs[i] for i in tr.query(b)] if gs else [] for k, (tr, gs) in share.items()}, pts=bypt.get(job, []))
@@ -710,18 +901,24 @@ def main():
             for r in (p.exterior, *p.interiors): rims.append(np.asarray(shapely.geometry.polygon.orient(Polygon(r)).exterior.coords, np.float32)); of.append(n)
     g.polylines('rim', rims); g.add('rimof', of, np.uint16); a, b = mesh(unary_union([k['poly'] for k in decks])); piers = [(n, *q) for n, k in enumerate(decks) for q in make_piers(k, water, d['ways'], RANK)]; log('piers', len(piers)); g.add('pier', [v for p in piers for v in p], np.float32)
     lone = [dict(p=w['p'], ys=w['ys'], w=w['w'], n=n) for n, k in enumerate(decks) if not any(w is q for w in k['road'] for q in graph) for w in (k['road'] or k['ways'])]     # decks without traffic (footbridges, highways, the busway): the street network doesn't know them
-    g.save('ground.json', dict(churches=d['churches'], tile=TILE, tiles=idx, under=lows, over=ups, bounds=[X0, Z0, X1, Z1], area=d.get('area') or [[X0, Z0], [X1, Z0], [X1, Z1], [X0, Z1]], zero=d['zero'], decks=[dict(name=k['name'], slab=1.15 if k['road'] else .55, plaza=int(k['plaza']), closed=int(k.get('closed', 0))) for k in decks], lone=lone, wall=WALL))
+    g.save('ground.json', dict(churches=d['churches'], tile=TILE, tiles=idx, under=lows, over=ups, bounds=[X0, Z0, X1, Z1], area=d.get('area') or [[X0, Z0], [X1, Z0], [X1, Z1], [X0, Z1]], zero=d['zero'], decks=[dict(name=k['name'], slab=1.15 if k['road'] else .55, plaza=int(k['plaza']), closed=int(k.get('closed', 0))) for k in decks], lone=lone, wall=WALL, low=sorted(LOW), open=sorted(w['id'] for w in d['ways'] if w.get('open'))))
     buildings(d, nm)
     # ---- streets and points
-    s = Pack(); s.add('nodes', gxy, np.float32); s.head['nodes'][2] = len(gxy) * 2; s.add('edges', np.array(edges, np.int32).ravel()); s.polylines('edge', epts); s.add('lanes', elanes, np.uint8); s.add('busway', ebus, np.uint8); s.add('bike', np.array(ebike, np.uint8).ravel()); cycling(s, d); s.polylines('upy', [np.asarray(e, np.float32).reshape(-1, 2) for e in eup]); s.add('ctl', ctl.ravel()); s.add('trim', trim.ravel())
+    s = Pack(); s.add('nodes', gxy, np.float32); s.head['nodes'][2] = len(gxy) * 2; s.add('edges', np.array(edges, np.int32).ravel()); s.polylines('edge', epts); s.add('lanes', elanes, np.uint8); s.add('busway', ebus, np.uint8); s.add('bike', np.array(ebike, np.uint8).ravel()); cycling(s, d); played(s, d); s.polylines('upy', [np.asarray(e, np.float32).reshape(-1, 2) for e in eup]); s.add('ctl', ctl.ravel()); s.add('trim', trim.ravel())
     named = [w for w in d['ways'] if RANK.get(w['kind'], 11) >= 8 and w['name'] and w['on']]; s.polylines('walk', [np.asarray(w['p'], np.float32) for w in named]); s.add('walkname', [nm(w['name']) for w in named], np.uint32); s.add('walkat', [v for w in named for v in (int(round(w['w'] * 10)) if w['kind'] == 'cycleway' and not w['inStreet'] else 0, 1 if w['up'] else 0)], np.uint8)      # the width of a pathway one may ride on (a jump on the map lands there), 0 for the others
     q = [(p[0], *keep[i], *p[3:]) for i, p in enumerate(pts) if i in keep]; s.add('pts', np.array(q, np.float32).ravel()); s.add('ptsup', [1 if i in top else 0 for i in range(len(pts)) if i in keep], np.uint8); s.add('tree', [v for i, m in enumerate(more) if m and i in keep for v in m], np.float32)
     log('kept', {KIND[k]: n for k, n in sorted(Counter(p[0] for p in q).items())})
     s.add('signals', [v for x, z, y, w, i, end, k in bars if k == 1 for v in (x, z, y, i)], np.float32)
-    # ---- parked cars
-    q0 = [(p[1], p[2]) for i, p in enumerate(pts) if i in keep and i not in top and KIND[p[0]] in ('tree', 'lamp', 'signal', 'bench', 'rack', 'busstop')]; solid = [*bld, *walk, *[w['line'].buffer(w['w'] / 2 + .3) for w in ways if not w['up']], *[Point(*p).buffer(.6) for p in q0], *([below] if not below.is_empty else [])]
+    # ---- parked cars: none across a path, nor where one comes out onto a street
+    foot = [w for w in ways if not w['up'] and not w['inStreet'] and w['walk'] != 'sidewalk' and w['line'].length > 3]
+    # paths that run through a building, at a station for example: its walls open over them, as over a street (src/buildings.js). A little longer than mapped, or a wall at the very end would stay shut
+    rstree = STRtree([g for g, _ in raised]); open_ = lambda w: bool(w['passage'] or w.get('cov') or w['id'] in THROUGH or any(raised[i][1] > w['layer'] and raised[i][0].intersection(w['line']).length > 1 for i in rstree.query(w['line'], 'intersects')))
+    walks = [w for w in ways if not w['up'] and w['kind'] in ('cycleway', 'path', 'footway', 'pedestrian') and w['gate'] < 0 and w['line'].length > 1 and not w['area']]; inner = lambda w: sum(bld[i].intersection(w['line']).length for i in bdtree.query(w['line'], 'intersects'))
+    arch = [(w, sure) for w in walks for sure in [open_(w)] if (sure or w['kind'] in ('cycleway', 'path') and not w['inStreet'] and w['walk'] != 'sidewalk' and w['line'].length > 3) and inner(w) > (.4 if sure else 1.5)]      # sure: the map says that it passes through; another one that ends inside has a door
+    s.polylines('arch', [np.asarray(longer(w['line'], .8).coords, np.float32) for w, _ in arch]); s.add('archw', [min(127, int(round(max(1.8, w['w']) * 10))) + 128 * sure for w, sure in arch], np.uint8); log('paths that run through a building', len(arch), 'of them by the map', sum(q for _, q in arch))
+    q0 = [(p[1], p[2]) for i, p in enumerate(pts) if i in keep and i not in top and KIND[p[0]] in ('tree', 'lamp', 'signal', 'bench', 'rack', 'busstop')]; solid = [*bld, *walk, *[w['line'].buffer(w['w'] / 2 + .3) for w in ways if not w['up']], *[w['line'].buffer(max(w['w'] / 2, .75) + .6) for w in foot], *[Point(*p).buffer(.6) for p in q0], *([below] if not below.is_empty else [])]
     lot = parking.stalls([(q, l['side']) for l, r in zip(d['lots'], lots) for q in polys(r.intersection(AREA.buffer(-1)))], d['ways'], solid); s.add('stalls', np.array(lot, np.float32).ravel())
-    off = [((x, z), 9 + w / 2) for x, z, y, w, i, st, turn in found] + [((b[0], b[1]), 12) for b in bars] + [((p[1], p[2]), 16) for p in pts if KIND[p[0]] == 'busstop']; rows = parking.curbs(edges, dl, epark, off, deg)
+    off = [((x, z), 9 + w / 2) for x, z, y, w, i, st, turn in found] + [((b[0], b[1]), 12) for b in bars] + [((p[1], p[2]), 16) for p in pts if KIND[p[0]] == 'busstop']; rows = parking.curbs(edges, dl, epark, off, deg, [(w['line'], w['w']) for w in foot])
     log('parking', len(lots), 'lots with', len(lot), 'stalls;', len(rows), 'rows at a curb, %d m' % sum(r[3] - r[2] for r in rows), 'on', sum(1 for w in graph if any(w['park'])), 'streets')
     s.save('streets.json', dict(names=names, hoods=d['hoods'], kinds=KIND, signs=d['signs'], rows=rows))
 

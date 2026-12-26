@@ -45,9 +45,20 @@ def stalls(lots, ways, obstacles):
             while d < long - step / 2 + .2: d += step if put(ox + ux * d + vx * v, oz + uz * d + vz * v, yaw, deep, wide) else .5
     return out
 
-def curbs(edges, dl, sides, keep_off, busy):
-    """Rows at the curb: [street, 1 right or -1 left of it as it is drawn, from, to]. sides: per street what the map says of its left and right side."""
-    rows = []; tree = STRtree([Point(*p) for p, _ in keep_off]) if keep_off else None
+MOUTH = 1.4     # metres left free on each side of a path that comes out onto the street
+def mouths(l, half, paths, ptree):
+    """Where paths and crossings reach a street or cross it: from, to, in metres along it. A path beside the street that never touches it has no mouth."""
+    out = []; core, reach = l.buffer(.6), l.buffer(half + .5, cap_style=2)
+    for i in ptree.query(core, 'intersects'):
+        p, w = paths[i]
+        for q in lines(p.intersection(reach)):
+            if q.length < .5 or not q.intersects(core): continue
+            at = [l.project(Point(c)) for c in q.coords]; a, b = min(at), max(at)
+            if b - a < 25: out.append((a - max(w / 2, .75) - MOUTH, b + max(w / 2, .75) + MOUTH))
+    return out
+def curbs(edges, dl, sides, keep_off, busy, paths=()):
+    """Rows at the curb: [street, 1 right or -1 left of it as it is drawn, from, to]. sides: per street what the map says of its left and right side. paths: [line, width] of what walkers and bikes use: nobody parks across it."""
+    rows = []; tree = STRtree([Point(*p) for p, _ in keep_off]) if keep_off else None; ptree = STRtree([p for p, _ in paths])
     for e, (l, both) in enumerate(zip(dl, sides)):
         for sd, on in ((-1, both[0]), (1, both[1])):
             if not on: continue
@@ -55,6 +66,7 @@ def curbs(edges, dl, sides, keep_off, busy):
             for i in tree.query(l.buffer(half + 6)) if tree else []:
                 p, r = keep_off[i]; q = Point(*p)
                 if q.distance(l) < half + 6: s = l.project(q); cut.append((s - r, s + r))
+            if paths: cut += mouths(l, half, paths, ptree)
             at = lo
             for a, b in sorted(cut) + [(hi, hi)]:
                 if min(a, hi) - at > 6: rows.append((e, sd, round(at, 1), round(min(a, hi), 1)))
