@@ -25,13 +25,15 @@ node tools/fetch-wide-cycling.mjs                                       # the Ci
 .venv/Scripts/python.exe -I tools/fetch-wide-trees.py                   # the City's trees
 node tools/build-border.mjs                      # js/ottawa-border.js: which side of the river is Gatineau, for the street signs
 .venv/Scripts/python.exe -I tools/fetch-ottawa-buses.py [YYYY-MM-DD]    # next/data/buses.z, one day of OC Transpo's timetable
+.venv/Scripts/python.exe -I tools/fetch-ottawa-trains.py [YYYY-MM-DD]   # next/data/trains.z, the O-Train: tracks, stations and the same day's trains
 ```
 
-**The build**, in this order, about 10 minutes:
+**The build**, in this order, about 12 minutes:
 
 ```sh
 npm run data:geo                                    # tools/data/cache/wide/ottawa-geodata.js: buildings, streets, trees
 node next/tools/gather.mjs                          # tools/data/cache/wide/ottawa.json: what the ride needs of it
+node next/tools/power.mjs                           # next/data/power.z: the overhead power lines
 .venv/Scripts/python.exe next/tools/build_map.py    # ground, houses and streets as shapes, into tools/data/cache/wide/built/
 node next/tools/ice.mjs                             # the skateway: middle line, widths, stairs, huts, rinks
 node next/tools/ground.mjs                          # a smooth surface for every street, and the bridge decks
@@ -83,12 +85,12 @@ Each opens the ride in a test browser of its own. Only one runs at a time: a sec
 
 ```sh
 node next/check-imports.mjs   # every file and name that is asked for exists; no browser, one second
-node next/check-steps.mjs     # where does the slope of a street change suddenly? No browser, two seconds: run it after every build of the map
+node next/check-steps.mjs     # where does the slope of a street change suddenly, and does a wall stand across a lane? No browser, some seconds: run it after every build of the map
 node next/check-hills.mjs     # does everything lie on the ground? One block in six; check-hills.mjs 1 takes all of them
 node next/check-steep.mjs     # rides down the steepest streets
 node next/check-ride.mjs      # is anything in the way on any street? 5 minutes
 node next/check-bridges.mjs   # rides over and under every bridge
-node next/check-paths.mjs 6   # rides every sixth bike path, and footpath over and under bridges; without a number all of them
+node next/check-paths.mjs     # rides every path in both directions, 450 km: about 2 minutes. tests/next-paths.test.mjs does it without a browser, but knows no buildings
 node next/check-buses.mjs     # finds a way for every bus of the timetable and drives four places for 160 seconds
 node next/check-skate.mjs     # skates the canal both ways, uses every stair, and watches the other skaters
 node next/check-game.mjs      # finds and photographs every sight, rides every delivery
@@ -129,6 +131,12 @@ node next/serve.mjs 8780 <folder>     # looks at it at http://127.0.0.1:8780/
 - **Trees.** 160,000 of them, six bytes each (`src/treelist.js`). Where no list has them, `tools/find-trees.mjs` finds their crowns in the federal laser survey.
 - **Two landings.** `LDN.go(x, z, yaw, true)` and a jump on the map land on a pathway if it's closer than the street. `next/look.mjs` does it with a 4th number behind the compass.
 - **Stairs and rails** are in `src/road/ways.js`.
+- **Sports, play and small things.** `tools/fields.py` places courts, playgrounds, open roofs and everything in `details` (`gather.mjs`, from the list `q_details`); `src/road/play.js` and `src/road/things.js` draw them. `tools/monuments.mjs` says which monuments are drawn, and as what.
+- **The O-Train** is in `src/trains.js`, its two trains in `src/train-cars.js`. A train is where the timetable has it at this minute. Nobody can ride onto the tracks.
+- **Power lines** are in `src/wires.js`.
+- **People** are listed in `src/people/cast.js`. Above 17 °C (`castFor`) others are out than on cool days. `tools/people.mjs` makes those in summer clothes from their descriptions in `tools/people/`.
+- **Docks, boats, floodlights, masts and chimneys** are in `src/road/docks.js`, the Centennial Flame in `src/road/flame.js`. Both belong to the small things.
+- **Patios** are the things of the kind `patio` in the map: `gather.mjs` places them where OpenStreetMap has outdoor seating, and `build_map.py` drops those without room. `patioTime` in `src/props.js` puts them away for the winter.
 - **Traffic lights** are in `src/props.js` (`arms`, `signals`, `walking`) with the models `traffic_light`, `signal_arm` and `signal_head`. `src/name-signs.js` hangs the street names on the poles.
 - **Buses.** `src/buses.js` reads `data/buses.z`, finds a way over the streets from stop to stop and puts a bus where the timetable has one at that moment (`src/clock.js`). `src/traffic.js` drives it like a car and pulls it in to the curb.
 - **Parked cars.** `tools/parking.py` lays the stalls into the parking lots and the rows beside the streets where OpenStreetMap has parking. `src/parking.js` fills them.

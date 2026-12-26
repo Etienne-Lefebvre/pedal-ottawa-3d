@@ -296,12 +296,11 @@ The user drew a red line on a map of Ottawa and asked for everything inside it. 
 
 - **Gatineau.** The City of Ottawa's lists end at the river: no sidewalk outlines, no list of trees with their species, no building heights of its own. There the streets have usual widths, trees stand where OpenStreetMap or the federal survey sees them, and heights come from the survey. The buses of the STO aren't in OC Transpo's timetable, so none drive there.
 - **Walls** outside the old map follow from a building's kind, age where it is known, height and size. The 183 researched buildings are all in the centre. Since 25 December many more follow photographs, see "Buildings from photographs" below.
-- **The landmarks out there** were plain buildings on 25 December in the morning. Thirteen have models of their own since then, see below. Rideau Hall, the stadium at Lansdowne and the station are still plain buildings.
+- **The landmarks out there** were plain buildings on 25 December in the morning. Sixteen have models of their own since then, see below.
 
 **What still isn't right on the larger map:**
 
 - Boulevard des Allumettières leaves the map on a bridge at its western edge (-4276,-1305). A rider meets the railing there.
-- A path at 2854,630 ends in the abutment of a footbridge: OpenStreetMap draws it that way.
 - The ground's heights are 4 m apart. Where two streets lie closer than that at different heights, with a wall between them, the edge of one lane tilts: Leslie Avenue above the Transitway (1784,3237), Rue Vaudreuil (-2211,-811) and Echo Drive above Colonel By Drive (1088,2520). `node next/check-steps.mjs` lists such places. For the same reason 65 bridge ends start 3 to 23 m earlier than in OpenStreetMap.
 - Bridges have one level above the ground, not two. The small bridges over Brewery Creek at Boulevard Montclair, which pass below the motorway's, lie on the ground.
 - Where mapped paving runs onto a steep bank, its edge follows squares of 4 m. From above that looks ragged west of the Supreme Court and beside West Block.
@@ -358,7 +357,7 @@ The user drew a red line on a map of Ottawa and asked for everything inside it. 
 - The steep roofs of 35 O'Connor Street and of the Four Corners Building on Sparks Street, and of two houses in Hull, aren't in the register. They follow photographs, and their height and slope were judged by eye.
 - 62 roofs stay as the survey has them, because the kind in the register is clearly farther from it.
 - The register's photographs of Sandy Hill are captures of Google Street View. They weren't used: those houses follow the register's written description where that names the colour of the brick, otherwise the houses near them.
-- 19 churches are still assumed to be plain red brick.
+- 19 churches are still assumed to be plain red brick: no photograph of them was found, on 26 December either.
 - **Towers that were missing.** `tools/fit-roofs.mjs` stops after a few blocks, and a roof full of machines is too rough for it. So the Civic hospital, Minto Place, Place du Portage III and IV, The Carlisle, the Pearson Building and others kept only their low base in some places. `tools/missing-blocks.mjs` now adds what the federal survey has there, on 22 buildings. Its blocks are upright and level, so bevelled corners and narrow strips along a wall are left out.
 - The two stands of TD Place have models of their own (`js/landmark-south-stand.js`, `js/landmark-north-stand.js`). Outlines, roofs, tiers and the eight frames of the north stand are measured. The bulge of the wooden veil, its slats, the press box, the ramps' storeys and the pattern of red and black seats follow photographs by eye. The western end of the north stand is assumed to be like the eastern one.
 - Trees spoiled the shape of two buildings. Fourth Avenue Baptist on Bank Street stood there as a flat box: its nave, transept and hall are written out by hand from the federal survey. The house at 243-245 rue Champlain in Hull was a small tower: its roof follows a photograph.
@@ -370,6 +369,54 @@ The user drew a red line on a map of Ottawa and asked for everything inside it. 
 - Most of KartaView's photos are of 2016 to 2019. What was built, painted or torn down since then only shows where a newer photograph was found.
 
 **Repaired on the way:** a house got its door and porch on its longest wall along any street, often the back or, on a corner, the wrong side. Now the address decides. The survey took the grass roof of the War Museum for ground, so the museum lay under a hill (`GRASS_ROOFS` in `tools/build-wide-ground.py`). Where a photograph shows another material on the lowest or highest storeys, piers and bands covered it up in 32 descriptions. In 130 buildings that rise from a podium or have deep eaves, the known number of storeys was squeezed into the low part.
+
+### The bike paths repaired, trains, and small things, 26 December 2026
+
+**Asked for:** repair the 46 bike paths that a rider couldn't follow to the end, starting with the canal, and make the ride more realistic.
+
+**The bike paths.** `next/check-paths.mjs` rides every path of the map in both directions: 4,712 rides, 451 km. On the published map 53 paths and sidewalks were blocked. Seven are left, and each of them ends where it should or can't be told better from the data:
+
+| Path | Why it stays |
+|---|---|
+| w574515785, w574515787 | lead onto a platform of Carleton Station, whose edge has a wall |
+| w1314854162 | ends at the stairs of a tunnel |
+| w724814934, w724814936 | platforms inside Tunney's Pasture Station |
+| w1561066239 | a covered walk inside Place du Portage |
+| w1339655282 | a short sidewalk that ends below a bridge |
+
+What was wrong: the 4 m grid of heights can't hold two levels that lie close together. So `build_map.py` now knows 19 tunnels with the ground over them, 85 bridges start a little earlier, and 304 pieces of streets and sidewalks that the map doesn't call a bridge have become one, because a path passes below. `ground.mjs` levels the ground across a path, presses the corners of cliffs down to a path at their foot, and gives a path that ends on a bridge the bridge's height. The last metres of a street before its bridge stay as high as the street, also where the path below runs at an angle. At Pretoria Bridge the published ride had the canal's railing across the street; now the bridge reaches from one side to the other, with its sidewalk round the corner. Passages through buildings follow the bends of the path. `tests/next-paths.test.mjs` keeps it that way.
+
+**New in the ride,** where OpenStreetMap has it:
+
+- **The O-Train:** lines 1 and 2 with their tracks, bridges, platforms and overhead line, and the trains of OC Transpo's timetable at their real minute. People wait on the platforms, a red ring stands beside the entrances, and the 11 station buildings follow photographs. Line 2 isn't electric, line 1 is.
+- **Power lines:** 54 towers and 146 poles with their wires.
+- **Sports and play:** 81 tennis courts, 47 soccer fields, 31 baseball diamonds, 25 basketball courts and others, with the lines, nets, hoops and backstops the rules ask for, and 249 playgrounds.
+- **Small things:** 773 fire hydrants, 329 mailboxes, 219 flagpoles, 241 information boards, 241 speed humps, 132 swimming pools, 119 flower beds, 18 fountains, 24 splash pads, 28 bleachers, 40 lift gates, 20 chargers and 44 monuments.
+- **Open roofs:** gas stations with their pumps, shelters and platforms stand on posts. They were solid blocks.
+- **The Chinatown Royal Arch** across Somerset Street West (`js/landmark-chinatown.js`), **Ottawa Station** (`js/landmark-station.js`) and the front of **Rideau Hall** (`js/landmark-rideau-hall.js`), after photographs.
+- **Summer clothes:** above 17 °C ten new people in T-shirts, shorts and dresses take the place of those in coats. They were made with the engine's own workshop (`next/tools/people.mjs`) and MakeHuman's body data, which is free of rights (CC0).
+
+- **Docks:** 32 at Dow's Lake, in Hull and along the rivers, with boats at the two marinas in summer. Also 24 floodlights of sports fields, two radio masts and a chimney.
+- **The Centennial Flame** on Parliament Hill (`next/src/road/flame.js`), after photographs. It burns day and night, in winter too.
+- **Patios:** 378 tables with chairs, a parasol and people, from late April to mid-October, in front of the cafés, restaurants and bars that OpenStreetMap gives outdoor seating.
+
+**Repaired on the way:** dormers and cross gables that hung in the air beside a house whose front steps back. About 1,000 "trees" that the survey sees were really towers, wires or masts, or stood on a track. The figures' pictures, some 130 MB, stayed in the page's memory for nothing.
+
+**What is assumed:**
+
+- Tunnels and bridges: how thick a bridge is, and that the ground over a tunnel is as the survey has it. The bike tunnel below Kichi Zībī Mīkan at -5189,2263 (w1302393714) is newer than the survey and stays left out.
+- Trains: where masts and piers stand, how thick the rail bridges are, the roofs over the platforms, that line 1 always runs two coupled trains, 24 seconds at each station, how high a station hall stands over the rails (5.1 m) and its posts, on which side of the door the red ring stands, and how many people wait.
+- Power lines: the shape of towers and poles, how far the wires sag, and the telephone cables below them.
+- Small things: which way they face, their sizes, the equipment of the playgrounds, the colours of courts and flowers, the jets of the fountains, the asphalt and pumps of gas stations and the posts of roofs. On a plinth always stands the same figure.
+- The station: how deep its trusses are, the pylons at the back and the east wing.
+- What people wear.
+- Docks: that they lie half a metre over the water and are 2 m wide where nobody says, that they stay in the water in winter, and all boats: canoes at Dow's Lake, motorboats in Hull. The shape of masts, and 15 m for a floodlight the survey missed.
+- The Centennial Flame: its heights, and that the basin has a side for each of the 13 shields.
+- Patios: how many tables a place has (up to three), where exactly they stand along the wall, their model and the colours of the parasols, and the months.
+
+**What there is no source for:** 19 churches still have no photograph and stay plain red brick. Commons has nothing near them. Gatineau's inventory of modern heritage has 76 sheets with photographs of Hull, but its website doesn't allow programs to fetch them.
+
+**What still isn't right:** some sidewalks have a steep step where they meet a bridge (w403898274 at -4605,2667, w680115857 at 3285,326, w589546104 at -1324,208). The Brewery Creek pathway drops steeply for 3 m before its underpass (-2700,-1290). The edge of the Queen Elizabeth Driveway dips by some 45 cm at 217,2900, because the canal path lies 2.5 m lower only a few metres beside it. `check-steps.mjs` also finds a step of 1 m at the corner of Promenade du Portage and Rue de l'Hôtel-de-Ville (-1627,-734), which didn't show in the pictures taken there, and one on the Kichi Zībī Parkway (-5301,2761), 240 m outside the map's line.
 
 ## What changes in the way we work
 
