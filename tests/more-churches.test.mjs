@@ -4,7 +4,7 @@ import { inRings, mainHeight, piecesOf, toRings } from '../js/building-shapes.js
 const churches = read(fs.readFileSync(new URL('../next/data/map.z', import.meta.url))).head.g.churches, byId = new Map(churches.map(b => [b.id, b]));
 const ringOf = b => { const w = b.walls.filter(q => !q[5]); return toRings(w.map(q => [q[0], q[1]])); };
 test('every one of them is a church of the map, once, and says where it was seen', () => {
-  for (const [id, look] of Object.entries(MORE_CHURCHES)) { assert.ok(byId.has(id), `${id} is no church of the map`); assert.ok(!CHURCHES[id], id); assert.match(look.seen, /^(k \d+|c .+\.jpe?g|f \w{16,}|https:\/\/.+)$/i, id); assert.match(look.roof, /^#[0-9a-f]{6}$/); }
+  for (const [id, look] of Object.entries(MORE_CHURCHES)) { assert.ok(byId.has(id), `${id} is no church of the map`); assert.ok(!CHURCHES[id], id); assert.match(look.seen, /^(k \d+|c .+\.jpe?g|f \w{16,}|r (60|262)_\d+|https:\/\/.+)$/i, id); assert.match(look.roof, /^#[0-9a-f]{6}$/); }
 });
 test('towers and domes stand on their church and end in the right order', () => {
   for (const [id, look] of Object.entries(MORE_CHURCHES)) {

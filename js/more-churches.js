@@ -1,5 +1,5 @@
 // js/more-churches.js — the churches of the larger map whose photographs were looked at, for js/churches.js. `seen`: the photograph, written as in js/seen-walls.js
-// (c: a file on Wikimedia Commons, f: Fotoshi, k: KartaView, otherwise an address). The colours are chosen by eye. Towers and domes stand where the federal survey has them, as wide and
+// (c: a file on Wikimedia Commons, f: Fotoshi, k: KartaView, r: the City's Heritage Register, otherwise an address). The colours are chosen by eye. Towers and domes stand where the federal survey has them, as wide and
 // high as it measured; what only the photographs show, such as the four small domes of a shrine, has its place from the survey and its shape from them.
 import { WINDOW } from './landmark-kit.js';
 const { POINTED, ROUND, RECT } = WINDOW;
@@ -117,5 +117,13 @@ export const MORE_CHURCHES = {
   w68585945: plain(wall('brick', 'bdae97'), RECT, '6d6e70', 'https://teresa-httpsitesgooglecomsitefaithful.blogspot.com/2022/08/church-history-in-vanier.html'),
   w237316012: plain(wall('brick', 'a18763'), ROUND, '5a5550', 'k 8864658'),
   w68853675: plain(wall('rubble', '8f8b83', 'aaa69d'), POINTED, '7c8387', 'c St Bartholomew\'s Anglican Church Ottawa.jpg'),
-  w68665401: plain(wall('rubble', 'afa183', 'c2b699'), POINTED, '4d4d4e', 'c St Margaret\'s (Vanier).JPG')
+  w68665401: plain(wall('rubble', 'afa183', 'c2b699'), POINTED, '4d4d4e', 'c St Margaret\'s (Vanier).JPG'),
+  // ---------- after the City's Heritage Register (r: tools/heritage-register.mjs prints an entry)
+  w68661024: plain(wall('brick', '7a4e43', 'b9b2a5'), ROUND, '92989b', 'r 262_12025', { towers: [{ at: [-937, 1753], turn: -.393, u: [-2.4, 2.8], v: [-1.8, 3.2], top: 16.6, spire: 19.2, sides: 4, cover: 'b9bec2', pinnacles: false, cross: false }] }),
+  w165880475: plain(wall('brick', '7f5041', 'b6ab98'), ROUND, '5b5653', 'r 60_12051', { towers: [{ at: [951, -2145], turn: .2955, u: [-2.8, 2.6], v: [-1.5, 3.9], top: 15.2, crown: false, cross: false }] }),
+  w237120936: plain(wall('render', 'dfded8', '2c3b46'), RECT, '6c6f70', 'r 60_13029', { cap: 10.6, domes: [{ at: [-1190, 1134.4], r: 1.7, from: 10, drum: 13, top: 14.8, tip: 16.6, shape: 'round', cover: 'b9b6aa', windows: 6 }] }),
+  w237123951: plain(wall('brick', '5e3f38', 'aea597'), RECT, '5b5754', 'r 60_13040'),
+  w294669471: plain(wall('brick', '8c6c57', 'b5b2aa'), RECT, '4c4d50', 'r 60_12141', { towers: [{ at: [1143.2, 1530.4], turn: -.3754, u: [-1.3, 1.9], v: [-1.2, 2], top: 13.4, spire: 20.4, tip: 21.2, cover: '33424e', sides: 4, pinnacles: false, crown: false, bends: [[14.2, .42]], walls: wall('stone', 'b9b8b2', '39444c') }] }),
+  w68585956: plain(wall('render', 'dddcd4', 'c4c2ba'), POINTED, '5a5c5e', 'r 60_12850', { towers: [{ at: [862.6, -2062.6], turn: .3274, u: [-.9, .9], v: [-.9, .9], from: 8, top: 10.8, spire: 13.2, tip: 13.8, cover: '6a6c6c', sides: 4, pinnacles: false, crown: false }] }),
+  w309141905: plain(wall('brick', '6a453c', 'aaa395'), RECT, '43484d', 'r 60_19114')
 };
