@@ -363,6 +363,10 @@ For the models and walls of the landmarks added on 25 December 2026. Outlines an
 - [Royal Canadian Mint - panoramio (1)](https://commons.wikimedia.org/wiki/File:Royal_Canadian_Mint_-_panoramio_%281%29.jpg), Jiaqian AirplaneFan, CC BY 3.0
 - [The Royal Canadian Mint (2935632706)](https://commons.wikimedia.org/wiki/File:The_Royal_Canadian_Mint_%282935632706%29.jpg), Reading Tom from Reading, UK, CC BY 2.0
 
+### Dominion Observatory
+
+- [Dominion Observatory Ottawa 2022](https://commons.wikimedia.org/wiki/File:Dominion_Observatory_Ottawa_2022.jpg), Harleyd613, CC BY-SA 4.0
+
 ### Ottawa Station
 
 - [Ottawa Central Station - 01](https://commons.wikimedia.org/wiki/File:Ottawa_Central_Station_-_01.jpg), Jeangagnon, CC BY-SA 4.0

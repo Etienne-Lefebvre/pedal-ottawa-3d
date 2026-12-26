@@ -19,6 +19,7 @@ const KNOWN = {
   // (with its terraces, which OpenStreetMap doesn't have)
   "Dow's Lake Pavilion": { top: 34, box: [-1026, 2697, -974, 2767] },
   'Royal Canadian Mint': { top: 38 },
+  'Dominion Observatory': { top: 64 },
   // (these two hardly show in a survey with one height a metre: the ground there and their published heights, 9.27 and 30.5 m)
   'Maman': { top: 33 },
   'One Hundred Foot Line': { top: 58.8 }
