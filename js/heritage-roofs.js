@@ -3183,4 +3183,4 @@ w1310620236 A2 p
 /** id → { kind, storeys, dormer, bay, porch } */
 export const ROOFS = new Map(LINES.trim().split('\n').map((l) => { const [id, k, ...more] = l.split(' '); return [id, { kind: k[0], storeys: +k.slice(1) || 0, dormer: more.find((w) => !/^[+p]$/.test(w)) ?? '', bay: more.includes('+'), porch: more.includes('p') }]; }));
 /** Mansards that are not in the register, seen on photographs (they stand with the walls in js/seen-walls.js): how far below the top the steep roof starts, and how far it leans in, in metres */
-export const STEEP = new Map([['w264388289', [6.4, 1.3]], ['w264885395', [3.8, 2.6]]]);
+export const STEEP = new Map([['w264388289', [6.4, 1.3]], ['w264885395', [3.8, 2.6]], ['w477371929', [3.1, .9]], ['w477371969', [3.6, 1.1]]]);

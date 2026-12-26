@@ -15,6 +15,7 @@ test('towers and domes stand on their church and end in the right order', () => 
       const h = [t.from ?? 0, t.top, ...(t.bends || []).map(q => q[0]), t.spire ?? t.top + 1, t.tip ?? 100]; for (let i = 1; i < h.length; i++) assert.ok(h[i] > h[i - 1], `${id}: ${h}`);
     }
     for (const d of look.domes || []) { const [x, z] = d.at; assert.ok(over([[x, z]]) === 1, `${id}: a dome beside it`); const h = [d.from, d.drum, d.top, d.tip]; for (let i = 1; i < 4; i++) assert.ok(h[i] > h[i - 1], `${id}: ${h}`); }
+    for (const t of look.minarets || []) { assert.ok(over([t.at]) === 1, `${id}: a minaret beside it`); const h = [t.from, ...t.gallery, t.cone, t.top]; for (let i = 1; i < h.length; i++) assert.ok(h[i] > h[i - 1], `${id}: ${h}`); }
   }
 });
 test('all churches of the map can be built', () => {

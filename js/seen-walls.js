@@ -498,7 +498,7 @@ w104504758 | panel:8d7d6c L4 b5 w4x1.6 p4x1 fr:6aa59a cornice:e0dcd4 | k 2207564
 w104504738 | brick:6f3d30 L8 b3.4 w1.3x1.5 fr:c5c0b8 | k 220761737 | 140, rue Montcalm
 w264408165 | brick:5e4238 L8 b4 w2x1.8 bal:xx rail:panel rc:6e5248 | k 14874263 | 25, rue Victoria
 w264408164 | panel:dde1e4 L6 b2.4 w1.4x1.9 low2:stone-7a7068 | k 362945179 | 41, rue Victoria
-w68588493 | buff:8c806a L5 b3.4 w1.2x1.6 lintel trim:d2cab8 | k 23580015 | school on rue Laurier
+w68588493 | stone:8f8f8b L5 b3.2 w1.1x1.7 fr:ecece8 trim:b8b7b0 cornice:4a4b4c | c Gatineau,Québec - Collège Saint-Joseph de Hull.jpg | Collège Saint-Joseph de Hull, 174 rue Notre-Dame-de-l’Île
 w264415453 | brick:5c3b31 L22 b2.8 w1.6x1.9 trim:dcdcd8 fr:e0e0dc | k 14409334 | 160 Chapel Street
 w165789188 | concrete:a3a3a2 L4 b5 w2x2.4 | k 49503370 | 450 Rideau Street
 w264414973 | concrete:cbc4b6 L19 b1.6 w1.1x1.8 d.35 | k 29618143 | 333 North River Road
@@ -506,7 +506,7 @@ w321904294 | buff:b5ab9c L5 b3.8 w2x2 bal:.x. rail:bars fr:3c3c3e | k 275170823 
 w264414974 | concrete:cbc4b6 L17 b1.6 w1.1x1.8 d.35 | k 29618143 | 355 North River Road
 w255230686 | buff:7c6651 L5 b3.4 w1.1x1.7 trim:c5bba8 | k 4236687 | 404 Laurier Avenue East
 w264549124 | brick:635854 L10 b3.6 w1.8x1.7 bal:.x rail:panel rc:c8c4bc | k 4236683 | 400 Laurier Avenue East
-w264544832 | metal:5c4538 L4 b3 w2.2x2.4 glazed | k 107751501 | 179, promenade du Portage
+w264544832 | metal:5c4538 L4 b3 w2.2x2.4 glazed / se metal:5c4538 L6 b3 w1.6x2.2 fr:e6e2d6 low3:brick-9c4632 | c Hôtel Chez-Henri Gatineau (1).jpg | former Hôtel Chez-Henri, 179 promenade du Portage: its old front, and the newer building behind it
 w264407660 | panel:c0c8cc L6 b4 w3x2.4 p2x2 glass:4a78a0 | k 38076383 | office building, rue Eddy
 w669034364 | panel:8c9294 L12 b3.4 w1.6x2 bal:x.x rail:glass trim:9a3f34 | k 38076547 | 45, rue Saint-Jacques
 w104504751 | buff:7f6c52 L6 b3.6 w1.1x2 bal:..x rail:panel rc:e0e2e4 fr:3a5fae | k 14682274 | 114, rue Montcalm
@@ -941,7 +941,7 @@ w458608125 | brick:8a4c30 L3 b4 w1.2x1.3 | k 16109893 | 297 Crichton Street
 w68588399 | buff:8f8060 L3 bands b5 w5x1.6 d.1 | k 12103881 | 255 Rue Saint-Rédempteur
 w477886702 | stucco:8f9468 L2 b3.6 w1.1x1.8 trim:e0dccb roof:8a7464 | k 294238547 | 185 Rue Laval
 w116045978 | siding:d0d8d2 L2 b5 w1.2x1.1 | k 12103932 | 172 Rue Dollard-Des Ormeaux
-w68588373 | brick:6a4a40 L3 b3.4 w1.2x2.2 trim:b5b0a8 | k 101634037 | convent
+w68588373 | brick:93402f L3 b3.4 w1.1x2.1 fr:e8e8e4 trim:c4c0b6 low1:stone-b5b4b0 | c Monastere des Servantes de Jesus-Marie - 01.jpg | Monastère des Servantes de Jésus-Marie, 210 rue Laurier
 w68588351 | brick:9a5c48 L4 b4 w2.2x1.8 bal:x. rail:glass low1:stone-b59a70 trim:d8d0c0 | k 74316987 | 205 Bolton Street
 w459071035 | siding:5c5448 L3 b3 w1.6x1.6 low1:brick-8a5a44 | k 19134908 | 251 Bruyère Street
 w481375480 | stucco:6a6268 L2 b3.4 w1.2x1.4 trim:3a363a roof:5a5654 | k 14406706 | 159 Montréal Road
@@ -1873,7 +1873,7 @@ w315019152 | brick:cdbd9c L3 b2.8 w1.4x1.9 trim:b8ac94 low1:stone-b8b2a4 | https
 w131639130 | brick:84493a L12 b3 w1.5x1.6 bal:.x.x rail:bars slab:6e4034 low2:brick-7a4438 | https://www.condodork.com/en/ottawa/metropolitan-phase-2-374-cooper-st | 374 Cooper Street
 w131639126 | brick:844a3c L8 b3.2 w1.8x1.8 bal:.x.x rail:bars low2:stone-b8aa94 up8:panel-8c9498 | https://www.condodork.com/en/ottawa/the-metropolitan-phase-1-364-cooper-st | 364 Cooper Street
 w691505347 | panel:d2d3d0 L22 b3 w1.7x1.9 fr:33363a rc:33363a mask:x.xx | https://www.condodork.com/en/ottawa/nuovo-518-rochester-st | 518 Rochester Street
-w620209991 | stucco:7c7a78 L3 b3.6 w2x2.2 fr:2f3234 g4 glazed bal:x.. rail:bars | https://www.condodork.com/en/ottawa/one-seventy-preston-170-preston-st | 170 Preston Street
+w620209991 | brick:8b827a L3 b3.6 w2x2.2 fr:2f3234 g4 glazed bal:x.. rail:bars | https://www.condodork.com/en/ottawa/one-seventy-preston-170-preston-st | 170 Preston Street
 w480207641 | brick:9a4838 L4 b3.6 w2x1.6 cap:e0e0dc bal:.xx rail:glass | https://www.condodork.com/en/ottawa/rideau-gate-939-river-rd-n | 939 North River Road
 w481678269 | stone:dcdad2 L4 b3.4 w2x2 fr:3a3634 up3:siding-9a5c38 bal:.x rail:glass | https://www.condodork.com/en/ottawa/rideau-walk-140-springhurst-ave | 140 Springhurst Avenue
 w474372382 | brick:7c5a44 L3 b3.6 w1.8x1.3 in:dcdad4 bal:..x rail:bars | https://www.condodork.com/en/ottawa/rockcliffe-terrace-272-beechwood-ave | 272 Beechwood Avenue
@@ -2134,7 +2134,7 @@ w789366444 | concrete:c3bcac L2 bands b3.2 glass:4b4a44 fr:3a3833 columns | http
 w68665260 | brick:94553f L4 b3.4 w1.5x1.6 fr:c8c8c4 cornice:cfc3ab | https://www.capitalmodern.ca/modern-places/leblanc-residence | Red brick, the Leblanc residence
 w264398854 | brick:8a4632 L18 b3.1 w2.2x1.5 fr:d5d2ca blank9 cornice:5b4437 | https://www.capitalmodern.ca/modern-places/marchand-residence | Red brick slabs with a window strip between them, the Marchand residence
 w264236214 | concrete:b0a596 L10 grid b2.7 w2x2.4 d.4 glass:3f4649 top1 cornice:7c4b40 g5 glazed blank:sw ends:brick-6e5449 | https://www.capitalmodern.ca/modern-places/montreal-trust-building | A grid of concrete with dark windows, the Montreal Trust Building, 100 Sparks Street
-w264223326 | panel:dcd8cd L3 bands b3 glass:4a4f52 columns | https://www.capitalmodern.ca/modern-places/the-carlisle | White bands over a colonnade, the foot of The Carlisle, 221 Lyon Street
+w264223326 | concrete:dcd8cd L27 piers b4.2 w2.2x2 p2x1 glass:4a4f52 in:8d6c4c fr:6b4f38 columns | https://www.capitalmodern.ca/modern-places/the-carlisle | The Carlisle, 221 Lyon Street: white fins and brown bay windows over a colonnade
 w308499604 | stone:b8ab93 L2 b6 w1.6x3.2 s1.4 fr:4b4f52 blank6 | https://www.capitalmodern.ca/modern-places/the-royal-canadian-legion-kent-st | Rough stone, the Royal Canadian Legion, 330 Kent Street
 w153234461 | buff:d3bd7f L5 b4.2 w3.4x2 fr:4d6476 cornice:c7b074 g4.6 glazed low1:stone-d8d6cf | https://www.capitalmodern.ca/modern-places/wesley-building | Yellow brick with large windows round the corner, the Wesley Building, 120 Holland Avenue
 w167409820 | stone:b3a994 L6 b5 w3.4x1.8 p2x1 fr:3b3733 cornice:c9c1ae g4.4 glazed | https://www.capitalmodern.ca/modern-places/copeland-building | Grey-beige stone with paired windows, the Copeland Building, 294 Albert Street
@@ -2731,5 +2731,15 @@ w215611160 | concrete:b7ac9e L9 grid b4.2 w3.4x2.3 d.8 p3x1 glass:6fa3a0 g4.8 co
 w477371936 | buff:c2a878 L2 b2.6 w1.2x1.9 fr:5a2f3a trim:5f7d98 cornice:4f6a84 roof:6f8fa8 | c 163-165 promenade du Portage.jpg | 163-165 promenade du Portage
 w477371964 | brick:9c5a3c L3 b2.2 w1.1x2 arch fr:e6e6e2 cornice:3f5a50 glazed | c 169 - 175 promenade du Portage.jpg | 175 promenade du Portage
 w232951504 | buff:b08a66 L5 b2.2 w1.7x1.4 trim:d3ccbd slab:d3ccbd | c Geological Survey of Canada.JPG | Geological Survey of Canada, the lower building between 601 and 615 Booth Street
+w68609423 | stone:a9a79f L2 b3.6 w1.2x1.9 fr:e8e8e4 trim:b8b5ac roof:8f8f8b | c Hull, Québec, Château Monsarrat - 0.JPG | Château Monsarrat, 100 rue du Château
+w68588654 | stone:a4a39d L2 b3.4 w1.4x1.8 fr:e8e8e4 trim:b5b3ac roof:8d9092 | c Gatineau, Québec - maison Wright-Scott.jpg | Maison Wright-Scott, 28 boulevard Alexandre-Taché
+w68588551 | buff:d3aa79 L2 b3.4 w2.2x1.7 fr:e6e6e2 trim:b4553d cornice:b4553d | c Gatineau Mosque .IMG 4651.jpg | Centre islamique de l'Outaouais, 4 rue Lois (drawn by js/more-churches.js)
+w116622289 | brick:9c402c L2 b3.4 w2x2.6 fr:3a3c3e trim:cdbf9f cornice:cdbf9f | c Banque de Montreal - 40 promenade du Portage.jpg | former Banque de Montréal, 40 promenade du Portage
+w161995086 | stone:a39d8e L3 b3 w1.4x2.1 fr:ddd8c4 trim:c0b9a2 roof:4a4b4e | c Conservatoire de musique de Gatineau.JPG | Conservatoire de musique de Gatineau, 430 boulevard Alexandre-Taché: without its pointed gables
+w477371929 | stone:8f8b82 L3 b3 w1.1x1.6 fr:e8e8e4 trim:a39e93 roof:3e3f42 | c Maison Basile-Carriere - 01.jpg | Maison Basile-Carrière, 85 rue Victoria
+w477371969 | brick:a34436 L4 b3.8 w1.8x1.4 fr:e6e6e2 trim:7e3038 roof:56585b | c 95, rue Victoria.jpg | 95 rue Victoria
+w477886877 | siding:e4e6e6 L2 b2.8 w1x1.5 fr:ecece8 roof:9a9d9e porch | c 243-245, rue Champlain.jpg | 243-245 rue Champlain
+w79880277 | brick:7d4a40 L2 b4 w2.4x2.4 arch fr:3a3c3e trim:cfc4b0 roof:7f9f94 | c Ottawa Mosque.jpg | Ottawa Mosque, 251 Northwestern Avenue (drawn by js/more-churches.js)
+w237124266 | concrete:a9a596 L9 b3.8 w3x1.4 fr:d6d6d0 bal:x rail:panel rc:aaa598 slab:b4b0a4 bd1.8 balon:sw.ne | k 55946306 | apartments at 116 Empress Avenue, with the Chinese Christian Church in the building
 `;
 export const SEEN = new Map(LINES.trim().split('\n').filter(Boolean).map((l) => { const [id, look, source, what = ''] = l.split('|').map((s) => s.trim()); return [id, { look, source, what }]; }));

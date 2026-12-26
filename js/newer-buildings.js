@@ -56,8 +56,31 @@ export const NEWER = {
   w481793806: { storeys: 4, h: 14, what: 'apartments on Empress Avenue North', source: 'c Downtown Ottawa Aug 2026.jpg' },
   w620210008: { storeys: 4, h: 14, what: 'apartments on Empress Avenue North', source: 'c Downtown Ottawa Aug 2026.jpg' },
   w481793780: { storeys: 4, h: 14, what: 'apartments on Empress Avenue North', source: 'c Downtown Ottawa Aug 2026.jpg' },
-  w620210016: { storeys: 4, h: 14, what: 'apartments on Empress Avenue North', source: 'c Downtown Ottawa Aug 2026.jpg' }
+  w620210016: { storeys: 4, h: 14, what: 'apartments on Empress Avenue North', source: 'c Downtown Ottawa Aug 2026.jpg' },
+  /* built since the City's survey, whose highest point there is the limit tools/build-ottawa-geodata.mjs keeps to */
+  w242712137: { storeys: 5, h: 22, what: 'ARISE Building, Carleton University (its height: the federal survey)', source: 'https://carleton.ca/campus/buildings/arise-building/' },
+  w620209991: { storeys: 5, steps: [[4, 0, 1, 0], [5, .08, .92, 2]], what: 'One Seventy Preston, its top storey set back', source: 'https://www.condodork.com/en/ottawa/one-seventy-preston-170-preston-st' },
+  /* the City's model has the towers' height over their garage too: the federal survey sees its roof about level with the street */
+  w681288913: { storeys: 1, h: 3, what: 'parking garage between 170 and 180 Lees Avenue', source: 'the federal height survey' },
+  w681295658: { storeys: 4, h: 15.5, what: 'new building beside Greenfield Place', source: 'the federal height survey' },
+  /* the survey measured the trees over this house; the slope of its roof is read off the photograph */
+  w477886877: { storeys: 2, h: 8.5, what: 'house at 243-245 rue Champlain', source: 'c 243-245, rue Champlain.jpg', parts: [{ r: [-1447.8, -1415.6, -1447.2, -1421.4, -1445.6, -1421.1, -1445.1, -1426, -1434, -1424.6, -1434.3, -1422.2, -1433, -1422, -1433.7, -1416.7, -1435.2, -1416.9, -1435.6, -1414.2, -1442.8, -1414.9, -1444.2, -1415], p: [[6.15, 0, -.5], [10.8, 0, .5]] }] },
+  /* trees and the flat hall behind it hid this church's shape from tools/shape-buildings.mjs: nave, transept and hall are written out by hand from the federal survey */
+  w68661171: { storeys: 3, h: 15.3, what: 'Fourth Avenue Baptist Church', source: 'c Fourth Avenue Baptist Church – The Glebe.jpg', parts: [{ r: [359.27, 2060.62, 367.6, 2075.33, 347.16, 2086.91, 346.76, 2086.22, 341.03, 2083.81, 340.15, 2089.96, 332.21, 2075.96], p: [[6.228, 0.532, 0.94], [24.372, -0.532, -0.94]] },
+    { r: [348.49, 2089.26, 341.87, 2093.01, 340.15, 2089.96, 341.03, 2083.81, 346.76, 2086.22], p: [[6.98, -1.218, 0.69], [17.62, 1.218, -0.69]] },
+    { r: [338.35, 2061.44, 343.09, 2069.79, 332.21, 2075.96, 341.09, 2091.62, 338.56, 2093.05, 338.91, 2093.65, 330.64, 2098.34, 316.64, 2073.63], p: [[5.3, 0, 0]] },
+    { r: [362.31, 2063.96, 366.25, 2070.92, 365.38, 2071.41, 361.44, 2064.45], p: [[5, 0, 0]] },
+    { r: [358.34, 2060, 358.83, 2060.87, 354.74, 2063.19, 354.25, 2062.32], p: [[6, 0, 0]] }] }
 };
+/** Buildings over which the height survey still has what stood there before: tools/missing-blocks.mjs leaves them alone */
+export const LEAVE = new Set(['w1282487454' /* the Cliff Energy Centre, in place of the old heating plant */]);
+/** Outlines that leave something out on the map: id → [corners to take away, corners in their place]. The former Erskine church lacks the corner its tower stands on; the height survey has the tower there. */
+export const OUTLINES = { w68588553: [[-951, 1142.5, -947.2, 1140.5, -946.9, 1140.9, -945.4, 1140.1, -948.6, 1134.3, -949.1, 1133.5], [-951.4, 1143.1, -954.6, 1137.3, -948.8, 1134.1]] };
+/** The outline with that corner. Throws when the map has changed: then the correction has to be looked at again. */
+export function wholeOutline(id, ring) {
+  const o = OUTLINES[id]; if (!o) return ring; const [out, put] = o, n = ring.length; for (let i = 0; i < n; i += 2) if (out.every((v, k) => Math.abs(ring[(i + k) % n] - v) < .06)) { const rest = Array.from({ length: n - out.length }, (_, k) => ring[(i + out.length + k) % n]); return [...put, ...rest]; }
+  throw new Error(`${id}: its outline has changed, js/newer-buildings.js no longer fits`);
+}
 /**
  * Buildings that OpenStreetMap still calls building sites, but that a photograph shows standing and clad. Their outlines come from there; h and the parts
  * were read off the photograph, with the camera's place worked out from the buildings around (metres; parts as in js/building-shapes.js).

@@ -11,6 +11,12 @@ export const GOLD = 'gold', COPPER = 'copper';
 const plain = (walls, arch, roof, seen, more = {}) => ({ walls, arch, roof: '#' + roof, seen, towers: [], ...more });
 
 export const MORE_CHURCHES = {
+  // ---------- mosques
+  // The Ottawa Mosque, Northwestern Avenue: dark brick, a copper dome over arched windows, a slender minaret. The survey blurs the minaret's point: its height is read off the photograph, against the dome
+  w79880277: plain(wall('brick', '7d4a40', 'cfc4b0'), ROUND, '7f9f94', 'c Ottawa Mosque.jpg', { cap: 10.3, domes: [{ at: [-3791.9, 2133.6], r: 7, from: 10.2, drum: 12.4, top: 17.7, tip: 19.4, shape: 'round', cover: COPPER, windows: 20, cross: false }],
+    minarets: [{ at: [-3796.7, 2143.8], r: 1.45, from: 7.6, gallery: [19, 23], out: 2.5, cone: 26, top: 36, cover: COPPER, stripes: 8 }] }),
+  // The Islamic centre on rue Lois, Hull: yellow brick with red, and a square minaret
+  w68588551: plain(wall('brick', 'd0a878', 'b4553d'), RECT, '8a8d8c', 'c Gatineau Mosque .IMG 4651.jpg', { cap: 10.9, towers: [{ at: [-3052.6, -909.6], turn: .0566, u: [-2.2, 2.2], v: [-2.2, 2.2], top: 18.6, spire: 21.6, sides: 4, cross: false, pinnacles: false }] }),
   // ---------- domes
   // St. John the Baptist, the Ukrainian shrine on Green Valley Crescent: a gold dome on a drum, four small ones round it
   w248137847: plain(wall('render', 'd0c8b8', 'dcd5c6'), ROUND, '949b9d', 'c St John the Baptist Ukrainian Catholic National Shrine.jpg', { cap: 12.2, domes: [
@@ -93,6 +99,8 @@ export const MORE_CHURCHES = {
   // Kitchissippi United, Island Park Drive: a square brick tower beside the gable
   w68850612: plain(wall('brick', '7b6350', 'c3cccc'), RECT, '5e5b58', 'https://www.capitalmodern.ca/modern-places/kitchissippi-united-church', { towers: [{ at: [-3190.4, 3454.4], turn: .5, u: [-2.2, 2.2], v: [-2.2, 2.2], top: 12.9, crown: false, cross: false }] }),
 
+  // The former Erskine Presbyterian, Bronson Avenue, now the Peace Tower Church: rusticated limestone (the City's by-law 2025-174), a tall spire of silver metal between corner turrets. How high the wall of the tower and the spire end is read off the photograph: the survey blurs so thin a point
+  w68588553: plain(wall('rubble', 'a5a196', 'cbc5b5'), POINTED, '3b3d41', 'c Erskine Presbyterian, Ottawa.JPG', { buttress: true, towers: [{ at: [-950.1, 1138.6], turn: -.509, u: [-3.3, 3.3], v: [-3.3, 3.3], top: 19.5, spire: 45.5, tip: 47, cover: 'c4c9cd', bends: [[22, .72], [29, .46]] }] }),
   // ---------- walls and roofs only
   w307235302: plain(wall('rubble', 'aca18b', 'bab5a8'), POINTED, '6f675f', 'https://www.doorsopenontario.on.ca/ottawa/southminster-united-church', { buttress: true }),
   w259456332: plain(wall('brick', '7c4a3e', 'cfc4ae'), POINTED, '4b4b4e', 'https://doorsopenontario.on.ca/ottawa/trinity-anglican-church'),
@@ -106,7 +114,8 @@ export const MORE_CHURCHES = {
   w68588602: plain(wall('brick', 'b0805b'), RECT, '5a5651', 'c St. Leopold Mandic Croatian Catholic Church, Ottawa - 2025 - 1a.jpg'),
   w180132357: plain(wall('brick', '6d4537'), POINTED, '53504c', 'k 371407921'),
   w68661109: plain(wall('brick', '8f4a38', 'd5ccb9'), POINTED, '7d7d7a', 'c St. Giles Presbyterian Church, Ottawa - 2025 - 1.jpg'),
-  w68661171: plain(wall('brick', '9c553e'), ROUND, '55514d', 'k 55937080'),
+  // Fourth Avenue Baptist, on Bank Street: its shape stands in js/newer-buildings.js. The tower's steep crossed gables are drawn as a low point
+  w68661171: plain(wall('brick', 'a0614c', 'b9a088'), POINTED, '4a4c50', 'c Fourth Avenue Baptist Church – The Glebe.jpg', { buttress: true, towers: [{ at: [364.25, 2075.4], turn: -.5155, u: [-2.45, 2.45], v: [-2.4, 2.4], top: 15.3, spire: 18.2, sides: 4, cross: false, pinnacles: false }] }),
   w68588600: plain(wall('brick', '7a4a3d', 'dcd8cc'), ROUND, '5b5753', 'k 148435653'),
   w167484408: plain(wall('brick', '8d4c3d'), RECT, '5b5753', 'k 24477059'),
   w464641344: plain(wall('brick', '8a4f3d', 'd2cbba'), POINTED, '4f6c61', 'k 74468975'),

@@ -24,6 +24,7 @@ const SLATE = '#4b5056', PALE = '#8b9093';
 // `horns`: the height of copper spirelets on its corners, `walls`: its own.
 // Domes: at, r: its widest, from: where its drum starts, drum: where that ends, top and tip (the cross), shape: onion or round, cover, windows in the drum,
 // `open`: so many columns instead of a drum. `front`: a point on the wall with the main door, where a photograph shows it. `cap`: the survey's roofs end there (it sees a dome as a steep roof).
+// Minarets, round: at, r: the shaft, from: where it leaves the roof, gallery: [where the balcony swells out, its rail], out: how wide it is, cone: where the shaft ends, top: the point of the cone, cover, stripes: ribs round the shaft.
 export const CHURCHES = {
   // First Baptist, Laurier at Elgin (OpenStreetMap: grey stone; its green spire: tools/data/landmark-photos.md)
   w68588391: { walls: GREY, arch: POINTED, buttress: true, known: true, towers: [{ at: [-5.6, 20.2], turn: -0.5292, u: [-2.7, 3.1], v: [-2.8, 2.9], top: 23.5, spire: 45.2, tip: 47.7, copper: true }] },
@@ -74,7 +75,10 @@ export const CHURCHES = {
 };
 const PLAIN = { walls: RED, arch: POINTED, towers: [] };
 
-export const isChurch = (building) => /^(church|cathedral)$/.test(building.kind);
+/** Congregations in a part of an apartment building, which the map calls a church: the Chinese Christian Church on Empress Avenue (js/seen-walls.js has the building) */
+export const LODGERS = new Set(['w237124266']);
+/** Mosques are built the same way once they stand in the table */
+export const isChurch = (building) => (/^(church|cathedral)$/.test(building.kind) && !LODGERS.has(building.id)) || building.id in MORE_CHURCHES;
 export const churchLook = (building) => { const look = CHURCHES[building.id] ?? MORE_CHURCHES[building.id] ?? PLAIN; return { roof: SLATE, ...look }; };
 
 const at = ({ at: [x, z], turn }, u, v) => [x + u * Math.cos(turn) - v * Math.sin(turn), z + u * Math.sin(turn) + v * Math.cos(turn)];
@@ -174,10 +178,21 @@ export function buildChurch(m, look, pieces, { lift, floor }) {
 
   for (const t of towers) drawTower(m, t, look, { ground: Math.min(...pieces.map((p) => p.ground ?? Infinity)), floor, lift, door: t === doorTower ? front : null });
   for (const d of look.domes || []) drawDome(m, d, look, lift);
+  for (const t of look.minarets || []) drawMinaret(m, t, look, lift);
 }
 
 const ONION = [[0.96, 0.07], [1, 0.17], [0.97, 0.28], [0.86, 0.4], [0.68, 0.52], [0.47, 0.63], [0.28, 0.74], [0.13, 0.86], [0.03, 1]], BOWL = [15, 30, 45, 60, 75, 89].map((a) => [Math.cos(a * Math.PI / 180), Math.sin(a * Math.PI / 180)]);
 const coverOf = (c, copper, roof) => copper || c === COPPER ? { kind: 'copper' } : c === GOLD ? { kind: 'plain', color: [0.72, 0.43, 0.1], data: [0.28, 0.85, 0.02, 0] } : { kind: 'plain', color: hexColour(c ? '#' + c : roof), data: c ? [0.5, 0.35, 0.03, 0] : [0.75, 0.05, 0.03, 0] };
+/** A round minaret with one balcony */
+function drawMinaret(m, t, { walls, roof }, lift) {
+  const [x, z] = t.at, r = t.r, [g0, g1] = t.gallery.map((h) => lift + h), y0 = lift + t.from, yc = lift + t.cone, top = lift + t.top, stone = { color: walls.trim }, cover = coverOf(t.cover, false, roof);
+  m.lathe(x, z, [[r * 1.2, y0 - 0.5], [r * 1.2, y0 + 0.6], [r, y0 + 0.7], [r, g0]], 16, { ...stone, smooth: false });
+  for (let i = 0; i < (t.stripes || 0); i++) { const a = (i + 0.5) / t.stripes * Math.PI * 2; m.lathe(x + Math.cos(a) * r, z + Math.sin(a) * r, [[0.13, y0 + 0.7], [0.13, g0 - 0.2]], 5, { color: walls.trim.map((v) => v * 0.45) }); }
+  m.lathe(x, z, [[r, g0], [t.out * 0.86, g0 + (g1 - g0) * 0.36], [t.out, g0 + (g1 - g0) * 0.52], [t.out, g1], [t.out - 0.22, g1], [t.out - 0.22, g1 - 0.9], [r, g1 - 0.9]], 16, { ...stone, smooth: false });
+  m.lathe(x, z, [[r, g1 - 1], [r, yc - 0.2], [r * 1.18, yc - 0.15], [r * 1.18, yc]], 16, { ...stone, smooth: false });
+  m.lathe(x, z, [[r * 1.22, yc - 0.05], [r * 1.12, yc + 0.35], [0.06, top]], 16, { ...cover, smooth: false });
+  const iron = { kind: 'plain', color: [0.09, 0.085, 0.075], data: [0.5, 0.6, 0, 0] }; m.box(x, z, 0.05, 0.05, top - 0.2, top + 1.1, iron); m.lathe(x, z, [[0, top + 0.1], [0.16, top + 0.28], [0, top + 0.46]], 6, { ...iron, smooth: true });
+}
 /** A dome on its drum, or on a ring of columns */
 function drawDome(m, d, { walls, roof }, lift) {
   const [x, z] = d.at, y0 = lift + d.from, y1 = lift + d.drum, y2 = lift + d.top, share = d.share ?? (d.shape === 'onion' ? 0.86 : 1), r = d.r * share, n = d.r > 3 ? 28 : 14, cover = coverOf(d.cover, false, roof);
