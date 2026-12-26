@@ -25,6 +25,9 @@ export const NEWER = {
   w1335967351: { storeys: 17, h: 52, what: 'The Clemow, 275 Carling', source: 'https://skyscraperpage.com/forum/showthread.php?p=10276046' },
   w1594180065: { storeys: 22, steps: [[7, 0, 1, 0], [10, .16, 1, 0], [22, .36, 1, 0]], along: 0, what: 'behind the Major building, 126 York (the steps after the drawing there)', source: 'https://bpa.ca/projects/126-york-street-hotel-and-apartments/' },
   w993680644: { storeys: 15, what: 'Aalto', source: 'https://skyscraperpage.com/b135438' },
+  // (OpenStreetMap has the outline only, and the survey saw the houses that were there before)
+  w1204686454: { storeys: 15, h: 47, what: 'Éléonore, 225 rue Laurier', source: 'https://www.e-architect.com/canada/eleonore-residential-building-gatineau-quebec' },
+  w1581345349: { storeys: 6, what: 'the student residence of the Université du Québec en Outaouais', source: 'https://uqo.ca/sites/default/files/163210340premiere-pelletee-de-terre-residences-etudiantes.pdf' },
   w1204686455: { storeys: 12, what: 'rue Champlain', source: OSM },
   w1056537122: { storeys: 9, what: 'Recital, 36 Robinson', source: 'https://obj.ca/developer-pitches-nine-storey-apartment-building-in-sandy-hill/' },
   w951334418: { storeys: 8, h: 32, what: 'offices at Zibi', source: OSM },
@@ -33,12 +36,19 @@ export const NEWER = {
   w686654019: { storeys: 6, what: 'Dwell Hintonburg, 92 Hinton', source: OSM },
   w1372703545: { storeys: 6, what: 'near 171 Armstrong, counted on the photograph', source: 'f mDcj4XrTaT7BGkelpDmwmrLZ' },
   w1056537121: { storeys: 5, what: 'Recital, 19 Robinson', source: 'https://www.rew.ca/rentals/6290352/36-robinson-avenue-ottawa-on' },
+  // (the city approved three equal buildings: https://obj.ca/?p=89141)
+  w1056536866: { storeys: 5, what: 'Recital, 29 Robinson', source: 'https://property.ca/ottawa/29-robinson-avenue-ottawa' },
+  w1585721303: { storeys: 5, what: 'Recital, 134 Robinson', source: 'https://property.ca/ottawa/29-robinson-avenue-ottawa' },
   w1213165314: { storeys: 4, what: 'The Livmore Westboro Village, 300 McRae', source: OSM },
   w386102600: { storeys: 4, what: '157 Holland', source: OSM },
   w1504087596: { storeys: 4, what: '52 Garland', source: OSM },
   w1562193651: { storeys: 4, what: 'apartments in Hull', source: OSM },
   w1249183636: { storeys: 3, h: 11.5, what: '212 Donald', source: 'https://skyscraperpage.com/forum/showthread.php?p=10021879' },
   w478970317: { storeys: 3, what: '370 Athlone', source: OSM },
+  // (no height is written anywhere: 8 m is judged by eye on the photograph)
+  w1298616591: { storeys: 2, h: 8, what: "Tunney's Pasture Energy Centre", source: 'f nnJCPm9jBS5LgLi5FQuLXCAS' },
+  // (most of it lies below a garden; 5 m is judged by eye on the drawing, for the walls that stand above the ground)
+  w1338938023: { storeys: 1, h: 5, what: 'Gatineau Energy Centre', source: 'https://www.constructioncanada.net/?p=72877' },
   // (a row of houses on the map; the photograph shows one apartment building in their place)
   w620210011: { storeys: 4, h: 14, what: 'apartments on Empress Avenue North', source: 'c Downtown Ottawa Aug 2026.jpg' },
   w620210010: { storeys: 4, h: 14, what: 'apartments on Empress Avenue North', source: 'c Downtown Ottawa Aug 2026.jpg' },

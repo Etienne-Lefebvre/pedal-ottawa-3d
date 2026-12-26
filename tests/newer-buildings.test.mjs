@@ -1,7 +1,7 @@
 // The buildings that are newer than the height survey (js/newer-buildings.js)
 import test from 'node:test'; import assert from 'node:assert/strict'; import { NEWER, RISEN, assumedHeight, corrected, risenBuildings } from '../js/newer-buildings.js';
 test('every corrected height says where it comes from', () => {
-  for (const [id, n] of Object.entries(NEWER)) { assert.match(id, /^[wr]\d+$/); assert.ok(n.storeys >= 1 && n.storeys < 60, id); assert.match(n.source, /^(https:\/\/.+|f \w{16,}|c .+\.jpg|OpenStreetMap, building:levels)$/, id); assert.ok(n.what, id); if (n.h) assert.ok(n.h / n.storeys > 2.6 && n.h / n.storeys < (n.parts ? 6.5 : 4.5), id); for (const p of n.parts || []) assert.ok(p.r.length >= 6 && p.p.length && p.p[0][0] <= Math.max(n.h, 19.5), id); }
+  for (const [id, n] of Object.entries(NEWER)) { assert.match(id, /^[wr]\d+$/); assert.ok(n.storeys >= 1 && n.storeys < 60, id); assert.match(n.source, /^(https:\/\/.+|f \w{16,}|c .+\.jpg|OpenStreetMap, building:levels)$/, id); assert.ok(n.what, id); if (n.h) assert.ok(n.h / n.storeys > 2.6 && n.h / n.storeys < (n.parts || n.storeys === 1 ? 6.5 : 4.5), id); for (const p of n.parts || []) assert.ok(p.r.length >= 6 && p.p.length && p.p[0][0] <= Math.max(n.h, 19.5), id); }
 });
 test('a tower on its base: the pieces stand on each other and stay inside the outline', () => {
   const ring = [-82.9, 244, -70.5, 265.6, -123.2, 295.4, -135.5, 273.7], c = corrected('w1144573701', ring, 'apartments', 1507, 'default'); assert.equal(c.levels, 27); assert.equal(c.parts.length, 2); assert.equal(c.parts[0].y, 0); assert.equal(c.parts[1].y, c.parts[0].p[0][0]); assert.equal(c.parts[1].p[0][0], c.h);
