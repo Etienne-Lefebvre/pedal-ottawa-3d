@@ -27,6 +27,12 @@ const KNOWN = {
   'Rideau Hall': { top: 54.6 },
   // (the ridge of its middle roof; the survey takes one height a metre)
   'Chinatown Royal Arch': { top: 47.5 },
+  // (the O-Train's stations that the survey knows: the highest point of their roofs without the masts and wires beside them)
+  'uOttawa station': { top: 37.4 }, 'Pimisi station': { top: 32 }, 'Bayview station': { top: 33 }, "Tunney's Pasture station": { top: 28.3 }, 'Lees station': { top: 26 }, 'Hurdman station': { top: 33.5 }, 'Tremblay station': { top: 32.7 },
+  // (those of line 2, rebuilt since the survey: after photographs)
+  "Dow's Lake station": { top: 26.8 }, 'Carleton station': { top: 24.5 }, 'Corso Italia station': { top: 28.2 },
+  // (the survey's deck, 30.6, with its railing, and the plaza above the tunnel, 29, with the railing on the wall)
+  'Corktown Footbridge': { top: 32 }, 'uOttawa underpass': { top: 30.1 },
   'Dominion Observatory': { top: 64 },
   // (these two hardly show in a survey with one height a metre: the ground there and their published heights, 9.27 and 30.5 m)
   'Maman': { top: 33 },
@@ -38,7 +44,7 @@ for (const { build, buildings } of MORE_LANDMARKS) {
   test(`${m.name}: a sound model, as high as the survey, on its mapped footprint`, () => {
     assert.ok(known, 'its height is written down above'); let top = -Infinity; const box = [Infinity, Infinity, -Infinity, -Infinity];
     for (const [kind, p] of m.parts) {
-      assert.ok(['stone', 'copper', 'plain', 'bronze', 'glass', 'window', 'slate'].includes(kind), kind); const n = p.position.length / 3;
+      assert.ok(['stone', 'copper', 'plain', 'bronze', 'glass', 'window', 'slate', 'lamp'].includes(kind), kind); const n = p.position.length / 3;
       assert.deepEqual([p.normal.length, p.uv.length, p.aColor.length, p.aData.length], [n * 3, n * 2, n * 3, n * 4]); for (const list of Object.values(p)) assert.ok(list.every(Number.isFinite), `${kind}: only numbers`);
       for (let i = 0; i < p.position.length; i += 3) { const [x, y, z] = p.position.slice(i, i + 3); top = Math.max(top, y); box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], z); box[2] = Math.max(box[2], x); box[3] = Math.max(box[3], z); }
     }

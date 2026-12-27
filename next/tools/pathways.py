@@ -73,7 +73,7 @@ def centre(ways, outlines, canal, crossrides, leave, ground):
             f = np.array([np.median(off[[j for j in known if abs(s[j] - s[i]) < 13]]) for i in known]); v = np.interp(s, s[known], f); gap = np.min(np.abs(s[:, None] - s[known][None]), axis=1); v *= np.clip(1 - (gap - 12) / 12, 0, 1)      # where nothing is known nearby it stays
             v = np.array([np.average(v[k], weights=9.01 - abs(s - s[i])[k]) for i in range(len(c)) for k in [abs(s - s[i]) < 9]])
         if not w['inStreet'] and w['id'] not in by_canal:      # at the foot of a cliff or a bank the line moves only as far as the ground stays as level across it as it was
-            tilt = lambda q, n: max(abs(ground(*(q + n * k)) - ground(*q)) for k in (-1.2, 1.2)); f = np.ones(len(c))
+            reach = max(1.2, w['w'] / 2 + .2); tilt = lambda q, n: max(abs(ground(*(q + n * k)) - ground(*q)) for k in (-reach, -reach / 2, reach / 2, reach)); f = np.ones(len(c))
             for i in np.flatnonzero(np.abs(v) > .1): was_ = tilt(c[i], side[i]); f[i] = next((k for k in (1, .75, .5, .25) if tilt(c[i] + side[i] * v[i] * k, side[i]) < was_ + .12), 0)
             if f.min() < 1: f = np.array([f[abs(s - s[i]) < 5].min() for i in range(len(c))]); v = v * np.array([np.average(f[k], weights=9.01 - abs(s - s[i])[k]) for i in range(len(c)) for k in [abs(s - s[i]) < 9]])
         for j, right in beside: taken[j][right].append(w['w'])

@@ -11,6 +11,7 @@ const rides = there.skip ? [] : await ridePaths(), told = (l) => l.map((r) => `$
 // Paths that are right to end where they do, or that the data can't tell better
 const ENDS = {
   w724814934: 'a platform inside Tunney’s Pasture Station', w724814936: 'a platform inside Tunney’s Pasture Station',
+  w725237389: 'the platform of Pimisi Station', w725237387: 'a door between the passage and Pimisi Station',
   w1339655282: 'a sidewalk that ends below a bridge'
 };
 

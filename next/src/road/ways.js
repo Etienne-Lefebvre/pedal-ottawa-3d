@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { U } from '../data.js';
 import { land } from '../land.js';
+import { ground } from '../deck.js';
 import { Shape, masonry } from '../deck-shapes.js';
 const RISE = .16, GAUGE = 1.435; // metres; the Confederation Line runs on standard gauge
 
@@ -26,7 +27,7 @@ export function buildStairs(sp, noise, group) {
 /** The tracks in a block (railsIn in ../trains.js): lists of [x, z, dx, dz, height of the rails]. The ballast slopes down to the ground, on a bridge it ends beside the sleepers. */
 export function buildRails(runs, noise, group) {
   if (!runs.length) return []; const P = [], N = [], V = [], I = [], steel = new Shape(), W = 1.75;
-  for (const R of runs) { let s = 0; R.forEach(([x, z, dx, dz, y], k) => { if (k) s += Math.hypot(x - R[k - 1][0], z - R[k - 1][1]); const o = P.length / 3, out = [-1, 1].map(v => { if (R.bridge) return [v * 1.75, y - .3]; const a = land(x - dz * v * 2.2, z + dx * v * 2.2, 0) - .06, fall = Math.max(.12, Math.min(3, y - .17 - a)); return [v * (W - .45 + fall * 1.35 + .1), y - .17 - fall]; });
+  for (const R of runs) { let s = 0; R.forEach(([x, z, dx, dz, y], k) => { if (k) s += Math.hypot(x - R[k - 1][0], z - R[k - 1][1]); const o = P.length / 3, out = [-1, 1].map(v => { if (R.bridge) return [v * 1.75, y - .3]; const a = ground(x - dz * v * 2.2, z + dx * v * 2.2) - .06, fall = Math.max(.12, Math.min(3, y - .17 - a)); return [v * (W - .45 + fall * 1.35 + .1), y - .17 - fall]; });
     for (const [u, h] of [out[0], [-W + .45, y - .17], [W - .45, y - .17], out[1]]) { P.push(x - dz * u, h, z + dx * u); N.push(0, 1, 0); V.push(s, u); } if (k) for (let j = 0; j < 3; j++) { const a = o - 4 + j, b = o + j; I.push(a, a + 1, b, a + 1, b + 1, b); } });
     for (const u of [-GAUGE / 2, GAUGE / 2]) for (let k = 1; k < R.length; k++) { const [a, b] = [R[k - 1], R[k]].map(([x, z, dx, dz, y]) => [x - dz * u, y - .15, z + dx * u]); steel.bar(a, b, .072, .15); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(V, 2)); g.setIndex(I);
