@@ -32,7 +32,7 @@ export function onClosed(a, b, c, d) { const n = Math.ceil(Math.hypot(c - a, d -
 /** The ground as one sees it from above: around a hollow that is the upper level, under a bridge the ground below. */
 export const ground = (x, z) => { const k = deckAt(x, z); return land(x, z, k && D.list[k - 1].pit ? 1 : 0); };
 /** Can one pass below the edge of deck d here, from a to b, where it lies `low` metres above the ground? Around a hollow only at the tunnel's two ends. */
-export const passes = (d, a, b, low) => d.pit ? inOne(d.mouths, a, b) : low > need(d.n);
+export const passes = (d, a, b, low) => d.pit ? inOne(d.mouths, a, b) : low > need(d.n) && !(d.shut && inOne(d.shut, a, b)); // (`shut`: the stretch of a street between two bridges that stands on solid ground)
 /** Where the edge around a hollow has neither curb nor railing. */
 export const isBare = (d, a, b) => !!d.own /* a model brings its railings */ || !!d.pit && inOne(d.bare, a, b);
 const inOne = (L, a, b) => { const x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2; return L.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2]); };

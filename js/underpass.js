@@ -48,6 +48,14 @@ export const FOOTBRIDGES = {
 /** Raised ground that the survey's bare earth leaves out, because it has walls around it. lines: [x, z, height] along what one rides and walks on; the ground takes their heights up to `reach` metres from them,
  *  and between them inside `fill`. trees: [x, z, height, crown, shape, genus] as the City's list of trees has them */
 export const MOUNDS = [{
+  // the survey took the ramp for a bridge and shows the ground 3 m below it; these are its surface
+  name: 'City Centre Avenue, the ramp up to the bridge beside Somerset Street West',
+  lines: [[[-1916.7, 1478.7, 16.25], [-1928, 1483.5, 17.2], [-1936, 1486.9, 17.65], [-1950, 1492.9, 18.28], [-1965, 1499.3, 18.68], [-1980, 1505.7, 19.38], [-1990, 1509.9, 19.98]]],
+  reach: 4.6, fill: [[-1915.5, 1481.5], [-1988.8, 1512.7], [-1991.2, 1507.1], [-1917.9, 1475.9]], trees: []
+}, {
+  // behind that bridge the lane goes on for 250 m on the upper level of a building, which the ride doesn't have: it is only level for its first metres
+  name: 'City Centre Avenue, behind the bridge', lines: [[[-2018.9, 1505.2, 20.63], [-2023, 1498.2, 20.4]]], reach: 3.2, fill: [[-2016.5, 1503.8], [-2021.3, 1506.6], [-2025.4, 1499.6], [-2020.6, 1496.8]], trees: []
+}, {
   name: 'Pimisi, the tracks below Booth Street', lines: [[...PIMISI([[42, 0], [86, 0]]).map((p) => [...p, 14.2])], [...PIMISI([[42, 12.9], [84, 12.9]]).map((p) => [...p, 14.2])]], reach: 4, fill: PIMISI([[42, -4], [86, -4], [84, 15], [42, 15]]), trees: []
 }, {
   name: 'Corktown Footbridge, eastern landing',
