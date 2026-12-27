@@ -372,9 +372,11 @@ The user drew a red line on a map of Ottawa and asked for everything inside it. 
 
 ### The bike paths repaired, trains, and small things, 26 December 2026
 
+Published the same evening, after the user had looked at it.
+
 **Asked for:** repair the 46 bike paths that a rider couldn't follow to the end, starting with the canal, and make the ride more realistic.
 
-**The bike paths.** `next/check-paths.mjs` rides every path of the map in both directions: 4,724 rides, 452 km. On the published map 53 paths and sidewalks were blocked. Ten are left, and each of them ends where it should or can't be told better from the data:
+**The bike paths.** `next/check-paths.mjs` rides every path of the map in both directions: 4,724 rides, 452 km. On the map published before it, 53 paths and sidewalks were blocked. Ten are left, and each of them ends where it should or can't be told better from the data:
 
 | Path | Why it stays |
 |---|---|
@@ -427,9 +429,9 @@ What was wrong: the 4 m grid of heights can't hold two levels that lie close tog
 
 **What there is no source for:** 19 churches still have no photograph and stay plain red brick. Commons has nothing near them. Gatineau's inventory of modern heritage has 76 sheets with photographs of Hull, but its website doesn't allow programs to fetch them.
 
-**Speed**, new and published version one after the other on the user's computer at the highest setting: both take 15.8 ms for a picture in the middle of all places measured (63 a second), and 20 ms at the slowest, in rain at night. With the stations, the tunnel and the footbridge it stays the same: 15.4 ms in the middle, 19.6 at the slowest, and 11.5 to 13.7 at uOttawa, Pimisi and Hurdman.
+**Speed**, this version and the one published before it, one after the other on the user's computer at the highest setting: both take 15.8 ms for a picture in the middle of all places measured (63 a second), and 20 ms at the slowest, in rain at night. With the stations, the tunnel and the footbridge it stays the same: 15.4 ms in the middle, 19.6 at the slowest, and 11.5 to 13.7 at uOttawa, Pimisi and Hurdman.
 
-**What still isn't right:** a lane at 3031,196 is partly blocked, as in the published ride. Some sidewalks have a steep step where they meet a bridge (w403898274 at -4605,2667, w680115857 at 3285,326, w589546104 at -1324,208). The Brewery Creek pathway drops steeply for 3 m before its underpass (-2700,-1290). The edge of the Queen Elizabeth Driveway dips by some 45 cm at 217,2900, because the canal path lies 2.5 m lower only a few metres beside it. `check-steps.mjs` also finds a step of 1 m at the corner of Promenade du Portage and Rue de l'Hôtel-de-Ville (-1627,-734), which didn't show in the pictures taken there, and one on the Kichi Zībī Parkway (-5301,2761), 240 m outside the map's line.
+**What still isn't right:** a lane at 3031,196 is partly blocked, as it was before. Some sidewalks have a steep step where they meet a bridge (w403898274 at -4605,2667, w680115857 at 3285,326, w589546104 at -1324,208). The Brewery Creek pathway drops steeply for 3 m before its underpass (-2700,-1290). The edge of the Queen Elizabeth Driveway dips by some 45 cm at 217,2900, because the canal path lies 2.5 m lower only a few metres beside it. `check-steps.mjs` also finds a step of 1 m at the corner of Promenade du Portage and Rue de l'Hôtel-de-Ville (-1627,-734), which didn't show in the pictures taken there, and one on the Kichi Zībī Parkway (-5301,2761), 240 m outside the map's line.
 
 ## What changes in the way we work
 
