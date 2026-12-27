@@ -24,6 +24,10 @@ import { buildObservatory } from './landmark-observatory.js';
 import { buildChinatownArch } from './landmark-chinatown.js';
 import { buildRideauHall } from './landmark-rideau-hall.js';
 import { buildStation } from './landmark-station.js';
+import { buildUnderpass } from './landmark-uottawa.js';
+import { buildUOttawaStation } from './landmark-uottawa-station.js';
+import { buildCorktown } from './landmark-corktown.js';
+import { buildBayview, buildCarleton, buildCorsoItalia, buildDowsLakeStation, buildHurdman, buildLees, buildPimisi, buildTremblay, buildTunneys } from './landmark-stations.js';
 import { buildUsEmbassy } from './landmark-us-embassy.js';
 import { buildDowsLake } from './landmark-dows-lake.js';
 
@@ -64,6 +68,20 @@ export const MORE_LANDMARKS = [
   { build: buildNorthStand, buildings: ['w163034507'] },
   { build: buildUsEmbassy, buildings: ['w264388274'] },
   { build: buildStation, buildings: ['w110560917'] },
+  // (the tunnel and the winding ramp below the station: js/underpass.js)
+  { build: buildUnderpass, buildings: [] },
+  { build: buildUOttawaStation, buildings: [], open: ['w415389923'] },
+  { build: buildCorktown, buildings: [] },
+  // the O-Train's other stations above the ground
+  { build: buildPimisi, buildings: [], open: ['w9933590', 'w668486968'] },
+  { build: buildBayview, buildings: [], open: ['w668491621', 'w668491623', 'w1267718231', 'w1270365185'] },
+  { build: buildTunneys, buildings: [], open: ['r21864577'] },
+  { build: buildLees, buildings: [], open: ['w407674267', 'w482314670'] },
+  { build: buildHurdman, buildings: [], open: ['w637672996'] },
+  { build: buildTremblay, buildings: [], open: ['w407674239'] },
+  { build: buildDowsLakeStation, buildings: [], open: ['w258068928', 'w521708775'] },
+  { build: buildCarleton, buildings: [], open: ['w574515790', 'w574515791'] },
+  { build: buildCorsoItalia, buildings: [], open: ['w1267721874'] },
   { build: buildDowsLake, buildings: ['w68660933'] },
   // (the gate alone: it stands before the plain building)
   { build: buildMint, buildings: [] },

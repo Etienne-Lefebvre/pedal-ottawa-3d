@@ -471,6 +471,44 @@ For the models and walls of the landmarks added on 25 December 2026. Outlines an
 - [Q7832872 Tremblay Station 01](https://commons.wikimedia.org/wiki/File:Q7832872_Tremblay_Station_01.jpg), *Youngjin, CC BY-SA 3.0
 - [Bayview Station Upper Entrance (May 2020)](https://commons.wikimedia.org/wiki/File:Bayview_Station_Upper_Entrance_(May_2020).jpg), LABcrabs, CC BY-SA 4.0
 
+For the models of 26 December 2026 (`js/landmark-stations.js`), looked at besides those:
+
+- Pimisi - 01 to 33, a series, [the first](https://commons.wikimedia.org/wiki/File:Pimisi_-_01.jpg), Jeangagnon, CC BY-SA 4.0
+- Bayview - 01 to 17, a series, [the first](https://commons.wikimedia.org/wiki/File:Bayview_-_01.jpg), Jeangagnon, CC BY-SA 4.0
+- Lees - 01 to 17, a series, [the first](https://commons.wikimedia.org/wiki/File:Lees_-_01.jpg), Jeangagnon, CC BY-SA 4.0
+- Tunney - 01 to 30, a series, [the first](https://commons.wikimedia.org/wiki/File:Tunney_-_01.jpg), Jeangagnon, CC BY-SA 4.0
+- Hurdman - 01 to 23, a series, [the first](https://commons.wikimedia.org/wiki/File:Hurdman_-_01.jpg), Jeangagnon, CC BY-SA 4.0
+- Tremblay - 01 to 25, a series, [the first](https://commons.wikimedia.org/wiki/File:Tremblay_-_01.jpg), Jeangagnon, CC BY-SA 4.0
+- Pimisi Station 2310, 2311, 2315, 2319 and 2371 to 2374, [the first](https://commons.wikimedia.org/wiki/File:Pimisi_Station_2310.jpg), Ahunt, CC0
+- Bayview Station 2264, 3641, 7839 and 7841, [the third](https://commons.wikimedia.org/wiki/File:Bayview_Station_7839.jpg), Ahunt, CC0
+- Corso Italia Station 1002 to 1008, 1984, 1985 and 4103, [the first](https://commons.wikimedia.org/wiki/File:Corso_Italia_Station_1002.jpg), Ahunt, CC0
+- [Bayview Station Lower Entrance (March 2020)](https://commons.wikimedia.org/wiki/File:Bayview_Station_Lower_Entrance_(March_2020).jpg), LABcrabs, CC BY-SA 4.0
+- [Bayview Station Upper Entrance](https://commons.wikimedia.org/wiki/File:Bayview_Station_Upper_Entrance.jpg), LABcrabs, CC BY-SA 4.0
+- [Corso Italia Station Platform](https://commons.wikimedia.org/wiki/File:Corso_Italia_Station_Platform.jpg), 이동아, CC BY 4.0
+- [Dow's Lake Station platform](https://commons.wikimedia.org/wiki/File:Dow's_Lake_Station_platform.jpg), 이동아, CC BY 4.0
+- [Dow's Lake station entrance](https://commons.wikimedia.org/wiki/File:Dow's_Lake_station_entrance.jpg), elysia, CC BY 4.0
+- [Carleton Station O-Train platform](https://commons.wikimedia.org/wiki/File:Carleton_Station_O-Train_platform.jpg), Ottawatransitguy, CC BY-SA 4.0
+- O-Train Tremblay Station, July 24 2025 (01) to (09), Dillan Payne, CC BY-SA 4.0
+- [Bus Loop – Tunneys Pasture](https://commons.wikimedia.org/wiki/File:Bus_Loop_%E2%80%93_Tunneys_Pasture.jpg), AdoTang, CC BY-SA 4.0
+- [Coordinated Movement by Jill Anholt 2423](https://commons.wikimedia.org/wiki/File:Coordinated_Movement_by_Jill_Anholt_2423.jpg), Ahunt, CC0 (the photograph; of the artwork only place and colours are drawn)
+
+### The tunnel, the ramp and the station uOttawa
+
+- [UOttawa Station 2589](https://commons.wikimedia.org/wiki/File:UOttawa_Station_2589.jpg), Ahunt, CC0
+- [CAREG](https://commons.wikimedia.org/wiki/File:CAREG.jpg), Jeangagnon, CC BY-SA 4.0
+- [UOttawa Station, May 2022](https://commons.wikimedia.org/wiki/File:UOttawa_Station,_May_2022.jpg), Hutima, CC BY-SA 4.0
+- UOttawa - 10, 18 and 19, [the first](https://commons.wikimedia.org/wiki/File:UOttawa_-_10.jpg), Jeangagnon, CC BY-SA 4.0
+- [Bicycle and pedestrian only street cut between Somerset St. east and Somerset St. west in Ottawa](https://commons.wikimedia.org/wiki/File:Bicycle_and_pedestrian_only_street_cut_between_Somerset_St._east_and_Somerset_St._west_in_Ottawa.jpg), Lynxano, CC BY 4.0
+- Q5028679 uOttawa Station 01, 02 and 04, [the first](https://commons.wikimedia.org/wiki/File:Q5028679_uOttawa_Station_01.jpg), *Youngjin, CC BY-SA 3.0
+
+### Corktown Footbridge
+
+- Corktown Footbridge - 01 to 05, [the first](https://commons.wikimedia.org/wiki/File:Corktown_Footbridge_-_01.jpg), Jeangagnon, CC BY-SA 4.0
+- [Rideau Canal - Corkstown Bridge 1563](https://commons.wikimedia.org/wiki/File:Rideau_Canal_-_Corkstown_Bridge_1563.jpg), Ahunt, CC0
+- [PedestrianBridge](https://commons.wikimedia.org/wiki/File:PedestrianBridge.JPG), author on the page of the file, CC BY-SA 3.0
+- [Somerset footbridge](https://commons.wikimedia.org/wiki/File:Somerset_footbridge.JPG), SimonP, CC BY-SA 3.0 (the abutment while it was built)
+- [CorktownFootbridge](https://commons.wikimedia.org/wiki/File:CorktownFootbridge.jpg), Eeevan, CC BY-SA 3.0
+
 ### The Centennial Flame
 
 - [Ottawa Flamme du centenaire](https://commons.wikimedia.org/wiki/File:Ottawa_Flamme_du_centenaire.JPG), Pierre André, CC BY-SA 4.0

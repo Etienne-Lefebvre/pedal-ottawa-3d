@@ -1,0 +1,69 @@
+import { LandmarkModel } from './landmark-kit.js';
+
+// The O-Train station uOttawa: a folded roof that rises to a corner over the tunnel, the long hall beside Nicholas Street, and the entrance from the campus with its glass, stairs and ramp.
+//
+// Outline: OpenStreetMap. Every height of the roofs: the federal 1 m survey. The folds, the dark underside with its lines of light, columns, glass, grey panels and concrete walls: photographs
+// (tools/data/landmark-photos.md). Assumed: where exactly the columns and panes stand, and what is behind them. Tracks and platforms come from next/src/trains.js.
+//
+// Axes: x along the platforms towards the south-east, from the corner above the tunnel's mouth; z towards Nicholas Street; y in world heights.
+
+export const STATION_FRAME = { ox: 815.7, oz: 23.8, ux: 0.7905, uz: 0.6127 };
+const FLOOR = 29.66, SHEET = { kind: 'plain', color: [0.5, 0.52, 0.545], data: [0.55, 0.1, 0, 0] }, FASCIA = { kind: 'plain', color: [0.77, 0.785, 0.8], data: [0.45, 0.15, 0, 0] }, UNDER = { kind: 'stone', color: [0.44, 0.45, 0.47], data: [1.9, 1.9, 0, 0.96] }, WARM = { kind: 'stone', color: [0.45, 0.25, 0.2], data: [0.22, 6, 0, 0.9] };
+const DARK = { kind: 'plain', color: [0.27, 0.28, 0.31], data: [0.55, 0.1, 0, 0] }, PANEL = { kind: 'stone', color: [0.6, 0.61, 0.64], data: [1.35, 2.6, 0, 0.97] }, MESH = { kind: 'stone', color: [0.47, 0.465, 0.46], data: [1.25, 1.5, 0, 0.7] }, CONCRETE = { kind: 'stone', color: [0.76, 0.745, 0.71], data: [2.4, 2.6, 0, 0.86] };
+const GLASS = { kind: 'glass', color: [0.26, 0.31, 0.305], data: [1.6, 2.6, 0, 0.75] }, PALE = { kind: 'plain', color: [0.86, 0.87, 0.87], data: [0.5, 0, 0.1, 0] }, PIPE = { kind: 'plain', color: [0.76, 0.77, 0.77], data: [0.35, 0.5, 0, 0] }, LIGHT = { kind: 'lamp', color: [1, 0.92, 0.74] }, RED = { kind: 'plain', color: [0.86, 0.2, 0.2], data: [0.5, 0, 0.6, 0] }, PAVING = { kind: 'plain', color: [0.75, 0.745, 0.72], data: [0.9, 0, 0, 0] };
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], sub = (a, b) => a.map((v, i) => v - b[i]), mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+
+// the big roof: for places along it, [z, height] of its front edge, over the front columns, at the edge of the platform, and of its far edge beyond the tracks (the survey's heights)
+const ROOF = [[3.6, 2, 36.4, 3.4, 36.7, 9.6, 36, 16.6, 36.3], [5.6, 0.5, 37.1, 3.4, 37.2, 9.6, 36.8, 16.8, 37.3], [9, -0.1, 36.9, 3.4, 36.9, 9.6, 36.5, 16.8, 37.4], [15, -0.2, 36.05, 3.4, 36, 9.6, 36.35, 16.8, 37.4], [21, -0.3, 35.15, 3.4, 35.35, 9.6, 36.4, 16.8, 37.4], [25.5, -0.5, 34.65, 3.4, 35.1, 9.6, 36.35, 16.8, 37.4], [28.2, -5.8, 33.3, 3.4, 35, 9.6, 36.35, 16.8, 37.4], [34, -5.9, 33.5, 3.4, 35, 9.6, 36.35, 16.8, 37.4], [40, -5.9, 33.9, 3.4, 35.05, 9.6, 36.2, 16.8, 37.3], [45, -6, 34.7, 3.4, 35.3, 9.6, 36.2, 16.8, 37.2], [50, -6.1, 35.8, 3.4, 35.85, 9.6, 36.2, 16.7, 37]];
+const CEILING = 33.35;
+
+export function buildUOttawaStation() {
+  const m = new LandmarkModel('uOttawa station', STATION_FRAME);
+  const face = (o, P, n) => { const c = cross(sub(P[1], P[0]), sub(P[2], P[0])), d = cross(sub(P[2], P[0]), sub(P[3], P[0])), s = [0, 1, 2].reduce((v, i) => v + (c[i] + d[i]) * n[i], 0); m.quad(o.kind, ...(s < 0 ? [...P].reverse() : P), o); };
+  const solid = (x0, z0, x1, z1, y0, y1) => m.solidWall(...m.world(x0, z0), ...m.world(x1, z1), y0, y1);
+  const column = (x, z, y0, y1, w = 0.36) => { m.box(x, z, w / 2, w / 2, y0, y1, { ...DARK, top: false }); solid(x - w / 2, z, x + w / 2, z, y0, y1); };
+
+  // --- The big roof: its upper side, the bright edge, and the underside that folds down to the columns ---
+  { const row = (r, k) => [r[0], r[2 + k * 2], r[1 + k * 2]], thick = 0.42, low = (p) => [p[0], p[1] - thick, p[2]], n = ROOF.length;
+    for (let i = 0; i + 1 < n; i++) for (let k = 0; k < 3; k++) face(SHEET, [row(ROOF[i], k), row(ROOF[i + 1], k), row(ROOF[i + 1], k + 1), row(ROOF[i], k + 1)], [0, 1, 0]);
+    const rim = [...ROOF.map((r) => row(r, 0)), ...[1, 2].map((k) => row(ROOF[n - 1], k)), ...[...ROOF].reverse().map((r) => row(r, 3)), ...[2, 1].map((k) => row(ROOF[0], k))], mid = [26, 0, 7];
+    // the inner line, where the underside meets the columns
+    const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), inner = rim.map((p, i) => { const front = p[0] < 27 ? 3.6 : -2.2; return [clamp(p[0], 7.2, 46.6), CEILING, i < n ? front : clamp(p[2], p[0] < 27 ? 3.6 : -2.2, 10.2)]; });
+    rim.forEach((a, i) => { const j = (i + 1) % rim.length, b = rim[j], out = [(a[2] - b[2]), 0, (b[0] - a[0])], s = Math.sign(out[0] * ((a[0] + b[0]) / 2 - mid[0]) + out[2] * ((a[2] + b[2]) / 2 - mid[2])) || 1; face(FASCIA, [a, b, low(b), low(a)], out.map((v) => v * s)); face(UNDER, [low(a), low(b), inner[j], inner[i]], [0, -1, 0]); });
+    for (const [x0, x1, z] of [[7.2, 27, 3.6], [27, 46.6, -2.2]]) face(WARM, [[x0, CEILING + 0.02, z], [x1, CEILING + 0.02, z], [x1, CEILING + 0.02, 10.2], [x0, CEILING + 0.02, 10.2]], [0, -1, 0]);
+    // short lines of light in the folds, none of them quite in a row
+    for (let k = 0; k < 15; k++) { const x = 8 + k * 2.55, t = 0.3 + 0.4 * ((k * 0.618) % 1), i = Math.max(0, ROOF.findLastIndex((r) => r[0] <= x)), q = (X) => { const a = ROOF[i], b = ROOF[Math.min(n - 1, i + 1)], u = (X - a[0]) / (b[0] - a[0]), e = low(mix(row(a, 0), row(b, 0), u)), f = [X, CEILING, X < 27 ? 3.6 : -2.2], p = mix(e, f, t); return [p[0], p[1] - 0.03, p[2]]; }; if (x > 25 && x < 29) continue; m.beam(q(x), q(x + 0.95), 0.09, 0.04, LIGHT); } }
+  for (const x of [7.4, 13.6, 19.8, 26]) column(x, 3.6, 28.6, CEILING, 0.42); for (const x of [7.4, 13.6, 19.8, 26, 32.2, 38.4, 46]) column(x, 9.9, FLOOR - 0.1, CEILING, 0.4);
+
+  // --- The floor between the walk and the platform, the lift behind grey metal mesh, and glass between the columns ---
+  for (const P of [[[3.4, 3.5], [27.4, 3.5], [27.4, 5.2], [3.4, 5.2]], [[27.4, -2.9], [47.4, -2.9], [47.4, 5.2], [27.4, 5.2]]]) m.prism(P, 28.2, FLOOR, { ...CONCRETE, top: PAVING });
+  { const p = [[8.6, 3.9], [8.9, 3.35], [9.6, 3.1], [13, 3.1], [13, 6.6], [8.6, 6.6]]; m.prism(p, 28.6, CEILING, { ...MESH, top: false }); solid(8.6, 3.2, 13, 3.2, 28.6, 33); face(GLASS, [[13.02, FLOOR, 3.5], [13.02, FLOOR, 6.4], [13.02, CEILING, 6.4], [13.02, CEILING, 3.5]], [1, 0, 0]); }
+  const pane = (x0, x1, z, h) => { face(GLASS, [[x0, FLOOR + 0.06, z], [x1, FLOOR + 0.06, z], [x1, FLOOR + h, z], [x0, FLOOR + h, z]], [0, 0, -1]); face(GLASS, [[x0, FLOOR + 0.06, z + 0.03], [x1, FLOOR + 0.06, z + 0.03], [x1, FLOOR + h, z + 0.03], [x0, FLOOR + h, z + 0.03]], [0, 0, 1]); for (const x of [x0, x1]) m.beam([x, FLOOR, z - 0.05], [x, FLOOR + h + 0.1, z - 0.05], 0.09, 0.09, PIPE); };
+  for (let x = -5; x < 7; x += 2) pane(x, x + 1.96, 4.7, 2.3); for (const [a, b] of [[3.6, 4.7]]) solid(-5, b, 7.4, b, 28.6, 32), solid(7.4, a, 7.4, b, 28.6, 32); for (let x = 13.7; x < 19.4; x += 2) pane(x, Math.min(19.6, x + 1.96), 3.6, 2.4); solid(13, 3.6, 20, 3.6, 28.6, 32);
+
+  // --- The entrance: the wall with the ticket machines, the doors under the station's name, and glass that leans outwards ---
+  face(PALE, [[20, FLOOR - 1, 3.45], [26.6, FLOOR - 1, 3.45], [26.6, FLOOR + 3, 3.45], [20, FLOOR + 3, 3.45]], [0, 0, -1]); face(DARK, [[20, FLOOR + 2.1, 3.4], [26.6, FLOOR + 2.1, 3.4], [26.6, FLOOR + 2.6, 3.4], [20, FLOOR + 2.6, 3.4]], [0, 0, -1]); solid(20, 3.45, 27, 3.45, 28.6, 33);
+  for (const x of [21.2, 23]) { m.box(x, 3.3, 0.55, 0.16, FLOOR - 0.4, FLOOR + 1.9, { ...PALE }); face(RED, [[x - 0.5, FLOOR + 1.35, 3.13], [x + 0.5, FLOOR + 1.35, 3.13], [x + 0.5, FLOOR + 1.86, 3.13], [x - 0.5, FLOOR + 1.86, 3.13]], [0, 0, -1]); face(DARK, [[x - 0.3, FLOOR + 0.75, 3.13], [x + 0.3, FLOOR + 0.75, 3.13], [x + 0.3, FLOOR + 1.2, 3.13], [x - 0.3, FLOOR + 1.2, 3.13]], [0, 0, -1]); }
+  { const x = 27; face(GLASS, [[x, FLOOR, 3.4], [x, FLOOR, -2.4], [x, FLOOR + 2.4, -2.4], [x, FLOOR + 2.4, 3.4]], [-1, 0, 0]); face(GLASS, [[x, FLOOR + 2.95, 3.4], [x, FLOOR + 2.95, -2.4], [x, CEILING, -2.4], [x, CEILING, 3.4]], [-1, 0, 0]); m.beam([x - 0.05, FLOOR + 2.68, 3.4], [x - 0.05, FLOOR + 2.68, -2.6], 0.3, 0.55, DARK); for (const z of [3.3, 1.9, 0.5, -0.9, -2.3]) m.beam([x - 0.03, FLOOR, z], [x - 0.03, FLOOR + 2.5, z], 0.12, 0.12, DARK); solid(x, 3.4, x, -2.6, 28.6, 33);
+    const N = 14, c = [x - 0.22, FLOOR + 2.68, -1.9]; for (let k = 0; k < N; k++) { const P = (q, r) => { const a = q / N * Math.PI * 2; return [c[0], c[1] + Math.sin(a) * r, c[2] + Math.cos(a) * r]; }; face(RED, [P(k, 0.2), P(k + 1, 0.2), P(k + 1, 0.075), P(k, 0.075)], [-1, 0, 0]); } }
+  { const B = [[27.2, -2.7], [46.2, -2.9], [47.3, 8.6]], T = [[26.6, -4], [47.6, -4.2], [49, 8.6]], y0 = FLOOR + 0.35, y1 = CEILING + 0.12; m.prism([[27.2, -2.6], [46.3, -2.8], [47.4, 8.6], [46.9, 8.6], [45.8, -2.3], [27.2, -2.1]], 28.2, y0, CONCRETE); solid(...B[0], ...B[1], 28.2, 33); solid(...B[1], ...B[2], 28.2, 33);
+    for (let i = 0; i < 2; i++) { const n = i ? 7 : 12, out = i ? [1, 0, 0] : [0, 0, -1], P = (t, top) => { const a = mix(B[i], B[i + 1], t), b = mix(T[i], T[i + 1], t); return top ? [b[0], y1, b[1]] : [a[0], y0, a[1]]; }; for (let k = 0; k < n; k++) { face(GLASS, [P(k / n), P((k + 1) / n), P((k + 1) / n, 1), P(k / n, 1)], out); m.beam(P(k / n), P(k / n, 1), 0.12, 0.3, DARK); } m.beam(P(1), P(1, 1), 0.2, 0.3, DARK); } }
+
+  // --- The long hall beside Nicholas Street, and the roof over that platform; the lower roof over the other ---
+  { const TOP = [[-4, 34.2], [0, 35.1], [8, 35.6], [15, 35.7], [18.5, 34.75], [30, 34.55], [50, 34.4], [80, 34.25]], y = (x) => { const i = Math.max(1, TOP.findIndex((q) => q[0] >= x)), [a, b] = [TOP[i - 1], TOP[i]]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); }, Z0 = 17.6, Z1 = 23.9;
+    for (let i = 0; i + 1 < TOP.length; i++) { const [a, b] = [TOP[i], TOP[i + 1]], P = (q, z, d = 0) => [q[0], q[1] - d, z]; face(SHEET, [P(a, Z0), P(b, Z0), P(b, Z1), P(a, Z1)], [0, 1, 0]); for (const [z, n] of [[Z0, -1], [Z1, 1]]) face(FASCIA, [P(a, z), P(b, z), P(b, z, 0.42), P(a, z, 0.42)], [0, 0, n]); face(UNDER, [P(a, Z0, 0.42), P(b, Z0, 0.42), P(b, Z1, 0.42), P(a, Z1, 0.42)], [0, -1, 0]); }
+    for (const [q, n] of [[TOP[0], -1], [TOP.at(-1), 1]]) face(FASCIA, [[q[0], q[1], Z0], [q[0], q[1], Z1], [q[0], q[1] - 0.42, Z1], [q[0], q[1] - 0.42, Z0]], [n, 0, 0]);
+    // the wall: grey panels, and tall windows in groups
+    const WIN = [[1.5, 2.6], [6.4, 9.6], [14, 17.2], [24, 27.2], [33.5, 36.7], [43, 46.2]], z = 23.1; let x = -3; for (const [a, b] of [...WIN, [50, 50]]) { if (a > x) for (let s = x; s < a - 0.01; s = Math.min(a, s + 4)) { const e = Math.min(a, s + 4); face(PANEL, [[s, 27.4, z], [e, 27.4, z], [e, y(e) - 0.4, z], [s, y(s) - 0.4, z]], [0, 0, 1]); } if (b > a) { const f = FLOOR + 0.25; face(PANEL, [[a, 27.4, z], [b, 27.4, z], [b, f, z], [a, f, z]], [0, 0, 1]); face(GLASS, [[a, f, z - 0.12], [b, f, z - 0.12], [b, y(b) - 0.4, z - 0.12], [a, y(a) - 0.4, z - 0.12]], [0, 0, 1]); for (const q of b - a > 2 ? [a, (a + b) / 2, b] : [a, b]) m.beam([q, f, z - 0.04], [q, y(q) - 0.42, z - 0.04], 0.12, 0.14, DARK); m.beam([a, f, z - 0.04], [b, f, z - 0.04], 0.14, 0.1, DARK); } x = b; }
+    face(PANEL, [[-3, 27.4, z - 0.25], [50, 27.4, z - 0.25], [50, 33.9, z - 0.25], [-3, 33.9, z - 0.25]], [0, 0, -1]); for (const [q, n] of [[-3, -1], [50, 1]]) face(PANEL, [[q, 27.4, 20.6], [q, 27.4, z], [q, y(q) - 0.4, z], [q, y(q) - 0.4, 20.6]], [n, 0, 0]); solid(-3, z, 50, z, 27.4, 34); solid(-3, 20.6, -3, z, 27.4, 34);
+    for (let q = -2; q <= 79; q += 6.2) column(q, 18.9, FLOOR - 0.1, y(q) - 0.4, 0.3); for (let q = 54; q <= 79; q += 6.2) m.box(q, 23.3, 0.15, 0.15, 28, y(q) - 0.4, { ...DARK, top: false }); }
+  for (const [x0, x1] of [[51, 81], [-9, 2]]) { const y = 33.15, P = (a, b, h) => [a, y + h, b]; face(SHEET, [P(x0, 6.3, 0), P(x1, 6.3, 0), P(x1, 10, 0.1), P(x0, 10, 0.1)], [0, 1, 0]); face(UNDER, [P(x0, 6.3, -0.24), P(x1, 6.3, -0.24), P(x1, 10, -0.14), P(x0, 10, -0.14)], [0, -1, 0]); for (const [z, n, h] of [[6.3, -1, 0], [10, 1, 0.1]]) face(FASCIA, [P(x0, z, h), P(x1, z, h), P(x1, z, h - 0.24), P(x0, z, h - 0.24)], [0, 0, n]); for (const [x, n] of [[x0, -1], [x1, 1]]) face(FASCIA, [P(x, 6.3, 0), P(x, 10, 0.1), P(x, 10, -0.14), P(x, 6.3, -0.24)], [n, 0, 0]); for (let q = x0 + 1; q < x1; q += 5.6) column(q, 7.2, FLOOR - 0.1, y - 0.2, 0.26); }
+
+  // --- Stairs and ramp from the campus up to the entrance, between concrete walls with rails of steel ---
+  { const rail = (a, b, h = 0.9) => { m.beam([a[0], a[1] + h, a[2]], [b[0], b[1] + h, b[2]], 0.05, 0.05, PIPE); const n = Math.max(1, Math.round(Math.hypot(...sub(b, a)) / 1.6)); for (let k = 0; k <= n; k++) { const p = mix(a, b, k / n); m.beam(p, [p[0], p[1] + h, p[2]], 0.045, 0.045, PIPE); } };
+    const block = (x0, z0, x1, z1, y0, y1) => { m.prism([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], y0, y1, CONCRETE); if (x1 - x0 > z1 - z0) solid(x0, (z0 + z1) / 2, x1, (z0 + z1) / 2, y0, y1 + 0.6); else solid((x0 + x1) / 2, z0, (x0 + x1) / 2, z1, y0, y1 + 0.6); };
+    const n = 7, y0 = 28.5, z0 = -6.4, z1 = -3.9; for (let k = 0; k < n; k++) m.prism([[22, z0 + (z1 - z0) * k / n], [25.4, z0 + (z1 - z0) * k / n], [25.4, z1], [22, z1]], 28, y0 + (FLOOR - y0) * (k + 1) / n, { ...CONCRETE, top: PAVING }); m.prism([[20, z1], [27.2, z1], [27.2, -1.6], [20, -1.6]], 28, FLOOR, { ...CONCRETE, top: PAVING });
+    solid(22, z0, 25.4, z0, 28.2, 30); block(21.6, -6.6, 22, -3.6, 28, 30.35); block(25.4, -6.6, 25.8, -2.6, 28, 30.35); for (const x of [22.35, 23.7, 25.05]) rail([x, y0 + 0.1, z0], [x, FLOOR, z1]);
+    block(10.6, -7.7, 21.6, -7.4, 27.8, 30.1); block(12.4, -5.75, 21.6, -5.45, 27.8, 30.25); block(10.6, -3.75, 21.6, -3.45, 27.8, 30.4); block(10.6, -7.7, 10.9, -3.45, 27.8, 30.3); rail([10.7, 30.4, -3.6], [21.5, 30.4, -3.6], 0.6); rail([12.5, 30.25, -5.6], [21.5, 30.25, -5.6], 0.6); }
+  return m;
+}
