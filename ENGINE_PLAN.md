@@ -431,7 +431,23 @@ What was wrong: the 4 m grid of heights can't hold two levels that lie close tog
 
 **Speed**, this version and the one published before it, one after the other on the user's computer at the highest setting: both take 15.8 ms for a picture in the middle of all places measured (63 a second), and 20 ms at the slowest, in rain at night. With the stations, the tunnel and the footbridge it stays the same: 15.4 ms in the middle, 19.6 at the slowest, and 11.5 to 13.7 at uOttawa, Pimisi and Hurdman.
 
-**What still isn't right:** a lane at 3031,196 is partly blocked, as it was before. Some sidewalks have a steep step where they meet a bridge (w403898274 at -4605,2667, w680115857 at 3285,326, w589546104 at -1324,208). The Brewery Creek pathway drops steeply for 3 m before its underpass (-2700,-1290). The edge of the Queen Elizabeth Driveway dips by some 45 cm at 217,2900, because the canal path lies 2.5 m lower only a few metres beside it. `check-steps.mjs` also finds a step of 1 m at the corner of Promenade du Portage and Rue de l'Hôtel-de-Ville (-1627,-734), which didn't show in the pictures taken there, and one on the Kichi Zībī Parkway (-5301,2761), 240 m outside the map's line.
+**What still isn't right:** Booth Street's ramp north of the aqueduct (-1619,714) falls 8 m in 40 m. The survey's surface shows an even ramp of 130 m; it took that for a bridge and left it out of its ground, as on Somerset Street (see below). The Brewery Creek pathway drops steeply for 3 m before its underpass (-2700,-1290). The edge of the Queen Elizabeth Driveway dips by some 45 cm at 217,2900, because the canal path lies 2.5 m lower only a few metres beside it. `check-steps.mjs` also finds a step of 1 m at the corner of Promenade du Portage and Rue de l'Hôtel-de-Ville (-1627,-734), which didn't show in the pictures taken there, and one on the Kichi Zībī Parkway (-5301,2761), 240 m outside the map's line.
+
+### 26 and 27 December 2026: the blocked lane and the steep steps
+
+Asked for after the version of 26 December was published. Not published yet.
+
+- **The lane beside RCGT Park** (3031,196): it was mapped 1 m from the wall of a ramp. The survey shows level ground up to a curb 9 m away, and the lane now runs in the middle of that (`LANES` in `build_map.py`).
+- **Steps between path and bridge.** The survey leaves bridges out of its ground and follows the bank down beside them, so some footbridges ended up to 4.5 m too low, and those at Tunney's Pasture 1 to 3 m too high. They now have the height of the survey's surface (`DECKS`): both bridges of Hampton Park, Tunney's Pasture station, Brewery Creek north of the museum, the one beside Chaudière Private and Riverside station. What was left of a step spreads over 6 m on both sides (`next/tools/gates.mjs`): 27 places.
+- **A footbridge that shares its deck with a street** but runs apart from it keeps its own height (15 of them).
+- **Somerset Street West** between its two bridges had a dip of 3 m that isn't there, and its sidewalk a step. Street and both sidewalks now run on level, between walls (`RAISED_STREETS`), and the ramp of City Centre Avenue beside them climbs evenly as in the survey.
+- **A new search,** `node next/tools/edges.mjs`, finds steps at the edge of a bridge and streets with a bridge's wall in them. `tests/next-gates.test.mjs` runs it on the finished map and names the nine places where a bridge really ends above the ground, or the ride can't show it better.
+
+The notes on Tremblay Road (3285,326) and Wellington Street at Pimisi (-1324,208) were out of date: the first was already smooth, the second has a step of 8 cm.
+
+**What is assumed:** that Somerset Street stands on solid ground between its bridges. That the deck at Riverside station, hidden below its roof, is level with the doors. That the bridge of City Centre Avenue begins 8 m earlier than mapped. Behind it, the lane goes on for 250 m on the upper level of a building; the ride doesn't have that level, so the lane goes down to the ground there.
+
+**Speed:** 15.2 ms in the middle, 19.5 at the slowest, as before.
 
 ## What changes in the way we work
 
