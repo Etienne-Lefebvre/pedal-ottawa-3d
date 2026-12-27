@@ -30,7 +30,7 @@ export async function ridePaths({ solids = null, ids = null } = {}) {
     if (!mine) { if (joints.has(w.n[0])) while (P.length && deckAt(...P[0])) P.shift(); if (joints.has(w.n.at(-1))) while (P.length && deckAt(...P.at(-1))) P.pop(); } else if (over) { while (P.length && !deckAt(...P[0])) P.shift(); while (P.length && !deckAt(...P.at(-1))) P.pop(); P.unshift(...before(w, 0).filter(q => !deckAt(...q)).reverse()); P.push(...before(w, -1).filter(q => !deckAt(...q))); }
     if (P.length < 8 || !P.every(p => inside(...p)) || w.tunnel && !under && !open.has(w.id) || /^(footway|pedestrian)$/.test(w.kind) && !under && !over) continue; const N = P.length, lvl = mine ? 1 : 0, tunnel = w.tunnel && !open.has(w.id);
     for (const back of [false, true]) {
-      if (back) P.reverse(); const p = { x: P[0][0], z: P[0][1], up: 0 }; p.up = levelAt(p.x, p.z, mine && over ? 1 : 0); let at = 0, hit = 0, side = 0, tries = 0, since = 0, from = 0, wrong = null, first = null, last = null, slope = null, jolt = 0, steep = 0, where = null, steered = 0;
+      if (back) P.reverse(); const p = { x: P[0][0], z: P[0][1], up: 0 }; p.up = levelAt(p.x, p.z, mine ? 1 : 0); let at = 0, hit = 0, side = 0, tries = 0, since = 0, from = 0, wrong = null, first = null, last = null, slope = null, jolt = 0, steep = 0, where = null, steered = 0;
       for (let k = 0; k < N * 20 && at < N - 2; k++) {
         while (at < N - 1 && Math.hypot(P[at][0] - p.x, P[at][1] - p.z) < 2 + Math.abs(side)) at++; if (at > from + 4) { from = at; tries = 0; }
         let [x, z] = P[at]; if (side) { const q = P[Math.max(0, at - 1)], l = Math.hypot(x - q[0], z - q[1]) || 1; [x, z] = [x - (z - q[1]) / l * side, z + (x - q[0]) / l * side]; }
