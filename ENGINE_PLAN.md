@@ -427,7 +427,7 @@ What was wrong: the 4 m grid of heights can't hold two levels that lie close tog
 
 **What there is no source for:** 19 churches still have no photograph and stay plain red brick. Commons has nothing near them. Gatineau's inventory of modern heritage has 76 sheets with photographs of Hull, but its website doesn't allow programs to fetch them.
 
-**Speed**, new and published version one after the other on the user's computer at the highest setting: both take 15.8 ms for a picture in the middle of all places measured (63 a second), and 20 ms at the slowest, in rain at night.
+**Speed**, new and published version one after the other on the user's computer at the highest setting: both take 15.8 ms for a picture in the middle of all places measured (63 a second), and 20 ms at the slowest, in rain at night. With the stations, the tunnel and the footbridge it stays the same: 15.4 ms in the middle, 19.6 at the slowest, and 11.5 to 13.7 at uOttawa, Pimisi and Hurdman.
 
 **What still isn't right:** a lane at 3031,196 is partly blocked, as in the published ride. Some sidewalks have a steep step where they meet a bridge (w403898274 at -4605,2667, w680115857 at 3285,326, w589546104 at -1324,208). The Brewery Creek pathway drops steeply for 3 m before its underpass (-2700,-1290). The edge of the Queen Elizabeth Driveway dips by some 45 cm at 217,2900, because the canal path lies 2.5 m lower only a few metres beside it. `check-steps.mjs` also finds a step of 1 m at the corner of Promenade du Portage and Rue de l'Hôtel-de-Ville (-1627,-734), which didn't show in the pictures taken there, and one on the Kichi Zībī Parkway (-5301,2761), 240 m outside the map's line.
 
