@@ -20,13 +20,14 @@ mrdoob. It is archived in this repository ([FIRST_RIDE.md](FIRST_RIDE.md)), and 
 
 **From data:** streets with their widths and lanes, bridges and the relief, 43,208 buildings with their heights and roofs, trees,
 benches, bus stops, traffic signals, and the names of the shops. For riding: the pathways and bike lanes, what protects each lane from traffic, the
-railing along the canal and the other fences and walls, lamps by their kind, repair stations and water taps, and which paths are cleared in winter. OC Transpo's buses drive one weekday's
-timetable. The sun and the moon stand where they stand over Ottawa on that date and at that hour.
+railing along the canal and the other fences and walls, lamps by their kind, repair stations and water taps, and which paths are cleared in winter. OC Transpo's buses and the O-Train
+run on one weekday's timetable. The sun and the moon stand where they stand over Ottawa on that date and at that hour.
 
 **Modelled by hand:** Parliament's three blocks with the Peace Tower and the Library, the National War Memorial, the Château Laurier, the
 National Arts Centre, City Hall, the Bytown Museum, the Ottawa Locks and a few more. Outside the centre: the National Gallery with Maman, the
 museums of History, Nature and War, the Supreme Court, the Senate, Tabaret Hall, the Rogers Centre, the US Embassy, the Aberdeen Pavilion, the two stands of TD Place,
-Dow's Lake Pavilion, the dome of the Dominion Observatory and the gate of the Mint. Their outlines and heights are data. Their windows, ornaments, statues
+Dow's Lake Pavilion, the dome of the Dominion Observatory, the gate of the Mint, the Corktown Footbridge, Ottawa Station and the O-Train's stations above ground,
+with the bike tunnel at uOttawa. Their outlines and heights are data. Their windows, ornaments, statues
 and ironwork are simplified, and follow openly licensed photographs listed in
 [tools/data/landmark-photos.md](tools/data/landmark-photos.md). Centre Block is shown as it was before its restoration began in 2019.
 24 churches have their measured towers and spires, with windows, doors and buttresses that are assumed.

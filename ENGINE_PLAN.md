@@ -374,13 +374,15 @@ The user drew a red line on a map of Ottawa and asked for everything inside it. 
 
 **Asked for:** repair the 46 bike paths that a rider couldn't follow to the end, starting with the canal, and make the ride more realistic.
 
-**The bike paths.** `next/check-paths.mjs` rides every path of the map in both directions: 4,712 rides, 451 km. On the published map 53 paths and sidewalks were blocked. Seven are left, and each of them ends where it should or can't be told better from the data:
+**The bike paths.** `next/check-paths.mjs` rides every path of the map in both directions: 4,724 rides, 452 km. On the published map 53 paths and sidewalks were blocked. Ten are left, and each of them ends where it should or can't be told better from the data:
 
 | Path | Why it stays |
 |---|---|
 | w574515785, w574515787 | lead onto a platform of Carleton Station, whose edge has a wall |
 | w1314854162 | ends at the stairs of a tunnel |
 | w724814934, w724814936 | platforms inside Tunney's Pasture Station |
+| w725237387, w725237389 | the door from the passage into Pimisi Station, and its platform |
+| w789366477 | a wheelchair ramp at uOttawa Station that doubles back on itself, too tight for the test's bicycle |
 | w1561066239 | a covered walk inside Place du Portage |
 | w1339655282 | a short sidewalk that ends below a bridge |
 
@@ -388,7 +390,7 @@ What was wrong: the 4 m grid of heights can't hold two levels that lie close tog
 
 **New in the ride,** where OpenStreetMap has it:
 
-- **The O-Train:** lines 1 and 2 with their tracks, bridges, platforms and overhead line, and the trains of OC Transpo's timetable at their real minute. People wait on the platforms, a red ring stands beside the entrances, and the 11 station buildings follow photographs. Line 2 isn't electric, line 1 is.
+- **The O-Train:** lines 1 and 2 with their tracks, bridges, platforms and overhead line, and the trains of OC Transpo's timetable at their real minute. People wait on the platforms, a red ring stands beside the entrances, and the station buildings follow photographs. Line 2 isn't electric, line 1 is.
 - **Power lines:** 54 towers and 146 poles with their wires.
 - **Sports and play:** 81 tennis courts, 47 soccer fields, 31 baseball diamonds, 25 basketball courts and others, with the lines, nets, hoops and backstops the rules ask for, and 249 playgrounds.
 - **Small things:** 773 fire hydrants, 329 mailboxes, 219 flagpoles, 241 information boards, 241 speed humps, 132 swimming pools, 119 flower beds, 18 fountains, 24 splash pads, 28 bleachers, 40 lift gates, 20 chargers and 44 monuments.
@@ -400,12 +402,21 @@ What was wrong: the 4 m grid of heights can't hold two levels that lie close tog
 - **The Centennial Flame** on Parliament Hill (`next/src/road/flame.js`), after photographs. It burns day and night, in winter too.
 - **Patios:** 378 tables with chairs, a parasol and people, from late April to mid-October, in front of the cafés, restaurants and bars that OpenStreetMap gives outdoor seating.
 
+**Asked for the same evening,** after a first look: the canal pathway and the lane on O'Connor Street as wide as they are, a more realistic Corktown Footbridge, the tunnel at uOttawa station with its winding ramp, and all other O-Train stations above ground, with their tunnels and overpasses.
+
+- **Widths:** the canal's pathways and the protected lanes keep their full width all along, also where a slope begins beside them, and the yellow line runs in the middle.
+- **Corktown Footbridge** (`js/landmark-corktown.js`): the hump of its deck after the federal survey, the flat arch with two ribs, the railings that lean outwards, and the landing on the university's side with its ramp and steps.
+- **The tunnel at uOttawa** (`js/underpass.js`, `js/landmark-uottawa.js`): from the light on Colonel By Drive below Nicholas Street and the station into the hollow, and up the curved ramp to the campus. You can ride all of it. Three trees of the lists are left out there: they would stand on the stairs, on a wall and in the entrance. The station above it is a model of its own (`js/landmark-uottawa-station.js`).
+- **Nine more stations** (`js/landmark-stations.js`): Pimisi with the pathway below its tracks, Bayview with the hall over both lines and the bridge over line 2, Tunney's Pasture, Lees with the river pathway beside its platform, Hurdman with the walkway through it, Tremblay, Dow's Lake, Carleton with the pathway below the tracks, and Corso Italia, whose hall crosses the trench. Outlines are OpenStreetMap's, the roofs are fitted to the federal survey, the rest follows photographs (`tools/data/landmark-photos.md`).
+
 **Repaired on the way:** dormers and cross gables that hung in the air beside a house whose front steps back. About 1,000 "trees" that the survey sees were really towers, wires or masts, or stood on a track. The figures' pictures, some 130 MB, stayed in the page's memory for nothing.
 
 **What is assumed:**
 
 - Tunnels and bridges: how thick a bridge is, and that the ground over a tunnel is as the survey has it. The bike tunnel below Kichi Zībī Mīkan at -5189,2263 (w1302393714) is newer than the survey and stays left out.
 - Trains: where masts and piers stand, how thick the rail bridges are, the roofs over the platforms, that line 1 always runs two coupled trains, 24 seconds at each station, how high a station hall stands over the rails (5.1 m) and its posts, on which side of the door the red ring stands, and how many people wait.
+- Stations: what no photograph shows, above all the rooms behind the glass, the backs, and how many columns and stairs there are. Dow's Lake, Carleton and Corso Italia were rebuilt after the survey, so their heights are read off photographs. "Coordinated Movement", the work of art at Hurdman, is only hinted at: its place and colours are right, its form isn't.
+- The tunnel at uOttawa: OpenStreetMap counts 6 and 6 steps from the hollow to the campus, but the survey shows 3.4 m of height, for which some 20 are needed. The ride follows the survey. The landing of the Corktown Footbridge ends 0.4 m lower than the survey has it, because the ramp passes close below and the ride knows heights only every 4 m.
 - Power lines: the shape of towers and poles, how far the wires sag, and the telephone cables below them.
 - Small things: which way they face, their sizes, the equipment of the playgrounds, the colours of courts and flowers, the jets of the fountains, the asphalt and pumps of gas stations and the posts of roofs. On a plinth always stands the same figure.
 - The station: how deep its trusses are, the pylons at the back and the east wing.
@@ -418,7 +429,7 @@ What was wrong: the 4 m grid of heights can't hold two levels that lie close tog
 
 **Speed**, new and published version one after the other on the user's computer at the highest setting: both take 15.8 ms for a picture in the middle of all places measured (63 a second), and 20 ms at the slowest, in rain at night.
 
-**What still isn't right:** some sidewalks have a steep step where they meet a bridge (w403898274 at -4605,2667, w680115857 at 3285,326, w589546104 at -1324,208). The Brewery Creek pathway drops steeply for 3 m before its underpass (-2700,-1290). The edge of the Queen Elizabeth Driveway dips by some 45 cm at 217,2900, because the canal path lies 2.5 m lower only a few metres beside it. `check-steps.mjs` also finds a step of 1 m at the corner of Promenade du Portage and Rue de l'Hôtel-de-Ville (-1627,-734), which didn't show in the pictures taken there, and one on the Kichi Zībī Parkway (-5301,2761), 240 m outside the map's line.
+**What still isn't right:** a lane at 3031,196 is partly blocked, as in the published ride. Some sidewalks have a steep step where they meet a bridge (w403898274 at -4605,2667, w680115857 at 3285,326, w589546104 at -1324,208). The Brewery Creek pathway drops steeply for 3 m before its underpass (-2700,-1290). The edge of the Queen Elizabeth Driveway dips by some 45 cm at 217,2900, because the canal path lies 2.5 m lower only a few metres beside it. `check-steps.mjs` also finds a step of 1 m at the corner of Promenade du Portage and Rue de l'Hôtel-de-Ville (-1627,-734), which didn't show in the pictures taken there, and one on the Kichi Zībī Parkway (-5301,2761), 240 m outside the map's line.
 
 ## What changes in the way we work
 
