@@ -140,7 +140,7 @@ You do this yourself, once, in a window for typing commands:
 
 - **To see changed walls,** ask Claude: "Show me the building with `npm run walls`." The first time, this downloads 48 MB of map data by itself.
 - **Streets and paths come from [OpenStreetMap](https://www.openstreetmap.org).** If something is wrong there too, please correct it there. The ride takes it over the next time its map data is downloaded, and everyone else who uses OpenStreetMap gains as well.
-- **A new part of the city is a big job.** The outline of the map is in `js/ottawa-area.js`, but everything inside it has to be downloaded, built and checked. Talk about it in an issue before you start. You can already help by collecting photos and building models of the landmarks there.
+- **A new part of the city is a big job.** The outline of the map is in `js/ottawa-area.js`, but everything inside it has to be downloaded, built and checked. Talk about it in an issue before you start. You can already help by collecting photos and building models of the landmarks there. For Orléans there is [a prompt to start with](ORLEANS_PROMPT.md), which also works as a pattern for other areas.
 
 ### Why some changes show up later
 
