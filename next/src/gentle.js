@@ -1,6 +1,6 @@
 // A lighter start where a browser gives a page little memory: on iPhones and iPads from the first time, elsewhere after starts that failed.
 //   0  as usual
-//   1  light: the large pictures at half size, the city built nearer round the rider, drawing programs made a few at a time, graphics on Low (but as sharp as on other phones)
+//   1  light: the large pictures at half size, the city built nearer round the rider, drawing programs made a few at a time, graphics on Low (but sharper)
 //   2  lightest: nearer still, with fewer cars and people, the largest pictures at a quarter, the lamps' light close by only, and fewer pixels
 // No browser says how much memory a page may use, nor why it stopped one. So every step of the start is noted (localStorage). A note that is still open the next time means that the page was stopped there.
 // Then the ride starts one level lighter, and after the lightest it says so instead of trying for ever. ?gentle=0, 1 or 2 picks a level, for the checks.
