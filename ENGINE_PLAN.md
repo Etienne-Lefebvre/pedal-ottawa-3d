@@ -431,7 +431,7 @@ What was wrong: the 4 m grid of heights can't hold two levels that lie close tog
 
 **Speed**, this version and the one published before it, one after the other on the user's computer at the highest setting: both take 15.8 ms for a picture in the middle of all places measured (63 a second), and 20 ms at the slowest, in rain at night. With the stations, the tunnel and the footbridge it stays the same: 15.4 ms in the middle, 19.6 at the slowest, and 11.5 to 13.7 at uOttawa, Pimisi and Hurdman.
 
-**What still isn't right:** Booth Street's ramp north of the aqueduct (-1619,714) falls 8 m in 40 m. The survey's surface shows an even ramp of 130 m; it took that for a bridge and left it out of its ground, as on Somerset Street (see below). The Brewery Creek pathway drops steeply for 3 m before its underpass (-2700,-1290). The edge of the Queen Elizabeth Driveway dips by some 45 cm at 217,2900, because the canal path lies 2.5 m lower only a few metres beside it. `check-steps.mjs` also finds a step of 1 m at the corner of Promenade du Portage and Rue de l'Hôtel-de-Ville (-1627,-734), which didn't show in the pictures taken there, and one on the Kichi Zībī Parkway (-5301,2761), 240 m outside the map's line.
+**What still isn't right:** the Brewery Creek pathway drops steeply for 3 m before its underpass (-2700,-1290). The edge of the Queen Elizabeth Driveway dips by some 45 cm at 217,2900, because the canal path lies 2.5 m lower only a few metres beside it. `check-steps.mjs` also finds a step of 1 m at the corner of Promenade du Portage and Rue de l'Hôtel-de-Ville (-1627,-734), which didn't show in the pictures taken there, and one on the Kichi Zībī Parkway (-5301,2761), 240 m outside the map's line.
 
 ### 26 and 27 December 2026: the blocked lane and the steep steps
 
@@ -448,6 +448,20 @@ The notes on Tremblay Road (3285,326) and Wellington Street at Pimisi (-1324,208
 **What is assumed:** that Somerset Street stands on solid ground between its bridges. That the deck at Riverside station, hidden below its roof, is level with the doors. That the bridge of City Centre Avenue begins 8 m earlier than mapped. Behind it, the lane goes on for 250 m on the upper level of a building; the ride doesn't have that level, so the lane goes down to the ground there.
 
 **Speed:** 15.2 ms in the middle, 19.5 at the slowest, as before.
+
+### 28 December 2026: Booth Street's ramp
+
+Asked for on 28 December 2026. Not published yet.
+
+- **The fault:** north of Pimisi station (-1619,714) the street fell 8 m within 40 m, ran along the field and climbed again. The survey took the ramp for a bridge and left it out of its ground, as on Somerset Street.
+- **Now** the street, both bike tracks and both sidewalks fall evenly by 5 m over 141 m, as high as the survey's surface every 10 m (`RAISED_STREETS`). The ramp stands between walls, because the survey shows it falling on both sides as abruptly as the bridge itself, by up to 7 m. Where its ground and its surface meet, each street, track and sidewalk is split in two (`split_at`); `next/tools/moved.mjs` tells the other tools.
+- **Trees on it.** The City's list has twelve trees on the ramp. Until now the map left out every tree on a bridge; here they stand on the ramp's level.
+- **A hill at the end of the bridge** that the survey doesn't have is gone. `js/terrain.js` raises the ground to meet the end of every bridge; `RAMPS` in `js/underpass.js` says where the street goes on between walls instead.
+- `tests/next-raised.test.mjs` compares the ramp with the survey and looks for its trees.
+
+**What is assumed:** the look of the walls and railings, and that the strip between the two directions is paved. The bridge itself, south of the ramp, lies up to 1 m lower than the survey's surface in its middle. It is smooth, and Pimisi's entrances are built to its height, so it stayed as it is.
+
+**Speed:** 15.8 ms in the middle, 20 at the slowest, as on 26 December.
 
 ## What changes in the way we work
 
