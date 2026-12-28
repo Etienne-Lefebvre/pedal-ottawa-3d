@@ -451,7 +451,7 @@ The notes on Tremblay Road (3285,326) and Wellington Street at Pimisi (-1324,208
 
 ### 28 December 2026: Booth Street's ramp
 
-Asked for on 28 December 2026. Not published yet.
+Asked for on 28 December 2026. Published the same day with the user's OK.
 
 - **The fault:** north of Pimisi station (-1619,714) the street fell 8 m within 40 m, ran along the field and climbed again. The survey took the ramp for a bridge and left it out of its ground, as on Somerset Street.
 - **Now** the street, both bike tracks and both sidewalks fall evenly by 5 m over 141 m, as high as the survey's surface every 10 m (`RAISED_STREETS`). The ramp stands between walls, because the survey shows it falling on both sides as abruptly as the bridge itself, by up to 7 m. Where its ground and its surface meet, each street, track and sidewalk is split in two (`split_at`); `next/tools/moved.mjs` tells the other tools.
