@@ -16,6 +16,12 @@ Before it there was Slop Ottawa, a port of [Slop Geneva](https://github.com/emma
 [Slop Zürich](https://github.com/colorfield/slop-zurich) by colorfield and [Slop New York](https://github.com/mrdoob/slop-newyork) by
 mrdoob. It is archived in this repository ([FIRST_RIDE.md](FIRST_RIDE.md)), and you can still ride it: the menu has a link. More cities in [Slop Cities](https://github.com/zz85/slop-cities).
 
+## Help build it
+
+You know a corner of Ottawa that looks wrong here, or a landmark that's missing? You can fix it yourself, even if you've never programmed.
+**[CONTRIBUTING.md](CONTRIBUTING.md)** explains every step, from making a GitHub account to sending in your change with Claude Code. To just report a
+mistake, [open an issue](https://github.com/Etienne-Lefebvre/pedal-ottawa-3d/issues/new).
+
 ## What is real and what isn't
 
 **From data:** streets with their widths and lanes, bridges and the relief, 43,208 buildings with their heights and roofs, trees,
@@ -59,7 +65,7 @@ the skateway opens on the dates of its 2025 season. Beyond the edge of the map t
 
 ## Run it
 
-You need [Node.js](https://nodejs.org/) 24 and Git.
+You need [Node.js](https://nodejs.org/) 24 or newer and Git.
 
 ```sh
 npm install
