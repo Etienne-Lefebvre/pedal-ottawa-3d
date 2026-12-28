@@ -33,7 +33,7 @@ Open:
 - **Booth Street's ramp north of Pimisi station**: repaired on 28 December 2026 at the user's request, published the same day with the user's OK.
 - **Published** on 25 December 2026, with the user's OK: the new ride with the larger map is the start page for every device, https://etienne-lefebvre.github.io/pedal-ottawa-3d/, and the first ride is at `first/`. The same day the user renamed the project from Slop Ottawa to Pedal Ottawa 3D, in both languages. The archived ride, the folder on the user's computer and the key of the saved progress (`SAVED` in `src/lang.js`) keep the old name. The larger map hasn't been tried on a real phone yet.
 - **Contributions.** On 28 December 2026 the user asked for a guide, so that beginners can send in pull requests: `CONTRIBUTING.md`. The map's source data isn't on GitHub, so the owner's computer does every rebuild. At the user's request, what the walls need is attached to a release: `npm run walls` (`next/try-walls.mjs`, `next/fetch-map-data.mjs`).
-- **iPhone.** The first ride loses the display on a friend's iPhone 15 Pro. Nobody has tried the new one on an iPhone, a Mac or a weaker computer.
+- **iPhone and iPad.** On 28 December 2026 a friend of the user couldn't open the new ride on either (Safari); the exact message isn't known. The same day, at the user's request: a lighter start (`next/src/gentle.js`) and the setting for Safari that fixed the first ride. Not published yet, and not tried on a real iPhone. Nobody has tried a Mac or a weaker computer.
 - **Bank and Lisgar.** The user hasn't said whether the buildings there look right. `OTTAWA_PORT.md` lists which walls are still a guess.
 - **French.** The user hasn't read it over yet.
 
@@ -73,6 +73,7 @@ python -m venv .venv && .venv/Scripts/python.exe -m pip install -r tools/require
 - In a second copy of the project (`git worktree`), set `OTTAWA_CACHE` to the first copy's `tools/data/cache`. Only one test browser runs at a time: a second one waits (`next/open.mjs`).
 - What still isn't right in the new ride is listed under "Repairs after the reviews" in `ENGINE_PLAN.md`.
 - A new data file of the engine must be let through in `next/build.mjs`. `next/check-site.mjs` finds what the packed ride lacks: run it before publishing.
+- `next/src/gentle.js` starts the ride lighter on iPhones and iPads, and elsewhere after failed starts: `by(usual, light, lightest)`, `?gentle=0|1|2`. New large pictures should ask it for their size. `node next/check-start.mjs` checks failed starts. A `flat` value in a shader must be the same at all three corners.
 - Measure speed only with `next/measure.mjs`: at the usual 60 pictures a second the graphics card slows down, and every picture seems to take 16 ms.
 
 ## Files in `js/` that the new ride uses

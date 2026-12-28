@@ -30,7 +30,7 @@ Checkpoints:
 16. [x] A lighter ride, with a quality setting, and the fix for the huge flat shapes on phones (WebGL, below): works on the user's Android phone. The friend's iPhone still fails: see 19. (Confirmed and published 23 December 2026.)
 17. [x] Phone layout: joystick at the right, smaller bars, menus that fit. (Confirmed by the user on the phone and published 23 December 2026.)
 18. [x] Black flicker on the phone, gone since the resolution changes before the frame is drawn. (Confirmed by the user on the phone and published 23 December 2026.)
-19. [ ] iPhone: the display was lost on a friend's iPhone 15 Pro. WebGL first and a second try with the other way to draw are published (23 December 2026). Waiting for the friend to try again: if it still fails, the message now says which way stopped and when.
+19. [x] iPhone: the display was lost on a friend's iPhone 15 Pro. WebGL first and a second try with the other way to draw were published on 23 December 2026. On 28 December the user remembered that this fix worked; it wasn't written down at the time. If the display is lost again, the message says which way stopped and when.
 20. [x] Batch 1 of the pilot: photos on the ground and the walls around Elgin and Laurier, and Canada Post's letterboxes. Tested by the user on the computer, not on a phone yet. (Confirmed and published 23 December 2026.)
 21. [x] Batch 2 of the pilot: windows, reflections, wet streets and night light. The user says the corner looks right; not tried on a phone yet. (Confirmed and published 23 December 2026.)
 22. [x] Along Elgin, part 1 (Laurier to Gladstone): tested by the user. (Confirmed and published 24 December 2026.)
@@ -40,7 +40,7 @@ Checkpoints:
 26. [x] Trees and grass, part 1 (the trees): the user says they look right; not tried on a phone yet. (Confirmed and published 24 December 2026.)
 27. [x] Trees and grass, part 2 (the lawns and the blades of grass): the user says the lawns look right; not tried on a phone yet. (Confirmed and published 25 December 2026.) That completes batch 4.
 
-Still open when it was archived: 15 (buildings on Bank and Lisgar, which the new ride shows too) and 19 (the iPhone, where only the first ride has been tried).
+Still open when it was archived: 15 (buildings on Bank and Lisgar, which the new ride shows too) and 19 (the iPhone; closed on 28 December 2026).
 
 ## Working on it
 

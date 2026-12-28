@@ -251,7 +251,7 @@ How publishing goes, each time only when you say so. Both rides side by side, co
 
 GitHub only lets the branch `main` publish, so what is new has to be merged into `main` first.
 
-On the user's Android phone (Galaxy S25 FE) the new ride works well, tried on 25 December 2026. Not tried yet: an iPhone, a Mac or a weaker computer. The typefaces come from Google Fonts, as in the first ride.
+On the user's Android phone (Galaxy S25 FE) the new ride works well, tried on 25 December 2026. Not tried by us yet: an iPhone, a Mac or a weaker computer (a friend's iPhone and iPad failed, see 28 December). The typefaces come from Google Fonts, as in the first ride.
 
 ### Repairs after the reviews, night of 24 December 2026
 
@@ -463,6 +463,25 @@ Asked for on 28 December 2026. Published the same day with the user's OK.
 
 **Speed:** 15.8 ms in the middle, 20 at the slowest, as on 26 December.
 
+### 28 December 2026: a lighter start for iPhones and iPads
+
+Asked for on 28 December 2026, after a friend of the user wrote that the ride opens neither on their iPhone nor on their iPad (Safari, version 27.03), with "an error with the GitHub page". The exact message isn't known, so the cause isn't proven. Two things fit:
+
+- **Memory.** At an iPhone's settings the ride held up to 1,095 MB while loading, 756 of them on the graphics card. Safari stops a page that takes too much, and after a few tries it shows its own error.
+- **A setting that was left behind.** The first ride had the same trouble on an iPhone 15 Pro. Part of its fix was to say which corner of a triangle gives the values that are the same all over it, because Safari can lose the graphics card otherwise ([286297](https://bugs.webkit.org/show_bug.cgi?id=286297)). The user remembers that the fix worked. The engine of Boris Bikes doesn't have this setting, and it wasn't carried over. The other part, WebGL instead of WebGPU, holds here anyway.
+
+**Now:**
+
+- **The setting is there,** for every device. Six pictures drawn with and without it are the same in every pixel.
+- **A lighter start** (`next/src/gentle.js`): large pictures at half their size, the city built nearer round the rider, drawing programs made a few at a time, shapes sent in small loads, graphics on Low, but sharper. An iPhone now holds up to 772 MB (467 on the graphics card), an iPad 788. In pictures of the same places it can hardly be told from the usual version.
+- **If a start fails all the same,** the next one is lighter still, on every device. After the lightest, the page says so in English or French, names the step it reached and offers the first ride. Before, it reloaded for ever when the graphics card was lost.
+- **Closing or reloading the page** gives the graphics memory back at once.
+- `?gentle=0`, `1` or `2` in the address forces a level. `node next/check-start.mjs` and `tests/next-gentle.test.mjs` check all this.
+
+**What is assumed:** that one of the two causes above is the right one. No iPhone was at hand: Chrome pretended to be one, and WebKit, the engine of Safari, opened the ride on Windows. Neither shows how much memory a real iPhone allows.
+
+**Not much lighter yet:** the lightest level saves only about 40 MB more. The rest is the map itself, the people and the shapes near the rider.
+
 ## What changes in the way we work
 
 - **Two versions side by side.** The new one gets its own branch and folder (`next/`) in the same repository, and its own local address.
@@ -483,7 +502,7 @@ Asked for on 28 December 2026. Published the same day with the user's OK.
 ## Risks
 
 - **Your computer.** Their High is slower than ours today. Step 1 decides, and the limits stay in force for every later step.
-- **Your friend's iPhone** gains nothing from this. That fault stays open in the current ride.
+- **iPhones and iPads:** see the lighter start of 28 December 2026.
 - **Two versions** mean later changes may have to be made twice. I'd keep the phone version as it is, apart from repairs.
 - **Their code is one day old** and very dense. We'd take one fixed state of it (`bcf2465`) and look after it ourselves.
 - **Where cars park isn't in any data I found.** Only 46 streets have parking information, so the rest would be an assumption.
