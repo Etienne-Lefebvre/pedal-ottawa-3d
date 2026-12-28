@@ -435,7 +435,7 @@ What was wrong: the 4 m grid of heights can't hold two levels that lie close tog
 
 ### 26 and 27 December 2026: the blocked lane and the steep steps
 
-Asked for after the version of 26 December was published. Not published yet.
+Asked for after the version of 26 December was published. Published on 28 December 2026 with the user's OK.
 
 - **The lane beside RCGT Park** (3031,196): it was mapped 1 m from the wall of a ramp. The survey shows level ground up to a curb 9 m away, and the lane now runs in the middle of that (`LANES` in `build_map.py`).
 - **Steps between path and bridge.** The survey leaves bridges out of its ground and follows the bank down beside them, so some footbridges ended up to 4.5 m too low, and those at Tunney's Pasture 1 to 3 m too high. They now have the height of the survey's surface (`DECKS`): both bridges of Hampton Park, Tunney's Pasture station, Brewery Creek north of the museum, the one beside Chaudière Private and Riverside station. What was left of a step spreads over 6 m on both sides (`next/tools/gates.mjs`): 27 places.
