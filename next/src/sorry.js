@@ -1,3 +1,12 @@
 // The page that says that the ride could not start, and offers the first ride where there is one.
-import { firstRide, speakAsBefore, tr } from './lang.js';
+import { firstRide, speakAsBefore, tr } from './lang.js'; import { again } from './gentle.js';
 export function sorry(e) { console.error(e); speakAsBefore(); const root = document.getElementById('ui'); root.innerHTML = '<div class="err"><h1></h1><p></p></div>'; root.querySelector('h1').textContent = tr('Ottawa could not load', 'Ottawa n’a pas pu s’ouvrir'); root.querySelector('p').textContent = /webgl/i.test(e.message) ? tr('This needs a browser with WebGL 2 turned on.', 'Il faut un navigateur avec WebGL 2 activé.') : tr('Check your connection, then reload the page.', 'Vérifiez votre connexion, puis rechargez la page.'); const first = firstRide(); if (first) root.querySelector('.err').insertAdjacentHTML('beforeend', `<p><a href="${first}">${tr('Try the first ride, which asks less of your device', 'Essayer la première balade, moins exigeante pour votre appareil')}</a></p>`); }
+/** The page that says that this device stopped the ride, after the lightest start was tried too. o: how the last start ended (src/gentle.js) */
+export function tooMuch(o = {}) {
+  speakAsBefore(); const root = document.getElementById('ui'), first = firstRide(); root.innerHTML = `<div class="err"><h1></h1><p></p><p><a href="" class="again"></a></p>${first ? `<p><a href="${first}" class="first"></a></p>` : ''}<p class="how"></p></div>`; const at = (q, t) => { const e = root.querySelector(q); if (e) e.textContent = t; };
+  at('h1', tr('This device stopped the ride', 'Cet appareil a interrompu la balade'));
+  at('p', tr('The 3D city probably needs more memory than the browser may use here. The lightest version was tried too. It can help to close other tabs and apps.', 'La ville en 3D demande sans doute plus de mémoire que le navigateur ne peut en utiliser ici. La version la plus légère a aussi été essayée. Fermer d’autres onglets et applications peut aider.'));
+  at('.again', tr('Try again', 'Réessayer')); at('.first', tr('Try the first ride', 'Essayer la première balade'));
+  at('.how', `${o.step ? tr('It got as far as: ', 'Dernière étape : ') + o.step + '. ' : ''}${o.why === 'graphics' ? tr('The 3D display was taken away.', 'L’affichage 3D a été retiré.') : tr('The browser closed the page.', 'Le navigateur a fermé la page.')}`); // (for whoever reports it)
+  root.querySelector('.again').onclick = e => { e.preventDefault(); again(); };
+}

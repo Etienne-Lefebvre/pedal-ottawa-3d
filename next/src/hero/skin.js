@@ -1,10 +1,10 @@
 // The hero's look: loads the baked meshes and textures (tools/hero-bake.mjs) and makes the three materials: body, hair and eyes.
 import * as THREE from 'three';
-import { drop } from '../lean.js';
+import { drop } from '../lean.js'; import { lighter } from '../gentle.js';
 import { U, hash } from '../data.js';
 import { DROPS, fineTile } from './wet.js'; import { REST } from './body.js'; import { INDEX } from './rig.js'; import { addSmile } from './smile.js';
 export const raw = s => { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s); const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }; export const buf = s => { const a = raw(s); return a.byteOffset || a.byteLength !== a.buffer.byteLength ? a.slice().buffer : a.buffer; };
-export const image = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); return createImageBitmap(await r.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); };
+export const image = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); return lighter(await createImageBitmap(await r.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })); };
 export const texture = (im, srgb) => { const t = new THREE.Texture(im); t.flipY = false; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; };
 /** four grey sheets in one picture (relief x and y, shade, roughness) become one RGBA texture */
 export async function relief(u) { const im = await image(u), S = im.width / 2, c = new OffscreenCanvas(S * 2, S * 2), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); im.close(); const out = new Uint8Array(S * S * 4); for (let e = 0; e < 4; e++) { const d = g.getImageData((e & 1) * S, (e >> 1) * S, S, S).data; for (let i = 0; i < S * S; i++) out[i * 4 + e] = d[i * 4]; if (e < 3) await new Promise(r => setTimeout(r)); } const t = new THREE.DataTexture(out, S, S, THREE.RGBAFormat); t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 8; t.needsUpdate = true; return drop(t); }

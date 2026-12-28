@@ -2,7 +2,7 @@
 // Slab, plank and york are bare stone without joints: shade.js cuts them into slabs one by one, so that no two are alike.
 // Two stacks of pictures: tStone is colour with the joint depth in alpha, tStoneN is slope (r, g), roughness (b) and a number per stone (a).
 import * as THREE from 'three';
-import { R } from './map.js';
+import { R } from './map.js'; import { gentle } from '../gentle.js';
 export const LAYER = { slab: 0, block: 1, plank: 2, sett: 3, granite: 4, dirt: 5, york: 6, mastic: 7, rolled: 8 }, TILE = [2.4, 3.2, 2.4, 3.2, 1.6, 4, 2.4, 1.6, 1.6]; // metres each picture covers
 
 /** Small helpers for every shader here: a steady hash and value noise that repeats every `per` cells. */
@@ -53,7 +53,7 @@ const FRAG = `precision highp float; varying vec2 u; uniform float mode, part; $
 let early = null;
 /** Hands the drawing program to the graphics driver, which works on it while the map is being unfolded. bakeStone then finds it ready. */
 export function startStone(renderer) {
-  if (early) return early; const N = TILE.length, mk = srgb => { const t = new THREE.WebGLArrayRenderTarget(1024, 1024, N, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, colorSpace: srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace }); t.texture.wrapS = t.texture.wrapT = THREE.RepeatWrapping; t.texture.anisotropy = 8; return t; }, a = mk(true), b = mk(false);
+  if (early) return early; const N = TILE.length, mk = srgb => { const t = new THREE.WebGLArrayRenderTarget(gentle ? 512 : 1024, gentle ? 512 : 1024, N, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, colorSpace: srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace }); t.texture.wrapS = t.texture.wrapT = THREE.RepeatWrapping; t.texture.anisotropy = 8; return t; }, a = mk(true), b = mk(false);
   const tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); const m = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { mode: { value: 0 }, part: { value: 0 } }, vertexShader: 'varying vec2 u; void main() { u = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: FRAG }), q = new THREE.Mesh(tri, m), s = new THREE.Scene(), c = new THREE.Camera(); q.frustumCulled = false; s.add(q);
   const old = renderer.getRenderTarget(); renderer.setRenderTarget(a); renderer.compile(s, c); renderer.setRenderTarget(old); return early = { a, b, m, s, c, tri, N };
 }

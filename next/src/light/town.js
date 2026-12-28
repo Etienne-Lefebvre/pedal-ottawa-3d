@@ -2,12 +2,12 @@
 // Made on the graphics card from the building footprints. When the rider has come a good stretch further a new one is made beside the old, a step a frame, and
 // takes its place once it is whole; the sunny part is made again (a slice each frame) when the hour changes.
 import * as THREE from 'three';
-import { shed, phone, plainColour } from '../lean.js';
+import { shed, phone, plainColour } from '../lean.js'; import { by, gentle } from '../gentle.js';
 import { hash } from '../data.js';
 import { L, WALL_H } from './chunks.js';
 import { SPAN, land, lLand, LAND_V } from '../land.js';
 import { coverPicture } from '../deck.js';
-export const RES = 2.56, SUN_H = 80, WIN = phone ? 640 : 1024, HALF = WIN * RES / 2; // metres a spot, the tallest shade, spots along one side of the map, and how far it reaches
+export const RES = 2.56, SUN_H = 80, WIN = by(phone ? 640 : 1024, 640, 320), HALF = WIN * RES / 2; // metres a spot, the tallest shade, spots along one side of the map, and how far it reaches
 const STEP = 64, AWAY = 330; // the map moves in steps of STEP metres, once the rider is AWAY from its middle
 const COL = { 0: [174, 148, 106], 1: [146, 74, 56], 2: [226, 220, 206], 3: [200, 192, 176], 4: [112, 132, 144], 5: [160, 156, 146], 6: [200, 190, 164], 7: [184, 190, 194], 8: [127, 139, 140] }, VS = 'varying vec2 u; void main() { u = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }';
 
@@ -103,7 +103,7 @@ export class Town {
 
 /** Shadows of buildings far from the rider: one wide map, drawn again only after a good stretch of road. */
 export class FarShade {
-  constructor(r, town, size = phone ? 1536 : 3072, half = 620) {
+  constructor(r, town, size = gentle ? 1024 : phone ? 1536 : 3072, half = 620) {
     this.r = r; this.town = town; this.half = half; this.size = size; this.rt = plainColour(new THREE.WebGLRenderTarget(size, size)); const d = this.rt.depthTexture = new THREE.DepthTexture(size, size, THREE.UnsignedShortType); d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter;
     this.cam = new THREE.OrthographicCamera(-half, half, half, -half, 1, 2400); this.sc = new THREE.Scene(); this.sc.add(town.walls); this.at = null;
   }

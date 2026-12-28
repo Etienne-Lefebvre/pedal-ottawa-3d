@@ -1,13 +1,13 @@
 // Draws every tree and plant in town. Close by: the full shape. A little further: the same shape with fewer, larger leaf cards (they shrink and grow smoothly).
 // Beyond that: pictures of the tree taken at load from eight sides and from above, lit like the real thing. One draw call per kind, and one for all the pictures.
 import * as THREE from 'three';
-import { phone } from '../lean.js';
+import { phone } from '../lean.js'; import { gentle } from '../gentle.js';
 import { U, clamp, hash } from '../data.js';
 import { Grid } from '../streets.js';
 import { land, tilt } from '../land.js';
 import { L } from '../light/chunks.js';
 import { mat, depthMat, load, G, FAR, LIGHT, NOISE, TINT, TWIG } from './mat.js';
-const VIEWS = 8, PX = phone ? 128 : 256, COLS = 16, ROWS = 10, SHADE = 178; // pictures per tree, their size, the sheet; how far trees still throw a shadow
+const VIEWS = 8, PX = gentle ? 96 : phone ? 128 : 256, COLS = 16, ROWS = 10, SHADE = 178; // pictures per tree, their size, the sheet; how far trees still throw a shadow
 
 const view = (geo, [s, n]) => { const g = new THREE.BufferGeometry(); for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setIndex(geo.index); g.setDrawRange(s, n); g.boundingSphere = geo.boundingSphere; g.boundingBox = geo.boundingBox; return g; };
 export class Copies { // one InstancedMesh with a tint, a reach and a wind phase for each copy

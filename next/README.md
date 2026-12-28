@@ -98,6 +98,7 @@ node next/check-game.mjs      # finds and photographs every sight, rides every d
 node next/measure.mjs "" high,medium,low all    # pictures a second at fixed places
 node next/memory.mjs          # what fills the graphics memory
 node next/load-profile.mjs    # what the time goes into while the ride loads
+node next/check-start.mjs     # starts that fail: pretends to be an iPhone, takes the graphics card away again and again, and checks what the page does
 node next/stream-check.mjs    # rides fast through the city: does a picture ever wait for a block?
 node next/look.mjs <folder> name=x,z,compass name=x,z,height,compass,pitch,fov    # pictures: from the bike, or from anywhere
 ```
@@ -120,6 +121,9 @@ node next/serve.mjs 8780 <folder>     # looks at it at http://127.0.0.1:8780/
   - Whatever builds something for a block is a generator with a `yield` every millisecond or so. A module that needs to know about every block registers with `blocks.tell(fn)`.
   - In the checks, `LDN.whole()` builds every block once, `LDN.around(x, z, r)` those near a point. With `?keep` in the address, shapes keep their numbers in memory after they went to the graphics card.
   - `src/data.js` reads the `.z` files, `tools/ldn.mjs` writes them: a JSON head and lists of numbers.
+- **The lighter start** (`src/gentle.js`) is for browsers that give a page little memory. iPhones and iPads get it from the first time, other devices after starts that failed: phones after one, computers after two. `by(usual, light, lightest)` picks a value by level, and `?gentle=0`, `1` or `2` in the address forces one.
+  - Every step of the start is noted in the browser (`localStorage`, `pedal-ottawa-start`). A note that is still open the next time means that the page was stopped there: the ride then starts one level lighter, for a month. After the lightest, the page says where it stopped instead of trying for ever (`tooMuch` in `src/sorry.js`).
+  - Values that are the same all over a triangle (`flat` in the shaders) come from its first corner (`WEBGL_provoking_vertex` in `src/main.js`), because Safari can lose the graphics card otherwise. So all three corners must carry the same value.
 - **Heights.** Every height in the game means "above the street at this spot". The ground is added only where something is drawn (`src/land.js`): once for what stands still, every frame for what moves. Shaders take it off again with `landY` where they mean "above the street".
 - **Ground.** `src/lay.js` cuts streets and sidewalks into squares as large as the ground allows. `onTop` in `src/land.js` keeps paint above the street. Five layers: street, sidewalk, grass, gravel, asphalt path. `src/edge.js` carries land and river on past the map.
 - **Buildings.** `src/buildings.js` is our own. Walls and roofs are the measured ones (`js/building-shapes.js`). All walls of a building keep the same storeys, and a street that runs into a building gets an archway or a garage door. Colour, storeys, shops and glass come from `js/seen-walls.js` where a photograph was looked at, then from `js/known-walls.js` (183 researched buildings), then from `js/heritage-houses.js`, `js/seen-houses.js` and `next/tools/houses.mjs` for houses, and from `js/wall-colours.js` for the rest.

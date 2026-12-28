@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { openPack, U } from './data.js';
 import { land } from './land.js';
-import { phone } from './lean.js';
+import { phone } from './lean.js'; import { by } from './gentle.js';
 const PART = 2048, STEP = 32, FINE = 8, FREE = 65535; // metres along one side of a mesh of houses; between the corners of the ground, and along the outline of the map; the block of a house that never makes way
 // 0 not known (the land past the outline of the map), 1 road, 2 sidewalk, 3 lawn, 4 gravel, 5 path of asphalt, 6 water
 const TONE = [[106, 112, 82], [88, 88, 90], [146, 142, 134], [86, 108, 58], [140, 130, 112], [104, 104, 104], [0, 0, 0]], SHADE = [70, 88, 48];
@@ -36,7 +36,7 @@ export class Far {
   }
   async houses(P, breathe) {
     const { bounds: [x0, z0], per } = P.head, N = P.get('n'), XY = P.get('xy'), foot = P.get('foot'), H = P.get('h'), C = P.get('col'), R = P.get('roof'), parts = new Map(); let i = 0, o = 0;
-    for (const [bx, bz, n] of per) for (let e = i + n, tag = bx === null ? FREE : (bz - this.bz) * this.nx + bx - this.bx; i < e; o += N[i++]) { const k = Math.floor((x0 + XY[o * 2] * .2) / PART) + ',' + Math.floor((z0 + XY[o * 2 + 1] * .2) / PART); let q = parts.get(k); if (!q) parts.set(k, q = { L: [], v: 0, t: 0 }); if (phone && H[i] < 60) continue; /* phones: from 6 m up */ q.L.push([i, o, tag]); q.v += N[i] * 2; q.t += N[i] * 9 - 6; }
+    for (const [bx, bz, n] of per) for (let e = i + n, tag = bx === null ? FREE : (bz - this.bz) * this.nx + bx - this.bx; i < e; o += N[i++]) { const k = Math.floor((x0 + XY[o * 2] * .2) / PART) + ',' + Math.floor((z0 + XY[o * 2 + 1] * .2) / PART); let q = parts.get(k); if (!q) parts.set(k, q = { L: [], v: 0, t: 0 }); if (phone && H[i] < by(60, 90, 120)) continue; /* phones: from 6 m up, light starts from 9 or 12 */ q.L.push([i, o, tag]); q.v += N[i] * 2; q.t += N[i] * 9 - 6; }
     const m = new THREE.MeshStandardMaterial({ roughness: .95, flatShading: true }); m.name = 'far houses'; m.customProgramCacheKey = () => 'farhouses';
     m.onBeforeCompile = s => { Object.assign(s.uniforms, this.u);
       s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute float aB; attribute vec3 aC, aR; varying vec3 vC, vR, vP; ${MASK} uniform vec2 uOrg;`).replace('#include <begin_vertex>', `vec3 transformed = vec3(uOrg.x + position.x * .2, position.y * .05 - 100., uOrg.y + position.z * .2); vP = transformed; vC = aC; vR = aR; if (aB < ${FREE - 1}.) { int k = int(aB + .5), n = int(uGrid.z); if (texelFetch(tUp, ivec2(k % n, k / n), 0).r > .5) transformed = vec3(0., -9000., 0.); }`);
