@@ -1,18 +1,18 @@
 // Rides every bike path of the map in both directions, without a browser and without drawing anything: some 440 km in five seconds. Bridges, banks, parked cars, trees and heights come from next/data;
 // what else is solid (buildings, fences, furniture) only the ride itself knows: next/check-paths.mjs asks it, and hands it over as `solids`. tests/next-paths.test.mjs rides without them.
-import fs from 'node:fs'; import path from 'node:path'; import { CACHE } from './ours.mjs'; import { ride } from './node-ride.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { CACHE } from './ours.mjs'; import { moveWays } from './moved.mjs'; import { ride } from './node-ride.mjs';
 export const SOURCE = path.join(CACHE, process.env.OTTAWA_MAP === 'small' ? 'next' : 'wide', 'ottawa.json');
-const { GP, SP, MAP } = await ride('map.js'), { land } = await ride('land.js'), { readDecks, deckAt, rise, levelAt } = await ride('deck.js'), { Streets, Grid } = await ride('streets.js'), { openPack, part } = await ride('data.js'), { unpackTrees } = await ride('treelist.js'), { Parking } = await ride('parking.js');
+const { GP, SP, MAP } = await ride('map.js'), { land } = await ride('land.js'), { readDecks, deckAt, rise, levelAt, topAt } = await ride('deck.js'), { Streets, Grid } = await ride('streets.js'), { openPack, part } = await ride('data.js'), { unpackTrees } = await ride('treelist.js'), { Parking } = await ride('parking.js');
 const THIN = .25, SIDES = [.6, -.6, 1.1, -1.1, 1.7, -1.7, 2.3, -2.3];
 
 /** solids: { levels: [{ walls: [x, z, x, z][], posts: [x, z, r][] }, the same for the bridges], all: whether the ride's own list was copied whole, with the bridges' walls first }. ids: only these ways. Gives back one line per ride: { id, name, where, back, length, done (%), jolt, steep, stuck: [x, z], why } */
 export async function ridePaths({ solids = null, ids = null } = {}) {
   readDecks(GP); const S = new Streets(SP, null, GP), own = S.levels.map(V => V.ns);
   solids?.levels.forEach((l, up) => { for (const w of solids.all ? l.walls.slice(own[up]) : l.walls) S.wall(...w.slice(0, 4), up); for (const [x, z, r] of l.posts) S.levels[up].posts.add([x, z, r, 'post'], x - r, z - r, x + r, z + r); });
-  if (!solids || solids.trees === false) for (const t of unpackTrees(SP)) S.levels[0].posts.add([t.x, t.z, THIN, 'tree'], t.x - THIN, t.z - THIN, t.x + THIN, t.z + THIN);
+  if (!solids || solids.trees === false) for (const t of unpackTrees(SP)) S.levels[topAt(t.x, t.z)].posts.add([t.x, t.z, THIN, 'tree'], t.x - THIN, t.z - THIN, t.x + THIN, t.z + THIN);
   const cars = Object.assign(Object.create(Parking.prototype), { s: S, boxes: new Grid(16), by: new Map(), cars: [[], [], [], []], bikes: [[], []], marks: [], shades: [], lamps: [], fleet: {} }); cars.lay(SP.head.rows || []);
   for (const [x, z] of MAP.head.blocks) { const s = part(await openPack(`./data/b/${x}_${z}.z`), 's'); cars.lots(s.get('stalls'), s.get('stallid')); }
-  const D = JSON.parse(fs.readFileSync(SOURCE, 'utf8')), LINES = path.join(path.dirname(SOURCE), 'built/lines.json'), went = fs.existsSync(LINES) ? JSON.parse(fs.readFileSync(LINES, 'utf8')) : {}; for (const w of D.ways) if (went[w.id]) Object.assign(w, went[w.id]); /* (next/tools/pathways.py moved them) */ const low = new Set(GP.head.low || []), open = new Set(GP.head.open || []), isBridge = w => w.bridge && !low.has(w.id), A = GP.head.area, out = [];
+  const D = JSON.parse(fs.readFileSync(SOURCE, 'utf8')); moveWays(D.ways, path.join(path.dirname(SOURCE), 'built')); const low = new Set(GP.head.low || []), open = new Set(GP.head.open || []), isBridge = w => w.bridge && !low.has(w.id), A = GP.head.area, out = [];
   const inside = (x, z) => { let c = false, b = 1e9; for (let i = 0, j = A.length - 1; i < A.length; j = i++) { const [x0, z0] = A[j], [x1, z1] = A[i], dx = x1 - x0, dz = z1 - z0, t = Math.max(0, Math.min(1, ((x - x0) * dx + (z - z0) * dz) / (dx * dx + dz * dz || 1))); b = Math.min(b, Math.hypot(x0 + dx * t - x, z0 + dz * t - z)); if (z1 > z !== z0 > z && x < (x0 - x1) * (z - z1) / (z0 - z1) + x1) c = !c; } return c && b >= 6; };
   // which bridges a path crosses without meeting them in a point of the map: it has to stay below those
   const spans = new Grid(32), pieces = [], turn = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); for (const w of D.ways) if (isBridge(w)) for (let k = 1; k < w.p.length; k++) { spans.add(pieces.length, ...w.p[k - 1], ...w.p[k]); pieces.push([w.p[k - 1], w.p[k], w]); }

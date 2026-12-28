@@ -357,19 +357,32 @@ DECKS = {'w107431867': [-4.5, -4.6, -4.6, -4.7, -4.7, -4.7, -4.8, -4.8], 'w40389
 # edges. The survey took that for a bridge and left it out of its ground, which gave the street a dip of 3 m. So it is one deck with the bridges, as high as the survey's surface every 10 m from a to b. `shut`: from here to
 # there, in metres, it stands on solid ground between walls (an assumption: nothing passes below, and OpenStreetMap has no bridge). `ways`: what lies up there, with new points (None: this end stays) and a width where needed
 RAISED_STREETS = [dict(a=(-2004.3, 1531.8), b=(-1883.9, 1481.7), ys=[-3, -3, -3.1, -3.3, -3.5, -3.8, -4.2, -4.5, -4.9, -5.35, -5.8, -6.2, -6.6, -6.95], shut=(20, 124), ways={
-    'w76423261': {}, 'w679515342': dict(w=3), 'w679514930': dict(p=[None, (-1890, 1477.4), (-1998.2, 1522.1), None], w=3.2)})]
+    'w76423261': {}, 'w679515342': dict(w=3), 'w679514930': dict(p=[None, (-1890, 1477.4), (-1998.2, 1522.1), None], w=3.2)}),
+    # Booth Street from its bridge at Pimisi station down to Fleet Street: the same fault, 7 m deep. The survey's surface falls evenly over 141 m, with a wall of up to 7 m on both sides; there its ground and its surface meet, and what goes on from there is
+    # split off (`cut`). `reach`: how far the ground around the axis rises with it. `trees`: those of the City's list on the ramp stand on it
+    dict(a=(-1606.7, 733.3), b=(-1658.7, 602.3), ys=[-6.55, -6.88, -7.15, -7.55, -7.95, -8.27, -8.62, -8.97, -9.32, -9.67, -10.02, -10.37, -10.72, -11.06, -11.43], shut=(0, 141), reach=16, cut=1, trees=1, ways=dict.fromkeys(
+        ('w107602622', 'w668486969', 'w76419470', 'w668486970', 'w195133884', 'w680383854', 'w680383855', 'w680383856', 'w680384094', 'w680383857'), {}))]
+def split_at(w, a, b):
+    """Cuts a way where it passes b, square to the line from a: the way keeps what lies on this side of it, and what goes on beyond comes back as a way of its own (None: nothing does)"""
+    u = np.subtract(b, a); u = u / np.hypot(*u); at = [float(np.subtract(p, b) @ u) for p in w['p']]; k = next((k for k in range(1, len(at)) if (at[k - 1] > 0) != (at[k] > 0)), None)
+    if k is None: return None
+    p, q = w['p'][k - 1], w['p'][k]; t = at[k - 1] / (at[k - 1] - at[k]); mid = [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; n = 'end of ' + w['id']; s = LineString(w['p'][:k] + [mid]).length
+    halves = [(w['p'][:k] + [mid], w['n'][:k] + [n], [[f, min(g, s), o] for f, g, o in w['sep'] if min(g, s) - f > 1]), ([mid] + w['p'][k:], [n] + w['n'][k:], [[max(0, f - s), g - s, o] for f, g, o in w['sep'] if g - max(f, s) > 1])]
+    if at[0] > 0: halves.reverse()
+    (w['p'], w['n'], w['sep']), (P, N, sep) = halves; return dict(w, id=w['id'] + '+', p=P, n=N, sep=sep)
 def raised_streets(ways, went):
-    """Puts them on the level of the bridges; gives back the middles of the stretches between walls, with the reach of each: [x, z, m]"""
+    """Puts them on the level of the bridges; gives back the middles of the stretches between walls, with the reach of each and whether trees stand there: [x, z, m, 0 or 1]"""
     out = []
     for r in RAISED_STREETS:
         axis = LineString([r['a'], r['b']]); high = lambda q: float(np.interp(axis.project(Point(q)), np.linspace(0, axis.length, len(r['ys'])), r['ys'])); left = set(r['ways'])
         for w in ways:
             if w['id'] not in r['ways'] or len(w['p']) < 2: continue
             k = r['ways'][w['id']]; left.discard(w['id'])
+            if r.get('cut') and (rest := split_at(w, r['a'], r['b'])): ways.append(rest); went[rest['id']] = {'of': w['id'], **{k: rest[k] for k in ('p', 'n', 'w', 'bridge', 'layer', 'ys', 'sep')}}
             if 'p' in k: w['p'] = [w['p'][0], *map(list, k['p'][1:-1]), w['p'][-1]]; w['n'] = [w['n'][0], *('%s.%d' % (w['id'], i) for i in range(1, len(k['p']) - 1)), w['n'][-1]]
-            l = LineString(w['p']); n = max(1, round(l.length / 10)); w.update(w=k.get('w', w['w']), bridge=1, layer=1, ys=[high(l.interpolate(i / n, normalized=True).coords[0]) for i in range(n + 1)]); went[w['id']] = {k: w[k] for k in ('p', 'n', 'w', 'bridge', 'layer', 'ys')}
+            l = LineString(w['p']); n = max(1, round(l.length / 10)); w.update(w=k.get('w', w['w']), bridge=1, layer=1, ys=[high(l.interpolate(i / n, normalized=True).coords[0]) for i in range(n + 1)]); went[w['id']] = {k: w[k] for k in ('p', 'n', 'w', 'bridge', 'layer', 'ys', 'sep')}
         assert not left, 'the map changed: ' + ' '.join(left)
-        a, b = r['shut']; out += [[round(v, 1) for v in axis.interpolate(s).coords[0]] + [13] for s in np.linspace(a + 9, b - 9, round((b - a - 18) / 6) + 1)]
+        a, b = r['shut']; m = r.get('reach', 13); e = round(m * .7); out += [[round(v, 1) for v in axis.interpolate(s).coords[0]] + [m, r.get('trees', 0)] for s in np.linspace(a + e, b - e, round((b - a - 2 * e) / 6) + 1)]
     return out
 # The lane beside RCGT Park, where the northern ramp of Max Keeping Bridge comes down: its line is mapped 1 m from the ramp's wall. The survey shows level ground from there to a curb 9 m away, so the lane runs in the middle of
 # that. The points of its line that move, by number, and `w` for its width
@@ -830,24 +843,24 @@ def main():
                 l = ways[i]['line']; k = l.distance(q)
                 if .4 < k < (best[2] if best else 9): c = l.interpolate(l.project(q)); best = (c.x, c.y, k)
         return math.atan2(best[1] - z, best[0] - x) if best else 0
-    inner = AREA.buffer(-.5); shapely.prepare(inner)
+    inner = AREA.buffer(-.5); shapely.prepare(inner); ramp = unary_union([Point(q[:2]).buffer(q[2]) for q in d['shut'] if q[3]])      # a raised street with trees on it (RAISED_STREETS): next/src/props.js puts them on its level
     def add(k, x, z, yaw, s=None, v=0, extra=None):
         q = Point(x, z)
         if not inner.contains(q): return
         if len(near_deck.query(q.buffer(1.1))) and below.distance(q) < 1:
             i = high_or_low.query_nearest(q, all_matches=False); level = hl[int(i[0])]['up']
-            if k == 'tree' and below.contains(q): return
+            if k == 'tree' and below.contains(q) and not ramp.contains(q): return
             if level and k != 'tree': aloft_pts.append(len(pts))
         pts.append((K[k], x, z, yaw, nm(s), v)); more.append(extra)
     T = d['things']
     d['trees'] += [[*off_wall(s, 8), 5 + .3 * (s % 4), 3.4, 5, 15] for s in WALL['planters']]        # small trees in the planters under the lane, as a photo shows them; their species isn't known
     # a surveyed tree and a mapped path can both be a metre or two off: a tree on the asphalt of a path steps to its edge, unless another path, a street or a building is in the way
-    trodden = [w for w in ways if re.fullmatch('cycleway|path|footway', w['kind']) and not w['inStreet'] and not w['up'] and w['walk'] not in ('sidewalk', 'crossing') and w['line'].length > 3]; ptree = STRtree([w['line'] for w in trodden]); stepped = 0
-    paved = tar + [w['line'].buffer(max(.7, w['w'] / 2), quad_segs=2) for w in trodden] + [w['line'].buffer(.8, quad_segs=2) for w in ways if w['kind'] == 'cycleway' and w['inStreet'] and not w['up']]; pvtree, rdtree, bdtree = STRtree(paved), STRtree(roads + lots), STRtree(bld)
+    trodden = [w for w in ways if re.fullmatch('cycleway|path|footway', w['kind']) and not w['inStreet'] and (not w['up'] or w['line'].interpolate(.5, normalized=True).within(ramp)) and w['walk'] not in ('sidewalk', 'crossing') and w['line'].length > 3]; ptree = STRtree([w['line'] for w in trodden]); stepped = 0
+    paved = tar + [w['line'].buffer(max(.7, w['w'] / 2), quad_segs=2) for w in trodden] + [w['line'].buffer(.8, quad_segs=2) for w in ways if w['kind'] == 'cycleway' and w['inStreet'] and not w['up']]; streets = roads + lots + [g for g in aloft if g.intersects(ramp)]; pvtree, rdtree, bdtree = STRtree(paved), STRtree(streets), STRtree(bld)
     for t in d['trees']:
         q = Point(t[0], t[1]); near_q = q.buffer(5); hit = [paved[i] for i in pvtree.query(near_q) if paved[i].intersects(near_q)]
         if not any(g.distance(q) < .1 for g in hit): continue
-        ground = unary_union(hit); blocked = [(roads + lots)[i] for i in rdtree.query(near_q)] + [bld[i] for i in bdtree.query(near_q)]
+        ground = unary_union(hit); blocked = [streets[i] for i in rdtree.query(near_q)] + [bld[i] for i in bdtree.query(near_q)]
         for r in np.arange(.2, 4.2, .2):
             spots = [p for k in range(24) for p in [Point(t[0] + r * math.cos(k * math.pi / 12), t[1] + r * math.sin(k * math.pi / 12))] if ground.distance(p) >= .3 and not any(g.distance(p) < .3 for g in blocked)]
             if spots: p = max(spots, key=lambda p: round(ground.distance(p), 3)); t[0], t[1] = p.x, p.y; stepped += 1; break
@@ -863,7 +876,7 @@ def main():
             e, f = w['line'].interpolate(max(0, s - 1)), w['line'].interpolate(min(w['line'].length, s + 1)); g = e.distance(f) or 1; nx, nz = -(f.y - e.y) / g, (f.x - e.x) / g; own = 1 if (q.x - c.x) * nx + (q.y - c.y) * nz > 0 else -1; far = w['w'] / 2 + gap
             for side in (own, -own):
                 p = Point(c.x + nx * far * side, c.y + nz * far * side); room = p.buffer(.25 if k == 'lamp' else gap * .8)
-                if any((roads + lots)[i].intersects(room) for i in rdtree.query(room)) or any(bld[i].intersects(room) for i in bdtree.query(room)) or water.distance(p) < 1 or any(v['line'].distance(p) < v['w'] / 2 + .2 for v in (lanes[i] for i in ltree.query(p.buffer(4)))): continue
+                if any(streets[i].intersects(room) for i in rdtree.query(room)) or any(bld[i].intersects(room) for i in bdtree.query(room)) or water.distance(p) < 1 or any(v['line'].distance(p) < v['w'] / 2 + .2 for v in (lanes[i] for i in ltree.query(p.buffer(4)))): continue
                 t[0], t[1] = p.x, p.y; stepped[k] += 1; break
             else: stepped['no room'] += 1
     log('moved to the edge of a bike path', dict(stepped))
@@ -893,7 +906,7 @@ def main():
     tables = [0, 0]      # a patio keeps off the street, the paths and whatever stands there already
     for x, z, yaw in T.get('patio', []):
         q = Point(x, z); there = q.buffer(3); tables[0] += 1
-        if any((roads + lots)[i].distance(q) < 1.1 for i in rdtree.query(there)) or any(bld[i].distance(q) < .8 for i in bdtree.query(there)) or any(w['line'].distance(q) < w['w'] / 2 + .9 for w in (trodden[i] for i in ptree.query(there)) if w['kind'] != 'footway') or water.distance(q) < 1.5: continue
+        if any(streets[i].distance(q) < 1.1 for i in rdtree.query(there)) or any(bld[i].distance(q) < .8 for i in bdtree.query(there)) or any(w['line'].distance(q) < w['w'] / 2 + .9 for w in (trodden[i] for i in ptree.query(there)) if w['kind'] != 'footway') or water.distance(q) < 1.5: continue
         add('patio', x, z, yaw); tables[1] += 1
     log('patio tables', tables[1], 'of', tables[0], 'have room')
     for x, z in T['bollard']: add('bollard', x, z, facing(x, z))
@@ -904,8 +917,8 @@ def main():
         on = [trodden[i] for i in ptree.query(q.buffer(3)) if trodden[i]['kind'] != 'footway' and trodden[i]['line'].distance(q) < trodden[i]['w'] / 2 + (1 if shelter else .3)]
         if on:
             w = min(on, key=lambda w: w['line'].distance(q)); s = w['line'].project(q); a, b = w['line'].interpolate(max(0, s - 1)), w['line'].interpolate(min(w['line'].length, s + 1)); c = w['line'].interpolate(s); l = math.hypot(b.x - a.x, b.y - a.y) or 1; off = w['w'] / 2 + (1.5 if shelter else .5)
-            spots = [p for k in (1, -1) for p in [Point(c.x - (b.y - a.y) / l * off * k, c.y + (b.x - a.x) / l * off * k)] if not any((roads + lots)[i].distance(p) < .9 for i in rdtree.query(p.buffer(1))) and not any(bld[i].distance(p) < 1 for i in bdtree.query(p.buffer(1.2))) and not any(v is not w and v['line'].distance(p) < v['w'] / 2 + .4 for v in (trodden[i] for i in ptree.query(p.buffer(3))))]
-            if spots: p = min(spots, key=lambda p: min([(roads + lots)[i].distance(p) for i in rdtree.query(p.buffer(30))] or [99])); x, z = p.x, p.y; aside += 1
+            spots = [p for k in (1, -1) for p in [Point(c.x - (b.y - a.y) / l * off * k, c.y + (b.x - a.x) / l * off * k)] if not any(streets[i].distance(p) < .9 for i in rdtree.query(p.buffer(1))) and not any(bld[i].distance(p) < 1 for i in bdtree.query(p.buffer(1.2))) and not any(v is not w and v['line'].distance(p) < v['w'] / 2 + .4 for v in (trodden[i] for i in ptree.query(p.buffer(3))))]
+            if spots: p = min(spots, key=lambda p: min([streets[i].distance(p) for i in rdtree.query(p.buffer(30))] or [99])); x, z = p.x, p.y; aside += 1
         add('busstop', x, z, facing(x, z), name, shelter)
     log('bus stops moved off a path', aside)
     for x, z, ax, az, yaw in d['poles']: add('signal', x, z, math.atan2(-math.cos(yaw), -math.sin(yaw)), None, round(-ax * math.cos(yaw) + az * math.sin(yaw), 2))     # v: how far its arm reaches to the left of the traffic it stops

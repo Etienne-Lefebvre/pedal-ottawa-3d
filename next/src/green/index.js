@@ -14,7 +14,7 @@ export class Greenery {
     await load(); const F = this.forest, S = this.s, kinds = F.add('ottawa_tree', CAT.ottawa_tree), pot = this.pot = F.add('tree_pit', CAT.tree_pit), all = []; this.by = new Map(); say?.(); await new Promise(r => setTimeout(r));
     for (const o of this.p.K.tree) {
       const h = o.v / 10, v = variantOf(o.shape, h, o.id), [H, R] = sizeOf(v), sy = h / H, sx = clamp(o.crown / 2 / R, sy * .45, sy * 1.7), K = kinds[v], girth = Math.max(.05, (K.geo.userData.girth || .1) * sx * 1.15);
-      Object.assign(o, { kind: K, sx, sy, scale: sy, tint: hash(o.id, 9), phase: hash(o.id, 12), yaw: hash(o.id, 7) * 6.283, y: KERB, tall: h, crown: o.crown }); all.push(o); o.girth = girth; S.post(o.x, o.z, girth); const k = Math.floor(o.x / SIZE) + '_' + Math.floor(o.z / SIZE); if (!this.by.has(k)) this.by.set(k, []); this.by.get(k).push(o);
+      Object.assign(o, { kind: K, sx, sy, scale: sy, tint: hash(o.id, 9), phase: hash(o.id, 12), yaw: hash(o.id, 7) * 6.283, y: KERB, tall: h, crown: o.crown }); all.push(o); o.girth = girth; S.post(o.x, o.z, girth, o.up); const k = Math.floor(o.x / SIZE) + '_' + Math.floor(o.z / SIZE); if (!this.by.has(k)) this.by.set(k, []); this.by.get(k).push(o);
     }
     F.plant(all); this.lawn = new Lawn(S, (geo, max, name) => { const c = new Copies(this.scene, geo, geo.userData.a, max, name); c.m.castShadow = false; return c; }); return this;
   }

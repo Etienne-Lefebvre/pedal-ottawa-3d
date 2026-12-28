@@ -2,9 +2,9 @@
 // On the raw grid one place in 120 where a car can stand is more than 5 cm uneven: the survey's noise, parked cars and curbs. Real streets are not.
 // The bridges are a second grid over the first: level from side to side, one smooth curve with the streets at both ends.
 //   node next/tools/ground.mjs      after build_map.py. Writes ground.bin (format ZTR1, js/terrain-grid.js) and decks.bin beside the rest of the built map, for split.mjs, and measures them
-import fs from 'node:fs'; import zlib from 'node:zlib'; import path from 'node:path'; import { ours, BUILT, TOWN, WIDE } from './ours.mjs'; import { pack } from './pack.mjs'; import { Squares, beyondArea } from '../../tools/sources.mjs'; import { mendGates } from './gates.mjs';
+import fs from 'node:fs'; import zlib from 'node:zlib'; import path from 'node:path'; import { ours, BUILT, TOWN, WIDE } from './ours.mjs'; import { pack } from './pack.mjs'; import { Squares, beyondArea } from '../../tools/sources.mjs'; import { mendGates } from './gates.mjs'; import { moveWays } from './moved.mjs';
 const { TERRAIN: G } = await ours('js/terrain.js'), { gridHeight } = await ours('js/terrain-grid.js'), C = JSON.parse(fs.readFileSync(TOWN)), S = pack('streets.json'), P = pack('ground.json');
-{ const f = path.join(BUILT, 'lines.json'), went = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {}; for (const w of C.ways) if (went[w.id]) Object.assign(w, went[w.id]); } // the paths where next/tools/pathways.py put them
+moveWays(C.ways, BUILT); // the paths where next/tools/pathways.py put them
 const { cols, rows, cell, minX, minZ } = G, N = cols * rows, h0 = Float64Array.from(G.heights, h => h - C.zero), px = i => minX + (i % cols) * cell, pz = i => minZ + Math.floor(i / cols) * cell, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const within = (r, x, z) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > z !== r[j][1] > z && x < (r[j][0] - r[i][0]) * (z - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
 

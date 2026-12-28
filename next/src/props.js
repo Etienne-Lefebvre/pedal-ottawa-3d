@@ -13,6 +13,7 @@ import { VIEW, Still, upright } from './still.js';
 import { ARM, WALK } from './models/traffic_light.js';
 import { STEP, LENS, GLASS } from './models/signal_head.js';
 import { land, on } from './land.js';
+import { topAt } from './deck.js';
 import { unpackTrees } from './treelist.js';
 const Q = Math.PI / 2;
 
@@ -53,7 +54,7 @@ export const patioTime = () => season.cold > 9;
 export class Props {
   constructor(pack, scene, T, streets, world) {
     // the trees of the whole city are there from the start; everything else comes with its block (stand)
-    this.patios = []; this.kinds = pack.head.kinds; this.words = pack.head.names; this.scene = scene; this.s = streets; this.w = world; this.last = null; this.K = Object.fromEntries(this.kinds.map(k => [k, []])); this.K.tree = unpackTrees(pack).map((o, i) => { const raw = ((o.x * 12.9898 + o.z * 78.233) % 6.283 + 6.283) % 6.283; return Object.assign(o, { y: KERB, raw, yaw: raw + Q, name: '', v: o.tall * 10, id: i, up: 0, state: {} }); });
+    this.patios = []; this.kinds = pack.head.kinds; this.words = pack.head.names; this.scene = scene; this.s = streets; this.w = world; this.last = null; this.K = Object.fromEntries(this.kinds.map(k => [k, []])); this.K.tree = unpackTrees(pack).map((o, i) => { const raw = ((o.x * 12.9898 + o.z * 78.233) % 6.283 + 6.283) % 6.283; return Object.assign(o, { y: KERB, raw, yaw: raw + Q, name: '', v: o.tall * 10, id: i, up: topAt(o.x, o.z) /* (the map has none below a bridge) */, state: {} }); });
     this.L = Object.fromEntries(Object.keys(STREET).map(k => [k, []])); this.each_ = {}; this.lampGrid = new Grid(48); this.sigGrid = new Grid(48); this.lit = new Grid(48); this.lit.n = 0; this.treeGrid = new Grid(48); for (const o of this.K.tree) { this.treeGrid.add(o, o.x, o.z, o.x, o.z); }
     // the lit lamps in the heads of the traffic lights: each knows which street it stands on and which way the traffic it stops is going
     const m = this.lights = new THREE.InstancedMesh(new THREE.SphereGeometry(LENS, 14, 8).scale(1, 1, .28), new THREE.MeshBasicMaterial({ toneMapped: false }), 2400); m.count = 0; m.frustumCulled = false; scene.add(m); this.walks = [0, 1].map(w => { const q = new THREE.InstancedMesh(new THREE.PlaneGeometry(.37, .37).rotateY(Math.PI), new THREE.MeshBasicMaterial({ map: walkman(w), toneMapped: false }), 160); q.count = 0; q.frustumCulled = false; scene.add(q); return q; });

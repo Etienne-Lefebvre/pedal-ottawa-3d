@@ -4,6 +4,7 @@ import { CITY_DATA } from './ottawa-geodata.js';
 import { WORLD_BOUNDS } from './ottawa-frame.js';
 import { ARTS_CENTRE_PLATFORM, ARTS_CENTRE_TERRACE } from './landmark-arts-centre.js';
 import { CHATEAU_TERRACE } from './landmark-terrace.js';
+import { RAMPS } from './underpass.js';
 import { LOCKS, alongLocks, bankAt, copingAt, lockWater, lockWaterBelow, toLocks } from './ottawa-locks.js';
 
 // Geneva's relief for the engine (which was written for a flat Manhattan at y = 0).
@@ -76,7 +77,12 @@ export const inWater = (x, z) => {
   });
   // (`half`: a deck's end, that far to both sides of the direction dx, dz, and fading out over SIDE m beyond)
   const SIDE = 6;
+  const walled = (x, z) => RAMPS.some(({ a, b, half }) => {
+    const ux = b[0] - a[0], uz = b[1] - a[1], L = Math.hypot(ux, uz), s = ((x - a[0]) * ux + (z - a[1]) * uz) / L;
+    return s > -2 && s < L && Math.abs((x - a[0]) * uz - (z - a[1]) * ux) / L < half;
+  });
   for (const { x, z, h, r, dx = 0, dz = 0, half = 0 } of CITY_DATA.terrainPatches || []) {
+    if (walled(x, z)) continue;
     const reach = Math.max(r, half + SIDE);
     for (let j = Math.max(0, Math.ceil((z - reach - minZ) / cell)); j <= Math.min(rows - 1, Math.floor((z + reach - minZ) / cell)); j++) {
       for (let i = Math.max(0, Math.ceil((x - reach - minX) / cell)); i <= Math.min(cols - 1, Math.floor((x + reach - minX) / cell)); i++) {

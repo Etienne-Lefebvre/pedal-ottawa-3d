@@ -1,14 +1,14 @@
 // Two searches over the finished map (next/data), without a browser: steps where a path or sidewalk crosses the edge of a bridge, and streets on the ground that a bridge's wall, ramp or pier stands in.
 // node next/tools/edges.mjs [least step in metres]     tests/next-gates.test.mjs runs both
-import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { ride } from './node-ride.mjs'; import { SOURCE } from './path-rider.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { ride } from './node-ride.mjs'; import { SOURCE } from './path-rider.mjs'; import { moveWays } from './moved.mjs';
 const { GP, SP } = await ride('map.js'), { land } = await ride('land.js'), { readDecks, deckAt, levelAt, allDecks } = await ride('deck.js'), { Streets } = await ride('streets.js'); readDecks(GP);
 const AREA = GP.head.area, inside = (x, z) => { let c = false; for (let i = 0, j = AREA.length - 1; i < AREA.length; j = i++) { const [x0, z0] = AREA[j], [x1, z1] = AREA[i]; if (z1 > z !== z0 > z && x < (x0 - x1) * (z - z1) / (z0 - z1) + x1) c = !c; } return c; };
 
 /** Every place where somebody on a path steps `least` metres or more up or down at the edge of a bridge, the highest first: { id, kind, x, z, d, onto, deck } */
 export function edgeSteps(least = .08) {
-  const D = JSON.parse(fs.readFileSync(SOURCE, 'utf8')), LINES = path.join(path.dirname(SOURCE), 'built/lines.json'), went = fs.existsSync(LINES) ? JSON.parse(fs.readFileSync(LINES, 'utf8')) : {}, low = new Set(GP.head.low || []), out = new Map();
-  for (const w of D.ways) {
-    if (went[w.id]) Object.assign(w, went[w.id]); if (!/^(cycleway|path|footway|pedestrian)$/.test(w.kind) || w.gate >= 0 || w.p.length < 2 || w.area) continue; const p = w.p;
+  const ways = moveWays(JSON.parse(fs.readFileSync(SOURCE, 'utf8')).ways, path.join(path.dirname(SOURCE), 'built')), low = new Set(GP.head.low || []), out = new Map();
+  for (const w of ways) {
+    if (!/^(cycleway|path|footway|pedestrian)$/.test(w.kind) || w.gate >= 0 || w.p.length < 2 || w.area) continue; const p = w.p;
     for (const q of [p, [...p].reverse()]) { let up = levelAt(...q[0], w.bridge && !low.has(w.id) ? 1 : 0), y = land(...q[0], up), was = deckAt(...q[0]);
       for (let k = 1; k < q.length; k++) { const [ax, az] = q[k - 1], dx = q[k][0] - ax, dz = q[k][1] - az, n = Math.max(1, Math.round(Math.hypot(dx, dz) / .1));
         for (let i = 1; i <= n; i++) { const x = ax + dx * i / n, z = az + dz * i / n, on = deckAt(x, z); up = levelAt(x, z, up); const v = land(x, z, up), d = v - y; if (!!on !== !!was && Math.abs(d) >= least && inside(x, z)) { const key = Math.round(x / 3) + ',' + Math.round(z / 3), o = out.get(key); if (!o || Math.abs(d) > Math.abs(o.d)) out.set(key, { id: w.id, kind: w.kind, x, z, d, onto: !!on, deck: allDecks()[(on || was) - 1].name }); } y = v; was = on; } } }

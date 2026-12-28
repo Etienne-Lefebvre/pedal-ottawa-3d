@@ -45,6 +45,10 @@ export const FOOTBRIDGES = {
   w264164459: { ys: [29.35, 29.6, 29.85, 30.07, 30.25, 30.4, 30.52, 30.6, 30.62, 30.6, 30.52, 30.4, 30.2, 29.97, 29.75, 29.52, 29.3], slab: 0.45, centre: true }
 };
 
+/** Streets that go on at the height of their bridge, between walls (RAISED_STREETS in next/tools/build_map.py), from a to b and `half` metres to both sides. js/terrain.js raises the ground to meet the end of a bridge; here it
+ *  doesn't, because that would lean a hill against the walls which the survey doesn't show */
+export const RAMPS = [{ name: 'Booth Street, from its bridge at Pimisi down to Fleet Street', a: [-1606.7, 733.3], b: [-1658.7, 602.3], half: 14 }];
+
 /** Raised ground that the survey's bare earth leaves out, because it has walls around it. lines: [x, z, height] along what one rides and walks on; the ground takes their heights up to `reach` metres from them,
  *  and between them inside `fill`. trees: [x, z, height, crown, shape, genus] as the City's list of trees has them */
 export const MOUNDS = [{
