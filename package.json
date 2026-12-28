@@ -12,6 +12,7 @@
     "data:stars": "node tools/build-stars.mjs",
     "site": "node tools/assemble-site.mjs",
     "serve": "node next/serve.mjs",
+    "walls": "node next/try-walls.mjs",
     "serve:first": "node tools/serve.mjs",
     "test": "node --test tests/*.cjs tests/*.mjs",
     "perf": "node tools/perf-bench.mjs",

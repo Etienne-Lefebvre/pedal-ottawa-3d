@@ -1,0 +1,18 @@
+{
+ "date": "2026-12-28",
+ "url": "https://github.com/Etienne-Lefebvre/pedal-ottawa-3d/releases/download/map-data-2026-12-28-ec6733/pedal-ottawa-map-data.tar.gz",
+ "bytes": 48139687,
+ "sha256": "ec673308249e3ecf52958cabbe5a68c9b6d0b858fd1b3e1ec555bcacbcd3ae66",
+ "files": {
+  "ottawa.json": "5ad3ba051deebed0f70f74712f73436824adc6f9deb8300de96ac293f1bdd347",
+  "built/buildings.pack": "b4922025e17bf4960fd83a8af7efeeb12f8f198fa5fbd3becdddc6f3d5a032b4",
+  "built/decks.bin": "14dc702e1ef5e0daa7809d467cffe653cf6d1ce168a931890dfd2899a598b358",
+  "built/fronts.json": "9cb1939deaa00c4fe5443b0854c1b25a4601ad50d1832e34a6f84bb4027da210",
+  "built/ground.bin": "3af190a7e9bc5723c809855919546bfbd253fed4d5c05399ecb61e398551fe37",
+  "built/ground.pack": "03cc6baddd98365e3c555762b8d69979b06b13b8af6d673ca56d3c83f2d42c30",
+  "built/ice.js": "3385e5508512278395519b32a839617c8ac77a462030dbf9d00834912bbb561f",
+  "built/lines.json": "7b46bc2be02db7c08aa62f6b6acdda03930cf9ea76c30b965ffa7b16fcae33a4",
+  "built/slabs.json": "55cf8e36b21f61487e195fe88a3007602448480915ac35dac46db127f29a693b",
+  "built/streets.pack": "a7377a4504f1fab8462fa5853de2a460c0b94fcfd8991173d09f9a30bf44a210"
+ }
+}
