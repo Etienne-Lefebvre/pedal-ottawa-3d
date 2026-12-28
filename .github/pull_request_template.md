@@ -16,7 +16,7 @@
 
 ## Checklist
 
-- [ ] I looked at it in the ride on my computer, or it only shows after the map is rebuilt
+- [ ] I looked at it in the ride on my computer (walls: `npm run walls`), or it only shows after the map is rebuilt
 - [ ] The map needs a rebuild: yes / no
 - [ ] New texts are in English and French (say so if no French speaker has read them)
 - [ ] `next/data/` isn't part of this pull request

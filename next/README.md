@@ -44,7 +44,7 @@ node next/tools/french.mjs                          # next/data/french.json, the
 
 Metres: x east, z south, origin and axes as in the first ride. Heights are above the street at Laurier and Elgin.
 
-After changing `js/seen-walls.js`, `js/seen-houses.js`, `js/heritage-houses.js` or `js/look.js`, `split.mjs` alone is enough (15 seconds). After changing `js/known-walls.js` or one of these tools, run the build again from the step that reads it, then `npm test`.
+After changing `js/seen-walls.js`, `js/seen-houses.js`, `js/heritage-houses.js` or `js/look.js`, `split.mjs` alone is enough (15 seconds). Whoever hasn't built the map uses `npm run walls` instead: it fetches what `split.mjs` reads (48 MB, `next/fetch-map-data.mjs`), builds into `tools/data/cache/my-map/` and starts the ride on it. `node next/tools/pack-map-data.mjs <folder>` makes that download anew, after every build that changes more than walls. After changing `js/known-walls.js` or one of these tools, run the build again from the step that reads it, then `npm test`.
 
 `OTTAWA_MAP=small` in front of any of these builds the centre alone from the first ride's data (`js/ottawa-geodata.js`), for a quick try. `split.mjs <folder>` writes elsewhere, and `OTTAWA_DATA=<folder> node next/serve.mjs` rides on that map without touching `next/data`.
 

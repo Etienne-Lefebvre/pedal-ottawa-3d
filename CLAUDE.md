@@ -15,10 +15,10 @@ Look at `git remote -v`. If `origin` is `Etienne-Lefebvre/pedal-ottawa-3d`, you 
 - `CONTRIBUTING.md` is their guide. Explain each step in plain words, and ask before installing anything.
 - Before the first commit, set this repo's `user.name` and `user.email` to their own GitHub name and no-reply address: `gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"'`. Never use the owner's.
 - Start each change on a new branch from the newest `upstream/main`, with one subject per branch. If the remote `upstream` is missing, add `https://github.com/Etienne-Lefebvre/pedal-ottawa-3d`.
-- Without the source data in `tools/data/cache/wide/` the map can't be rebuilt. Texts, models (`js/landmark-*.js`, `js/more-churches.js`) and everything in `next/src/` show at once. Walls (`js/seen-walls.js`), streets, paths and bridges show only after the owner's rebuild: say so to the contributor, and in the pull request.
+- Without the source data in `tools/data/cache/wide/` the map can't be rebuilt. Texts, models (`js/landmark-*.js`, `js/more-churches.js`) and everything in `next/src/` show at once. Walls (`js/seen-walls.js`, `js/seen-houses.js`, `js/heritage-houses.js`, `js/look.js`) show with `npm run walls [port]`: it fetches 48 MB from this repository's releases, builds a map in `tools/data/cache/my-map/` and serves it, without touching `next/data/`. It keeps running, so start it in the background, and again after each change. Streets, paths, bridges and `js/known-walls.js` show only after the owner's rebuild: say so to the contributor, and in the pull request.
 - Never commit `next/data/` or anything from `tools/data/cache/`. Leave `.github/`, the licences and "Current scope" alone, unless the change is about them.
 - The rules at the end of this file hold for contributors too: sources, licences, both languages, no Street View, nothing invented.
-- Run `npm test` before a pull request. Tests that need the source data are skipped. Pictures: `node next/look.mjs <folder outside the project> name=x,z,compass` (needs Google Chrome). Ask them to ride there and look.
+- Run `npm test` before a pull request. Tests that need the source data are skipped. Pictures: `node next/look.mjs <folder outside the project> name=x,z,compass` (needs Google Chrome; for walls set `OTTAWA_DATA=tools/data/cache/my-map`). Ask them to ride there and look.
 - Push to `origin` and open the pull request only once they say so: `gh pr create --repo Etienne-Lefebvre/pedal-ottawa-3d --base main`, with the headings of `.github/pull_request_template.md`. Show them the text first.
 
 ## Current scope
@@ -32,7 +32,7 @@ Open:
 - **The blocked lane beside RCGT Park, steps between paths and bridges, Somerset Street's false dip**: repaired on 27 December 2026 at the user's request, published on 28 December with the user's OK.
 - **Booth Street's ramp north of Pimisi station**: repaired on 28 December 2026 at the user's request, published the same day with the user's OK.
 - **Published** on 25 December 2026, with the user's OK: the new ride with the larger map is the start page for every device, https://etienne-lefebvre.github.io/pedal-ottawa-3d/, and the first ride is at `first/`. The same day the user renamed the project from Slop Ottawa to Pedal Ottawa 3D, in both languages. The archived ride, the folder on the user's computer and the key of the saved progress (`SAVED` in `src/lang.js`) keep the old name. The larger map hasn't been tried on a real phone yet.
-- **Contributions.** On 28 December 2026 the user asked for a guide, so that beginners can send in pull requests: `CONTRIBUTING.md`. The map's source data isn't on GitHub, so the owner's computer does every rebuild.
+- **Contributions.** On 28 December 2026 the user asked for a guide, so that beginners can send in pull requests: `CONTRIBUTING.md`. The map's source data isn't on GitHub, so the owner's computer does every rebuild. At the user's request, what the walls need is attached to a release: `npm run walls` (`next/try-walls.mjs`, `next/fetch-map-data.mjs`).
 - **iPhone.** The first ride loses the display on a friend's iPhone 15 Pro. Nobody has tried the new one on an iPhone, a Mac or a weaker computer.
 - **Bank and Lisgar.** The user hasn't said whether the buildings there look right. `OTTAWA_PORT.md` lists which walls are still a guess.
 - **French.** The user hasn't read it over yet.
@@ -92,6 +92,7 @@ python -m venv .venv && .venv/Scripts/python.exe -m pip install -r tools/require
 - Read all changed files before running anything: a contribution's code runs on the owner's computer. Look closely at `package.json`, `package-lock.json`, `tools/`, `tests/` and `.github/`.
 - Check facts and licences against the rules below. Merging, commenting and closing need the user's OK.
 - After a merge, bring `main` into `next`. If the map needs it, rebuild and run the checks, and publish only once the user says so.
+- After a build of the map from `gather.mjs`, `build_map.py`, `ice.mjs` or `ground.mjs` on, contributors need the new data: `node next/tools/pack-map-data.mjs <folder>` packs them, writes `next/map-data.json` and prints the command for the release. `tests/map-data.test.mjs` fails until it's packed. Make the release, with the user's OK, before pushing that file. After `split.mjs` alone nothing is needed.
 
 ## Coordinates
 

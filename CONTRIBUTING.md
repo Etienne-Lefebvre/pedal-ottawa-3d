@@ -19,6 +19,7 @@ cd pedal-ottawa-3d
 npm install
 node next/fetch-engine.mjs
 npm run serve      # http://127.0.0.1:8777/
+npm run walls      # the same, after changing the walls of a building
 npm test
 ```
 
@@ -133,16 +134,19 @@ You do this yourself, once, in a window for typing commands:
 | **Texts and translations** | "The French name of this sight is wrong. It should be …" | Right away |
 | **A landmark, modelled by hand** | "Build a model of this statue after my photos. It stands at …" | Right away. If it replaces an ordinary building, that building stays until the map is rebuilt |
 | **How the ride works or looks** | "On my phone, this button is too small." | Right away |
-| **The walls of a building** | "The building at 123 Example Street is red brick with six storeys, not concrete. Here's my photo." | After the map is rebuilt |
+| **The walls of a building** | "The building at 123 Example Street is red brick with six storeys, not concrete. Here's my photo." | After `npm run walls`, about half a minute |
 | **A street, path, bike lane or bridge** | "This bike lane has a concrete curb, not posts." | After the map is rebuilt |
 | **A new part of the city** | [Open an issue](https://github.com/Etienne-Lefebvre/pedal-ottawa-3d/issues/new) first and say which area | After the map is rebuilt |
 
+- **To see changed walls,** ask Claude: "Show me the building with `npm run walls`." The first time, this downloads 48 MB of map data by itself.
 - **Streets and paths come from [OpenStreetMap](https://www.openstreetmap.org).** If something is wrong there too, please correct it there. The ride takes it over the next time its map data is downloaded, and everyone else who uses OpenStreetMap gains as well.
 - **A new part of the city is a big job.** The outline of the map is in `js/ottawa-area.js`, but everything inside it has to be downloaded, built and checked. Talk about it in an issue before you start. You can already help by collecting photos and building models of the landmarks there.
 
 ### Why some changes show up later
 
 The finished map in `next/data/` isn't written by hand. Programs build it from about 700 MB of source data that isn't in this repository. You change the description, for example the line for a building, and the owner rebuilds the map after accepting your change.
+
+For walls, a smaller part of the data is enough, and `npm run walls` gets it for you. It builds a map for your eyes only and leaves `next/data/` as it is. Streets, paths, bridges and new parts of the city need all of the source data, so you'll see those once the owner has rebuilt the map.
 
 So **please leave `next/data/` out of your pull request.** Every rebuild changes hundreds of files there, and two rebuilt maps can't be combined. Just say in your pull request that the map needs a rebuild.
 
@@ -209,6 +213,7 @@ and start a new branch. This time I'd like to …
 | "Permission denied" or "403" when pushing | Tell Claude: "Push to my fork (origin), not to upstream" |
 | Seven tests with "Overpass" in their name fail | That's known on Windows and isn't your fault |
 | Some tests are skipped | They need the source data of the map. That's fine |
+| `npm run walls` says that a ride is already running | Tell Claude: "Stop the ride that is running, then start `npm run walls`" |
 | The ride is slow | Choose **Medium** or **Low** under Graphics in the menu |
 | "Address already in use" or `EADDRINUSE` | The ride is already running. Open http://127.0.0.1:8777/ |
 | GitHub says your branch has conflicts | Tell Claude: "Bring the newest main from upstream into my branch and solve the conflicts. Explain what you decide" |
