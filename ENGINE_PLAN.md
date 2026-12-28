@@ -465,7 +465,7 @@ Asked for on 28 December 2026. Published the same day with the user's OK.
 
 ### 28 December 2026: a lighter start for iPhones and iPads
 
-Asked for on 28 December 2026, after a friend of the user wrote that the ride opens neither on their iPhone nor on their iPad (Safari, version 27.03), with "an error with the GitHub page". The exact message isn't known, so the cause isn't proven. Two things fit:
+Asked for on 28 December 2026, after a friend of the user wrote that the ride opens neither on their iPhone nor on their iPad (Safari, version 27.03), with "an error with the GitHub page". Published the same day with the user's OK. The exact message isn't known, so the cause isn't proven. Two things fit:
 
 - **Memory.** At an iPhone's settings the ride held up to 1,095 MB while loading, 756 of them on the graphics card. Safari stops a page that takes too much, and after a few tries it shows its own error.
 - **A setting that was left behind.** The first ride had the same trouble on an iPhone 15 Pro. Part of its fix was to say which corner of a triangle gives the values that are the same all over it, because Safari can lose the graphics card otherwise ([286297](https://bugs.webkit.org/show_bug.cgi?id=286297)). The user remembers that the fix worked. The engine of Boris Bikes doesn't have this setting, and it wasn't carried over. The other part, WebGL instead of WebGPU, holds here anyway.
