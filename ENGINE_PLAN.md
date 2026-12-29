@@ -547,6 +547,33 @@ Asked for on 28 December 2026: "on the map can you label the streets, so that it
 - **Round map:** short names of the streets around you ("Bank", "Elgin"), and Highway 417 as a green band.
 - Names come from OpenStreetMap, in English or French like the rest. They are shortened as maps do it: St, Ave, av., boul.
 
+### 28 December 2026: Calmer sound
+
+Asked for on 28 December 2026: "I feel like the audio is too busy, it has too many sounds at the same time and it sounds too chaotic. The sounds should be quieter and more bike like. It sounds a bit like a motorcycle right now."
+
+**Why it sounded like a motorcycle:** the tyres rumbled around 200 Hz, and their pitch climbed with the speed, as an engine's does. A deep roar of wind and a drone of far-off engines came on top. 36 % of the bike's own sound lay below 300 Hz.
+
+**Why it was chaotic:** about ten cars and buses sounded at once, and footsteps, birds, glasses, laughter and horns each ran on a clock of their own: over 100 footsteps in ten seconds on Bank Street.
+
+**Now:**
+
+- **The bike:** a soft hiss of thin tyres, the whirr of the chain, and the clicks of the freewheel when you let it roll. Nothing deep, and the pitch hardly changes with the speed.
+- **Motors:** only the nearest three, far quieter, and they no longer rev up.
+- **Single sounds** (birds, horns, glasses, laughter) come one after the other, with at least four seconds between them. No footsteps while riding.
+- **Everything else** (wind, rain, leaves, river, crowd, trains, sirens, bumps, brakes, bell) is quieter.
+
+Measured with `node next/sound.mjs`, in LUFS (10 less sounds about half as loud):
+
+| | Before | Now |
+|---|---|---|
+| Bank Street | -27, 10 motors at once | -35, 3 motors |
+| Along the canal | -27 | -35 |
+| Letting it roll | -28 | -35 |
+| Standing at Laurier and Elgin | -30 | -42 |
+| Bank Street in the rain | -25 | -31 |
+
+How it sounds can only be judged by listening: the user has to say.
+
 ## What changes in the way we work
 
 - **Two versions side by side.** The new one gets its own branch and folder (`next/`) in the same repository, and its own local address.
