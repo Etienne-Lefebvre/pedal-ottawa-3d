@@ -7,7 +7,7 @@ import { deckAt, rimsOf } from './deck.js';
 /** A colour as photographs show it, for the models' shaders. */
 export const hex = h => [h >> 16 & 255, h >> 8 & 255, h & 255].map(v => (v / 255) ** 2.2);
 const paint = (h, rough = .62) => ({ kind: 'plain', color: hex(h), data: [rough, .2, 0, 0] });
-export const STEEL = { grey: paint(0x7f847c), rust: paint(0x4b3029, .8), green: paint(0x6f9f93), white: paint(0xdcdedb), black: paint(0x2b2f33), blue: paint(0x8fa3a8), laurier: paint(0x6d8872), pale: paint(0xb4b7b0), dark: paint(0x3d4246), forest: paint(0x4f6c62) };
+export const STEEL = { grey: paint(0x7f847c), rust: paint(0x43322a, .85), green: paint(0x6f9f93), white: paint(0xdcdedb), black: paint(0x2b2f33), blue: paint(0x8fa3a8), laurier: paint(0x6d8872), pale: paint(0xb4b7b0), dark: paint(0x3d4246), forest: paint(0x4f6c62) };
 export const ROCK = { kind: 'stone', color: hex(0x8f8778), data: [.55, 1.25, 0, .3] }, CONCRETE = { kind: 'plain', color: hex(0xa9a69c), data: [.92, 0, 0, 0] }, PALE = { kind: 'plain', color: hex(0xc4c1b6), data: [.92, 0, 0, 0] }, RUBBLE = { kind: 'stone', color: hex(0x8b7f6c), data: [.3, .52, 0, -.55] }, CUT = { kind: 'stone', color: hex(0xaaa79d), data: [.6, 1.3, 0, .8] };
 export const LIGHT = { kind: 'lamp', color: [1, .95, .84] };
 const lerp = (a, b, t) => a + (b - a) * t, val = (v, s) => typeof v === 'function' ? v(s) : v;

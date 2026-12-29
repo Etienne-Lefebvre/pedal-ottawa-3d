@@ -6,7 +6,7 @@
 //   edge   concrete, pale, stone or steel; `rust` under a deck of steel
 export const LOOKS = [
   { id: 'alexandra', at: [-900, -1034], line: [[-1189.2, -1189.7], [-681.5, -919.8]], thick: .35, curb: .12, wide: .2, edge: 0x7f847c, rail: ['bars', 0x8b908a, 1.15, 2.4, .08] },
-  { id: 'commandaN', at: [-2845, 298], line: [[-2921.5, 122.5], [-2766.3, 479.6]], thick: .3, curb: .1, wide: .15, edge: 0x54382d, rail: ['cables', 0x9aa0a0, 1.2, 1.8, .07] },
+  { id: 'commandaN', at: [-2845, 298], line: [[-2921.5, 122.5], [-2766.3, 479.6]], thick: .3, curb: .1, wide: .15, edge: 0x4a382f, rail: ['cables', 0x9aa0a0, 1.2, 1.8, .07] },
   { id: 'chaudiere', at: [-1995, -85], line: [[-2059.3, -233.2], [-2053.6, -223.7], [-2020.4, -138.5], [-2003.1, -95.4], [-1961.7, -9.1], [-1958.4, -1.2]], thick: .4, curb: .5, wide: .35, edge: 'concrete', rail: ['tubes', 0x9aa0a0, 1.15, 2.4, .1] },
   { id: 'mintoE', at: [158, -2130], line: [[173.3, -2142.9], [142.2, -2118.2]], thick: .35, curb: .12, wide: .2, edge: 0xc9ccc8, rail: ['lattice', 0xd2d5d2, 1.15, 2.4, .08] },
   { id: 'mintoM', at: [89, -2073], line: [[119.8, -2099.5], [56.6, -2049.3]], thick: .35, curb: .12, wide: .2, edge: 0xc9ccc8, rail: ['lattice', 0xd2d5d2, 1.15, 2.4, .08] },
@@ -34,7 +34,7 @@ export const LOOKS = [
   { id: 'montcalm', at: [-2669.7, -983.1], line: [[-2687.6, -991.3], [-2651.8, -975]], thick: .35, curb: .25, wide: .35, edge: 'pale', rail: ['crossed', 0x3b4749, 1.15, 2.6, .16] },
   { at: [-653, 5014.4], thick: .42, curb: .15, wide: .3, edge: 'pale', girders: 1, rail: ['bars', 0xdadcd8, 1.2, 1.9, .12] }, // Heron Road, the two bridges beside each other
   { at: [-656.6, 5044.4], thick: .42, curb: .15, wide: .3, edge: 'pale', girders: 1, rail: ['bars', 0xdadcd8, 1.2, 1.9, .12] },
-  { id: 'commandaS', at: [-2580, 905], line: [[-2643.4, 759.7], [-2517.9, 1048.4]], thick: .3, curb: .1, wide: .15, edge: 0x54382d, rail: ['cables', 0x9aa0a0, 1.2, 1.8, .07] },
+  { id: 'commandaS', at: [-2580, 905], line: [[-2643.4, 759.7], [-2517.9, 1048.4]], thick: .3, curb: .1, wide: .15, edge: 0x4a382f, rail: ['cables', 0x9aa0a0, 1.2, 1.8, .07] },
 ];
 /** The plain look: a thin edge of concrete over girders, with a railing of upright bars */
 export const PLAIN = { thick: .42, curb: .32, wide: .3, edge: 'concrete', girders: 1, rail: ['bars', 0x4a5053, 1.1, 2.4, .07] };
