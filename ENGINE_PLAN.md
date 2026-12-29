@@ -501,6 +501,10 @@ Asked for on 28 December 2026: "It should look like it does in real life. For mo
 
 **What is assumed:** how many cars there are and how fast they drive, which exits they take, how the signs are laid out, where steel rails stand instead of concrete, the barriers where a street ends beside the lanes and the survey shows nothing, and the look of the barriers' joints. The pictures behind the rest are in `tools/data/landmark-photos.md`.
 
+**Checked:** all bike paths ridden, eight places watched for 90 seconds each (no car touches another, none gets stuck), and as fast as before: 88 pictures a second at Bronson Avenue, 84 before (`next/measure.mjs`, places `highway` and `kent`). Not tried on a phone yet.
+
+**What still isn't right:** the ground's grid of 4 m shows as gentle waves in the lanes and the barrier where the bank is steep, for example beside Young Street.
+
 **Not changed:** the highways of Gatineau. They only got the new lines.
 
 **Found on the way:** cars no longer stopped the bike when one rode into them. The check compared a value that was never set (`hit` in `next/src/traffic.js`).
