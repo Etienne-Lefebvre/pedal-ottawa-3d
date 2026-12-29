@@ -12,6 +12,8 @@ import { setLanes } from './pavement.js';
 
 const SIZE = 512, STEEL = 0x7d8386, ZINC = 0x989e9f, BACK = 0x6d7376, key = (x, z) => Math.floor(x / SIZE) + '_' + Math.floor(z / SIZE);
 let D = null, cells = null;
+/** The middle of the lanes towards the east, for the city map: [x, z, …] */
+export const course = () => D?.main.east.p;
 export const openHighway = () => openPack('./data/highway.z').then(p => { D = p.head; setLanes(D); sortOut(); }).catch(e => console.warn('no highway', e));
 /** The lanes and the ramps, for the cars: null without the highway. */
 export const lanes = () => D;

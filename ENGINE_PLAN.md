@@ -538,6 +538,15 @@ Asked for on 28 December 2026: "can you make the bridges look more realistic. No
 
 **What still isn't right:** the bank under the eastern end of Cummings Bridge lies higher than the real one, so its last arch is half buried.
 
+### 28 December 2026: Street names on the maps
+
+Asked for on 28 December 2026: "on the map can you label the streets, so that it's easy to orient yourself"
+
+- **City map:** every street's name is written along the street and follows its curves. Main streets come first, side streets as one zooms in. Highway 417 is green like its signs. A name never covers a place sign, a sight or another name.
+- **Where you are:** a red arrow shows your place and the way you look. This wasn't asked for, but the city map had no such mark.
+- **Round map:** short names of the streets around you ("Bank", "Elgin"), and Highway 417 as a green band.
+- Names come from OpenStreetMap, in English or French like the rest. They are shortened as maps do it: St, Ave, av., boul.
+
 ## What changes in the way we work
 
 - **Two versions side by side.** The new one gets its own branch and folder (`next/`) in the same repository, and its own local address.

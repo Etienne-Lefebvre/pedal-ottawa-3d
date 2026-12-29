@@ -5,7 +5,7 @@
 .load h1 { background: #004b8d; color: #fff; border: 4px solid #fff; border-radius: 12px; outline: 6px solid #004b8d }
 .load h1 span { color: #cfe2f4 }
 .goal b::first-letter { text-transform: uppercase }
-.map > button { border-radius: 4px }
+.map > button { border-radius: 4px } .map .me { position: absolute; left: -20px; top: -22px; width: 40px; height: 44px; z-index: 2; pointer-events: none } .map .me svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 1px 3px #0009) } .map .me path { fill: #c8102e; stroke: #fff; stroke-width: 3; stroke-linejoin: round }
 .album button { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch }
 .shot { display: block; width: min(420px, 100%); aspect-ratio: 4 / 3; object-fit: cover; margin: 6px 0 0 }
 .src { font-size: 13px; color: #55524a } .sights .src a { font-weight: 500 }

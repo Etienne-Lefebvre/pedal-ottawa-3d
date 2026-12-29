@@ -11,7 +11,7 @@ import { Streets, lightState } from './streets.js';
 import { Props } from './props.js';
 import { Bike } from './bike.js';
 import { Traffic } from './traffic.js';
-import { openWires } from './wires.js'; import { atLimit, openHighway } from './highway.js'; import { Trains, openTrains, waiting as onPlatforms } from './trains.js';
+import { openWires } from './wires.js'; import { atLimit, course, openHighway } from './highway.js'; import { Trains, openTrains, waiting as onPlatforms } from './trains.js';
 import { Parking } from './parking.js';
 import { city as city_ } from './clock.js';
 import FIRST from './first.js'; import { Sound } from './audio.js'; import { startStone } from './road/stone.js';
@@ -93,7 +93,7 @@ async function boot() {
   props = new Props(sp, scene, T, streets, world); await props.build(step(tr('Planting the trees', 'On plante les arbres'))); await Promise.all([openTrains(), openWires(), openHighway()]); trains = new Trains(scene); dressRoads(ground, { renderer, camera, finish, streets, props, gp, sp, T, scene, blocks }); props.green.bake(renderer); const parking = new Parking(streets, scene, T); parking.lay(sp.head.rows); await parking.build(async f => { if (!await f.load()) return null; world.fleets.push(f); return f; });
   traffic = new Traffic(scene, streets); await traffic.load(step(tr('Starting the cars', 'On démarre les voitures'))); traffic.people.cam = camera; traffic.people.crossings(ground.cross); life = await new Life(scene, streets, world, props).build(step(tr('Feeding the pigeons', 'On nourrit les pigeons'))); await bike.load(); for (const o of [bike.root, bike.hero?.root]) o?.traverse(q => { for (const m of matsOf(q)) if (m.defines) m.defines.NO_SNOW = ''; }); /* no snow on whoever rides */
   game = new Game({ scene, ui, bike, streets, traffic, world, life, sound, season, bounds: ground.bounds }); ui.build(streets); { const p = new Path2D(); for (const k of ['river']) { const v = gp.get(k + '.v'), ix = gp.get(k + '.i'); for (let i = 0; i < ix.length; i += 3) { p.moveTo(v[ix[i] * 2], v[ix[i] * 2 + 1]); p.lineTo(v[ix[i + 1] * 2], v[ix[i + 1] * 2 + 1]); p.lineTo(v[ix[i + 2] * 2], v[ix[i + 2] * 2 + 1]); } /* without closePath, which takes seconds here */ } ui.water = p; }
-  roads = roadMap(); A.quality(ui.saved.quality); A.weather(); sound.volume(ui.saved.vol); traffic.density = +ui.saved.city * q.cars * SOME; addEventListener('resize', () => quality(quality.k)); sky.raise({ lamps: props.lit, trees: props.treeGrid, streets }); sky.cars = traffic;
+  roads = roadMap(); ui.chart(course()); A.quality(ui.saved.quality); A.weather(); sound.volume(ui.saved.vol); traffic.density = +ui.saved.city * q.cars * SOME; addEventListener('resize', () => quality(quality.k)); sky.raise({ lamps: props.lit, trees: props.treeGrid, streets }); sky.cars = traffic;
   // the blocks round the start; those further off are built while one rides
   blocks.w = { ground, city, streets, props, sky }; blocks.tell(b => { traffic.trails.add(b.s); parking.lots(b.s.get('stalls'), b.s.get('stallid')); traffic.people.town(b.L); traffic.people.stand(onPlatforms(b)); traffic.people.shops(b.b); game.houses(b.b); sound.houses(b.b); }); const S0 = STARTS[0], at = /[?&]at=([-\d.]+),([-\d.]+),([-\d.]+)/.exec(location.search)?.slice(1).map(Number) || [S0.x, S0.z]; // ?at=x,z,compass starts anywhere
   const far = new Far(scene, blocks).load(wait);
