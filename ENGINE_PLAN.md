@@ -513,12 +513,12 @@ Asked for on 28 December 2026: "It should look like it does in real life. For mo
 
 Asked for on 28 December 2026: "can you make the bridges look more realistic. None of the current bridges resemble the real ones"
 
-**The faults:** every bridge was the same thick slab with a wall along each edge, on square blocks. The steel of the Alexandra, Chief William Commanda, Chaudière and Minto bridges was missing, and so were all arches. Long bridges ran in one straight line from end to end, because OpenStreetMap has no heights between them.
+**The faults:** nearly every bridge was the same thick slab with the same dark railing, on rectangular blocks. The steel of the Alexandra, Chief William Commanda, Chaudière and Minto bridges was missing, and so were all arches. Long bridges ran in one straight line from end to end, because OpenStreetMap has no heights between them.
 
 **Now:**
 
 - **22 bridges have a model of their own** (`next/src/bridges.js`): Alexandra, Macdonald-Cartier, Chief William Commanda, Chaudière, Portage, Champlain, Lemieux Island, Plaza, Mackenzie King, Laurier, Pretoria, Bank Street, Flora, O'Connor Street at Patterson Creek, Pooley's, Minto, Cummings, Adàwe, George McIlraith (Smyth Road), Billings, George Dunbar (Bronson Avenue) and Rue Montcalm.
-- **Every bridge has a thinner deck** on girders, a curb and a railing you can see through. The known ones have the kind of railing in their photographs: lattice, cables, mesh, crossed bars, panels, balusters or stone (`next/src/bridge-looks.js`, `next/src/railing.js`). Heron Road has its white railing.
+- **Thinner decks** on girders. The known bridges have the kind of railing in their photographs: lattice, cables, mesh, crossed bars, panels, balusters or stone (`next/src/bridge-looks.js`, `next/src/railing.js`). Heron Road has its white railing.
 - **Slopes.** 34 streets on long bridges climb and fall as the survey shows (`tools/deck-profiles.py`).
 - **Lanes between trusses.** The lanes and the boardwalk of the Alexandra Bridge and Union Street's bridge moved by a metre at most, so that they fit between the steel.
 - **Piers** of the known bridges stand in no street and in no bike path below. `tests/next-bridges.test.mjs` checks the streets, and that nothing hangs into a lane above.
@@ -533,6 +533,8 @@ Asked for on 28 December 2026: "can you make the bridges look more realistic. No
 - where the piers stand on the Macdonald-Cartier, Portage, Champlain, Lemieux Island, Smyth Road, Bronson Avenue and Billings bridges, and the columns below Mackenzie King. Their number and spacing follow the photographs where one shows them;
 - which two of Pretoria Bridge's four towers carry the rooms;
 - everything below these bridges, for which I found no free photograph: St. Patrick Street, Somerset Street, Sussex Drive, Booth Street, Max Keeping, Pìdàban and Jackie Holzman. They have the plain look: girders, round columns and a railing of upright bars.
+
+**Checked:** every street, bike path and bridge ridden, over and under, with the same results as before; skating, buses and deliveries; pictures by day, at night, in winter and in the lighter mode for phones. Nearly as fast as before: 85 pictures a second in front of the Minto Bridges (89 before), 73 at Laurier Avenue Bridge (74), 77 at Bank Street Bridge (75). Not tried on a phone yet.
 
 **What still isn't right:** the bank under the eastern end of Cummings Bridge lies higher than the real one, so its last arch is half buried.
 
