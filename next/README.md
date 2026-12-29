@@ -99,6 +99,7 @@ node next/check-highway.mjs   # the traffic of Highway 417 at a few places: does
 node next/check-skate.mjs     # skates the canal both ways, uses every stair, and watches the other skaters
 node next/check-game.mjs      # finds and photographs every sight, rides every delivery
 node next/measure.mjs "" high,medium,low all    # pictures a second at fixed places
+node next/sound.mjs <folder> [scene …]          # records rides as .wav files, and says how loud the bike, the motors and the town are
 node next/memory.mjs          # what fills the graphics memory
 node next/load-profile.mjs    # what the time goes into while the ride loads
 node next/check-start.mjs     # starts that fail: pretends to be an iPhone, takes the graphics card away again and again, and checks what the page does
@@ -170,4 +171,5 @@ node next/serve.mjs 8780 <folder>     # looks at it at http://127.0.0.1:8780/
 - **Two languages.** `src/lang.js`: `tr('Map', 'Carte')` for a text, `named(o)` for something with `name` and `fr`, `place(n)` for a street or district (`data/french.json`, written by `tools/french.mjs`). New text needs both.
 - **The display** is `src/ui.js`. Its style is the engine's `src/style.css`, with our colours and additions in `src/ottawa.css`.
 - **Street names on the maps** are placed by `src/map-names.js` and drawn by `src/ui.js`. A street's pieces are joined into rows, and a name keeps to fixed places on its row, so it moves with the map. Main streets choose first; `LEAST` says from which scale on the smaller ones show. The round map uses the same code with short names (`core`). `tests/next-map-names.test.mjs` checks that names lie on their streets and not on each other.
+- **Sound.** Every sound is worked out in code (`src/sound/cook.js`). `src/sound/ears.js` decides what is heard and how loud: the bike first (tyres, chain, the clicks of the freewheel), then at most three motors nearby and two other things. Single sounds, such as a bird or a horn, share one pause, so they never pile up. What the bike does grows louder with the speed but hardly higher, and has nothing deep in it: that is what an engine does. `tests/next-sound.test.mjs` checks this.
 - **Under a terrace** the ground is drawn lower than the game thinks (`dip` in `src/land.js`), so that no grass comes out through the arches.
