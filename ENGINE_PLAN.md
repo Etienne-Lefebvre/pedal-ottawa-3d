@@ -482,6 +482,29 @@ Asked for on 28 December 2026, after a friend of the user wrote that the ride op
 
 **Not much lighter yet:** the lightest level saves only about 40 MB more. The rest is the map itself, the people and the shapes near the rider.
 
+### 28 December 2026: Highway 417
+
+Asked for on 28 December 2026: "It should look like it does in real life. For most of the section in the map it's an overpass highway. It should have cars going on it, with clear exit and entry ramps."
+
+**The faults:** each direction was drawn as a street, with its bridges as thin ribbons over a ground that dipped between them. The survey takes much of the highway's bank for a bridge and leaves it out of its ground. There were no barriers, no signs and no cars.
+
+**Now:**
+
+- **The bank** is back in the ground, as high as the survey's surface, with even slopes (`banks` in `tools/build-wide-ground.py`).
+- **Lanes.** As many as OpenStreetMap says at each point, 3.65 m wide, beginning at the barrier the survey shows in the middle. 35 ramps leave from the outermost lane or join it, with the lines a ramp has in Ontario (`next/tools/highway.py`).
+- **Where a street runs right below the edge of the lanes** there is no room for a bank. There the road stands on a wall: 6 stretches, 611 m, at Chamberlain Avenue and Catherine Street for example. Where the gap is wider, the ground falls evenly from the lanes to the street. Beside Young Street, which lies 4 m above the lanes, it rises evenly. Riverside Drive's bridges over the 417 start a few metres earlier, because the ramps pass right below their ends (`BESIDE` in `next/tools/build_map.py`).
+- **Bridges** over the streets, with concrete parapets. The barrier in the middle and the walls along the sides stand where the survey shows them, 3.9 km of them noise walls.
+- **23 frames with 28 green signs.** The frames stand where the survey shows them. The signs give the exits' numbers and names from OpenStreetMap.
+- **Cars, vans, trucks and semi-trailers** (`next/src/freeway.js`). They keep their distance, change lanes, leave by the ramps, wait at the lights below and come up again. They exist within 430 m of the rider, fewer at night.
+- **In winter** it is ploughed from edge to edge.
+- **No bikes.** The rider can't get onto the ramps. Whoever tries reads "No bikes on the 417". Streets that pass below stay open (`tests/next-highway.test.mjs`).
+
+**What is assumed:** how many cars there are and how fast they drive, which exits they take, how the signs are laid out, where steel rails stand instead of concrete, the barriers where a street ends beside the lanes and the survey shows nothing, and the look of the barriers' joints. The pictures behind the rest are in `tools/data/landmark-photos.md`.
+
+**Not changed:** the highways of Gatineau. They only got the new lines.
+
+**Found on the way:** cars no longer stopped the bike when one rode into them. The check compared a value that was never set (`hit` in `next/src/traffic.js`).
+
 ## What changes in the way we work
 
 - **Two versions side by side.** The new one gets its own branch and folder (`next/`) in the same repository, and its own local address.

@@ -516,3 +516,14 @@ For the models of 26 December 2026 (`js/landmark-stations.js`), looked at beside
 - [Centennial Flame on the Parliament Hill 2016](https://commons.wikimedia.org/wiki/File:Centennial_Flame_on_the_Parliament_Hill_2016.jpg), Samuel Mudrík, CC BY-SA 4.0
 - [Eternal flame, Ottawa (20130902-DSC04283)](https://commons.wikimedia.org/wiki/File:Eternal_flame,_Ottawa_(20130902-DSC04283).jpg), Matti Blume, CC BY-SA 4.0
 - [Ontario Shield of Arms Centennial Flame](https://commons.wikimedia.org/wiki/File:Ontario_Shield_of_Arms_Centennial_Flame.jpg), EgorovaSvetlana, CC BY-SA 4.0
+### Highway 417 (the Queensway)
+
+Barriers, frames, signs, noise walls, masts and the lines on the lanes. Only looked at; no picture is in the project.
+
+- [Queensway east of Riverside Drive Ottawa](https://commons.wikimedia.org/wiki/File:Queensway_east_of_Riverside_Drive_Ottawa.jpg), public domain
+- Ontario Highway 417, Ottawa, Ontario, six pictures of 2016, Ken Lund, CC BY-SA 2.0: [1](https://commons.wikimedia.org/wiki/File:Ontario_Highway_417,_Ottawa,_Ontario_(30067195415).jpg), [2](https://commons.wikimedia.org/wiki/File:Ontario_Highway_417,_Ottawa,_Ontario_(29440348863).jpg), [3](https://commons.wikimedia.org/wiki/File:Ontario_Highway_417,_Ottawa,_Ontario_(30067199445).jpg), [4](https://commons.wikimedia.org/wiki/File:Ontario_Highway_417,_Ottawa,_Ontario_(30035590026).jpg), [5](https://commons.wikimedia.org/wiki/File:Ontario_Highway_417,_Ottawa,_Ontario_(29441810754).jpg), [6](https://commons.wikimedia.org/wiki/File:Ontario_Highway_417,_Ottawa,_Ontario_(30032748116).jpg)
+- Highway 417 in Ottawa, July 24 2025, four pictures, Dillan Payne, CC BY-SA 4.0: [1](https://commons.wikimedia.org/wiki/File:Highway_417_in_Ottawa,_July_24_2025_(01).jpg), [2](https://commons.wikimedia.org/wiki/File:Highway_417_in_Ottawa,_July_24_2025_(02).jpg), [3](https://commons.wikimedia.org/wiki/File:Highway_417_in_Ottawa,_July_24_2025_(03).jpg), [4](https://commons.wikimedia.org/wiki/File:Highway_417_in_Ottawa,_July_24_2025_(04).jpg)
+- [Perspective looking west on the Queensway from the Fisher Park catwalk](https://commons.wikimedia.org/wiki/File:Perspective_looking_west_on_the_Queensway_from_the_Fisher_Park_catwalk_(40950636622).jpg), Ross Dunn, CC BY-SA 2.0
+- [Heading west](https://commons.wikimedia.org/wiki/File:Heading_west_(14851520882).jpg), Michael Nugent, CC BY-SA 2.0
+- [The 417](https://commons.wikimedia.org/wiki/File:The_417_(16929728731).jpg) and [Lines 417](https://commons.wikimedia.org/wiki/File:Lines_417_(15981242950).jpg), Dave Doe, CC BY 2.0
+
