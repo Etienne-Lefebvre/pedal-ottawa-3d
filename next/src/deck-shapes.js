@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { U } from './data.js';
 import { land, lean, on } from './land.js';
-import { alongRims, opening, allDecks, footLines, need, passes, isBare, piers, rise, deckAt, within, RAIL, STEP } from './deck.js';
+import { alongRims, midway, opening, allDecks, footLines, need, passes, isBare, piers, rise, deckAt, within, RAIL, STEP } from './deck.js'; import { across } from './pavement.js';
 const FOOT = .32, WIDE = .3; // the concrete curb under a railing: how high above the deck, how wide
 
 /** Keeps the part of a shape where f(x, z) > 0, with everything attached to its corners. */
@@ -42,10 +42,10 @@ export const deckKit = (gp, noise) => { const concrete = masonry(noise), stone =
   // edges
   alongRims((d, a, b, o, ra, rb, s, len) => {
     const r = Math.max(ra, rb), { hard, iron } = L[d.n], ya = land(...a, 1), yb = land(...b, 1), n = [o[0], 0, o[1]], m = [-o[0], 0, -o[1]], low = Math.min(ra, rb), at = (p, y, i) => [p[0] - o[0] * i, y, p[1] - o[1] * i]; if (r < .02) return;
-    const open = passes(d, a, b, low), foot = open ? [ya - d.slab, yb - d.slab] : [ya - Math.max(ra, 0) - .3, yb - Math.max(rb, 0) - .3]; if (r <= STEP || r < 1 && opening(a, b)) { const up = r <= STEP ? .11 : 0; hard.quad(at(a, foot[0], 0), at(b, foot[1], 0), at(b, yb + up, 0), at(a, ya + up, 0), n, s); return; }
+    const open = passes(d, a, b, low), foot = open ? [ya - d.slab, yb - d.slab] : [ya - Math.max(ra, 0) - .3, yb - Math.max(rb, 0) - .3]; if (r <= STEP || r < 1 && !d.highway && opening(a, b) || d.highway && (midway(a, b) || opening(a, b) && across(a, b))) { const up = r <= STEP && !(d.highway && opening(a, b)) ? .11 : 0; hard.quad(at(a, foot[0], 0), at(b, foot[1], 0), at(b, yb + up, 0), at(a, ya + up, 0), n, s); return; }
     if (isBare(d, a, b)) { hard.quad(at(a, foot[0], 0), at(b, foot[1], 0), at(b, yb + .12, 0), at(a, ya + .12, 0), n, s); hard.quad(at(a, ya + .12, 0), at(b, yb + .12, 0), at(b, yb + .12, WIDE), at(a, ya + .12, WIDE), [0, 1, 0], s); return; }
-    const top = d.plaza ? RAIL : d.closed ? .8 : FOOT; hard.quad(at(a, foot[0], 0), at(b, foot[1], 0), at(b, yb + top, 0), at(a, ya + top, 0), n, s); hard.quad(at(a, ya + top, 0), at(b, yb + top, 0), at(b, yb + top, WIDE), at(a, ya + top, WIDE), [0, 1, 0], s); hard.quad(at(a, ya - .02, WIDE), at(b, yb - .02, WIDE), at(b, yb + top, WIDE), at(a, ya + top, WIDE), m, s);
-    if (d.plaza) { hard.bar([a[0] - o[0] * .15, ya + top, a[1] - o[1] * .15], [b[0] - o[0] * .15, yb + top, b[1] - o[1] * .15], .42, .1); return; } if (d.closed) return;
+    const top = d.plaza ? RAIL : d.highway ? 1.07 : d.closed ? .8 : FOOT; hard.quad(at(a, foot[0], 0), at(b, foot[1], 0), at(b, yb + top, 0), at(a, ya + top, 0), n, s); hard.quad(at(a, ya + top, 0), at(b, yb + top, 0), at(b, yb + top, WIDE), at(a, ya + top, WIDE), [0, 1, 0], s); hard.quad(at(a, ya - .02, WIDE), at(b, yb - .02, WIDE), at(b, yb + top, WIDE), at(a, ya + top, WIDE), m, s);
+    if (d.plaza) { hard.bar([a[0] - o[0] * .15, ya + top, a[1] - o[1] * .15], [b[0] - o[0] * .15, yb + top, b[1] - o[1] * .15], .42, .1); return; } if (d.closed || d.highway) return;
     const mid = p => [p[0] - o[0] * .15, p[1] - o[1] * .15], [ax, az] = mid(a), [bx, bz] = mid(b), dx = (bx - ax) / len, dz = (bz - az) / len; iron.bar([ax, ya + RAIL - .05, az], [bx, yb + RAIL - .05, bz], .07, .06); iron.bar([ax, ya + top + .08, az], [bx, yb + top + .08, bz], .04, .04);
     if (Math.floor(s / 2) !== Math.floor((s + len) / 2) || !s) iron.post(ax, az, ya + top, ya + RAIL, .07, dx, dz); const c = Math.max(1, Math.round(len / .14)); for (let k = 0; k < c; k++) { const t = (k + .5) / c, y = ya + (yb - ya) * t; iron.post(ax + (bx - ax) * t, az + (bz - az) * t, y + top + .1, y + RAIL - .04, .018, dx, dz); }
   }, box); yield;

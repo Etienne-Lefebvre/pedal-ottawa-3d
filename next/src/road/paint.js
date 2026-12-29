@@ -53,9 +53,14 @@ export function* markings({ S, sp, trim, sorted, k, near }) {
   }
   // ---- stop bars, over the half of the street that arrives
   for (const [x, z, yaw, w, e] of stops) { const dx = Math.cos(yaw), dz = Math.sin(yaw), q = S.at(e, S.along(e, x, z), o), d = q.dx * dx + q.dz * dz < 0 ? -1 : 1, [A, B] = S.span(e), b = d > 0 ? B : -A, a = d > 0 ? A : -B, bar = (lo, hi) => { const m = (lo + hi) / 2; if (hi - lo > .8) P.mark(x - dz * m, z + dx * m, -dz, dx, hi - lo, .45, WHITE, age(e, 5)); }; if (S.rank[e] > 6) continue; P.up = S.up[e]; bar(S.one[e] ? a + EDGE : (a + b) / 2 + .15, b - EDGE); if (b < w / 2 - 1) bar(b + .5, w / 2 - EDGE); }
-  { const H = sp.lines('hwy'), q = sp.get('hwyat'); for (let i = 0; i < H.n; i++) { const [w10, n, up] = q.subarray(i * 3, i * 3 + 3), p = H.of(i), w = w10 / 20 - .55, lw = Math.min(3.7, 2 * w / n); P.up = up; P.line(p, -w, .11, YELLOW, .24); P.line(p, w, .11, WHITE, .24); for (let k = 1; k < n; k++) dash(p, (k - n / 2) * lw, .26); } }
+  highway(P, sp);
   yield; paintTracks(P, sp, near, S); yield;
   return P;
+}
+/** The lines of the highways: every one is a line of its own with a style (next/tools/highway.py). 0 the yellow edge, 1 the white one, 2 between the lanes, 3 beside a lane that ends or leaves, 4 a stroke in the wedge where a ramp leaves, 5 where a ramp waits for a street. Lengths and widths follow Ontario's usual ones. */
+function highway(P, sp) {
+  const H = sp.lines('hwy'), q = sp.get('hwyat'), on = [[YELLOW, .13, 0, 0], [WHITE, .13, 0, 0], [WHITE, .11, 3, 9], [WHITE, .2, 3, 3], [WHITE, .22, 0, 0], [WHITE, .45, 0, 0]]; if (!H?.n) return;
+  for (let i = 0; i < H.n; i++) { const p = H.of(i), [hex, w, len, gap] = on[q[i * 2]], wear = .46 + .06 * hash(i, 31) /* (.3 more: a road that is ploughed well, see PAINT in shade.js) */; P.up = q[i * 2 + 1]; if (!len) { P.line(p, 0, w, hex, wear); continue; } let L = 0; for (let k = 2; k < p.length; k += 2) L += Math.hypot(p[k] - p[k - 2], p[k + 1] - p[k - 1]); for (let s = gap / 2; s + len / 2 < L; s += len + gap) { const c = cutLine(p, s, Math.min(L, s + len)); if (c) P.line(c, 0, w, hex, wear); } }
 }
 /** The piece of a flat polyline between two distances. */
 export function cutLine(p, a, b) { if (b - a < 1) return null; const out = []; let s = 0; for (let k = 2; k < p.length; k += 2) { const x = p[k - 2], z = p[k - 1], dx = p[k] - x, dz = p[k + 1] - z, L = Math.hypot(dx, dz); if (L < 1e-6) continue; const e = s + L; if (e > a && s < b) { const t0 = Math.max(0, (a - s) / L), t1 = Math.min(1, (b - s) / L); if (!out.length) out.push(x + dx * t0, z + dz * t0); out.push(x + dx * t1, z + dz * t1); } s = e; } return out.length > 3 ? out : null; }

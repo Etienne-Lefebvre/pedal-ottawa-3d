@@ -2,12 +2,13 @@
 import * as THREE from 'three';
 import { U } from './data.js';
 import { beyond } from './edge.js';
-import { roadMat, paveMat, pathMat, kerbMat } from './road/shade.js';
+import { roadMat, highMat, paveMat, pathMat, kerbMat } from './road/shade.js';
 import { waterMat, wallMat } from './road/water.js';
 import { cutRamps, Kerbs } from './road/kerb.js';
 import { readCrossings } from './road/crossings.js';
 import { HILLS, land, on, drape, layTile, bendLine } from './land.js';
-import { readDecks } from './deck.js';
+import { pavement } from './pavement.js';
+import { allDecks, deckAt, readDecks } from './deck.js';
 import { deckKit, clear } from './deck-shapes.js';
 
 export const KERB = .12, WATER = -5.2;
@@ -71,10 +72,12 @@ export function buildGround(pack, T, scene) {
     groundMat(T.grass, 2, { noise: T.noise, key: 'grass', rough: 1, puddle: '0.', vary: '.6 + .9 * n1.r' }),
     groundMat(T.gravel, 2, { noise: T.noise, key: 'gravel', rough: 1 }),
     pathMat(T), // paths of asphalt
-  ];
+  ], high = highMat(T);
+  /** A surface as [shape, material]: what belongs to the highway has its own. */
+  const sorted = (g, x, z, up) => { const on = up ? null : pavement(x, z, x + S, z + S); if (!up && !on) return [[g, mats[0]]]; const P = g.attributes.position, I = g.index.array, own = [], rest = []; for (let i = 0; i < I.length; i += 3) { const [a, b, c] = [I[i], I[i + 1], I[i + 2]], at = [x + (P.getX(a) + P.getX(b) + P.getX(c)) / 3, z + (P.getZ(a) + P.getZ(b) + P.getZ(c)) / 3], n = up && deckAt(...at); (n ? list[n - 1].highway : on?.(...at)) ? own.push(a, b, c) : rest.push(a, b, c); } if (!own.length) return [[g, mats[0]]]; if (!rest.length) return [[g, high]]; g.computeBoundingSphere(); /* (both share their corners, which leave the memory after the first is drawn) */ return [[rest, mats[0]], [own, high]].map(([ix, m]) => { const h = new THREE.BufferGeometry(); for (const k in g.attributes) h.setAttribute(k, g.attributes[k]); h.setIndex(P.count > 65535 ? new THREE.BufferAttribute(new Uint32Array(ix), 1) : new THREE.BufferAttribute(new Uint16Array(ix), 1)); h.boundingSphere = g.boundingSphere.clone(); return [h, m]; }); };
   const Y = HILLS ? [0, KERB, KERB + .024, KERB + .014, KERB + .008] : [0, KERB, KERB + .015, KERB + .005, KERB + .003], /* two layers may each miss the ground by 8 mm */ S = head.tile, tiles = new Map(), over = new Map(), cross = readCrossings(pack), ramps = new Map(), stones = kerbMat(); // dropped kerbs, listed under every tile they touch
   for (const c of cross) for (const r of c.side) if (r?.ramp) for (const k of new Set([[-3, -3], [3, -3], [3, 3], [-3, 3]].map(([a, b]) => Math.floor((r.x + a) / S) + ',' + Math.floor((r.z + b) / S)))) { if (!ramps.has(k)) ramps.set(k, []); ramps.get(k).push(r); }
-  readDecks(pack); const decks = deckKit(pack, T.noise);
+  readDecks(pack); const list = allDecks(), decks = deckKit(pack, T.noise);
   /** What the block holds is known from now on, to everybody who asks what lies where. Nothing is drawn yet. */
   const know = ({ g }) => { g.recs = []; const V = g.get('v'), I = g.get('i'), K = g.lines('kerb'), id = g.get('kerbid'); for (const [rows, up, below] of [[g.head.tiles, 0], [g.head.under, 0, 1], [g.head.over, 1]]) for (const t of rows) { const rec = { tx: t[0], tz: t[1], V, I, up, below, layers: Array.from({ length: 5 }, (_, k) => k < 4 ? t.slice(2 + k * 4, 6 + k * 4) : t.slice(22, 26)), kerbs: Array.from({ length: t[19] }, (_, i) => [id[t[18] + i], K.of(t[18] + i)]) }, k = t[0] + ',' + t[1]; if (below) (tiles.get(k) || rec).under = rec; else (up ? over : tiles).set(k, rec); g.recs.push(rec); } };
   /** Draws one block of 512 m into its group, a piece at a time. The ground beside the bridges, the ground below them, and the bridges themselves. */
@@ -85,7 +88,7 @@ export function buildGround(pack, T, scene) {
         if (drop) { const f = new Float32Array(vn * 2); for (let i = 0; i < vn * 2; i++) f[i] = (V[vo * 2 + i] - 2000) / 100; const c = cutRamps(f, ix, drop, tx * S, tz * S, y); p = c.pos; n = c.nor; ix = c.idx; }
         else { p = new Float32Array(vn * 3); n = new Float32Array(vn * 3); for (let i = 0; i < vn; i++) { p[i * 3] = (V[(vo + i) * 2] - 2000) / 100; p[i * 3 + 1] = y; p[i * 3 + 2] = (V[(vo + i) * 2 + 1] - 2000) / 100; n[i * 3 + 1] = 1; } } hilly[k] = { p, n, ix, y }; }
       yield; const L = yield* layTile(Array.from({ length: 5 }, (_, k) => hilly[k]), tx * S, tz * S, up);
-      for (let k = 0; k < 5; k++) { let g = L[k]; if (g && below) g = clear(g, tx * S, tz * S); if (!g) continue; if (k > 1) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); const m = new THREE.Mesh(g, mats[k]); m.position.set(tx * S, 0, tz * S); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'ground'; group.add(m); if (up) tops.push([g, tx * S, tz * S]); }
+      for (let k = 0; k < 5; k++) { let g = L[k]; if (g && below) g = clear(g, tx * S, tz * S); if (!g) continue; if (k > 1) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); for (const [h, mat] of k ? [[g, mats[k]]] : sorted(g, tx * S, tz * S, up)) { const m = new THREE.Mesh(h, mat); m.position.set(tx * S, 0, tz * S); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'ground'; group.add(m); } if (up) tops.push([g, tx * S, tz * S]); }
       yield; }
     // kerbstones. Paint, ironwork and the rest come from src/road/index.js
     for (const [up, below] of [[0], [0, 1], [1]]) { const kb = new Kerbs(); for (const r of g.recs) if (r.up === up && !!r.below === !!below) { let n = 0; for (const [, l] of r.kerbs) { on(up, () => kb.add(l, ramps.get(r.tx + ',' + r.tz) || [])); if (!(++n & 15)) yield; } } yield; if (!kb.n) continue; const m = on(up, () => kb.mesh(stones, KERB)); if (below) { m.geometry = clear(m.geometry); if (!m.geometry) continue; } m.name = 'curbs'; group.add(m); yield; }

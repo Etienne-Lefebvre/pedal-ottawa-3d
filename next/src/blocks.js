@@ -45,7 +45,7 @@ export class Blocks {
   /** Takes a block down. It is known what stands in it, and it can be built again. */
   drop(b) {
     this.up.delete(b); this.far?.set(b, false); this.scene.remove(b.group); b.group.traverse(o => { const g = o.geometry; if (!g) return; for (const k of g.userData.shared || []) g.deleteAttribute(k); if (g.userData.shared) g.setIndex(null); g.dispose(); });
-    this.w.city.drop(b.k); this.w.sky.town.remove(b.k); b.names?.dispose(); b.group = b.houses = b.names = null; b.curbs = []; b.paint = [];
+    this.w.city.drop(b.k); this.w.sky.town.remove(b.k); b.names?.dispose(); b.boards?.dispose(); b.group = b.houses = b.names = b.boards = null; b.curbs = []; b.paint = [];
   }
   /** Which blocks are within r metres of a point, nearest first. */
   near(x, z, r) { const L = []; for (const b of this.all.values()) { const d = away(b, x, z); if (d < r) { b.d = d; b.m = Math.hypot((b.box[0] + b.box[2]) / 2 - x, (b.box[1] + b.box[3]) / 2 - z); L.push(b); } } return L.sort((p, q) => p.d - q.d || p.m - q.m); }
