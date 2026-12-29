@@ -509,6 +509,33 @@ Asked for on 28 December 2026: "It should look like it does in real life. For mo
 
 **Found on the way:** cars no longer stopped the bike when one rode into them. The check compared a value that was never set (`hit` in `next/src/traffic.js`).
 
+### 28 December 2026: Bridges
+
+Asked for on 28 December 2026: "can you make the bridges look more realistic. None of the current bridges resemble the real ones"
+
+**The faults:** every bridge was the same thick slab with a wall along each edge, on square blocks. The steel of the Alexandra, Chief William Commanda, Chaudière and Minto bridges was missing, and so were all arches. Long bridges ran in one straight line from end to end, because OpenStreetMap has no heights between them.
+
+**Now:**
+
+- **22 bridges have a model of their own** (`next/src/bridges.js`): Alexandra, Macdonald-Cartier, Chief William Commanda, Chaudière, Portage, Champlain, Lemieux Island, Plaza, Mackenzie King, Laurier, Pretoria, Bank Street, Flora, O'Connor Street at Patterson Creek, Pooley's, Minto, Cummings, Adàwe, George McIlraith (Smyth Road), Billings, George Dunbar (Bronson Avenue) and Rue Montcalm.
+- **Every bridge has a thinner deck** on girders, a curb and a railing you can see through. The known ones have the kind of railing in their photographs: lattice, cables, mesh, crossed bars, panels, balusters or stone (`next/src/bridge-looks.js`, `next/src/railing.js`). Heron Road has its white railing.
+- **Slopes.** 34 streets on long bridges climb and fall as the survey shows (`tools/deck-profiles.py`).
+- **Lanes between trusses.** The lanes and the boardwalk of the Alexandra Bridge and Union Street's bridge moved by a metre at most, so that they fit between the steel.
+- **Piers** of the known bridges stand in no street and in no bike path below. `tests/next-bridges.test.mjs` checks the streets, and that nothing hangs into a lane above.
+
+**Measured in the survey:** where the trusses of the Alexandra, Chief William Commanda, Chaudière and Minto bridges begin and end, how high they are and how far apart they stand, and the frames over the lanes of the Champlain Bridge.
+
+**From photographs** (`tools/data/landmark-photos.md`): the pattern of the bars, the shapes and number of arches where they can be counted, the kind of piers, railings, lamps and colours.
+
+**What is assumed:**
+
+- the size of single bars, and how many lamps there are;
+- where the piers stand on the Macdonald-Cartier, Portage, Champlain, Lemieux Island, Smyth Road, Bronson Avenue and Billings bridges, and the columns below Mackenzie King. Their number and spacing follow the photographs where one shows them;
+- which two of Pretoria Bridge's four towers carry the rooms;
+- everything below these bridges, for which I found no free photograph: St. Patrick Street, Somerset Street, Sussex Drive, Booth Street, Max Keeping, Pìdàban and Jackie Holzman. They have the plain look: girders, round columns and a railing of upright bars.
+
+**What still isn't right:** the bank under the eastern end of Cummings Bridge lies higher than the real one, so its last arch is half buried.
+
 ## What changes in the way we work
 
 - **Two versions side by side.** The new one gets its own branch and folder (`next/`) in the same repository, and its own local address.
