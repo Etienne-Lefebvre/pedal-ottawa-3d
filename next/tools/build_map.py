@@ -334,7 +334,7 @@ def lengthen(ways):
         long = LineString(b['p']).length
         while len(b['p']) > 2 and math.dist(b['p'][0], b['p'][1]) <= m + 2: del b['p'][1], b['n'][1]     # (a bend so close to the bridge is straightened)
         (x, z), (X, Z) = b['p'][0], b['p'][1]; L = math.hypot(X - x, Z - z); m = min(m, max(L - 1.5, L / 2)); assert auto or m > 7, 'too short to lengthen the bridge before it: ' + b['id']
-        p = [x + (X - x) * m / L, z + (Z - z) * m / L]; La = sum(math.dist(p, q) for p, q in zip(a['p'], a['p'][1:])); rise = (a['ys'][-1] - a['ys'][0]) / La * m
+        p = [x + (X - x) * m / L, z + (Z - z) * m / L]; La = sum(math.dist(p, q) for p, q in zip(a['p'], a['p'][1:])); rise = (a['ys'][-1] - a['ys'][0]) / La * m if a['id'] not in PROFILES else (a['ys'][-1] - a['ys'][-3]) * (len(a['ys']) - 1) / 2 / La * m
         if auto: g = ground_at(*p); rise = g - a['ys'][-1] if abs(g - a['ys'][-1] - rise) < .5 else rise
         n = max(1, round(m / La * (len(a['ys']) - 1))); a['ys'] = [a['ys'][0] + (a['ys'][-1] + rise - a['ys'][0]) * k / 40 for k in range(41)] if len(a['ys']) == 2 else a['ys'] + [a['ys'][-1] + rise * k / n for k in range(1, n + 1)]
         n = b['n'][0]; a['p'].append(p); a['n'].append('end of ' + a['id'] + ' ' * flip_a); b['p'][0] = p; b['n'][0] = a['n'][-1]
@@ -349,6 +349,8 @@ def lengthen(ways):
         for w, flip in ((a, flip_a), (b, flip_b)):
             if flip: w['p'].reverse(); w['n'].reverse(); w['ys'].reverse()
 
+# The slope of long bridges between their ends, which OpenStreetMap doesn't have: heights at even steps along each way, from the federal 1 m survey (tools/deck-profiles.py)
+PROFILES = json.load(open(os.path.join(ROOT, 'next/tools/deck-profiles.json'), encoding='utf8'))
 # Two footbridges that end high above the ground, where OpenStreetMap has ramps but not that they are ramps. Heights every few metres, evenly spaced along each way, from the federal 1 m survey (its surface, railings taken off).
 # A ramp that turns back beside itself is too narrow for the ride's grid of 4 m: only its upper half is one here, and comes down to the ground where the real one turns.
 HIGH = {'w609026626': [1.7, 2.4, 3.1, 3.8, 4.2, 4.4, 4.5, 4.5, 4.4, 4.3, 4.1, 4.0, 3.9, 3.8], 'w372418156': [1.9, 2.1, 2.2, 2.1, 1.8, 1.3], 'w372418154': [-2.6, -1.8, -1.1, -.5, .3, 1.3],      # Flora, Max Keeping and its southern ramp
@@ -398,7 +400,12 @@ def raised_streets(ways, went):
 # that. The points of its line that move, by number, and `w` for its width
 LANES = {'w504494541': {1: (3085.8, 211.1), 2: (3082.5, 210.4), 3: (3079.8, 208.6), 4: (3074.3, 206.6), 5: (3069.5, 204.9), 6: (3010.4, 183.4), 7: (2999.8, 180.4), 8: (2999.2, 180.1), 9: (2996, 179.3), 10: (2993, 178)},
          # the ramp of City Centre Avenue beside Somerset Street West: the survey's surface shows it 1.3 m further from the street. Its bridge begins 8 m earlier than mapped (an assumption), so that the ground can fall to the path below
-         'w1110377572': {1: (-1990, 1509.9)}, 'w1334530416': {0: (-1990, 1509.9), 1: (-2002.2, 1514.7), 'w': 4.4}}
+         'w1110377572': {1: (-1990, 1509.9)}, 'w1334530416': {0: (-1990, 1509.9), 1: (-2002.2, 1514.7), 'w': 4.4},
+         # Alexandra Bridge: two lanes and the boardwalk run between and beside its steel trusses, which the survey shows; mapped, all three touch them. The joints of their lines move by a metre at most, and the widths are what fits there
+         'w4651824': {1: (-836.24, -1001.5), 'w': 5.8}, 'w406523335': {0: (-836.24, -1001.5), 'w': 5.8}, 'w39571207': {0: (-835.99, -1009.01), 1: (-1081.19, -1140.43), 'w': 4.8}, 'w406523334': {1: (-835.99, -1009.01), 'w': 4.8},
+         'w499525368': {1: (-1195.51, -1187.84), 2: (-1192.3, -1185.57), 3: (-1191.64, -1185.11)}, 'w499523461': {0: (-1191.64, -1185.11), 1: (-837.53, -994.82), 'w': 4.2}, 'w684883242': {0: (-837.53, -994.82), 1: (-708.99, -925.58), 'w': 4.2}, 'w733764875': {0: (-708.99, -925.58), 'w': 4.2},
+         # the Minto bridge on Union Street: 6.4 m between its trusses, and the path outside of them
+         'w76449861': {'w': 6.4}, 'w586764485': {0: (11.4, -1882.1), 1: (17.2, -1938.3)}, 'w586764486': {1: (11.4, -1882.1)}, 'w255400626': {0: (17.2, -1938.3)}}
 DOORS = {'w1339655290'}      # OpenStreetMap calls it a tunnel, but it is the door of Riverside station onto the footbridge, on its level: no path has to dive below the bridge there
 OWN_DECK = {'w1334530416': [((-1990, 1509.9), -6.6), ((-1982, 1506.5), -7.1)]}      # a bridge so close beside a higher one that both would become one deck; and how the street goes on from it, so that its last metres don't lean up to the other
 OWN = {}      # footbridges with a model of their own: it brings the railings and what the deck stands on
@@ -635,6 +642,8 @@ def main():
         if s not in nameix: nameix[s] = len(names) + 1; names.append(s)
         return nameix[s]
     global ZERO; ZERO = d['zero']
+    for w in d['ways']:      # the slope of long bridges between their ends (tools/deck-profiles.py)
+        if WIDE and w['bridge'] and w['id'] in PROFILES: w['ys'] = [float(y) for y in PROFILES[w['id']]]
     # ---- the lines of the bike paths go to the middle of their asphalt, the lanes to their curb; next/tools/path-rider.mjs rides the moved lines
     for i, b in d.get('footbridges', {}).items():     # (js/underpass.js)
         HIGH[i] = [y - ZERO for y in b['ys']]; OWN[i] = b
