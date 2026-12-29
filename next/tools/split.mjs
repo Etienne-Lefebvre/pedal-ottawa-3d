@@ -58,7 +58,7 @@ const middle = p => { const n = p.length / 2, k = n >> 1; return n % 2 ? [p[k * 
 for (const s of S.head.signs || []) at(key(s[0], s[1])).signs.push(s);
 /** Long lines are cut, so that no block holds what lies far away. */
 const cut = p => { const out = []; let from = 0, L = 0; for (let k = 2; k < p.length; k += 2) { L += Math.hypot(p[k] - p[k - 2], p[k + 1] - p[k - 1]); if (L > 240 && k + 2 < p.length) { out.push(p.slice(from, k + 2)); from = k; L = 0; } } out.push(p.slice(from)); return out; };
-const LINES = { track: ['trackat', 7], snowed: [null, 0, true], fence: ['fenceat', 2], hwy: ['hwyat', 3], stair: ['stairat', 3, true], railway: [null, 0], sep: ['sepup', 1], ride: ['rideat', 4, true], court: ['courtat', 3, true] };
+const LINES = { track: ['trackat', 7], snowed: [null, 0, true], fence: ['fenceat', 2], hwy: ['hwyat', 2], stair: ['stairat', 3, true], railway: [null, 0], sep: ['sepup', 1], ride: ['rideat', 4, true], court: ['courtat', 3, true] };
 for (const [name, [also, n, whole]] of Object.entries(LINES)) { const L = S.lines(name), a = also && S.get(also); for (let i = 0; i < L.n; i++) for (const p of whole ? [L.of(i)] : cut(L.of(i))) (at(key(...middle(p))).lines[name] ??= []).push([p, a ? a.subarray(i * n, i * n + n) : null]); }
 function street(b, o) {
   const T = pts.constructor; o['s.pts'] = join(T, b.pts.map(i => pts.subarray(i * 6, i * 6 + 6))); o['s.ptsup'] = Uint8Array.from(b.pts, i => up[i]); o['s.ptsid'] = Uint32Array.from(b.pts); o['s.stalls'] = join(stalls.constructor, b.stalls.map(i => stalls.subarray(i, i + 4))); o['s.stallid'] = Uint32Array.from(b.stalls, i => i / 4);
